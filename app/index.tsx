@@ -11,47 +11,22 @@ import { colors } from '@/styles/theme';
 
 export default function Index() {
   const router = useRouter();
-  const { user, isAuthenticated, setLoading } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
 
   useEffect(() => {
-    // Simular chequeo inicial (aquí iría lógica de AsyncStorage)
-    const initializeAuth = async () => {
-      try {
-        // TODO: Check AsyncStorage para sesión guardada
-        // TODO: Check si es primera vez
-        
-        // Por ahora, setear loading a false después de un momento
-        setTimeout(() => {
-          setLoading(false);
-          
-          // TODO: Check si es primera vez (AsyncStorage)
-          const isFirstTime = false;
-
-          if (isFirstTime) {
-            router.replace('/(onboarding)/first-splash');
-          } else if (!isAuthenticated) {
-            // No autenticado - ir como guest a explorar canchas
-            router.replace('/(app)/(player-tabs)/home');
-          } else {
-            // Autenticado - verificar rol
-            const isAdmin = false; // user?.roleId === ADMIN_ROLE_ID
-
-            if (isAdmin) {
-              router.replace('/(app)/(admin-tabs)/dashboard');
-            } else {
-              router.replace('/(app)/(player-tabs)/home');
-            }
-          }
-        }, 100);
-      } catch (error) {
-        console.error('Error initializing auth:', error);
-        setLoading(false);
+    // TODO: Check AsyncStorage para sesión guardada y primera vez
+    
+    // Por ahora, ir directo al login para desarrollo
+    setTimeout(() => {
+      if (!isAuthenticated) {
+        router.replace('/(auth)/login');
+      } else {
+        // Verificar rol y redirigir
+        // TODO: Implementar lógica de roles
         router.replace('/(app)/(player-tabs)/home');
       }
-    };
-
-    initializeAuth();
-  }, []);
+    }, 100);
+  }, [isAuthenticated]);
 
   return (
     <View style={styles.container}>

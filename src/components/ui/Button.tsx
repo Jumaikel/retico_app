@@ -3,24 +3,27 @@
  * Botón básico con variantes
  */
 
+import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { colors, spacing, typography } from '@/styles/theme';
 
 interface ButtonProps {
-  label: string;
-  onPress: () => void;
+  children: React.ReactNode;
+  onPress?: () => void;
   variant?: 'primary' | 'outline' | 'ghost';
-  isLoading?: boolean;
+  loading?: boolean;
   disabled?: boolean;
 }
 
 export function Button({ 
-  label, 
+  children, 
   onPress, 
   variant = 'primary',
-  isLoading = false,
+  loading = false,
   disabled = false 
 }: ButtonProps) {
+  const isDisabled = disabled || loading;
+  
   return (
     <TouchableOpacity
       style={[
@@ -28,12 +31,12 @@ export function Button({
         variant === 'primary' && styles.primaryButton,
         variant === 'outline' && styles.outlineButton,
         variant === 'ghost' && styles.ghostButton,
-        (disabled || isLoading) && styles.disabledButton,
+        isDisabled && styles.disabledButton,
       ]}
       onPress={onPress}
-      disabled={disabled || isLoading}
+      disabled={isDisabled}
     >
-      {isLoading ? (
+      {loading ? (
         <ActivityIndicator 
           color={variant === 'primary' ? '***REMOVED***ffffff' : colors.brand.primary} 
         />
@@ -46,7 +49,7 @@ export function Button({
             variant === 'ghost' && styles.ghostLabel,
           ]}
         >
-          {label}
+          {children}
         </Text>
       )}
     </TouchableOpacity>

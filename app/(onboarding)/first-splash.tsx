@@ -31,12 +31,13 @@ export default function FirstSplashScreen() {
       </View>
 
       <View style={styles.actions}>
-        <Button label="Comenzar" onPress={handleGetStarted} />
+        <Button onPress={handleGetStarted}>Comenzar</Button>
         <Button 
-          label="Explorar como invitado" 
           onPress={handleExploreAsGuest}
           variant="outline"
-        />
+        >
+          Explorar como invitado
+        </Button>
       </View>
     </View>
   );
