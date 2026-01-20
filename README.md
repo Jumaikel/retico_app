@@ -1,53 +1,98 @@
-***REMOVED*** ReTico App 🎾⚽🏀
+***REMOVED*** ReTico App
 
-**Sistema de Reservas de Canchas Deportivas**
+Aplicación móvil de reserva de canchas deportivas.
 
-Aplicación móvil multiplataforma (iOS, Android, Web) para reservar canchas deportivas, gestionar equipos y organizar partidos.
+***REMOVED******REMOVED*** Documentación
 
----
+📖 **[Ver Guía de Estándares y Arquitectura](./docs/ESTANDARES.md)**
 
-***REMOVED******REMOVED*** 🚀 Inicio Rápido
+Documento único que contiene:
+- Arquitectura completa del proyecto
+- Sistema de navegación con Expo Router
+- Sistema de diseño (colores, tipografía, espaciado)
+- Gestión de estado (Zustand + React Query)
+- Autenticación y autorización
+- Servicios y APIs con Supabase
+- Componentes UI
+- Estándares de código TypeScript
+- Estructura de base de datos
+- Testing
 
-***REMOVED******REMOVED******REMOVED*** Prerrequisitos
-- Node.js 18+
-- Expo CLI
-- Cuenta de Supabase
+***REMOVED******REMOVED*** Stack Tecnológico
 
-***REMOVED******REMOVED******REMOVED*** Instalación
+- **React Native** + **Expo** 54
+- **TypeScript** (strict mode)
+- **Expo Router** (file-based routing)
+- **Supabase** (backend, auth, database)
+- **Zustand** (client state)
+- **React Query** (server state)
+- **Lucide React Native** (iconos)
+
+***REMOVED******REMOVED*** Instalación
 
 ```bash
-***REMOVED*** Clonar repositorio
-git clone https://github.com/tu-usuario/retico_app.git
-cd retico_app
-
 ***REMOVED*** Instalar dependencias
 npm install
 
-***REMOVED*** Instalar dependencias adicionales
-npm install zustand @tanstack/react-query
-
-***REMOVED*** Configurar variables de entorno
-cp .env.example .env
-***REMOVED*** Editar .env con tus credenciales de Supabase
-
 ***REMOVED*** Iniciar desarrollo
-npm start
+npx expo start
+
+***REMOVED*** Abrir en Android
+npx expo start --android
+
+***REMOVED*** Abrir en iOS
+npx expo start --ios
+
+***REMOVED*** Abrir en web
+npx expo start --web
 ```
 
----
+***REMOVED******REMOVED*** Estructura del Proyecto
 
-***REMOVED******REMOVED*** 📚 Documentación Completa
+```
+retico_app/
+├── app/                    ***REMOVED*** Expo Router (navegación)
+├── src/
+│   ├── components/        ***REMOVED*** Componentes compartidos
+│   ├── features/          ***REMOVED*** Features por módulo
+│   ├── store/             ***REMOVED*** Zustand stores
+│   ├── lib/               ***REMOVED*** Configuraciones
+│   ├── types/             ***REMOVED*** TypeScript types
+│   ├── styles/            ***REMOVED*** Sistema de diseño
+│   └── utils/             ***REMOVED*** Utilidades
+├── assets/                ***REMOVED*** Recursos estáticos
+└── docs/                  ***REMOVED*** Documentación
+```
 
-Toda la documentación del proyecto está en la carpeta **[`docs/`](./docs/README.md)**:
+***REMOVED******REMOVED*** Variables de Entorno
 
-***REMOVED******REMOVED******REMOVED*** 📖 Guías Principales
+Crear archivo `.env` con:
 
-- **[Instalación y Setup](./docs/00_INSTALACION.md)** - Configuración inicial
-- **[Estándares del Proyecto](./docs/01_ESTANDARES.md)** - Convenciones de código
-- **[Modelo de Base de Datos](./docs/02_MODELO_BD.md)** - Estructura SQL
-- **[Sistema de Autenticación](./docs/03_AUTENTICACION.md)** - Auth con Zustand
-- **[Sistema de Temas](./docs/04_TEMAS.md)** - Dark Mode
-- **[Arquitectura de Features](./docs/05_ARQUITECTURA.md)** - Organización del código
+```bash
+EXPO_PUBLIC_SUPABASE_URL=tu_supabase_url
+EXPO_PUBLIC_SUPABASE_ANON_KEY=tu_supabase_anon_key
+```
+
+***REMOVED******REMOVED*** Comandos Útiles
+
+```bash
+***REMOVED*** Limpiar caché
+npx expo start -c
+
+***REMOVED*** Verificar tipos TypeScript
+npx tsc --noEmit
+
+***REMOVED*** Testing
+npm test
+
+***REMOVED*** Build
+eas build --platform android
+eas build --platform ios
+```
+
+***REMOVED******REMOVED*** Licencia
+
+Privado - Todos los derechos reservados
 - **[Gestión de Imágenes](./docs/06_IMAGENES.md)** - Supabase Storage
 - **[Comandos Útiles](./docs/COMANDOS.md)** - Referencia rápida
 
