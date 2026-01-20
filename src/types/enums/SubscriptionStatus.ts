@@ -1,0 +1,15 @@
+export enum SubscriptionStatus {
+  ACTIVE = 'ACTIVA',
+  PENDING_PAYMENT = 'PENDIENTE_PAGO',
+  GRACE_PERIOD = 'EN_GRACIA',
+  SUSPENDED = 'SUSPENDIDA',
+  CANCELLED = 'CANCELADA',
+  EXPIRED = 'EXPIRADA',
+  REJECTED = 'RECHAZADA',
+  TRIAL = 'PRUEBA'
+}
+
+export enum PlanType {
+  MONTHLY = 'MENSUAL',
+  ANNUAL = 'ANUAL'
+}

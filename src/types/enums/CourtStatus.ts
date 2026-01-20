@@ -1,0 +1,5 @@
+export enum CourtStatus {
+  ACTIVE = 'ACTIVA',
+  SUSPENDED_BY_PLAN = 'SUSPENDIDA_POR_PLAN',
+  INACTIVE = 'INACTIVA'
+}
