@@ -3,19 +3,31 @@
  * Explorar canchas en el mapa
  */
 
-import { View, Text, StyleSheet } from "react-native";
-import { colors, spacing, typography } from "@/styles/theme";
+import { View, StyleSheet } from "react-native";
+import MapView, { Marker } from "react-native-maps";
+import { colors } from "@/styles/theme";
 import { Header } from "@/components/layout/Header";
 
 export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <Header title="Explorar" context="player" />
-      <View style={styles.content}>
-        <Text style={styles.title}>Explorar Canchas</Text>
-        <Text style={styles.description}>
-          Mapa de canchas - Por implementar
-        </Text>
+      <View style={styles.mapContainer}>
+        <MapView
+          style={StyleSheet.absoluteFill}
+          initialRegion={{
+            latitude: 9.9281,
+            longitude: -84.0907,
+            latitudeDelta: 0.05,
+            longitudeDelta: 0.05,
+          }}
+        >
+          <Marker
+            coordinate={{ latitude: 9.9281, longitude: -84.0907 }}
+            title="Cancha de prueba"
+            description="Cancha disponible para reservar"
+          />
+        </MapView>
       </View>
     </View>
   );
@@ -26,18 +38,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.background.primary,
   },
-  content: {
+  mapContainer: {
     flex: 1,
-    paddingHorizontal: spacing.screen.horizontal,
-    paddingTop: spacing[8],
-  },
-  title: {
-    ...typography.variants.h2,
-    color: colors.light.text.primary,
-    marginBottom: spacing[4],
-  },
-  description: {
-    ...typography.variants.body,
-    color: colors.light.text.secondary,
   },
 });
