@@ -49,10 +49,7 @@ export function SportSelector({
               ]}
             >
               <Text
-                style={[
-                  styles.chipText,
-                  isSelected && styles.chipTextSelected,
-                ]}
+                style={[styles.chipText, isSelected && styles.chipTextSelected]}
               >
                 {sport.name}
               </Text>

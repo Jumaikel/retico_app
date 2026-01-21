@@ -4,13 +4,7 @@
  */
 
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  Platform,
-} from "react-native";
+import { View, Text, Pressable, StyleSheet, Platform } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Calendar } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
@@ -34,7 +28,7 @@ export function DatePickerField({
 }: DatePickerFieldProps) {
   const [showPicker, setShowPicker] = useState(false);
   const [tempDate, setTempDate] = useState<Date>(
-    value ? new Date(value) : new Date()
+    value ? new Date(value) : new Date(),
   );
 
   const handleDateChange = (_: any, selectedDate?: Date) => {
@@ -63,7 +57,10 @@ export function DatePickerField({
         </Text>
       )}
 
-      <Pressable onPress={() => setShowPicker(true)} style={styles.inputWrapper}>
+      <Pressable
+        onPress={() => setShowPicker(true)}
+        style={styles.inputWrapper}
+      >
         <Calendar size={20} color={colors.light.text.tertiary} />
         <Text style={[styles.input, !value && styles.placeholder]}>
           {displayDate || placeholder}

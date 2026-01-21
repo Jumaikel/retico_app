@@ -38,9 +38,7 @@ export function AvailableCourtsScreen() {
     end: string;
   }>();
 
-  const selectedCourt = availableCourts.find(
-    (c) => c.id === selectedCourtId,
-  );
+  const selectedCourt = availableCourts.find((c) => c.id === selectedCourtId);
 
   const handleSlotSelect = (slot: { start: string; end: string }) => {
     setSelectedSlot(slot);
@@ -112,7 +110,10 @@ export function AvailableCourtsScreen() {
         {!selectedCourtId ? (
           <>
             <Text style={styles.stepTitle}>
-              {availableCourts.length} {availableCourts.length === 1 ? "cancha encontrada" : "canchas encontradas"}
+              {availableCourts.length}{" "}
+              {availableCourts.length === 1
+                ? "cancha encontrada"
+                : "canchas encontradas"}
             </Text>
             <Text style={styles.stepDescription}>
               Selecciona una cancha para ver horarios disponibles
@@ -120,10 +121,7 @@ export function AvailableCourtsScreen() {
 
             <View style={styles.courtsContainer}>
               {availableCourts.map((court) => (
-                <Pressable
-                  key={court.id}
-                  onPress={() => selectCourt(court.id)}
-                >
+                <Pressable key={court.id} onPress={() => selectCourt(court.id)}>
                   <Card style={styles.courtCard}>
                     {court.imageUrl && (
                       <Image
@@ -148,7 +146,10 @@ export function AvailableCourtsScreen() {
 
                       <View style={styles.courtFooter}>
                         <View style={styles.locationContainer}>
-                          <MapPin size={14} color={colors.light.text.tertiary} />
+                          <MapPin
+                            size={14}
+                            color={colors.light.text.tertiary}
+                          />
                           <Text style={styles.locationText}>
                             {court.location}
                           </Text>
@@ -187,7 +188,10 @@ export function AvailableCourtsScreen() {
                       currency: "CRC",
                       minimumFractionDigits: 0,
                     }).format(selectedCourt.pricePerHour)}
-                    <Text style={styles.selectedCourtPriceLabel}> por hora</Text>
+                    <Text style={styles.selectedCourtPriceLabel}>
+                      {" "}
+                      por hora
+                    </Text>
                   </Text>
                 </Card>
 

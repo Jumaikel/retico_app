@@ -14,7 +14,13 @@ import {
   Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { ArrowLeft, Calendar, Clock, MapPin, CreditCard } from "lucide-react-native";
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  MapPin,
+  CreditCard,
+} from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
@@ -64,14 +70,14 @@ export function BookingConfirmationScreen() {
                 router.replace("/(app)/(player-tabs)/reservations");
               },
             },
-          ]
+          ],
         );
       }
     } catch (error) {
       Alert.alert(
         "Error",
         "No se pudo completar la reserva. Intenta nuevamente.",
-        [{ text: "OK" }]
+        [{ text: "OK" }],
       );
     }
   };
@@ -186,7 +192,9 @@ export function BookingConfirmationScreen() {
           <Text style={styles.paymentTitle}>Método de Pago</Text>
           <View style={styles.paymentMethod}>
             <CreditCard size={20} color={colors.brand.primary} />
-            <Text style={styles.paymentMethodText}>Tarjeta de Crédito/Débito</Text>
+            <Text style={styles.paymentMethodText}>
+              Tarjeta de Crédito/Débito
+            </Text>
           </View>
           <Text style={styles.paymentNote}>
             El pago se procesará al confirmar la reserva
@@ -195,10 +203,7 @@ export function BookingConfirmationScreen() {
 
         {/* Action Buttons */}
         <View style={styles.buttonContainer}>
-          <Button
-            onPress={handleConfirm}
-            disabled={isCreatingReservation}
-          >
+          <Button onPress={handleConfirm} disabled={isCreatingReservation}>
             {isCreatingReservation ? (
               <ActivityIndicator color="***REMOVED***ffffff" />
             ) : (

@@ -21,7 +21,10 @@ import { Input } from "@/components/ui/Input";
 import { SportSelector } from "@/components/ui/SportSelector";
 import { DatePickerField } from "@/components/ui/DatePickerField";
 import { useNewReservationFlow } from "../hooks/useNewReservationFlow";
-import { ProgressSteps, OpponentCheckbox } from "../components/PlayerReservationComponents";
+import {
+  ProgressSteps,
+  OpponentCheckbox,
+} from "../components/PlayerReservationComponents";
 
 export function NewReservationFiltersScreen() {
   const router = useRouter();
@@ -130,7 +133,9 @@ export function NewReservationFiltersScreen() {
           label="Precio máximo por hora (₡)"
           value={filters.maxPricePerHour?.toString() || ""}
           onChangeText={(price) => {
-            const numPrice = price ? parseInt(price.replace(/\D/g, "")) : undefined;
+            const numPrice = price
+              ? parseInt(price.replace(/\D/g, ""))
+              : undefined;
             setFilters({ ...filters, maxPricePerHour: numPrice });
           }}
           placeholder="Ejemplo: 15000"
@@ -148,7 +153,9 @@ export function NewReservationFiltersScreen() {
         {filters.needsOpponent && (
           <Input
             label="¿Cuántos jugadores te faltan?"
-            value={filters.missingPlayers ? filters.missingPlayers.toString() : ""}
+            value={
+              filters.missingPlayers ? filters.missingPlayers.toString() : ""
+            }
             onChangeText={(count) => {
               const numCount = count ? parseInt(count.replace(/\D/g, "")) : 0;
               setFilters({ ...filters, missingPlayers: numCount });
