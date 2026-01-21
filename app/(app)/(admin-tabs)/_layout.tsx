@@ -3,9 +3,9 @@
  * Navegación por tabs para administradores de canchas
  */
 
-import { Tabs } from 'expo-router';
-import { LayoutGrid, MapPin, Bell, BarChart3, User } from 'lucide-react-native';
-import { colors, spacing } from '@/styles/theme';
+import { Tabs } from "expo-router";
+import { LayoutGrid, MapPin, Bell, BarChart3, User } from "lucide-react-native";
+import { colors, spacing } from "@/styles/theme";
 
 export default function AdminTabsLayout() {
   return (
@@ -13,7 +13,7 @@ export default function AdminTabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: true,
-        tabBarLabelPosition: 'below-icon',
+        tabBarLabelPosition: "below-icon",
         tabBarActiveTintColor: colors.brand.primary,
         tabBarInactiveTintColor: colors.light.text.tertiary,
         tabBarStyle: {
@@ -23,23 +23,27 @@ export default function AdminTabsLayout() {
           paddingBottom: spacing[1],
           paddingTop: spacing[1],
           height: 64,
-          shadowColor: 'transparent',
+          shadowColor: "transparent",
           shadowOpacity: 0,
           shadowRadius: 0,
           elevation: 0,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '500',
+          fontWeight: "500",
         },
       }}
     >
       <Tabs.Screen
         name="dashboard"
         options={{
-          title: 'Panel',
+          title: "Panel",
           tabBarIcon: ({ color, size, focused }) => (
-            <LayoutGrid size={size - 2} color={color} strokeWidth={focused ? 2.5 : 2} />
+            <LayoutGrid
+              size={size - 2}
+              color={color}
+              strokeWidth={focused ? 2.5 : 2}
+            />
           ),
         }}
       />
@@ -47,9 +51,13 @@ export default function AdminTabsLayout() {
       <Tabs.Screen
         name="courts"
         options={{
-          title: 'Canchas',
+          title: "Canchas",
           tabBarIcon: ({ color, size, focused }) => (
-            <MapPin size={size - 2} color={color} strokeWidth={focused ? 2.5 : 2} />
+            <MapPin
+              size={size - 2}
+              color={color}
+              strokeWidth={focused ? 2.5 : 2}
+            />
           ),
         }}
       />
@@ -57,9 +65,13 @@ export default function AdminTabsLayout() {
       <Tabs.Screen
         name="reservations"
         options={{
-          title: 'Reservas',
+          title: "Reservas",
           tabBarIcon: ({ color, size, focused }) => (
-            <Bell size={size - 2} color={color} strokeWidth={focused ? 2.5 : 2} />
+            <Bell
+              size={size - 2}
+              color={color}
+              strokeWidth={focused ? 2.5 : 2}
+            />
           ),
         }}
       />
@@ -67,19 +79,13 @@ export default function AdminTabsLayout() {
       <Tabs.Screen
         name="reports"
         options={{
-          title: 'Reportes',
+          title: "Reportes",
           tabBarIcon: ({ color, size, focused }) => (
-            <BarChart3 size={size - 2} color={color} strokeWidth={focused ? 2.5 : 2} />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Perfil',
-          tabBarIcon: ({ color, size, focused }) => (
-            <User size={size - 2} color={color} strokeWidth={focused ? 2.5 : 2} />
+            <BarChart3
+              size={size - 2}
+              color={color}
+              strokeWidth={focused ? 2.5 : 2}
+            />
           ),
         }}
       />

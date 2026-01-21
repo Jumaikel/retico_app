@@ -48,7 +48,11 @@ export function Header({
   };
 
   const handleProfilePress = () => {
-    router.push("/(app)/profile");
+    if (context === "admin") {
+      router.push("/(app)/profile/admin_profile");
+    } else {
+      router.push("/(app)/profile/player_profile");
+    }
   };
 
   return (
