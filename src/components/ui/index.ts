@@ -4,4 +4,7 @@ export { SegmentedTabs } from "./SegmentedTabs";
 export { GradientButton } from "./GradientButton";
 export { Card } from "./Card";
 export { Badge } from "./Badge";
+export { SportSelector } from "./SportSelector";
+export { DatePickerField } from "./DatePickerField";
+export { TimeSlotSelector } from "./TimeSlotSelector";
 export type { SegmentedTab } from "./SegmentedTabs";
