@@ -5,14 +5,18 @@
 
 import { View, Text, StyleSheet } from 'react-native';
 import { colors, spacing, typography } from '@/styles/theme';
+import { Header } from '@/components/layout/Header';
 
 export default function MessagesScreen() {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Mensajes</Text>
-      <Text style={styles.description}>
-        Lista de conversaciones - Por implementar
-      </Text>
+      <Header title="Mensajes" context="player" />
+      <View style={styles.content}>
+        <Text style={styles.title}>Mensajes</Text>
+        <Text style={styles.description}>
+          Lista de conversaciones - Por implementar
+        </Text>
+      </View>
     </View>
   );
 }
@@ -21,6 +25,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light.background.primary,
+  },
+  content: {
+    flex: 1,
     paddingHorizontal: spacing.screen.horizontal,
     paddingTop: spacing[8],
   },
