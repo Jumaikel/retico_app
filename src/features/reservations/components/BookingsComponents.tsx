@@ -1,0 +1,608 @@
+/**
+ * Bookings Components
+ * Componentes para la gestión de reservas del administrador
+ */
+
+import React from "react";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  Filter,
+  Calendar,
+  Clock,
+  User,
+  CheckCircle,
+  XCircle,
+} from "lucide-react-native";
+import { colors, spacing, typography } from "@/styles/theme";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { Booking } from "../types";
+import { statusConfig } from "../constants/bookings";
+
+// AdminBookingsHeader Component
+interface AdminBookingsHeaderProps {
+  title: string;
+  onToggleFilters: () => void;
+}
+
+export function AdminBookingsHeader({
+  title,
+  onToggleFilters,
+}: AdminBookingsHeaderProps) {
+  return (
+    <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
+      <View style={styles.headerContainer}>
+        <Text style={styles.headerTitle}>{title}</Text>
+        <Pressable
+          onPress={onToggleFilters}
+          style={({ pressed }) => [
+            styles.headerButton,
+            pressed && styles.headerButtonPressed,
+          ]}
+        >
+          <Filter size={20} color={colors.light.text.primary} />
+        </Pressable>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+// StatCard Component
+interface StatCardProps {
+  label: string;
+  value: number;
+  color: "warning" | "success" | "info";
+}
+
+const statColorStyles = {
+  warning: colors.semantic.warning.main,
+  success: colors.semantic.success.main,
+  info: colors.semantic.info.main,
+};
+
+export function StatCard({ label, value, color }: StatCardProps) {
+  return (
+    <Card style={styles.statCard}>
+      <Text style={[styles.statValue, { color: statColorStyles[color] }]}>
+        {value}
+      </Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </Card>
+  );
+}
+
+// BookingsStatsRow Component
+interface BookingsStatsRowProps {
+  pendingCount: number;
+  acceptedCount: number;
+  completedCount: number;
+}
+
+export function BookingsStatsRow({
+  pendingCount,
+  acceptedCount,
+  completedCount,
+}: BookingsStatsRowProps) {
+  return (
+    <View style={styles.statsRow}>
+      <StatCard label="Pendientes" value={pendingCount} color="warning" />
+      <StatCard label="Aceptadas" value={acceptedCount} color="success" />
+      <StatCard label="Completadas" value={completedCount} color="info" />
+    </View>
+  );
+}
+
+// FilterSelect Component
+interface FilterSelectProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  items: { label: string; value: string }[];
+}
+
+export function FilterSelect({
+  label,
+  value,
+  onChange,
+  items,
+}: FilterSelectProps) {
+  return (
+    <View>
+      <Text style={styles.filterLabel}>{label}</Text>
+      <View style={styles.filterOptions}>
+        {items.map((item) => (
+          <Pressable
+            key={item.value}
+            onPress={() => onChange(item.value)}
+            style={[
+              styles.filterOption,
+              value === item.value
+                ? styles.filterOptionActive
+                : styles.filterOptionInactive,
+            ]}
+          >
+            <Text
+              style={[
+                styles.filterOptionText,
+                value === item.value
+                  ? styles.filterOptionTextActive
+                  : styles.filterOptionTextInactive,
+              ]}
+            >
+              {item.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+// BookingsFiltersPanel Component
+interface BookingsFiltersPanelProps {
+  filterStatus: string;
+  setFilterStatus: (value: string) => void;
+  filterSport: string;
+  setFilterSport: (value: string) => void;
+  hasActiveFilters: boolean;
+  onClear: () => void;
+}
+
+export function BookingsFiltersPanel({
+  filterStatus,
+  setFilterStatus,
+  filterSport,
+  setFilterSport,
+  hasActiveFilters,
+  onClear,
+}: BookingsFiltersPanelProps) {
+  return (
+    <Card style={styles.filtersPanel}>
+      <Text style={styles.filtersPanelTitle}>Filtros</Text>
+
+      <View style={styles.filtersPanelContent}>
+        <FilterSelect
+          label="Estado"
+          value={filterStatus}
+          onChange={setFilterStatus}
+          items={[
+            { label: "Todos", value: "all" },
+            { label: "Pendiente", value: "pending" },
+            { label: "Aceptada", value: "accepted" },
+            { label: "Completada", value: "completed" },
+          ]}
+        />
+
+        <FilterSelect
+          label="Deporte"
+          value={filterSport}
+          onChange={setFilterSport}
+          items={[
+            { label: "Todos", value: "all" },
+            { label: "Fútbol", value: "Fútbol" },
+            { label: "Baloncesto", value: "Baloncesto" },
+            { label: "Tenis", value: "Tenis" },
+          ]}
+        />
+
+        {hasActiveFilters && (
+          <Pressable onPress={onClear} style={styles.clearFiltersButton}>
+            <Text style={styles.clearFiltersText}>Limpiar filtros</Text>
+          </Pressable>
+        )}
+      </View>
+    </Card>
+  );
+}
+
+// DetailRow Component
+interface DetailRowProps {
+  icon: React.ReactNode;
+  text: string;
+}
+
+export function DetailRow({ icon, text }: DetailRowProps) {
+  return (
+    <View style={styles.detailRow}>
+      {icon}
+      <Text style={styles.detailText}>{text}</Text>
+    </View>
+  );
+}
+
+// BookingCard Component
+interface BookingCardProps {
+  booking: Booking;
+  onPress?: () => void;
+  onAccept?: () => void;
+  onReject?: () => void;
+}
+
+export function BookingCard({
+  booking,
+  onPress,
+  onAccept,
+  onReject,
+}: BookingCardProps) {
+  const status = statusConfig[booking.status];
+  const isPending = booking.status === "pending";
+
+  const dateText = new Date(booking.date).toLocaleDateString("es-CR", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  // Determinar variant del badge según el deporte
+  const sportBadgeVariant =
+    booking.sport === "Fútbol"
+      ? "info"
+      : booking.sport === "Baloncesto"
+        ? "warning"
+        : "success";
+
+  return (
+    <Pressable onPress={onPress}>
+      <Card style={styles.bookingCard}>
+        {/* Header */}
+        <View style={styles.bookingHeader}>
+          <View style={styles.bookingHeaderLeft}>
+            <Text style={styles.bookingCourtName}>{booking.courtName}</Text>
+            <Badge variant={sportBadgeVariant} size="sm">
+              {booking.sport}
+            </Badge>
+          </View>
+
+          <Badge variant={booking.status as any} size="sm">
+            {status.label}
+          </Badge>
+        </View>
+
+        {/* Details */}
+        <View style={styles.bookingDetails}>
+          <DetailRow
+            icon={<User size={16} color={colors.light.text.secondary} />}
+            text={booking.userName ?? "Usuario"}
+          />
+          <DetailRow
+            icon={<Calendar size={16} color={colors.light.text.secondary} />}
+            text={dateText}
+          />
+          <DetailRow
+            icon={<Clock size={16} color={colors.light.text.secondary} />}
+            text={booking.time}
+          />
+        </View>
+
+        {/* Needs Rival */}
+        {booking.needsRival && (
+          <View style={styles.needsRivalBanner}>
+            <Text style={styles.needsRivalText}>
+              🔍 El usuario busca rival para este partido
+            </Text>
+          </View>
+        )}
+
+        {/* Footer */}
+        <View style={styles.bookingFooter}>
+          <View>
+            <Text style={styles.priceLabel}>Monto</Text>
+            <Text style={styles.priceValue}>
+              ₡{booking.price.toLocaleString("es-CR")}
+            </Text>
+          </View>
+
+          {isPending && (
+            <View style={styles.bookingActions}>
+              <Pressable
+                onPress={(e: any) => {
+                  e.stopPropagation();
+                  onAccept?.();
+                }}
+                style={styles.acceptButton}
+              >
+                <CheckCircle size={16} color="***REMOVED***ffffff" />
+                <Text style={styles.acceptButtonText}>Aceptar</Text>
+              </Pressable>
+
+              <Pressable
+                onPress={(e: any) => {
+                  e.stopPropagation();
+                  onReject?.();
+                }}
+                style={styles.rejectButton}
+              >
+                <XCircle size={16} color={colors.semantic.error.main} />
+                <Text style={styles.rejectButtonText}>Rechazar</Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
+      </Card>
+    </Pressable>
+  );
+}
+
+// BookingsList Component
+interface BookingsListProps {
+  bookings: Booking[];
+  onOpenBooking?: (booking: Booking) => void;
+  onAccept?: (id: string) => void;
+  onReject?: (id: string) => void;
+}
+
+export function BookingsList({
+  bookings,
+  onOpenBooking,
+  onAccept,
+  onReject,
+}: BookingsListProps) {
+  return (
+    <View style={styles.bookingsList}>
+      {bookings.map((booking) => (
+        <BookingCard
+          key={booking.id}
+          booking={booking}
+          onPress={() => onOpenBooking?.(booking)}
+          onAccept={() => onAccept?.(booking.id)}
+          onReject={() => onReject?.(booking.id)}
+        />
+      ))}
+    </View>
+  );
+}
+
+// EmptyBookingsState Component
+interface EmptyBookingsStateProps {
+  hasActiveFilters: boolean;
+}
+
+export function EmptyBookingsState({
+  hasActiveFilters,
+}: EmptyBookingsStateProps) {
+  return (
+    <Card style={styles.emptyState}>
+      <Text style={styles.emptyStateTitle}>No hay reservas</Text>
+      <Text style={styles.emptyStateDescription}>
+        {hasActiveFilters
+          ? "No se encontraron reservas con estos filtros"
+          : "Aún no hay reservas pendientes"}
+      </Text>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  // Header
+  headerSafeArea: {
+    backgroundColor: colors.light.surface.primary,
+  },
+  headerContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    backgroundColor: colors.light.surface.primary,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.light.border.light,
+  },
+  headerTitle: {
+    ...typography.variants.h4,
+    color: colors.light.text.primary,
+  },
+  headerButton: {
+    width: spacing[10],
+    height: spacing[10],
+    borderRadius: spacing.radius.md,
+    backgroundColor: colors.light.background.secondary,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  headerButtonPressed: {
+    opacity: 0.7,
+  },
+
+  // Stats
+  statsRow: {
+    flexDirection: "row",
+    gap: spacing[3],
+  },
+  statCard: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: spacing[3],
+  },
+  statValue: {
+    fontSize: typography.fontSize["2xl"],
+    fontWeight: typography.fontWeight.extrabold,
+  },
+  statLabel: {
+    ...typography.variants.caption,
+    color: colors.light.text.secondary,
+    textAlign: "center",
+    marginTop: spacing[1],
+  },
+
+  // Filters
+  filtersPanel: {
+    padding: spacing[4],
+  },
+  filtersPanelTitle: {
+    ...typography.variants.label,
+    color: colors.light.text.primary,
+    marginBottom: spacing[3],
+  },
+  filtersPanelContent: {
+    gap: spacing[3],
+  },
+  filterLabel: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.secondary,
+    marginBottom: spacing[2],
+  },
+  filterOptions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing[2],
+  },
+  filterOption: {
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
+    borderRadius: spacing.radius.md,
+    borderWidth: 1,
+  },
+  filterOptionActive: {
+    backgroundColor: colors.brand.primary,
+    borderColor: colors.brand.primary,
+  },
+  filterOptionInactive: {
+    backgroundColor: "transparent",
+    borderColor: colors.light.border.medium,
+  },
+  filterOptionText: {
+    ...typography.variants.labelSmall,
+    fontWeight: typography.fontWeight.medium,
+  },
+  filterOptionTextActive: {
+    color: "***REMOVED***ffffff",
+  },
+  filterOptionTextInactive: {
+    color: colors.light.text.primary,
+  },
+  clearFiltersButton: {
+    marginTop: spacing[2],
+    paddingVertical: spacing[3],
+    borderRadius: spacing.radius.md,
+    alignItems: "center",
+  },
+  clearFiltersText: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.primary,
+    fontWeight: typography.fontWeight.semibold,
+  },
+
+  // Booking Card
+  bookingCard: {
+    padding: spacing[4],
+  },
+  bookingHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: spacing[3],
+  },
+  bookingHeaderLeft: {
+    flex: 1,
+    paddingRight: spacing[3],
+    gap: spacing[2],
+  },
+  bookingCourtName: {
+    ...typography.variants.label,
+    color: colors.light.text.primary,
+  },
+  bookingDetails: {
+    gap: spacing[2],
+    marginBottom: spacing[3],
+  },
+  detailRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  detailText: {
+    ...typography.variants.bodySmall,
+    color: colors.light.text.secondary,
+    flex: 1,
+  },
+  needsRivalBanner: {
+    marginBottom: spacing[3],
+    padding: spacing[3],
+    borderRadius: spacing.radius.md,
+    borderWidth: 1,
+    borderColor: colors.semantic.warning.light,
+    backgroundColor: colors.semantic.warning.bg,
+  },
+  needsRivalText: {
+    ...typography.variants.caption,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.semantic.warning.dark,
+  },
+  bookingFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingTop: spacing[3],
+    borderTopWidth: 1,
+    borderTopColor: colors.light.border.light,
+  },
+  priceLabel: {
+    ...typography.variants.caption,
+    color: colors.light.text.secondary,
+    marginBottom: spacing[1],
+  },
+  priceValue: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.extrabold,
+    color: colors.brand.primary,
+  },
+  bookingActions: {
+    flexDirection: "row",
+    gap: spacing[2],
+  },
+  acceptButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1],
+    backgroundColor: colors.semantic.success.main,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
+    borderRadius: spacing.radius.md,
+  },
+  acceptButtonText: {
+    ...typography.variants.labelSmall,
+    color: "***REMOVED***ffffff",
+    fontWeight: typography.fontWeight.semibold,
+  },
+  rejectButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1],
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: colors.semantic.error.main,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
+    borderRadius: spacing.radius.md,
+  },
+  rejectButtonText: {
+    ...typography.variants.labelSmall,
+    color: colors.semantic.error.main,
+    fontWeight: typography.fontWeight.semibold,
+  },
+
+  // List
+  bookingsList: {
+    gap: spacing[3],
+  },
+
+  // Empty State
+  emptyState: {
+    alignItems: "center",
+    paddingVertical: spacing[6],
+    paddingHorizontal: spacing[4],
+  },
+  emptyStateTitle: {
+    ...typography.variants.h5,
+    color: colors.light.text.primary,
+    marginBottom: spacing[2],
+  },
+  emptyStateDescription: {
+    ...typography.variants.bodySmall,
+    color: colors.light.text.secondary,
+    textAlign: "center",
+  },
+});
