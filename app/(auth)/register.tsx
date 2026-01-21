@@ -3,8 +3,8 @@
  * Pantalla de registro
  */
 
-import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '@/styles/theme';
+import { View, Text, StyleSheet } from "react-native";
+import { colors, spacing, typography } from "@/styles/theme";
 
 export default function RegisterScreen() {
   return (
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.background.primary,
     paddingHorizontal: spacing.screen.horizontal,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   title: {
     ...typography.variants.h1,

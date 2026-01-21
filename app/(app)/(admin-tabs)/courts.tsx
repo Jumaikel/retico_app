@@ -3,9 +3,9 @@
  * Gestión de canchas
  */
 
-import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '@/styles/theme';
-import { Header } from '@/components/layout/Header';
+import { View, Text, StyleSheet } from "react-native";
+import { colors, spacing, typography } from "@/styles/theme";
+import { Header } from "@/components/layout/Header";
 
 export default function CourtsScreen() {
   return (

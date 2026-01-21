@@ -7,7 +7,10 @@ export interface SubscriptionsRepository {
   getByUserId(userId: number): Promise<Subscription[]>;
   getActiveByUserId(userId: number): Promise<Subscription | null>;
   create(subscription: Omit<Subscription, "id">): Promise<Subscription>;
-  update(id: number, subscription: Partial<Omit<Subscription, "id">>): Promise<Subscription>;
+  update(
+    id: number,
+    subscription: Partial<Omit<Subscription, "id">>,
+  ): Promise<Subscription>;
   updateStatus(id: number, status: SubscriptionStatus): Promise<Subscription>;
   delete(id: number): Promise<void>;
 }

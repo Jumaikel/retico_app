@@ -3,7 +3,7 @@
  * Stack para pantallas de onboarding (primera vez)
  */
 
-import { Stack } from 'expo-router';
+import { Stack } from "expo-router";
 
 export default function OnboardingLayout() {
   return (

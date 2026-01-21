@@ -3,23 +3,29 @@
  * Botón con gradiente usando el sistema de diseño
  */
 
-import React from 'react';
-import { Pressable, Text, StyleSheet, ActivityIndicator, PressableProps } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { colors, spacing, typography, gradients } from '@/styles/theme';
+import React from "react";
+import {
+  Pressable,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  PressableProps,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors, spacing, typography, gradients } from "@/styles/theme";
 
 interface GradientButtonProps extends PressableProps {
   children: React.ReactNode;
   loading?: boolean;
   gradientColors?: readonly string[];
-  size?: 'default' | 'sm' | 'lg';
+  size?: "default" | "sm" | "lg";
 }
 
 export function GradientButton({
   children,
   loading = false,
   gradientColors,
-  size = 'default',
+  size = "default",
   disabled,
   ...props
 }: GradientButtonProps) {
@@ -34,15 +40,11 @@ export function GradientButton({
       end={{ x: 1, y: 1 }}
       style={[styles.gradient, sizeStyle, isDisabled && styles.disabled]}
     >
-      <Pressable
-        disabled={isDisabled}
-        style={styles.pressable}
-        {...props}
-      >
+      <Pressable disabled={isDisabled} style={styles.pressable} {...props}>
         {loading ? (
           <ActivityIndicator color="***REMOVED***ffffff" />
         ) : (
-          <Text style={[styles.text, size === 'lg' && styles.textLg]}>
+          <Text style={[styles.text, size === "lg" && styles.textLg]}>
             {children}
           </Text>
         )}
@@ -66,18 +68,18 @@ const sizeStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   gradient: {
     borderRadius: spacing.radius.md,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   pressable: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing[6],
   },
   text: {
     ...typography.variants.button,
-    color: '***REMOVED***ffffff',
-    fontWeight: '600',
+    color: "***REMOVED***ffffff",
+    fontWeight: "600",
   },
   textLg: {
     fontSize: 16,

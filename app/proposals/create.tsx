@@ -3,8 +3,8 @@
  * Crear nueva propuesta de juego
  */
 
-import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '@/styles/theme';
+import { View, Text, StyleSheet } from "react-native";
+import { colors, spacing, typography } from "@/styles/theme";
 
 export default function CreateProposalScreen() {
   return (

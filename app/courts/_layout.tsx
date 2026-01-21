@@ -3,7 +3,7 @@
  * Rutas de detalle y acciones de canchas
  */
 
-import { Stack } from 'expo-router';
+import { Stack } from "expo-router";
 
 export default function CourtsLayout() {
   return (

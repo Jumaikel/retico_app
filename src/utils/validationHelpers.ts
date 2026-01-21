@@ -11,7 +11,7 @@ export const isValidEmail = (email: string): boolean => {
  */
 export const isValidPhone = (phone: string): boolean => {
   const phoneRegex = /^[0-9]{8}$/;
-  return phoneRegex.test(phone.replace(/\s/g, ''));
+  return phoneRegex.test(phone.replace(/\s/g, ""));
 };
 
 /**
@@ -20,11 +20,11 @@ export const isValidPhone = (phone: string): boolean => {
  */
 export const isValidPassword = (password: string): boolean => {
   if (password.length < 8) return false;
-  
+
   const hasUpperCase = /[A-Z]/.test(password);
   const hasLowerCase = /[a-z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
-  
+
   return hasUpperCase && hasLowerCase && hasNumber;
 };
 

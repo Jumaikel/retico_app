@@ -3,7 +3,7 @@
  * Pantalla de recuperación de contraseña
  */
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -12,32 +12,32 @@ import {
   ScrollView,
   StyleSheet,
   Pressable,
-} from 'react-native';
-import { useRouter } from 'expo-router';
-import { ArrowLeft, Lock, Mail, CheckCircle2 } from 'lucide-react-native';
-import { colors, spacing, typography } from '@/styles/theme';
-import { Input } from '@/components/ui/Input';
-import { GradientButton } from '@/components/ui/GradientButton';
-import { AuthCard } from '../components/AuthCard';
-import { TextLink } from '../components/TextLink';
+} from "react-native";
+import { useRouter } from "expo-router";
+import { ArrowLeft, Lock, Mail, CheckCircle2 } from "lucide-react-native";
+import { colors, spacing, typography } from "@/styles/theme";
+import { Input } from "@/components/ui/Input";
+import { GradientButton } from "@/components/ui/GradientButton";
+import { AuthCard } from "../components/AuthCard";
+import { TextLink } from "../components/TextLink";
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isSent, setIsSent] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const handleSubmit = async () => {
-    setError('');
+    setError("");
 
     if (!email.trim()) {
-      setError('Por favor ingresa tu correo electrónico');
+      setError("Por favor ingresa tu correo electrónico");
       return;
     }
 
-    if (!email.includes('@')) {
-      setError('Por favor ingresa un correo válido');
+    if (!email.includes("@")) {
+      setError("Por favor ingresa un correo válido");
       return;
     }
 
@@ -49,7 +49,7 @@ export default function ForgotPasswordScreen() {
         setIsLoading(false);
       }, 1000);
     } catch (err) {
-      setError('Error al enviar el correo');
+      setError("Error al enviar el correo");
       setIsLoading(false);
     }
   };
@@ -62,7 +62,7 @@ export default function ForgotPasswordScreen() {
     return (
       <KeyboardAvoidingView
         style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -81,8 +81,8 @@ export default function ForgotPasswordScreen() {
               </Text>
 
               <Text style={styles.instructionsText}>
-                Por favor revisa tu bandeja de entrada y sigue las instrucciones para
-                restablecer tu contraseña.
+                Por favor revisa tu bandeja de entrada y sigue las instrucciones
+                para restablecer tu contraseña.
               </Text>
 
               <GradientButton size="lg" onPress={handleBackToLogin}>
@@ -103,7 +103,7 @@ export default function ForgotPasswordScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -156,12 +156,14 @@ export default function ForgotPasswordScreen() {
             loading={isLoading}
             disabled={!email.trim() || isLoading}
           >
-            {isLoading ? 'Enviando...' : 'Enviar enlace de recuperación'}
+            {isLoading ? "Enviando..." : "Enviar enlace de recuperación"}
           </GradientButton>
 
           {/* Link de volver al login */}
           <View style={styles.loginLink}>
-            <Text style={styles.loginLinkText}>¿Recordaste tu contraseña? </Text>
+            <Text style={styles.loginLinkText}>
+              ¿Recordaste tu contraseña?{" "}
+            </Text>
             <TextLink onPress={handleBackToLogin}>Inicia sesión</TextLink>
           </View>
         </View>
@@ -181,7 +183,7 @@ const styles = StyleSheet.create({
   },
   centerContent: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: spacing.screen.horizontal,
     paddingBottom: spacing[10],
   },
@@ -189,22 +191,22 @@ const styles = StyleSheet.create({
     paddingTop: spacing[6],
   },
   backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing[2],
     marginTop: spacing[10],
   },
   backText: {
     ...typography.variants.body,
     color: colors.brand.primary,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   content: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   headerContent: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing[4],
     marginBottom: spacing[8],
   },
@@ -213,38 +215,38 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     backgroundColor: colors.brand.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   titleContainer: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing[2],
   },
   title: {
     ...typography.variants.h2,
     color: colors.light.text.primary,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subtitle: {
     ...typography.variants.body,
     color: colors.light.text.secondary,
-    textAlign: 'center',
+    textAlign: "center",
   },
   form: {
     gap: spacing[4],
   },
   loginLink: {
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: spacing[6],
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
   },
   loginLinkText: {
     ...typography.variants.caption,
     color: colors.light.text.secondary,
   },
   successContainer: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing[4],
   },
   successIcon: {
@@ -252,8 +254,8 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     backgroundColor: colors.semantic.success.bg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: spacing[4],
   },
   successTitle: {
@@ -264,18 +266,18 @@ const styles = StyleSheet.create({
   successText: {
     ...typography.variants.body,
     color: colors.light.text.secondary,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: spacing[6],
   },
   instructionsText: {
     ...typography.variants.caption,
     color: colors.light.text.tertiary,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: spacing[6],
   },
   resendContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginTop: spacing[4],
   },
   resendText: {

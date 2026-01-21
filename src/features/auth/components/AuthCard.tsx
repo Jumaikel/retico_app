@@ -3,10 +3,10 @@
  * Tarjeta contenedora para pantallas de autenticación
  */
 
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { colors, spacing } from '@/styles/theme';
-import { getShadow } from '@/utils/shadowHelper';
+import React from "react";
+import { View, StyleSheet } from "react-native";
+import { colors, spacing } from "@/styles/theme";
+import { getShadow } from "@/utils/shadowHelper";
 
 interface AuthCardProps {
   children: React.ReactNode;
@@ -23,6 +23,6 @@ const styles = StyleSheet.create({
     padding: spacing[6],
     borderWidth: 1,
     borderColor: colors.light.border.light,
-    ...getShadow('sm'),
+    ...getShadow("sm"),
   },
 });

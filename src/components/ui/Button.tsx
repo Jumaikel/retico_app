@@ -3,50 +3,55 @@
  * Botón básico con variantes
  */
 
-import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
-import { colors, spacing, typography } from '@/styles/theme';
+import React from "react";
+import {
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
+import { colors, spacing, typography } from "@/styles/theme";
 
 interface ButtonProps {
   children: React.ReactNode;
   onPress?: () => void;
-  variant?: 'primary' | 'outline' | 'ghost';
+  variant?: "primary" | "outline" | "ghost";
   loading?: boolean;
   disabled?: boolean;
 }
 
-export function Button({ 
-  children, 
-  onPress, 
-  variant = 'primary',
+export function Button({
+  children,
+  onPress,
+  variant = "primary",
   loading = false,
-  disabled = false 
+  disabled = false,
 }: ButtonProps) {
   const isDisabled = disabled || loading;
-  
+
   return (
     <TouchableOpacity
       style={[
         styles.button,
-        variant === 'primary' && styles.primaryButton,
-        variant === 'outline' && styles.outlineButton,
-        variant === 'ghost' && styles.ghostButton,
+        variant === "primary" && styles.primaryButton,
+        variant === "outline" && styles.outlineButton,
+        variant === "ghost" && styles.ghostButton,
         isDisabled && styles.disabledButton,
       ]}
       onPress={onPress}
       disabled={isDisabled}
     >
       {loading ? (
-        <ActivityIndicator 
-          color={variant === 'primary' ? '***REMOVED***ffffff' : colors.brand.primary} 
+        <ActivityIndicator
+          color={variant === "primary" ? "***REMOVED***ffffff" : colors.brand.primary}
         />
       ) : (
         <Text
           style={[
             styles.label,
-            variant === 'primary' && styles.primaryLabel,
-            variant === 'outline' && styles.outlineLabel,
-            variant === 'ghost' && styles.ghostLabel,
+            variant === "primary" && styles.primaryLabel,
+            variant === "outline" && styles.outlineLabel,
+            variant === "ghost" && styles.ghostLabel,
           ]}
         >
           {children}
@@ -61,20 +66,20 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[3],
     paddingHorizontal: spacing[6],
     borderRadius: spacing.radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     minHeight: 48,
   },
   primaryButton: {
     backgroundColor: colors.brand.primary,
   },
   outlineButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
     borderWidth: 1,
     borderColor: colors.brand.primary,
   },
   ghostButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   disabledButton: {
     opacity: 0.5,
@@ -83,7 +88,7 @@ const styles = StyleSheet.create({
     ...typography.variants.button,
   },
   primaryLabel: {
-    color: '***REMOVED***ffffff',
+    color: "***REMOVED***ffffff",
   },
   outlineLabel: {
     color: colors.brand.primary,

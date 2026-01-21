@@ -3,9 +3,9 @@
  * Ver y gestionar equipos
  */
 
-import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '@/styles/theme';
-import { Header } from '@/components/layout/Header';
+import { View, Text, StyleSheet } from "react-native";
+import { colors, spacing, typography } from "@/styles/theme";
+import { Header } from "@/components/layout/Header";
 
 export default function TeamsScreen() {
   return (
@@ -13,9 +13,7 @@ export default function TeamsScreen() {
       <Header title="Equipos" context="player" />
       <View style={styles.content}>
         <Text style={styles.title}>Equipos</Text>
-        <Text style={styles.description}>
-          Mis equipos - Por implementar
-        </Text>
+        <Text style={styles.description}>Mis equipos - Por implementar</Text>
       </View>
     </View>
   );

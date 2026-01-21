@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from "zustand";
 
 interface LocationState {
   latitude: number | null;
@@ -6,12 +6,12 @@ interface LocationState {
   address: string | null;
   isLoading: boolean;
   hasPermission: boolean;
-  
+
   // Filters
   selectedProvince: string | null;
   selectedCanton: string | null;
   searchRadius: number; // in kilometers
-  
+
   // Actions
   setLocation: (latitude: number, longitude: number, address?: string) => void;
   setPermission: (hasPermission: boolean) => void;
@@ -30,20 +30,20 @@ export const useLocationStore = create<LocationState>((set) => ({
   selectedProvince: null,
   selectedCanton: null,
   searchRadius: 10, // 10km default
-  
-  setLocation: (latitude, longitude, address) => 
+
+  setLocation: (latitude, longitude, address) =>
     set({ latitude, longitude, address: address || null }),
   setPermission: (hasPermission) => set({ hasPermission }),
   setLoading: (isLoading) => set({ isLoading }),
-  setFilters: (selectedProvince, selectedCanton) => 
+  setFilters: (selectedProvince, selectedCanton) =>
     set({ selectedProvince, selectedCanton }),
   setSearchRadius: (searchRadius) => set({ searchRadius }),
-  clearLocation: () => 
-    set({ 
-      latitude: null, 
-      longitude: null, 
+  clearLocation: () =>
+    set({
+      latitude: null,
+      longitude: null,
       address: null,
       selectedProvince: null,
-      selectedCanton: null 
+      selectedCanton: null,
     }),
 }));

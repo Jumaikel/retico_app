@@ -3,21 +3,21 @@
  * Estilos del componente Header usando el Design System de ReTico
  */
 
-import { StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '@/styles/theme';
-import { getShadow } from '@/utils/shadowHelper';
+import { StyleSheet } from "react-native";
+import { colors, spacing, typography } from "@/styles/theme";
+import { getShadow } from "@/utils/shadowHelper";
 
 export const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.light.surface.primary,
     borderBottomWidth: 1,
     borderBottomColor: colors.light.border.light,
-    ...getShadow('xs'),
+    ...getShadow("xs"),
   },
   content: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: spacing.screen.horizontal,
     paddingVertical: spacing[3],
     height: 56,
@@ -25,8 +25,8 @@ export const styles = StyleSheet.create({
   logoContainer: {
     width: 40,
     height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   logo: {
     width: 36,
@@ -34,27 +34,27 @@ export const styles = StyleSheet.create({
   },
   titleContainer: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing[4],
   },
   title: {
     ...typography.variants.h3,
     color: colors.light.text.primary,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   profileButton: {
     width: 40,
     height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   profileIconContainer: {
     width: 36,
     height: 36,
     borderRadius: 18,
     backgroundColor: colors.light.background.secondary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

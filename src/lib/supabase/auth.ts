@@ -53,9 +53,8 @@ export async function signInWithGoogleOAuth() {
   }
 
   if (callbackUrl.includes("code=")) {
-    const { error: exErr } = await supabase.auth.exchangeCodeForSession(
-      callbackUrl
-    );
+    const { error: exErr } =
+      await supabase.auth.exchangeCodeForSession(callbackUrl);
     if (exErr) throw exErr;
     return;
   }

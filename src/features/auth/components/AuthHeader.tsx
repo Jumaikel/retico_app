@@ -3,9 +3,9 @@
  * Header visual para pantallas de autenticación
  */
 
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '@/styles/theme';
+import React from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { colors, spacing, typography } from "@/styles/theme";
 
 interface AuthHeaderProps {
   title?: string;
@@ -14,9 +14,9 @@ interface AuthHeaderProps {
 }
 
 export function AuthHeader({
-  title = 'ReTico',
-  subtitle = 'Tu cancha, tu partido',
-  emoji = '⚽',
+  title = "ReTico",
+  subtitle = "Tu cancha, tu partido",
+  emoji = "⚽",
 }: AuthHeaderProps) {
   return (
     <View style={styles.container}>
@@ -29,7 +29,7 @@ export function AuthHeader({
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: spacing[8],
   },
   emoji: {
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
   title: {
     ...typography.variants.h1,
     color: colors.brand.primary,
-    fontWeight: '800',
+    fontWeight: "800",
   },
   subtitle: {
     ...typography.variants.body,

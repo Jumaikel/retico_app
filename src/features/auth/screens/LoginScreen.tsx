@@ -3,7 +3,7 @@
  * Pantalla de inicio de sesión y registro
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -11,58 +11,58 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-} from 'react-native';
-import { useRouter } from 'expo-router';
-import { Mail, Lock, User, Phone } from 'lucide-react-native';
-import { colors, spacing } from '@/styles/theme';
-import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
-import { SegmentedTabs, SegmentedTab } from '@/components/ui/SegmentedTabs';
-import { GradientButton } from '@/components/ui/GradientButton';
-import { AuthCard } from '../components/AuthCard';
-import { AuthHeader } from '../components/AuthHeader';
-import { AuthFooter } from '../components/AuthFooter';
-import { TextLink } from '../components/TextLink';
+} from "react-native";
+import { useRouter } from "expo-router";
+import { Mail, Lock, User, Phone } from "lucide-react-native";
+import { colors, spacing } from "@/styles/theme";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
+import { SegmentedTabs, SegmentedTab } from "@/components/ui/SegmentedTabs";
+import { GradientButton } from "@/components/ui/GradientButton";
+import { AuthCard } from "../components/AuthCard";
+import { AuthHeader } from "../components/AuthHeader";
+import { AuthFooter } from "../components/AuthFooter";
+import { TextLink } from "../components/TextLink";
 
-type Mode = 'login' | 'register';
+type Mode = "login" | "register";
 
 export default function LoginScreen() {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>('login');
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [mode, setMode] = useState<Mode>("login");
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const tabs: SegmentedTab<Mode>[] = useMemo(
     () => [
-      { value: 'login', label: 'Ingresar' },
-      { value: 'register', label: 'Registrarse' },
+      { value: "login", label: "Ingresar" },
+      { value: "register", label: "Registrarse" },
     ],
-    []
+    [],
   );
 
   const handleSubmit = () => {
     // TODO: Implementar lógica de autenticación
-    console.log('Submit', { mode, email, password, fullName, phone });
+    console.log("Submit", { mode, email, password, fullName, phone });
   };
 
   const handleForgotPassword = () => {
-    router.push('/(auth)/recover');
+    router.push("/(auth)/recover");
   };
 
   const handlePlayerHome = () => {
-    router.replace('/(app)/(player-tabs)/home');
+    router.replace("/(app)/(player-tabs)/home");
   };
 
   const handleAdminHome = () => {
-    router.replace('/(app)/(admin-tabs)/dashboard');
+    router.replace("/(app)/(admin-tabs)/dashboard");
   };
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -74,7 +74,7 @@ export default function LoginScreen() {
           <SegmentedTabs tabs={tabs} value={mode} onChange={setMode} />
 
           <View style={styles.form}>
-            {mode === 'register' && (
+            {mode === "register" && (
               <>
                 <Input
                   label="Nombre completo"
@@ -113,7 +113,7 @@ export default function LoginScreen() {
               left={<Lock size={20} color={colors.light.text.tertiary} />}
             />
 
-            {mode === 'login' && (
+            {mode === "login" && (
               <View style={styles.forgotPassword}>
                 <TextLink onPress={handleForgotPassword}>
                   ¿Olvidaste tu contraseña?
@@ -122,7 +122,7 @@ export default function LoginScreen() {
             )}
 
             <GradientButton size="lg" onPress={handleSubmit}>
-              {mode === 'login' ? 'Ingresar' : 'Crear cuenta'}
+              {mode === "login" ? "Ingresar" : "Crear cuenta"}
             </GradientButton>
           </View>
         </AuthCard>
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     marginTop: spacing[6],
   },
   forgotPassword: {
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
   },
   devButtons: {
     gap: spacing[3],

@@ -3,9 +3,9 @@
  * Detalle completo de una cancha
  */
 
-import { View, Text, StyleSheet } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-import { colors, spacing, typography } from '@/styles/theme';
+import { View, Text, StyleSheet } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { colors, spacing, typography } from "@/styles/theme";
 
 export default function CourtDetailScreen() {
   const { courtId } = useLocalSearchParams();

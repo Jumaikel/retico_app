@@ -3,9 +3,9 @@
  * Texto clickeable estilo link
  */
 
-import React from 'react';
-import { Text, Pressable, StyleSheet, TextStyle } from 'react-native';
-import { colors, typography } from '@/styles/theme';
+import React from "react";
+import { Text, Pressable, StyleSheet, TextStyle } from "react-native";
+import { colors, typography } from "@/styles/theme";
 
 interface TextLinkProps {
   children: React.ReactNode;
@@ -14,7 +14,12 @@ interface TextLinkProps {
   style?: TextStyle;
 }
 
-export function TextLink({ children, onPress, inline = false, style }: TextLinkProps) {
+export function TextLink({
+  children,
+  onPress,
+  inline = false,
+  style,
+}: TextLinkProps) {
   if (inline) {
     return (
       <Text onPress={onPress} style={[styles.linkText, style]}>
@@ -34,6 +39,6 @@ const styles = StyleSheet.create({
   linkText: {
     ...typography.variants.caption,
     color: colors.brand.primary,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });

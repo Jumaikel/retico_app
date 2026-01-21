@@ -3,9 +3,9 @@
  * Tabs segmentados para alternancia entre opciones
  */
 
-import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '@/styles/theme';
+import React from "react";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { colors, spacing, typography } from "@/styles/theme";
 
 export interface SegmentedTab<T extends string> {
   value: T;
@@ -18,7 +18,11 @@ interface SegmentedTabsProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-export function SegmentedTabs<T extends string>({ tabs, value, onChange }: SegmentedTabsProps<T>) {
+export function SegmentedTabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+}: SegmentedTabsProps<T>) {
   return (
     <View style={styles.container}>
       {tabs.map((tab) => {
@@ -41,7 +45,7 @@ export function SegmentedTabs<T extends string>({ tabs, value, onChange }: Segme
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
+    flexDirection: "row",
     backgroundColor: colors.light.background.secondary,
     borderRadius: spacing.radius.lg,
     padding: spacing[1],
@@ -51,8 +55,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: spacing[3],
     borderRadius: spacing.radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   tabActive: {
     backgroundColor: colors.light.surface.primary,
@@ -72,6 +76,6 @@ const styles = StyleSheet.create({
   },
   tabTextActive: {
     color: colors.brand.primary,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });

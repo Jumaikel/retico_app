@@ -3,16 +3,14 @@
  * Soporte y ayuda
  */
 
-import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '@/styles/theme';
+import { View, Text, StyleSheet } from "react-native";
+import { colors, spacing, typography } from "@/styles/theme";
 
 export default function SupportScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Soporte</Text>
-      <Text style={styles.description}>
-        Centro de ayuda - Por implementar
-      </Text>
+      <Text style={styles.description}>Centro de ayuda - Por implementar</Text>
     </View>
   );
 }
