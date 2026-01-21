@@ -3,11 +3,11 @@
  * Cerrar sesión
  */
 
-import { useEffect } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
-import { useAuthStore } from '@/store/authStore';
-import { colors, spacing } from '@/styles/theme';
+import { useEffect } from "react";
+import { View, ActivityIndicator, StyleSheet } from "react-native";
+import { useRouter } from "expo-router";
+import { useAuthStore } from "@/store/authStore";
+import { colors, spacing } from "@/styles/theme";
 
 export default function LogoutScreen() {
   const router = useRouter();
@@ -16,7 +16,7 @@ export default function LogoutScreen() {
   useEffect(() => {
     const handleLogout = async () => {
       await logout();
-      router.replace('/(app)/(player-tabs)/home');
+      router.replace("/(auth)/login");
     };
 
     handleLogout();
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light.background.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
