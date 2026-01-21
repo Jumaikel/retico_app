@@ -10,6 +10,8 @@ export default function AppLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(player-tabs)" />
       <Stack.Screen name="(admin-tabs)" />
+      <Stack.Screen name="reservations" />
+      <Stack.Screen name="profile" />
       <Stack.Screen name="settings" />
       <Stack.Screen name="support" />
       <Stack.Screen name="paywall" />
