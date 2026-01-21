@@ -3,7 +3,7 @@
  * Layout principal de la aplicación (guest o autenticado)
  */
 
-import { Stack } from 'expo-router';
+import { Stack } from "expo-router";
 
 export default function AppLayout() {
   return (

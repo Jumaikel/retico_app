@@ -1,5 +1,4 @@
-import { YesNo } from "../enums/UserRole";
-import { CourtStatus } from "../enums/CourtStatus";
+import { YesNo, CourtStatus } from "./common";
 
 export interface Court {
   id: number;

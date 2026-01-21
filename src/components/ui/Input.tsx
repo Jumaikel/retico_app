@@ -3,9 +3,15 @@
  * Campo de entrada reutilizable con label, icono y manejo de errores
  */
 
-import React from 'react';
-import { View, Text, TextInput, StyleSheet, TextInputProps } from 'react-native';
-import { colors, spacing, typography } from '@/styles/theme';
+import React from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  TextInputProps,
+} from "react-native";
+import { colors, spacing, typography } from "@/styles/theme";
 
 interface InputProps extends TextInputProps {
   label?: string;
@@ -17,7 +23,7 @@ export function Input({ label, error, left, style, ...props }: InputProps) {
   return (
     <View style={styles.container}>
       {label && <Text style={styles.label}>{label}</Text>}
-      
+
       <View style={[styles.inputWrapper, error && styles.inputWrapperError]}>
         {left && <View style={styles.leftIcon}>{left}</View>}
         <TextInput
@@ -26,7 +32,7 @@ export function Input({ label, error, left, style, ...props }: InputProps) {
           {...props}
         />
       </View>
-      
+
       {error && <Text style={styles.error}>{error}</Text>}
     </View>
   );
@@ -34,17 +40,17 @@ export function Input({ label, error, left, style, ...props }: InputProps) {
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
+    width: "100%",
   },
   label: {
     ...typography.variants.label,
     color: colors.light.text.primary,
     marginBottom: spacing[2],
-    fontWeight: '600',
+    fontWeight: "600",
   },
   inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.light.surface.primary,
     borderWidth: 1,
     borderColor: colors.light.border.light,

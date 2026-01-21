@@ -3,13 +3,13 @@
  * Sombras sutiles y elegantes para elevación de componentes
  */
 
-import { Platform } from 'react-native';
+import { Platform } from "react-native";
 
 export const shadows = {
   // No shadow
   none: Platform.select({
     ios: {
-      shadowColor: 'transparent',
+      shadowColor: "transparent",
       shadowOpacity: 0,
       shadowRadius: 0,
       shadowOffset: { width: 0, height: 0 },
@@ -23,7 +23,7 @@ export const shadows = {
   // Extra small - Hover states
   xs: Platform.select({
     ios: {
-      shadowColor: '***REMOVED***000',
+      shadowColor: "***REMOVED***000",
       shadowOpacity: 0.04,
       shadowRadius: 2,
       shadowOffset: { width: 0, height: 1 },
@@ -37,7 +37,7 @@ export const shadows = {
   // Small - Buttons, chips
   sm: Platform.select({
     ios: {
-      shadowColor: '***REMOVED***000',
+      shadowColor: "***REMOVED***000",
       shadowOpacity: 0.08,
       shadowRadius: 4,
       shadowOffset: { width: 0, height: 2 },
@@ -51,7 +51,7 @@ export const shadows = {
   // Medium - Cards
   md: Platform.select({
     ios: {
-      shadowColor: '***REMOVED***000',
+      shadowColor: "***REMOVED***000",
       shadowOpacity: 0.12,
       shadowRadius: 8,
       shadowOffset: { width: 0, height: 4 },
@@ -65,7 +65,7 @@ export const shadows = {
   // Large - Modals, dialogs
   lg: Platform.select({
     ios: {
-      shadowColor: '***REMOVED***000',
+      shadowColor: "***REMOVED***000",
       shadowOpacity: 0.16,
       shadowRadius: 12,
       shadowOffset: { width: 0, height: 6 },
@@ -79,8 +79,8 @@ export const shadows = {
   // Extra large - Drawers, bottom sheets
   xl: Platform.select({
     ios: {
-      shadowColor: '***REMOVED***000',
-      shadowOpacity: 0.20,
+      shadowColor: "***REMOVED***000",
+      shadowOpacity: 0.2,
       shadowRadius: 16,
       shadowOffset: { width: 0, height: 8 },
     },
@@ -91,9 +91,9 @@ export const shadows = {
   }),
 
   // 2XL - Floating elements
-  '2xl': Platform.select({
+  "2xl": Platform.select({
     ios: {
-      shadowColor: '***REMOVED***000',
+      shadowColor: "***REMOVED***000",
       shadowOpacity: 0.24,
       shadowRadius: 24,
       shadowOffset: { width: 0, height: 12 },
@@ -107,7 +107,7 @@ export const shadows = {
   // Special shadows
   inner: Platform.select({
     ios: {
-      shadowColor: '***REMOVED***000',
+      shadowColor: "***REMOVED***000",
       shadowOpacity: 0.06,
       shadowRadius: 2,
       shadowOffset: { width: 0, height: 1 },

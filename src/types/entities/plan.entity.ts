@@ -1,4 +1,4 @@
-import { PlanType } from "../enums/SubscriptionStatus";
+import { PlanType } from "./common";
 
 export interface Plan {
   id: number;

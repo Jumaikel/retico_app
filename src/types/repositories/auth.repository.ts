@@ -1,5 +1,4 @@
-import type { User } from "@/types/entities/user.entity";
-import { AuthProvider } from "@/types/enums/UserRole";
+export type AuthProvider = "LOCAL" | "GOOGLE";
 
 export interface AuthUser {
   authUid: string;

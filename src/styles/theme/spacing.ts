@@ -32,23 +32,23 @@ export const spacing = {
   40: 160,
   44: 176,
   48: 192,
-  
+
   // Semantic spacing - Para uso consistente
   screen: {
     horizontal: 16,
     vertical: 24,
   },
-  
+
   card: {
     padding: 16,
     gap: 12,
   },
-  
+
   section: {
     gap: 24,
     large: 32,
   },
-  
+
   component: {
     xs: 4,
     sm: 8,
@@ -56,7 +56,7 @@ export const spacing = {
     lg: 16,
     xl: 20,
   },
-  
+
   // Border radius - Más refinado
   radius: {
     none: 0,
@@ -65,11 +65,11 @@ export const spacing = {
     md: 14,
     lg: 18,
     xl: 24,
-    '2xl': 28,
-    '3xl': 32,
+    "2xl": 28,
+    "3xl": 32,
     full: 9999,
   },
-  
+
   // Icon sizes
   icon: {
     xs: 16,
@@ -77,9 +77,9 @@ export const spacing = {
     md: 24,
     lg: 28,
     xl: 32,
-    '2xl': 40,
+    "2xl": 40,
   },
-  
+
   // Touch targets
   touch: {
     minimum: 44,

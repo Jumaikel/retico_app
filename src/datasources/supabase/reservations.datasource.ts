@@ -1,0 +1,164 @@
+import { db } from "./supabase.db";
+
+import type { Reservation } from "@/types/entities/reservation.entity";
+import type { ReservationStatus } from "@/types/entities/common";
+
+type ReservationsRow = {
+  rsv_id: number;
+  rsv_fecha: string;
+  rsv_hora_inicio: string;
+  rsv_hora_fin: string;
+  rsv_estado?: string | null;
+  rsv_fecha_creacion?: string | null;
+  rsv_precio_hora: number;
+  rsv_pago?: number | null;
+  rsv_necesita_rival: string;
+  rsv_reservador: number;
+  rsv_cancha: number;
+};
+
+function mapRowToReservation(row: ReservationsRow): Reservation {
+  return {
+    id: row.rsv_id,
+    date: row.rsv_fecha,
+    startTime: row.rsv_hora_inicio,
+    endTime: row.rsv_hora_fin,
+    status: (row.rsv_estado as any) ?? null,
+    createdAt: row.rsv_fecha_creacion ?? null,
+    pricePerHour: row.rsv_precio_hora,
+    payment: row.rsv_pago ?? null,
+    needsOpponent: row.rsv_necesita_rival as any,
+    bookerId: row.rsv_reservador,
+    courtId: row.rsv_cancha,
+  };
+}
+
+function mapReservationToRow(
+  reservation: Partial<Reservation>,
+): Partial<ReservationsRow> {
+  const row: Partial<ReservationsRow> = {};
+
+  if (reservation.id !== undefined) row.rsv_id = reservation.id;
+  if (reservation.date !== undefined) row.rsv_fecha = reservation.date;
+  if (reservation.startTime !== undefined)
+    row.rsv_hora_inicio = reservation.startTime;
+  if (reservation.endTime !== undefined) row.rsv_hora_fin = reservation.endTime;
+  if (reservation.status !== undefined) row.rsv_estado = reservation.status;
+  if (reservation.createdAt !== undefined)
+    row.rsv_fecha_creacion = reservation.createdAt;
+  if (reservation.pricePerHour !== undefined)
+    row.rsv_precio_hora = reservation.pricePerHour;
+  if (reservation.payment !== undefined) row.rsv_pago = reservation.payment;
+  if (reservation.needsOpponent !== undefined)
+    row.rsv_necesita_rival = reservation.needsOpponent;
+  if (reservation.bookerId !== undefined)
+    row.rsv_reservador = reservation.bookerId;
+  if (reservation.courtId !== undefined) row.rsv_cancha = reservation.courtId;
+
+  return row;
+}
+
+export const ReservationsDatasource = {
+  async getAll(): Promise<Reservation[]> {
+    const { data, error } = await db.from("reservas").select("*");
+    if (error) throw error;
+    return (data as ReservationsRow[]).map(mapRowToReservation);
+  },
+
+  async getById(id: number): Promise<Reservation> {
+    const { data, error } = await db
+      .from("reservas")
+      .select("*")
+      .eq("rsv_id", id)
+      .single();
+    if (error) throw error;
+    return mapRowToReservation(data as ReservationsRow);
+  },
+
+  async getByBookerId(bookerId: number): Promise<Reservation[]> {
+    const { data, error } = await db
+      .from("reservas")
+      .select("*")
+      .eq("rsv_reservador", bookerId)
+      .order("rsv_fecha", { ascending: false });
+    if (error) throw error;
+    return (data as ReservationsRow[]).map(mapRowToReservation);
+  },
+
+  async getByCourtId(courtId: number): Promise<Reservation[]> {
+    const { data, error } = await db
+      .from("reservas")
+      .select("*")
+      .eq("rsv_cancha", courtId)
+      .order("rsv_fecha", { ascending: false });
+    if (error) throw error;
+    return (data as ReservationsRow[]).map(mapRowToReservation);
+  },
+
+  async getByDate(date: string, courtId?: number): Promise<Reservation[]> {
+    let query = db.from("reservas").select("*").eq("rsv_fecha", date);
+
+    if (courtId) {
+      query = query.eq("rsv_cancha", courtId);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data as ReservationsRow[]).map(mapRowToReservation);
+  },
+
+  async getNeedingOpponent(): Promise<Reservation[]> {
+    const { data, error } = await db
+      .from("reservas")
+      .select("*")
+      .eq("rsv_necesita_rival", "SI")
+      .eq("rsv_estado", "ACEPTADA");
+    if (error) throw error;
+    return (data as ReservationsRow[]).map(mapRowToReservation);
+  },
+
+  async create(reservation: Omit<Reservation, "id">): Promise<Reservation> {
+    const payload = mapReservationToRow(reservation);
+    const { data, error } = await db
+      .from("reservas")
+      .insert(payload)
+      .select("*")
+      .single();
+    if (error) throw error;
+    return mapRowToReservation(data as ReservationsRow);
+  },
+
+  async update(
+    id: number,
+    reservation: Partial<Reservation>,
+  ): Promise<Reservation> {
+    const payload = mapReservationToRow(reservation);
+    const { data, error } = await db
+      .from("reservas")
+      .update(payload)
+      .eq("rsv_id", id)
+      .select("*")
+      .single();
+    if (error) throw error;
+    return mapRowToReservation(data as ReservationsRow);
+  },
+
+  async updateStatus(
+    id: number,
+    status: ReservationStatus,
+  ): Promise<Reservation> {
+    const { data, error } = await db
+      .from("reservas")
+      .update({ rsv_estado: status })
+      .eq("rsv_id", id)
+      .select("*")
+      .single();
+    if (error) throw error;
+    return mapRowToReservation(data as ReservationsRow);
+  },
+
+  async delete(id: number): Promise<void> {
+    const { error } = await db.from("reservas").delete().eq("rsv_id", id);
+    if (error) throw error;
+  },
+};

@@ -1,4 +1,4 @@
-import { YesNo } from "../enums/UserRole";
+import { YesNo } from "./common";
 import { ReservationStatus } from "../enums/ReservationStatus";
 
 export interface Reservation {

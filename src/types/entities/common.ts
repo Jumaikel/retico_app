@@ -1,9 +1,37 @@
-// Nota: Este archivo contiene tipos auxiliares. 
-// Los enums principales están en src/types/enums/
-// Para usar enums, importa desde los archivos individuales o desde @/types
+export type YesNo = "SI" | "NO";
 
-// Tipos de utilidad que no son enums
-export type Timestamp = string; // ISO 8601 format
-export type DateString = string; // YYYY-MM-DD format
-export type TimeString = string; // HH:mm:ss format
+export type CourtStatus = "ACTIVA" | "SUSPENDIDA_POR_PLAN" | "INACTIVA";
 
+export type ReservationStatus =
+  | "PENDIENTE"
+  | "ACEPTADA"
+  | "RECHAZADA"
+  | "CANCELADA"
+  | "PAGADA";
+
+export type RequestStatus = "EN_SOLICITUD" | "ACEPTADA" | "RECHAZADA";
+
+export type MatchStatus = "PENDIENTE" | "ACEPTADA" | "RECHAZADA" | "CANCELADA";
+
+export type SubscriptionStatus =
+  | "ACTIVA"
+  | "PENDIENTE_PAGO"
+  | "EN_GRACIA"
+  | "SUSPENDIDA"
+  | "CANCELADA"
+  | "EXPIRADA"
+  | "RECHAZADA"
+  | "PRUEBA";
+
+export type PaymentStatus =
+  | "PENDIENTE"
+  | "APROBADO"
+  | "RECHAZADO"
+  | "CANCELADO"
+  | "REEMBOLSADO"
+  | "EN_PROCESO"
+  | "EXPIRADO";
+
+export type PlanType = "MENSUAL" | "ANUAL";
+
+export type TeamMemberStatus = "EN_SOLICITUD" | "ACEPTADO" | "RECHAZADO";

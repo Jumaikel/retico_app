@@ -1,4 +1,4 @@
-import { SubscriptionStatus } from "../enums/SubscriptionStatus";
+import { SubscriptionStatus } from "./common";
 
 export interface Subscription {
   id: number;

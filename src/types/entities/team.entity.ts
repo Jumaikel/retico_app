@@ -1,4 +1,4 @@
-import { YesNo } from "../enums/UserRole";
+import { YesNo } from "./common";
 
 export interface Team {
   id: number;

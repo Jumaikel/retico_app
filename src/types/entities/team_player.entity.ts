@@ -1,4 +1,4 @@
-import { TeamMemberStatus } from "../enums/ProposalStatus";
+import { TeamMemberStatus } from "./common";
 
 // Alias para compatibilidad
 type RequestStatus = TeamMemberStatus;
