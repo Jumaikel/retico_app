@@ -29,8 +29,9 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   logo: {
-    width: 36,
-    height: 36,
+    start: 2,
+    width: 40,
+    height: 40,
   },
   titleContainer: {
     flex: 1,

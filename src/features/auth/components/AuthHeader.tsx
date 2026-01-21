@@ -4,7 +4,7 @@
  */
 
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Image } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 
 interface AuthHeaderProps {
@@ -20,8 +20,11 @@ export function AuthHeader({
 }: AuthHeaderProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.emoji}>{emoji}</Text>
-      <Text style={styles.title}>{title}</Text>
+      <Image
+        source={require("../../../../assets/icono_completo.png")}
+        style={styles.logo}
+        resizeMode="contain"
+      />
       <Text style={styles.subtitle}>{subtitle}</Text>
     </View>
   );
@@ -32,9 +35,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: spacing[8],
   },
-  emoji: {
-    fontSize: 64,
-    marginBottom: spacing[4],
+  logo: {
+    width: 175,
+    height: 175,
   },
   title: {
     ...typography.variants.h1,
