@@ -19,9 +19,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCreateProposal } from "../hooks/useCreateProposal";
 import { SuccessModal } from "../components";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { colors, spacing, typography, shadows } from "@/styles/theme";
+import { Card, Button, Chip, FixedBottomAction } from "@/components/ui";
+import { colors, spacing, typography } from "@/styles/theme";
 import type { SkillLevel } from "../data/proposals.mock";
 import { mockCourts } from "../data/proposals.mock";
 
@@ -69,7 +68,7 @@ export function CreateProposalScreen() {
       updateField("courtName", court.name);
       updateField("courtAddress", court.address);
     },
-    [updateField]
+    [updateField],
   );
 
   return (
@@ -104,24 +103,12 @@ export function CreateProposalScreen() {
             <Text style={styles.cardTitle}>Deporte</Text>
             <View style={styles.chipsContainer}>
               {sports.map((sport) => (
-                <TouchableOpacity
+                <Chip
                   key={sport.id}
-                  style={[
-                    styles.chip,
-                    form.sportId === sport.id && styles.chipSelected,
-                  ]}
+                  label={sport.name}
+                  selected={form.sportId === sport.id}
                   onPress={() => updateField("sportId", sport.id)}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      form.sportId === sport.id && styles.chipTextSelected,
-                    ]}
-                  >
-                    {sport.name}
-                  </Text>
-                </TouchableOpacity>
+                />
               ))}
             </View>
           </Card>
@@ -200,24 +187,12 @@ export function CreateProposalScreen() {
             <Text style={styles.cardTitle}>Formato</Text>
             <View style={styles.chipsContainer}>
               {formats.map((format) => (
-                <TouchableOpacity
+                <Chip
                   key={format}
-                  style={[
-                    styles.chip,
-                    form.format === format && styles.chipSelected,
-                  ]}
+                  label={format}
+                  selected={form.format === format}
                   onPress={() => updateField("format", format)}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      form.format === format && styles.chipTextSelected,
-                    ]}
-                  >
-                    {format}
-                  </Text>
-                </TouchableOpacity>
+                />
               ))}
             </View>
           </Card>
@@ -229,10 +204,17 @@ export function CreateProposalScreen() {
               <TouchableOpacity
                 style={styles.counterButton}
                 onPress={() =>
-                  updateField("playersNeeded", Math.max(1, form.playersNeeded - 1))
+                  updateField(
+                    "playersNeeded",
+                    Math.max(1, form.playersNeeded - 1),
+                  )
                 }
               >
-                <Ionicons name="remove" size={24} color={colors.brand.primary} />
+                <Ionicons
+                  name="remove"
+                  size={24}
+                  color={colors.brand.primary}
+                />
               </TouchableOpacity>
               <Text style={styles.counterValue}>{form.playersNeeded}</Text>
               <TouchableOpacity
@@ -251,24 +233,12 @@ export function CreateProposalScreen() {
             <Text style={styles.cardTitle}>Nivel de juego</Text>
             <View style={styles.chipsContainer}>
               {skillLevels.map((level) => (
-                <TouchableOpacity
+                <Chip
                   key={level.value}
-                  style={[
-                    styles.chip,
-                    form.skillLevel === level.value && styles.chipSelected,
-                  ]}
+                  label={level.label}
+                  selected={form.skillLevel === level.value}
                   onPress={() => updateField("skillLevel", level.value)}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.chipText,
-                      form.skillLevel === level.value && styles.chipTextSelected,
-                    ]}
-                  >
-                    {level.label}
-                  </Text>
-                </TouchableOpacity>
+                />
               ))}
             </View>
           </Card>
@@ -301,13 +271,7 @@ export function CreateProposalScreen() {
           )}
         </ScrollView>
 
-        {/* Fixed CTA Button */}
-        <View
-          style={[
-            styles.ctaContainer,
-            { paddingBottom: insets.bottom + spacing[4] },
-          ]}
-        >
+        <FixedBottomAction>
           <Button
             onPress={handleSubmit}
             loading={isSubmitting}
@@ -315,7 +279,7 @@ export function CreateProposalScreen() {
           >
             Crear Propuesta
           </Button>
-        </View>
+        </FixedBottomAction>
       </KeyboardAvoidingView>
 
       {/* Success Modal */}
@@ -355,27 +319,6 @@ const styles = StyleSheet.create({
   chipsContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: spacing[2],
-  },
-  chip: {
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2],
-    backgroundColor: colors.light.background.tertiary,
-    borderRadius: spacing.radius.full,
-    borderWidth: 1,
-    borderColor: "transparent",
-  },
-  chipSelected: {
-    backgroundColor: colors.brand.primary,
-    borderColor: colors.brand.primary,
-  },
-  chipText: {
-    ...typography.variants.label,
-    color: colors.light.text.secondary,
-  },
-  chipTextSelected: {
-    color: "***REMOVED***ffffff",
-    fontWeight: "600",
   },
   inputGroup: {
     marginBottom: spacing[3],
@@ -465,15 +408,5 @@ const styles = StyleSheet.create({
     ...typography.variants.bodySmall,
     color: colors.semantic.error.dark,
     flex: 1,
-  },
-  ctaContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: colors.light.background.primary,
-    paddingHorizontal: spacing.screen.horizontal,
-    paddingTop: spacing[4],
-    ...shadows.lg,
   },
 });

@@ -10,7 +10,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  ActivityIndicator,
 } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -24,8 +23,13 @@ import {
   ParticipantRow,
   SuccessModal,
 } from "../components";
-import { Button } from "@/components/ui/Button";
-import { colors, spacing, typography, shadows } from "@/styles/theme";
+import {
+  Button,
+  LoadingState,
+  EmptyState,
+  FixedBottomAction,
+} from "@/components/ui";
+import { colors, spacing, typography } from "@/styles/theme";
 
 export function ProposalDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -60,27 +64,21 @@ export function ProposalDetailScreen() {
   }, [router, proposalId]);
 
   const handleContactOrganizer = useCallback(() => {
-    // En producción, navegar a mensajes
     router.push("/(app)/(player-tabs)/messages");
   }, [router]);
 
   if (isLoading || !proposal) {
     return (
-      <View style={[styles.container, styles.centered]}>
-        <ActivityIndicator size="large" color={colors.brand.primary} />
+      <View style={styles.container}>
+        <LoadingState />
       </View>
     );
   }
 
   if (error) {
     return (
-      <View style={[styles.container, styles.centered]}>
-        <Ionicons
-          name="alert-circle-outline"
-          size={48}
-          color={colors.semantic.error.dark}
-        />
-        <Text style={styles.errorText}>{error}</Text>
+      <View style={styles.container}>
+        <EmptyState icon="alert-circle-outline" title="Error" message={error} />
       </View>
     );
   }
@@ -98,9 +96,7 @@ export function ProposalDetailScreen() {
           headerShown: true,
           headerTitle: "Detalle",
           headerBackTitle: "Volver",
-          headerStyle: {
-            backgroundColor: colors.light.background.primary,
-          },
+          headerStyle: { backgroundColor: colors.light.background.primary },
           headerTintColor: colors.light.text.primary,
         }}
       />
@@ -114,15 +110,12 @@ export function ProposalDetailScreen() {
           ]}
           showsVerticalScrollIndicator={false}
         >
-          {/* Header Card */}
           <ProposalDetailHeader proposal={proposal} />
 
-          {/* Location Section */}
           <ProposalSection title="Ubicación" icon="location-outline">
             <LocationCard location={proposal.location} />
           </ProposalSection>
 
-          {/* Organizer Section */}
           <ProposalSection title="Organizador" icon="person-outline">
             <OrganizerCard
               organizer={proposal.organizer}
@@ -130,14 +123,12 @@ export function ProposalDetailScreen() {
             />
           </ProposalSection>
 
-          {/* Description Section */}
           {proposal.description && (
             <ProposalSection title="Descripción" icon="document-text-outline">
               <Text style={styles.description}>{proposal.description}</Text>
             </ProposalSection>
           )}
 
-          {/* Participants Section */}
           <ProposalSection title="Participantes" icon="people-outline">
             <View style={styles.participantsHeader}>
               <Text style={styles.participantsCount}>
@@ -154,7 +145,6 @@ export function ProposalDetailScreen() {
               )}
             </View>
 
-            {/* Preview of confirmed participants */}
             {proposal.confirmedParticipants.slice(0, 2).map((participant) => (
               <ParticipantRow
                 key={participant.id}
@@ -172,22 +162,11 @@ export function ProposalDetailScreen() {
           </ProposalSection>
         </ScrollView>
 
-        {/* Fixed CTA Button */}
-        <View
-          style={[
-            styles.ctaContainer,
-            { paddingBottom: insets.bottom + spacing[4] },
-          ]}
-        >
+        <FixedBottomAction>
           {isOrganizer ? (
-            <View style={styles.organizerButtons}>
-              <Button
-                variant="outline"
-                onPress={handleViewParticipants}
-              >
-                Ver solicitudes
-              </Button>
-            </View>
+            <Button variant="outline" onPress={handleViewParticipants}>
+              Ver solicitudes
+            </Button>
           ) : hasApplied ? (
             <View style={styles.appliedContainer}>
               <Ionicons
@@ -206,10 +185,9 @@ export function ProposalDetailScreen() {
               Postularme
             </Button>
           )}
-        </View>
+        </FixedBottomAction>
       </View>
 
-      {/* Success Modal */}
       <SuccessModal
         visible={showSuccessModal}
         title="¡Postulación enviada!"
@@ -226,20 +204,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.background.secondary,
   },
-  centered: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     paddingBottom: spacing[8],
-  },
-  errorText: {
-    ...typography.variants.body,
-    color: colors.semantic.error.dark,
-    marginTop: spacing[3],
   },
   description: {
     ...typography.variants.body,
@@ -266,19 +235,6 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
     textAlign: "center",
     paddingVertical: spacing[4],
-  },
-  ctaContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: colors.light.background.primary,
-    paddingHorizontal: spacing.screen.horizontal,
-    paddingTop: spacing[4],
-    ...shadows.lg,
-  },
-  organizerButtons: {
-    gap: spacing[2],
   },
   appliedContainer: {
     flexDirection: "row",

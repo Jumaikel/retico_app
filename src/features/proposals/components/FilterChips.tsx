@@ -67,10 +67,7 @@ export function FilterChips({
                 color={isSelected ? "***REMOVED***ffffff" : colors.light.text.secondary}
               />
               <Text
-                style={[
-                  styles.chipText,
-                  isSelected && styles.chipTextSelected,
-                ]}
+                style={[styles.chipText, isSelected && styles.chipTextSelected]}
               >
                 {option.label}
               </Text>
@@ -108,10 +105,7 @@ export function FilterChips({
           return (
             <TouchableOpacity
               key={sport.id}
-              style={[
-                styles.chipSmall,
-                isSelected && styles.chipSmallSelected,
-              ]}
+              style={[styles.chipSmall, isSelected && styles.chipSmallSelected]}
               onPress={() => onSportChange(sport.id)}
               activeOpacity={0.7}
             >

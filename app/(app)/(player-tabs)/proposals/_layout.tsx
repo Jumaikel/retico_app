@@ -5,7 +5,11 @@ export default function ProposalsLayout() {
   return (
     <Stack
       screenOptions={{
-        headerShown: false,
+        headerShown: true,
+        headerStyle: {
+          backgroundColor: colors.light.background.primary,
+        },
+        headerTintColor: colors.light.text.primary,
         contentStyle: {
           backgroundColor: colors.light.background.secondary,
         },

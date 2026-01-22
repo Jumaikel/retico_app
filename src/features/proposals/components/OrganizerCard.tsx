@@ -59,7 +59,9 @@ export function OrganizerCard({
               size={14}
               color={colors.light.text.tertiary}
             />
-            <Text style={styles.statText}>{organizer.matchesPlayed} partidos</Text>
+            <Text style={styles.statText}>
+              {organizer.matchesPlayed} partidos
+            </Text>
           </View>
         </View>
       </View>
@@ -70,7 +72,11 @@ export function OrganizerCard({
         onPress={onContact}
         activeOpacity={0.7}
       >
-        <Ionicons name="chatbubble-outline" size={20} color={colors.brand.primary} />
+        <Ionicons
+          name="chatbubble-outline"
+          size={20}
+          color={colors.brand.primary}
+        />
       </TouchableOpacity>
     </View>
   );

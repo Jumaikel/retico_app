@@ -1,7 +1,7 @@
 /**
  * Proposals Mock Data
  * Datos de ejemplo basados en las entidades reales del proyecto
- * 
+ *
  * Based on entities: Reservation, User, Court, Sport, MatchApplication
  */
 
@@ -217,9 +217,7 @@ function getTimeString(hour: number): string {
   return `${hour.toString().padStart(2, "0")}:00`;
 }
 
-function userToOrganizer(
-  user: (typeof mockUsers)[0]
-): ProposalOrganizer {
+function userToOrganizer(user: (typeof mockUsers)[0]): ProposalOrganizer {
   return {
     id: user.id,
     firstName: user.firstName,
@@ -232,7 +230,7 @@ function userToOrganizer(
 
 function userToParticipant(
   user: (typeof mockUsers)[0],
-  status: ApplicationStatus
+  status: ApplicationStatus,
 ): ProposalParticipant {
   return {
     id: user.id,

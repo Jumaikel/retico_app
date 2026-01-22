@@ -12,12 +12,16 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useLocalSearchParams, Stack } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProposalParticipants } from "../hooks/useProposalParticipants";
 import { useProposalDetail } from "../hooks/useProposalDetail";
 import { ParticipantRow } from "../components";
-import { Card } from "@/components/ui/Card";
+import {
+  Card,
+  SummaryStats,
+  SectionHeader,
+  LoadingState,
+} from "@/components/ui";
 import { colors, spacing, typography } from "@/styles/theme";
 
 export function ProposalParticipantsScreen() {
@@ -39,20 +43,20 @@ export function ProposalParticipantsScreen() {
     async (participantId: number) => {
       await acceptParticipant(participantId);
     },
-    [acceptParticipant]
+    [acceptParticipant],
   );
 
   const handleReject = useCallback(
     async (participantId: number) => {
       await rejectParticipant(participantId);
     },
-    [rejectParticipant]
+    [rejectParticipant],
   );
 
   if (isLoading) {
     return (
-      <View style={[styles.container, styles.centered]}>
-        <ActivityIndicator size="large" color={colors.brand.primary} />
+      <View style={styles.container}>
+        <LoadingState />
       </View>
     );
   }
@@ -61,6 +65,12 @@ export function ProposalParticipantsScreen() {
   const confirmedCount = confirmedParticipants.length;
   const pendingCount = pendingParticipants.length;
 
+  const summaryStats = [
+    { value: confirmedCount, label: "Confirmados" },
+    { value: pendingCount, label: "Pendientes" },
+    { value: totalPlayers, label: "Necesarios" },
+  ];
+
   return (
     <>
       <Stack.Screen
@@ -68,9 +78,7 @@ export function ProposalParticipantsScreen() {
           headerShown: true,
           headerTitle: "Participantes",
           headerBackTitle: "Volver",
-          headerStyle: {
-            backgroundColor: colors.light.background.primary,
-          },
+          headerStyle: { backgroundColor: colors.light.background.primary },
           headerTintColor: colors.light.text.primary,
         }}
       />
@@ -83,38 +91,17 @@ export function ProposalParticipantsScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Summary Card */}
         <Card style={styles.summaryCard}>
-          <View style={styles.summaryRow}>
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryNumber}>{confirmedCount}</Text>
-              <Text style={styles.summaryLabel}>Confirmados</Text>
-            </View>
-            <View style={styles.summarySeparator} />
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryNumber}>{pendingCount}</Text>
-              <Text style={styles.summaryLabel}>Pendientes</Text>
-            </View>
-            <View style={styles.summarySeparator} />
-            <View style={styles.summaryItem}>
-              <Text style={styles.summaryNumber}>{totalPlayers}</Text>
-              <Text style={styles.summaryLabel}>Necesarios</Text>
-            </View>
-          </View>
+          <SummaryStats stats={summaryStats} />
         </Card>
 
-        {/* Confirmed Participants */}
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Ionicons
-              name="checkmark-circle"
-              size={20}
-              color={colors.semantic.success.dark}
-            />
-            <Text style={styles.sectionTitle}>
-              Confirmados ({confirmedCount})
-            </Text>
-          </View>
+          <SectionHeader
+            title={`Confirmados (${confirmedCount})`}
+            icon="checkmark-circle"
+            iconColor={colors.semantic.success.dark}
+            style={styles.sectionHeader}
+          />
 
           {confirmedParticipants.length > 0 ? (
             confirmedParticipants.map((participant) => (
@@ -128,23 +115,20 @@ export function ProposalParticipantsScreen() {
             ))
           ) : (
             <View style={styles.emptySection}>
-              <Text style={styles.emptyText}>No hay participantes confirmados</Text>
+              <Text style={styles.emptyText}>
+                No hay participantes confirmados
+              </Text>
             </View>
           )}
         </View>
 
-        {/* Pending Participants */}
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Ionicons
-              name="time"
-              size={20}
-              color={colors.semantic.warning.dark}
-            />
-            <Text style={styles.sectionTitle}>
-              Pendientes ({pendingCount})
-            </Text>
-          </View>
+          <SectionHeader
+            title={`Pendientes (${pendingCount})`}
+            icon="time"
+            iconColor={colors.semantic.warning.dark}
+            style={styles.sectionHeader}
+          />
 
           {pendingParticipants.length > 0 ? (
             pendingParticipants.map((participant) => (
@@ -159,12 +143,13 @@ export function ProposalParticipantsScreen() {
             ))
           ) : (
             <View style={styles.emptySection}>
-              <Text style={styles.emptyText}>No hay solicitudes pendientes</Text>
+              <Text style={styles.emptyText}>
+                No hay solicitudes pendientes
+              </Text>
             </View>
           )}
         </View>
 
-        {/* Processing Indicator */}
         {isProcessing && (
           <View style={styles.processingOverlay}>
             <ActivityIndicator size="small" color={colors.brand.primary} />
@@ -181,53 +166,20 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.background.secondary,
   },
-  centered: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
   content: {
     padding: spacing.screen.horizontal,
     paddingTop: spacing[4],
   },
   summaryCard: {
-    padding: spacing.card.padding,
+    padding: 0,
     marginBottom: spacing[5],
-  },
-  summaryRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  summaryItem: {
-    flex: 1,
-    alignItems: "center",
-  },
-  summaryNumber: {
-    ...typography.variants.h2,
-    color: colors.brand.primary,
-    marginBottom: spacing[0.5],
-  },
-  summaryLabel: {
-    ...typography.variants.labelSmall,
-    color: colors.light.text.secondary,
-  },
-  summarySeparator: {
-    width: 1,
-    height: 40,
-    backgroundColor: colors.light.border.light,
   },
   section: {
     marginBottom: spacing[5],
   },
   sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[2],
+    paddingHorizontal: 0,
     marginBottom: spacing[3],
-  },
-  sectionTitle: {
-    ...typography.variants.body,
-    color: colors.light.text.primary,
-    fontWeight: "600",
   },
   emptySection: {
     padding: spacing[4],

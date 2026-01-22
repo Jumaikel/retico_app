@@ -42,7 +42,7 @@ interface UseCreateProposalReturn {
   isValid: boolean;
   updateField: <K extends keyof CreateProposalForm>(
     field: K,
-    value: CreateProposalForm[K]
+    value: CreateProposalForm[K],
   ) => void;
   submitProposal: () => Promise<boolean>;
   resetForm: () => void;
@@ -65,12 +65,12 @@ export function useCreateProposal(): UseCreateProposalReturn {
   const updateField = useCallback(
     <K extends keyof CreateProposalForm>(
       field: K,
-      value: CreateProposalForm[K]
+      value: CreateProposalForm[K],
     ) => {
       setForm((prev) => ({ ...prev, [field]: value }));
       setError(null);
     },
-    []
+    [],
   );
 
   const submitProposal = useCallback(async (): Promise<boolean> => {

@@ -9,7 +9,7 @@ export { default as CourtDetailScreen } from "./screens/CourtDetailScreen";
 export { CourtUpsertScreen } from "./screens/CourtUpsertScreen";
 
 // Components
-export * from "./components/CourtsComponents";
+export { CourtCard, CourtsStats, CreateCourtCTA, CourtOptionsMenu } from "./components/CourtsComponents";
 export * from "./components/CourtsDetailComponents";
 export * from "./components/CourtsFormComponents";
 export * from "./components/form/FormComponents";
@@ -17,8 +17,8 @@ export * from "./components/form/FormComponents";
 // Hooks
 export * from "./hooks/useCourtUpsertForm";
 
-// Types
-export * from "./types";
+// Types - Using explicit exports to avoid CourtsStats conflict
+export type { Court, CourtsStats as CourtsStatsType } from "./types";
 export * from "./types/courtDetail";
 export * from "./types/courtSchedule";
 

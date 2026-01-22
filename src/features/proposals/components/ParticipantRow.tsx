@@ -4,17 +4,14 @@
  */
 
 import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Badge } from "@/components/ui/Badge";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
-import type { ProposalParticipant, ApplicationStatus } from "../data/proposals.mock";
+import type {
+  ProposalParticipant,
+  ApplicationStatus,
+} from "../data/proposals.mock";
 
 interface ParticipantRowProps {
   participant: ProposalParticipant;
@@ -32,7 +29,10 @@ const statusLabels: Record<ApplicationStatus, string> = {
   rejected: "Rechazado",
 };
 
-const statusVariants: Record<ApplicationStatus, "warning" | "success" | "error"> = {
+const statusVariants: Record<
+  ApplicationStatus,
+  "warning" | "success" | "error"
+> = {
   pending: "warning",
   accepted: "success",
   rejected: "error",
@@ -87,7 +87,9 @@ export function ParticipantRow({
               size={14}
               color={colors.light.text.tertiary}
             />
-            <Text style={styles.statText}>{participant.matchesPlayed} partidos</Text>
+            <Text style={styles.statText}>
+              {participant.matchesPlayed} partidos
+            </Text>
           </View>
         </View>
       </View>
@@ -127,13 +129,21 @@ export function ParticipantRow({
                 style={[styles.actionButton, styles.contactButton]}
                 onPress={onContact}
               >
-                <Ionicons name="chatbubble-outline" size={16} color={colors.brand.primary} />
+                <Ionicons
+                  name="chatbubble-outline"
+                  size={16}
+                  color={colors.brand.primary}
+                />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.actionButton, styles.phoneButton]}
                 onPress={onContact}
               >
-                <Ionicons name="call-outline" size={16} color={colors.brand.primary} />
+                <Ionicons
+                  name="call-outline"
+                  size={16}
+                  color={colors.brand.primary}
+                />
               </TouchableOpacity>
             </>
           )}
