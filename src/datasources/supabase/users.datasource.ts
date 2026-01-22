@@ -1,6 +1,7 @@
 import { db } from "./supabase.db";
 
 import type { User } from "@/types/entities/user.entity";
+import { AuthProvider } from "@/types/enums/UserRole";
 
 type UsersRow = {
   usr_id: number;
@@ -25,7 +26,7 @@ function mapRowToUser(row: UsersRow): User {
     lastName: row.usr_apellido ?? null,
     email: row.usr_email,
     password: row.usr_clave ?? null,
-    authProvider: row.usr_auth_provider ?? null,
+    authProvider: (row.usr_auth_provider as AuthProvider) ?? null,
     emailVerified: (row.usr_email_verificado as any) ?? null,
     phone: row.usr_celular ?? null,
     countryCode: row.usr_codigo_pais ?? null,

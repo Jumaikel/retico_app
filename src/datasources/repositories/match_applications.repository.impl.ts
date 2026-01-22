@@ -1,6 +1,6 @@
 import type { MatchApplicationsRepository } from "@/types/repositories/match_applications.repository";
 import type { MatchApplication } from "@/types/entities/match_application.entity";
-import type { MatchStatus } from "@/types/entities/common";
+import type { MatchStatus } from "@/types/enums/ProposalStatus";
 import { MatchApplicationsDatasource } from "@/datasources/supabase/match_applications.datasource";
 
 export class MatchApplicationsRepositoryImpl implements MatchApplicationsRepository {

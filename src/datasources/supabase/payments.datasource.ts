@@ -1,7 +1,7 @@
 import { db } from "./supabase.db";
 
 import type { Payment } from "@/types/entities/payment.entity";
-import type { PaymentStatus } from "@/types/entities/common";
+import type { PaymentStatus } from "@/types/enums/PaymentStatus";
 
 type PaymentsRow = {
   pgo_id: number;

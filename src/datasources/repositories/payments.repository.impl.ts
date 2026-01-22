@@ -1,6 +1,6 @@
 import type { PaymentsRepository } from "@/types/repositories/payments.repository";
 import type { Payment } from "@/types/entities/payment.entity";
-import type { PaymentStatus } from "@/types/entities/common";
+import type { PaymentStatus } from "@/types/enums/PaymentStatus";
 import { PaymentsDatasource } from "@/datasources/supabase/payments.datasource";
 
 export class PaymentsRepositoryImpl implements PaymentsRepository {

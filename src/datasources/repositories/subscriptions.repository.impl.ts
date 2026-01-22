@@ -1,6 +1,6 @@
 import type { SubscriptionsRepository } from "@/types/repositories/subscriptions.repository";
 import type { Subscription } from "@/types/entities/subscription.entity";
-import type { SubscriptionStatus } from "@/types/entities/common";
+import type { SubscriptionStatus } from "@/types/enums/SubscriptionStatus";
 import { SubscriptionsDatasource } from "@/datasources/supabase/subscriptions.datasource";
 
 export class SubscriptionsRepositoryImpl implements SubscriptionsRepository {

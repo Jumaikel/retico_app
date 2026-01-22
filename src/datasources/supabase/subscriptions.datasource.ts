@@ -1,7 +1,7 @@
 import { db } from "./supabase.db";
 
 import type { Subscription } from "@/types/entities/subscription.entity";
-import type { SubscriptionStatus } from "@/types/entities/common";
+import type { SubscriptionStatus } from "@/types/enums/SubscriptionStatus";
 
 type SubscriptionsRow = {
   scp_id: number;

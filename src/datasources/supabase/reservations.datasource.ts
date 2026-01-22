@@ -1,7 +1,7 @@
 import { db } from "./supabase.db";
 
 import type { Reservation } from "@/types/entities/reservation.entity";
-import type { ReservationStatus } from "@/types/entities/common";
+import type { ReservationStatus } from "@/types/enums/ReservationStatus";
 
 type ReservationsRow = {
   rsv_id: number;

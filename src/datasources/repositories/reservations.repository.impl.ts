@@ -1,6 +1,6 @@
 import type { ReservationsRepository } from "@/types/repositories/reservations.repository";
 import type { Reservation } from "@/types/entities/reservation.entity";
-import type { ReservationStatus } from "@/types/entities/common";
+import type { ReservationStatus } from "@/types/enums/ReservationStatus";
 import { ReservationsDatasource } from "@/datasources/supabase/reservations.datasource";
 
 export class ReservationsRepositoryImpl implements ReservationsRepository {

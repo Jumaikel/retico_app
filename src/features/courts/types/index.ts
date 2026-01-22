@@ -3,9 +3,10 @@
  * Tipos para el módulo de gestión de canchas
  */
 
-// Common types
-export type YesNo = "SI" | "NO";
-export type CourtStatus = "ACTIVA" | "SUSPENDIDA_POR_PLAN" | "INACTIVA";
+import { YesNo, CourtStatus } from "@/types";
+
+// Re-export for convenience
+export { YesNo, CourtStatus };
 
 // Court entity
 export interface Court {

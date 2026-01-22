@@ -14,4 +14,8 @@ export class UsersRepositoryImpl implements UsersRepository {
   upsert(user: Partial<User> & Pick<User, "id">): Promise<User> {
     return UsersDatasource.upsert(user);
   }
+
+  update(id: number, user: Partial<User>): Promise<User> {
+    return UsersDatasource.update(id, user);
+  }
 }
