@@ -114,20 +114,6 @@ export default function PlayerTabsLayout() {
           ),
         }}
       />
-
-      <Tabs.Screen
-        name="teams"
-        options={{
-          title: "Equipos",
-          tabBarIcon: ({ color, size, focused }) => (
-            <Users
-              size={size - 2}
-              color={color}
-              strokeWidth={focused ? 2.5 : 2}
-            />
-          ),
-        }}
-      />
     </Tabs>
   );
 }
