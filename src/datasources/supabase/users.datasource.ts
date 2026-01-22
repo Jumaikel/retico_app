@@ -4,39 +4,30 @@ import type { User } from "@/types/entities/user.entity";
 
 type UsersRow = {
   usr_id: number;
-  usr_auth_uid?: string | null;
-
   usr_nombre: string;
   usr_apellido?: string | null;
-
   usr_email: string;
-  usr_password?: string | null;
-
+  usr_clave?: string | null;
   usr_auth_provider?: string | null;
   usr_email_verificado?: string | null;
-
-  usr_telefono?: string | null;
+  usr_celular?: string | null;
   usr_codigo_pais?: string | null;
-
   usr_foto_perfil?: string | null;
-
   usr_fecha_registro?: string | null;
   usr_activo?: string | null;
-
   usr_rol: number;
 };
 
 function mapRowToUser(row: UsersRow): User {
   return {
     id: row.usr_id,
-    authUid: row.usr_auth_uid ?? null,
     firstName: row.usr_nombre,
     lastName: row.usr_apellido ?? null,
     email: row.usr_email,
-    password: row.usr_password ?? null,
+    password: row.usr_clave ?? null,
     authProvider: row.usr_auth_provider ?? null,
     emailVerified: (row.usr_email_verificado as any) ?? null,
-    phone: row.usr_telefono ?? null,
+    phone: row.usr_celular ?? null,
     countryCode: row.usr_codigo_pais ?? null,
     profilePicture: row.usr_foto_perfil ?? null,
     registeredAt: row.usr_fecha_registro ?? null,
@@ -49,29 +40,21 @@ function mapUserToRow(user: Partial<User>): Partial<UsersRow> {
   const row: Partial<UsersRow> = {};
 
   if (user.id !== undefined) row.usr_id = user.id;
-  if (user.authUid !== undefined) row.usr_auth_uid = user.authUid;
-
   if (user.firstName !== undefined) row.usr_nombre = user.firstName;
   if (user.lastName !== undefined) row.usr_apellido = user.lastName;
-
   if (user.email !== undefined) row.usr_email = user.email;
-  if (user.password !== undefined) row.usr_password = user.password;
-
+  if (user.password !== undefined) row.usr_clave = user.password;
   if (user.authProvider !== undefined)
     row.usr_auth_provider = user.authProvider;
   if (user.emailVerified !== undefined)
     row.usr_email_verificado = user.emailVerified;
-
-  if (user.phone !== undefined) row.usr_telefono = user.phone;
+  if (user.phone !== undefined) row.usr_celular = user.phone;
   if (user.countryCode !== undefined) row.usr_codigo_pais = user.countryCode;
-
   if (user.profilePicture !== undefined)
     row.usr_foto_perfil = user.profilePicture;
-
   if (user.registeredAt !== undefined)
     row.usr_fecha_registro = user.registeredAt;
   if (user.active !== undefined) row.usr_activo = user.active;
-
   if (user.roleId !== undefined) row.usr_rol = user.roleId;
 
   return row;
@@ -94,17 +77,6 @@ export const UsersDatasource = {
       .from("usuarios")
       .select("*")
       .eq("usr_email", email)
-      .maybeSingle();
-
-    if (error) throw error;
-    return data ? mapRowToUser(data as UsersRow) : null;
-  },
-
-  async getByAuthUid(authUid: string): Promise<User | null> {
-    const { data, error } = await db
-      .from("usuarios")
-      .select("*")
-      .eq("usr_auth_uid", authUid)
       .maybeSingle();
 
     if (error) throw error;

@@ -7,8 +7,8 @@ type MatchApplicationsRow = {
   rtp_id: number;
   rtp_estado?: string | null;
   rtp_fecha?: string | null;
-  rtp_reserva: number;
   rtp_usuario: number;
+  rtp_reto: number;
 };
 
 function mapRowToMatchApplication(row: MatchApplicationsRow): MatchApplication {
@@ -16,8 +16,8 @@ function mapRowToMatchApplication(row: MatchApplicationsRow): MatchApplication {
     id: row.rtp_id,
     status: (row.rtp_estado as any) ?? null,
     date: row.rtp_fecha ?? null,
-    reservationId: row.rtp_reserva,
     userId: row.rtp_usuario,
+    challengeId: row.rtp_reto,
   };
 }
 
@@ -29,9 +29,9 @@ function mapMatchApplicationToRow(
   if (application.id !== undefined) row.rtp_id = application.id;
   if (application.status !== undefined) row.rtp_estado = application.status;
   if (application.date !== undefined) row.rtp_fecha = application.date;
-  if (application.reservationId !== undefined)
-    row.rtp_reserva = application.reservationId;
   if (application.userId !== undefined) row.rtp_usuario = application.userId;
+  if (application.challengeId !== undefined)
+    row.rtp_reto = application.challengeId;
 
   return row;
 }
@@ -56,11 +56,11 @@ export const MatchApplicationsDatasource = {
     return mapRowToMatchApplication(data as MatchApplicationsRow);
   },
 
-  async getByReservationId(reservationId: number): Promise<MatchApplication[]> {
+  async getByChallengeId(challengeId: number): Promise<MatchApplication[]> {
     const { data, error } = await db
       .from("reto_postulaciones")
       .select("*")
-      .eq("rtp_reserva", reservationId)
+      .eq("rtp_reto", challengeId)
       .order("rtp_fecha", { ascending: false });
     if (error) throw error;
     return (data as MatchApplicationsRow[]).map(mapRowToMatchApplication);
@@ -76,14 +76,14 @@ export const MatchApplicationsDatasource = {
     return (data as MatchApplicationsRow[]).map(mapRowToMatchApplication);
   },
 
-  async getByReservationAndUserId(
-    reservationId: number,
+  async getByChallengeAndUserId(
+    challengeId: number,
     userId: number,
   ): Promise<MatchApplication | null> {
     const { data, error } = await db
       .from("reto_postulaciones")
       .select("*")
-      .eq("rtp_reserva", reservationId)
+      .eq("rtp_reto", challengeId)
       .eq("rtp_usuario", userId)
       .maybeSingle();
     if (error) throw error;

@@ -12,20 +12,20 @@ export class MatchApplicationsRepositoryImpl implements MatchApplicationsReposit
     return MatchApplicationsDatasource.getById(id);
   }
 
-  getByReservationId(reservationId: number): Promise<MatchApplication[]> {
-    return MatchApplicationsDatasource.getByReservationId(reservationId);
+  getByChallengeId(challengeId: number): Promise<MatchApplication[]> {
+    return MatchApplicationsDatasource.getByChallengeId(challengeId);
   }
 
   getByUserId(userId: number): Promise<MatchApplication[]> {
     return MatchApplicationsDatasource.getByUserId(userId);
   }
 
-  getByReservationAndUserId(
-    reservationId: number,
+  getByChallengeAndUserId(
+    challengeId: number,
     userId: number,
   ): Promise<MatchApplication | null> {
-    return MatchApplicationsDatasource.getByReservationAndUserId(
-      reservationId,
+    return MatchApplicationsDatasource.getByChallengeAndUserId(
+      challengeId,
       userId,
     );
   }
