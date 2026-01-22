@@ -9,7 +9,11 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { Badge } from "@/components/ui/Badge";
 import { spacing, typography, gradients } from "@/styles/theme";
-import type { ProposalVM, ProposalStatus, SkillLevel } from "../data/proposals.mock";
+import type {
+  ProposalVM,
+  ProposalStatus,
+  SkillLevel,
+} from "../data/proposals.mock";
 
 interface ProposalDetailHeaderProps {
   proposal: ProposalVM;
@@ -22,7 +26,10 @@ const statusLabels: Record<ProposalStatus, string> = {
   cancelled: "Cancelado",
 };
 
-const statusVariants: Record<ProposalStatus, "success" | "warning" | "info" | "error" | "neutral"> = {
+const statusVariants: Record<
+  ProposalStatus,
+  "success" | "warning" | "info" | "error" | "neutral"
+> = {
   open: "success",
   closed: "neutral",
   confirmed: "info",

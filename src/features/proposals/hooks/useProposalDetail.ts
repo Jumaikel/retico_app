@@ -24,10 +24,10 @@ interface UseProposalDetailReturn {
 
 export function useProposalDetail(
   proposalId: number,
-  currentUserId: number = 1
+  currentUserId: number = 1,
 ): UseProposalDetailReturn {
-  const [proposal, setProposal] = useState<ProposalVM | null>(() =>
-    mockProposals.find((p) => p.id === proposalId) || null
+  const [proposal, setProposal] = useState<ProposalVM | null>(
+    () => mockProposals.find((p) => p.id === proposalId) || null,
   );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,10 +98,10 @@ export function useProposalDetail(
         return {
           ...prev,
           pendingParticipants: prev.pendingParticipants.filter(
-            (p) => p.id !== currentUserId
+            (p) => p.id !== currentUserId,
           ),
           confirmedParticipants: prev.confirmedParticipants.filter(
-            (p) => p.id !== currentUserId
+            (p) => p.id !== currentUserId,
           ),
         };
       });

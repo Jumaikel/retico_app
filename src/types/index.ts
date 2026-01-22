@@ -23,12 +23,10 @@ export * from "./entities/oauth_provider.entity";
 export * from "./entities/oauth_account.entity";
 
 // ===== ENUMS =====
-export * from "./enums/UserRole";
-export * from "./enums/ReservationStatus";
-export * from "./enums/SubscriptionStatus";
-export * from "./enums/PaymentStatus";
-export * from "./enums/CourtStatus";
-export * from "./enums/ProposalStatus";
+// Note: Only export non-duplicate types from enums
+// Common types (YesNo, ReservationStatus, etc.) are exported from entities/common
+export { UserRole } from "./enums/UserRole";
+export { ProposalStatus } from "./enums/ProposalStatus";
 
 // ===== REPOSITORIES =====
 export * from "./repositories/auth.repository";

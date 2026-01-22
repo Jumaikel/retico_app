@@ -47,9 +47,10 @@ export function useProposals(currentUserId: number = 1): UseProposalsReturn {
           result = result.filter((p) => p.organizer.id === currentUserId);
           break;
         case "applied":
-          result = result.filter((p) =>
-            p.pendingParticipants.some((part) => part.id === currentUserId) ||
-            p.confirmedParticipants.some((part) => part.id === currentUserId)
+          result = result.filter(
+            (p) =>
+              p.pendingParticipants.some((part) => part.id === currentUserId) ||
+              p.confirmedParticipants.some((part) => part.id === currentUserId),
           );
           break;
       }
@@ -66,7 +67,9 @@ export function useProposals(currentUserId: number = 1): UseProposalsReturn {
     }
 
     // Sort by date (nearest first)
-    result.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    result.sort(
+      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+    );
 
     return result;
   }, [proposals, filters, currentUserId]);

@@ -1,4 +1,4 @@
-import { db } from "./supabase.db.ts";
+import { db } from "./supabase.db";
 
 import type { Team } from "@/types/entities/team.entity";
 import type { YesNo } from "@/types/entities/common";

@@ -6,4 +6,7 @@
 export { useProposals } from "./useProposals";
 export { useProposalDetail } from "./useProposalDetail";
 export { useProposalParticipants } from "./useProposalParticipants";
-export { useCreateProposal, type CreateProposalForm } from "./useCreateProposal";
+export {
+  useCreateProposal,
+  type CreateProposalForm,
+} from "./useCreateProposal";

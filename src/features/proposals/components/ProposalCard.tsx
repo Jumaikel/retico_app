@@ -27,7 +27,10 @@ const statusLabels: Record<ProposalStatus, string> = {
   cancelled: "Cancelado",
 };
 
-const statusVariants: Record<ProposalStatus, "success" | "warning" | "info" | "error" | "neutral"> = {
+const statusVariants: Record<
+  ProposalStatus,
+  "success" | "warning" | "info" | "error" | "neutral"
+> = {
   open: "success",
   closed: "neutral",
   confirmed: "info",
@@ -71,10 +74,7 @@ export function ProposalCard({ proposal, onPress }: ProposalCardProps) {
             />
             <Text style={styles.sportText}>{proposal.sport.name}</Text>
           </View>
-          <Badge
-            variant={statusVariants[proposal.status]}
-            size="sm"
-          >
+          <Badge variant={statusVariants[proposal.status]} size="sm">
             {statusLabels[proposal.status]}
           </Badge>
         </View>
@@ -93,7 +93,8 @@ export function ProposalCard({ proposal, onPress }: ProposalCardProps) {
             <View style={styles.rowContent}>
               <Text style={styles.dateText}>{formatDate(proposal.date)}</Text>
               <Text style={styles.timeText}>
-                {formatTime(proposal.startTime)} - {formatTime(proposal.endTime)}
+                {formatTime(proposal.startTime)} -{" "}
+                {formatTime(proposal.endTime)}
               </Text>
             </View>
           </View>
@@ -164,10 +165,7 @@ export function ProposalCard({ proposal, onPress }: ProposalCardProps) {
           {/* Spots */}
           <View style={styles.spots}>
             <Text
-              style={[
-                styles.spotsText,
-                spotsLeft === 0 && styles.spotsFull,
-              ]}
+              style={[styles.spotsText, spotsLeft === 0 && styles.spotsFull]}
             >
               {spotsLeft > 0
                 ? `${spotsLeft} lugar${spotsLeft > 1 ? "es" : ""}`
