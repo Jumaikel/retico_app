@@ -4,10 +4,10 @@ import { MatchStatus } from "@/types/enums/ProposalStatus";
 export interface MatchApplicationsRepository {
   getAll(): Promise<MatchApplication[]>;
   getById(id: number): Promise<MatchApplication>;
-  getByReservationId(reservationId: number): Promise<MatchApplication[]>;
+  getByChallengeId(challengeId: number): Promise<MatchApplication[]>;
   getByUserId(userId: number): Promise<MatchApplication[]>;
-  getByReservationAndUserId(
-    reservationId: number,
+  getByChallengeAndUserId(
+    challengeId: number,
     userId: number,
   ): Promise<MatchApplication | null>;
   create(

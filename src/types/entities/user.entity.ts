@@ -2,7 +2,6 @@ import { YesNo } from "./common";
 
 export interface User {
   id: number;
-  authUid?: string | null;
   firstName: string;
   lastName?: string | null;
   email: string;

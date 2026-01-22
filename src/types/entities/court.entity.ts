@@ -15,6 +15,7 @@ export interface Court {
   status?: CourtStatus | null;
   visibleOnMap?: YesNo | null;
   blockReservations?: YesNo | null;
+  likesCount?: number | null;
   sportId: number;
   adminId?: number | null;
 }

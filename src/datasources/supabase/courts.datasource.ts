@@ -17,6 +17,7 @@ type CourtsRow = {
   cnc_estado?: string | null;
   cnc_visible_mapa?: string | null;
   cnc_bloquear_reservas?: string | null;
+  cnc_likes_count?: number | null;
   cnc_deporte: number;
   cnc_administrador?: number | null;
 };
@@ -37,6 +38,7 @@ function mapRowToCourt(row: CourtsRow): Court {
     status: (row.cnc_estado as any) ?? null,
     visibleOnMap: (row.cnc_visible_mapa as any) ?? null,
     blockReservations: (row.cnc_bloquear_reservas as any) ?? null,
+    likesCount: row.cnc_likes_count ?? null,
     sportId: row.cnc_deporte,
     adminId: row.cnc_administrador ?? null,
   };
@@ -62,6 +64,7 @@ function mapCourtToRow(court: Partial<Court>): Partial<CourtsRow> {
     row.cnc_visible_mapa = court.visibleOnMap;
   if (court.blockReservations !== undefined)
     row.cnc_bloquear_reservas = court.blockReservations;
+  if (court.likesCount !== undefined) row.cnc_likes_count = court.likesCount;
   if (court.sportId !== undefined) row.cnc_deporte = court.sportId;
   if (court.adminId !== undefined) row.cnc_administrador = court.adminId;
 
