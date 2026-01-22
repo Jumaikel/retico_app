@@ -11,6 +11,8 @@ export interface Reservation {
   pricePerHour: number;
   payment?: number | null;
   needsOpponent: YesNo;
+  comment?: string | null;
   bookerId: number;
   courtId: number;
+  challengeId?: number | null;
 }

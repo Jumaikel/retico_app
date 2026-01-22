@@ -9,7 +9,7 @@ export type ReservationStatus =
   | "CANCELADA"
   | "PAGADA";
 
-export type RequestStatus = "EN_SOLICITUD" | "ACEPTADA" | "RECHAZADA";
+export type ChallengeStatus = "OPEN" | "FULL" | "CONFIRMED" | "CANCELLED";
 
 export type MatchStatus = "PENDIENTE" | "ACEPTADA" | "RECHAZADA" | "CANCELADA";
 
@@ -33,5 +33,3 @@ export type PaymentStatus =
   | "EXPIRADO";
 
 export type PlanType = "MENSUAL" | "ANUAL";
-
-export type TeamMemberStatus = "EN_SOLICITUD" | "ACEPTADO" | "RECHAZADO";

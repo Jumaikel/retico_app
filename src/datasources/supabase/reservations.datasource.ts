@@ -13,8 +13,10 @@ type ReservationsRow = {
   rsv_precio_hora: number;
   rsv_pago?: number | null;
   rsv_necesita_rival: string;
+  rsv_comentario?: string | null;
   rsv_reservador: number;
   rsv_cancha: number;
+  rsv_reto?: number | null;
 };
 
 function mapRowToReservation(row: ReservationsRow): Reservation {
@@ -28,8 +30,10 @@ function mapRowToReservation(row: ReservationsRow): Reservation {
     pricePerHour: row.rsv_precio_hora,
     payment: row.rsv_pago ?? null,
     needsOpponent: row.rsv_necesita_rival as any,
+    comment: row.rsv_comentario ?? null,
     bookerId: row.rsv_reservador,
     courtId: row.rsv_cancha,
+    challengeId: row.rsv_reto ?? null,
   };
 }
 
@@ -51,9 +55,13 @@ function mapReservationToRow(
   if (reservation.payment !== undefined) row.rsv_pago = reservation.payment;
   if (reservation.needsOpponent !== undefined)
     row.rsv_necesita_rival = reservation.needsOpponent;
+  if (reservation.comment !== undefined)
+    row.rsv_comentario = reservation.comment;
   if (reservation.bookerId !== undefined)
     row.rsv_reservador = reservation.bookerId;
   if (reservation.courtId !== undefined) row.rsv_cancha = reservation.courtId;
+  if (reservation.challengeId !== undefined)
+    row.rsv_reto = reservation.challengeId;
 
   return row;
 }

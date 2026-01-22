@@ -26,7 +26,6 @@ interface Reservation {
 
 export const mockUser: User = {
   id: 1,
-  authUid: "mock-auth-uid-123",
   firstName: "Juan",
   lastName: "Pérez",
   email: "juan.perez@email.com",
