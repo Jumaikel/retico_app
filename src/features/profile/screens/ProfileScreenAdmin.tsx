@@ -26,12 +26,18 @@ import {
 import {
   ProfileSection,
   InfoRowItem,
+  EditableInfoRowItem,
 } from "../components/ProfileSharedComponents";
 import { useAuthStore } from "@/store/authStore";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useUpdateProfilePicture } from "../hooks/useUpdateProfilePicture";
 import { AuthProvider } from "@/types/enums/UserRole";
+import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
+import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
+import { CountryCode } from "react-native-country-picker-modal";
+
+const usersRepo = new UsersRepositoryImpl();
 
 interface ProfileScreenAdminProps {
   onPressSettings?: () => void;
@@ -51,6 +57,15 @@ export default function ProfileScreenAdmin({
     isUploading,
     error: uploadError,
   } = useUpdateProfilePicture();
+
+  // Estado para edición
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedFirstName, setEditedFirstName] = useState("");
+  const [editedLastName, setEditedLastName] = useState("");
+  const [editedPhone, setEditedPhone] = useState("");
+  const [phoneCode, setPhoneCode] = useState("506");
+  const [iso2, setIso2] = useState<CountryCode>("CR");
+  const [isSaving, setIsSaving] = useState(false);
 
   // Si no hay usuario logueado, mostrar mensaje
   if (!user) {
@@ -144,6 +159,75 @@ export default function ProfileScreenAdmin({
 
   const isLocalUser = user.authProvider === AuthProvider.LOCAL;
 
+  const handleEditPress = () => {
+    // Inicializar valores de edición con datos actuales
+    setEditedFirstName(user.firstName);
+    setEditedLastName(user.lastName || "");
+    setEditedPhone(user.phone || "");
+
+    // Cargar código de país
+    if (user.countryCode) {
+      // Remover el "+" si existe
+      const code = user.countryCode.startsWith("+")
+        ? user.countryCode.substring(1)
+        : user.countryCode;
+      setPhoneCode(code);
+    }
+
+    setIsEditing(true);
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditedFirstName("");
+    setEditedLastName("");
+    setEditedPhone("");
+    setPhoneCode("506");
+    setIso2("CR");
+  };
+
+  const handleSaveEdit = async () => {
+    // Validaciones
+    if (!editedFirstName.trim()) {
+      Alert.alert("Error", "El nombre es requerido");
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+
+      // Guardar teléfono y código de país por separado
+      const phoneNumber = editedPhone.trim() || null;
+      const countryCodeValue = phoneNumber ? `+${phoneCode}` : null;
+
+      // Actualizar en base de datos
+      await usersRepo.update(user.id, {
+        firstName: editedFirstName.trim(),
+        lastName: editedLastName.trim() || null,
+        phone: phoneNumber,
+        countryCode: countryCodeValue,
+      });
+
+      // Actualizar store local
+      const { setUser } = useAuthStore.getState();
+      setUser({
+        ...user,
+        firstName: editedFirstName.trim(),
+        lastName: editedLastName.trim() || null,
+        phone: phoneNumber,
+        countryCode: countryCodeValue,
+      });
+
+      setIsEditing(false);
+      Alert.alert("Éxito", "Información actualizada correctamente");
+    } catch (err: any) {
+      console.error("Error al actualizar perfil:", err);
+      Alert.alert("Error", "No se pudo actualizar la información");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <AdminProfileHeaderBar
@@ -170,28 +254,100 @@ export default function ProfileScreenAdmin({
 
         <ProfileSection title="Información personal" style={styles.section}>
           <View style={styles.infoContainer}>
-            <InfoRowItem label="Nombre" value={user.firstName} />
-            {user.lastName && (
-              <InfoRowItem label="Apellido" value={user.lastName} />
+            {isEditing ? (
+              <>
+                {/* Modo edición */}
+                <EditableInfoRowItem
+                  label="Nombre *"
+                  value={editedFirstName}
+                  onChangeText={setEditedFirstName}
+                  placeholder="Ingresa tu nombre"
+                />
+
+                <EditableInfoRowItem
+                  label="Apellido"
+                  value={editedLastName}
+                  onChangeText={setEditedLastName}
+                  placeholder="Ingresa tu apellido"
+                />
+
+                <PhoneInputWithCountry
+                  value={editedPhone}
+                  onChangeText={setEditedPhone}
+                  defaultCountry={iso2}
+                  defaultCallingCode={phoneCode}
+                  onChangeCallingCode={setPhoneCode}
+                  onChangeCountryCode={setIso2}
+                />
+
+                <InfoRowItem label="Email" value={user.email} />
+                {user.registeredAt && (
+                  <InfoRowItem
+                    label="Fecha de registro"
+                    value={new Date(user.registeredAt).toLocaleDateString(
+                      "es-ES",
+                      {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      },
+                    )}
+                  />
+                )}
+
+                {/* Botones de edición */}
+                <View style={styles.editButtonsContainer}>
+                  <Button
+                    variant="outline"
+                    onPress={handleCancelEdit}
+                    disabled={isSaving}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    variant="primary"
+                    onPress={handleSaveEdit}
+                    disabled={isSaving}
+                  >
+                    {isSaving ? "Guardando..." : "Guardar"}
+                  </Button>
+                </View>
+              </>
+            ) : (
+              <>
+                {/* Modo vista */}
+                <InfoRowItem label="Nombre" value={user.firstName} />
+                {user.lastName && (
+                  <InfoRowItem label="Apellido" value={user.lastName} />
+                )}
+                <InfoRowItem label="Email" value={user.email} />
+                {user.phone && (
+                  <InfoRowItem
+                    label="Teléfono"
+                    value={`${user.countryCode || ""} ${user.phone}`.trim()}
+                  />
+                )}
+                {user.registeredAt && (
+                  <InfoRowItem
+                    label="Fecha de registro"
+                    value={new Date(user.registeredAt).toLocaleDateString(
+                      "es-ES",
+                      {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      },
+                    )}
+                  />
+                )}
+                <View style={styles.editButtonContainer}>
+                  <DangerOutlineButton
+                    label="Editar información"
+                    onPress={handleEditPress}
+                  />
+                </View>
+              </>
             )}
-            <InfoRowItem label="Email" value={user.email} />
-            {user.phone && <InfoRowItem label="Teléfono" value={user.phone} />}
-            {user.registeredAt && (
-              <InfoRowItem
-                label="Fecha de registro"
-                value={new Date(user.registeredAt).toLocaleDateString("es-ES", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              />
-            )}
-            <View style={styles.editButtonContainer}>
-              <DangerOutlineButton
-                label="Editar información"
-                onPress={() => {}}
-              />
-            </View>
           </View>
         </ProfileSection>
 
@@ -348,5 +504,17 @@ const styles = StyleSheet.create({
   versionText: {
     ...typography.variants.caption,
     color: colors.light.text.tertiary,
+  },
+  editButtonContainer: {
+    marginTop: spacing.md,
+  },
+  editButtonsContainer: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+    justifyContent: "space-between",
+  },
+  editButton: {
+    flex: 1,
   },
 });
