@@ -1,78 +1,280 @@
 /**
  * useChat Hook
- * Gestiona una conversación individual
+ * Gestiona una conversación individual con datos reales
  */
 
-import { useEffect, useState } from "react";
-import type { Attachment, Message, ChatHeader } from "../types";
-import { mockMessagesByChatId, mockChats } from "../data/messages.mock";
+import { useCallback, useEffect, useState, useRef } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase/client";
+import { useAuthStore } from "@/store/authStore";
+import { MessagesService } from "../services/messages.service";
+import { CHATS_QUERY_KEY } from "./useChats";
+import type {
+  ChatMessage,
+  ChatHeaderData,
+  PaginatedMessages,
+  SendMessageResult,
+} from "../types/chat.types";
+import { YesNo } from "@/types/enums/UserRole";
+import type { RealtimePostgresInsertPayload } from "@supabase/supabase-js";
 
-export function useChat(chatId: string) {
-  const [isLoading, setIsLoading] = useState(true);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [header, setHeader] = useState<ChatHeader | null>(null);
-  const currentUserId = "9999"; // Mock current user
+// Query keys
+export const CHAT_MESSAGES_QUERY_KEY = "chat-messages";
+export const CHAT_HEADER_QUERY_KEY = "chat-header";
+export const CHAT_ACCESS_QUERY_KEY = "chat-access";
 
-  useEffect(() => {
-    // TODO: Conectar con API real - GET /api/chats/:id/messages
-    // TODO: Suscribirse a tiempo real para nuevos mensajes
-    setTimeout(() => {
-      setMessages(mockMessagesByChatId[chatId] ?? []);
-      const chat = mockChats.find((c) => c.id === chatId);
-      if (chat) {
-        setHeader({
-          title: chat.title,
-          subtitle: chat.isOnline ? "En línea" : undefined,
-          online: chat.isOnline,
-          avatarInitials: chat.avatarInitials,
-        });
+interface UseChatReturn {
+  /** Lista de mensajes del chat */
+  messages: ChatMessage[];
+  /** Estado de carga inicial */
+  isLoading: boolean;
+  /** Estado de envío de mensaje */
+  isSending: boolean;
+  /** Error si existe */
+  error: Error | null;
+  /** Error de envío */
+  sendError: string | null;
+  /** ID del usuario actual */
+  currentUserId: number | null;
+  /** Header del chat */
+  chatHeader: ChatHeaderData | null;
+  /** Si tiene acceso al chat */
+  hasAccess: boolean;
+  /** Si está verificando acceso */
+  isCheckingAccess: boolean;
+  /** Enviar mensaje de texto */
+  sendTextMessage: (text: string) => Promise<SendMessageResult>;
+  /** Cargar más mensajes (paginación) */
+  loadMore: () => void;
+  /** Si hay más mensajes para cargar */
+  hasMore: boolean;
+  /** Limpiar error de envío */
+  clearSendError: () => void;
+}
+
+export function useChat(chatId: string | number): UseChatReturn {
+  const queryClient = useQueryClient();
+  const { user } = useAuthStore();
+  const userId = user?.id ?? null;
+  const numericChatId =
+    typeof chatId === "string" ? parseInt(chatId, 10) : chatId;
+
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const hasMarkedAsReadRef = useRef(false);
+
+  // Verificar acceso al chat
+  const { data: hasAccess = false, isLoading: isCheckingAccess } =
+    useQuery<boolean>({
+      queryKey: [CHAT_ACCESS_QUERY_KEY, numericChatId, userId],
+      queryFn: async () => {
+        if (!userId || isNaN(numericChatId)) return false;
+        return MessagesService.canAccessChat(numericChatId, userId);
+      },
+      enabled: !!userId && !isNaN(numericChatId),
+      staleTime: 1000 * 60 * 5, // 5 minutos
+    });
+
+  // Obtener header del chat
+  const { data: chatHeader = null } = useQuery<ChatHeaderData | null>({
+    queryKey: [CHAT_HEADER_QUERY_KEY, numericChatId, userId],
+    queryFn: async () => {
+      if (!userId || isNaN(numericChatId)) return null;
+      return MessagesService.getChatHeader(numericChatId, userId);
+    },
+    enabled: !!userId && !isNaN(numericChatId) && hasAccess,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  // Query principal para mensajes
+  const {
+    data: messagesData,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery<PaginatedMessages>({
+    queryKey: [CHAT_MESSAGES_QUERY_KEY, numericChatId],
+    queryFn: async () => {
+      if (isNaN(numericChatId)) {
+        return { messages: [], nextCursor: null, hasMore: false };
       }
-      setIsLoading(false);
-    }, 300);
-  }, [chatId]);
+      return MessagesService.getChatMessages(numericChatId);
+    },
+    enabled: !isNaN(numericChatId) && hasAccess,
+    staleTime: 1000 * 10, // 10 segundos
+  });
 
-  const sendTextMessage = (text: string) => {
-    const msg: Message = {
-      id: Date.now().toString(),
-      chatId,
-      text,
-      type: "text",
-      senderId: currentUserId,
-      senderName: "Yo",
-      createdAt: new Date().toISOString(),
-      status: "sent",
+  const messages = messagesData?.messages ?? [];
+
+  // Actualizar hasMore cuando cambian los datos
+  useEffect(() => {
+    if (messagesData) {
+      setHasMore(messagesData.hasMore);
+    }
+  }, [messagesData]);
+
+  // Marcar como leído al entrar (solo una vez)
+  useEffect(() => {
+    if (
+      userId &&
+      !isNaN(numericChatId) &&
+      hasAccess &&
+      !hasMarkedAsReadRef.current &&
+      messages.length > 0
+    ) {
+      hasMarkedAsReadRef.current = true;
+      MessagesService.markChatAsRead(numericChatId, userId)
+        .then(() => {
+          // Invalidar lista de chats para actualizar unread count
+          queryClient.invalidateQueries({
+            queryKey: [CHATS_QUERY_KEY, userId],
+          });
+        })
+        .catch((err) => {
+          console.error("Error marking chat as read:", err);
+        });
+    }
+  }, [userId, numericChatId, hasAccess, messages.length, queryClient]);
+
+  // Reset del flag cuando cambia el chat
+  useEffect(() => {
+    hasMarkedAsReadRef.current = false;
+  }, [numericChatId]);
+
+  // Suscripción a Realtime para nuevos mensajes en este chat
+  useEffect(() => {
+    if (!userId || isNaN(numericChatId) || !hasAccess) return;
+
+    const channel = supabase
+      .channel(`chat-${numericChatId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "reto_postulacion_mensajes",
+          filter: `rpm_postulacion=eq.${numericChatId}`,
+        },
+        (payload: RealtimePostgresInsertPayload<Record<string, unknown>>) => {
+          const newMessage = payload.new;
+
+          // Agregar mensaje al cache
+          queryClient.setQueryData<PaginatedMessages>(
+            [CHAT_MESSAGES_QUERY_KEY, numericChatId],
+            (old) => {
+              if (!old) return old;
+
+              const messageExists = old.messages.some(
+                (m) => m.id === newMessage.rpm_id,
+              );
+              if (messageExists) return old;
+
+              const mappedMessage: ChatMessage = {
+                id: newMessage.rpm_id as number,
+                message: newMessage.rpm_mensaje as string,
+                date: newMessage.rpm_fecha as string,
+                read: newMessage.rpm_leido === "SI" ? YesNo.YES : YesNo.NO,
+                applicationId: newMessage.rpm_postulacion as number,
+                userId: newMessage.rpm_usuario as number,
+              };
+
+              return {
+                ...old,
+                messages: [...old.messages, mappedMessage],
+              };
+            },
+          );
+
+          // Si el mensaje es de otro usuario, marcarlo como leído
+          if (newMessage.rpm_usuario !== userId) {
+            MessagesService.markChatAsRead(numericChatId, userId).catch(
+              console.error,
+            );
+          }
+
+          // Invalidar lista de chats
+          queryClient.invalidateQueries({
+            queryKey: [CHATS_QUERY_KEY, userId],
+          });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
     };
-    setMessages((prev) => [...prev, msg]);
-    // TODO: Enviar a API real - POST /api/messages
-  };
+  }, [userId, numericChatId, hasAccess, queryClient]);
 
-  const sendAttachment = (attachment: Attachment) => {
-    const msg: Message = {
-      id: Date.now().toString(),
-      chatId,
-      type: attachment.type,
-      attachments: [attachment],
-      senderId: currentUserId,
-      senderName: "Yo",
-      createdAt: new Date().toISOString(),
-      status: "sent",
-    };
-    setMessages((prev) => [...prev, msg]);
-    // TODO: Subir archivo y enviar mensaje - POST /api/messages/upload
-  };
+  // Mutation para enviar mensaje
+  const sendMutation = useMutation<SendMessageResult, Error, string>({
+    mutationFn: async (text: string) => {
+      if (!userId) {
+        return { success: false, error: "No estás autenticado" };
+      }
+      return MessagesService.sendMessage(numericChatId, userId, text);
+    },
+    onSuccess: (result) => {
+      if (result.success && result.message) {
+        // Agregar mensaje al cache optimísticamente
+        queryClient.setQueryData<PaginatedMessages>(
+          [CHAT_MESSAGES_QUERY_KEY, numericChatId],
+          (old) => {
+            if (!old) return old;
+            return {
+              ...old,
+              messages: [...old.messages, result.message!],
+            };
+          },
+        );
 
-  const loadMore = () => {
-    // TODO: Implementar paginación
-    console.log("loadMore messages");
-  };
+        // Invalidar lista de chats
+        queryClient.invalidateQueries({
+          queryKey: [CHATS_QUERY_KEY, userId],
+        });
+
+        setSendError(null);
+      } else if (!result.success && result.error) {
+        setSendError(result.error);
+      }
+    },
+    onError: (error) => {
+      setSendError(error.message || "Error al enviar el mensaje");
+    },
+  });
+
+  // Función para enviar mensaje
+  const sendTextMessage = useCallback(
+    async (text: string): Promise<SendMessageResult> => {
+      setSendError(null);
+      return sendMutation.mutateAsync(text);
+    },
+    [sendMutation],
+  );
+
+  // Función para cargar más (paginación básica)
+  const loadMore = useCallback(() => {
+    // Por ahora solo refetch - se puede implementar cursor-based pagination
+    refetch();
+  }, [refetch]);
+
+  // Limpiar error de envío
+  const clearSendError = useCallback(() => {
+    setSendError(null);
+  }, []);
 
   return {
     messages,
     isLoading,
-    currentUserId,
+    isSending: sendMutation.isPending,
+    error: error as Error | null,
+    sendError,
+    currentUserId: userId,
+    chatHeader,
+    hasAccess,
+    isCheckingAccess,
     sendTextMessage,
-    sendAttachment,
     loadMore,
-    chatHeader: header,
+    hasMore,
+    clearSendError,
   };
 }

@@ -2,6 +2,7 @@
  * Messages Module - Public Types Export
  */
 
+// Tipos legacy (para compatibilidad)
 export type {
   Message,
   Chat,
@@ -10,3 +11,15 @@ export type {
   MessageType,
   MessageStatus,
 } from "./messages.types";
+
+// Tipos nuevos (basados en BD real)
+export type {
+  ChatMessage,
+  ChatParticipant,
+  ChatChallengeInfo,
+  ChatListItem,
+  MessagesPaginationParams,
+  PaginatedMessages,
+  ChatHeaderData,
+  SendMessageResult,
+} from "./chat.types";

@@ -1,0 +1,540 @@
+/**
+ * Messages Service
+ * Capa de servicio para el módulo de mensajes
+ * Conecta con los repositorios existentes y provee lógica de negocio
+ */
+
+import { db } from "@/datasources/supabase/supabase_db";
+import { MatchApplicationMessagesDatasource } from "@/datasources/supabase/match_application_messages.datasource";
+import {
+  checkProfanity,
+  PROFANITY_ERROR_MESSAGE,
+} from "../utils/profanityFilter";
+import type {
+  ChatListItem,
+  ChatMessage,
+  ChatHeaderData,
+  PaginatedMessages,
+  MessagesPaginationParams,
+  SendMessageResult,
+  ChatChallengeInfo,
+} from "../types/chat.types";
+import type { YesNo } from "@/types/enums/UserRole";
+import { YesNo as YesNoEnum } from "@/types/enums/UserRole";
+
+// ============================================================================
+// TIPOS INTERNOS PARA QUERIES
+// ============================================================================
+
+interface MessageQueryRow {
+  rpm_id: number;
+  rpm_mensaje: string;
+  rpm_fecha: string;
+  rpm_leido: string;
+  rpm_postulacion: number;
+  rpm_usuario: number;
+}
+
+// ============================================================================
+// FUNCIONES HELPER
+// ============================================================================
+
+function getInitialsFromName(name: string, lastName?: string | null): string {
+  const first = name?.charAt(0)?.toUpperCase() || "";
+  const last = lastName?.charAt(0)?.toUpperCase() || "";
+  return first + last || "??";
+}
+
+function mapRowToMessage(row: MessageQueryRow): ChatMessage {
+  return {
+    id: row.rpm_id,
+    message: row.rpm_mensaje,
+    date: row.rpm_fecha,
+    read: row.rpm_leido as YesNo,
+    applicationId: row.rpm_postulacion,
+    userId: row.rpm_usuario,
+  };
+}
+
+// ============================================================================
+// SERVICIO PRINCIPAL
+// ============================================================================
+
+export const MessagesService = {
+  /**
+   * Obtiene la lista de chats para un usuario
+   * Un "chat" = una postulación (rto_postulaciones) donde el usuario participa
+   *
+   * Participa si:
+   * - Es el autor de la postulación (rtp_usuario)
+   * - Es el dueño de la reserva asociada al reto
+   */
+  async getChatsForUser(userId: number): Promise<ChatListItem[]> {
+    // 1) Obtener postulaciones (campos básicos, sin dependencias en names de constraints)
+    const { data: applicationsRaw, error: appError } = await db
+      .from("reto_postulaciones")
+      .select("rtp_id, rtp_estado, rtp_usuario, rtp_reto, rtp_fecha")
+      .order("rtp_fecha", { ascending: false });
+
+    if (appError) throw appError;
+
+    const applications = (applicationsRaw as any[]) || [];
+
+    if (applications.length === 0) return [];
+
+    const applicationIds = applications.map((a) => a.rtp_id);
+    const retoIds = Array.from(new Set(applications.map((a) => a.rtp_reto)));
+
+    // 2) Incluir postulaciones donde el usuario ya envió mensajes (asegura que veas chats donde participaste)
+    const { data: userMsgApps } = await db
+      .from("reto_postulacion_mensajes")
+      .select("rpm_postulacion")
+      .eq("rpm_usuario", userId)
+      .in("rpm_postulacion", applicationIds);
+
+    const msgAppIds = new Set(
+      (userMsgApps || []).map((m: any) => m.rpm_postulacion),
+    );
+
+    // 3) Filtrar aplicaciones relevantes (soy postulante, soy reservador o he enviado mensajes)
+    // Para chequear reservador necesitaremos traer reservas por reto
+    const { data: reservasRaw, error: reservasError } = await db
+      .from("reservas")
+      .select(
+        "rsv_id, rsv_reto, rsv_reservador, rsv_fecha, canchas (cnc_nombre)",
+      )
+      .in("rsv_reto", retoIds);
+
+    if (reservasError) throw reservasError;
+
+    const reservas = (reservasRaw || []) as any[];
+    const reservasByReto = new Map<number, any>();
+    for (const r of reservas) reservasByReto.set(r.rsv_reto, r);
+
+    const participatingApps = applications.filter((app) => {
+      if (app.rtp_usuario === userId) return true; // soy postulante
+      const reserva = reservasByReto.get(app.rtp_reto);
+      if (reserva && reserva.rsv_reservador === userId) return true; // soy dueño/reservador
+      if (msgAppIds.has(app.rtp_id)) return true; // ya mandé mensajes en esta postulación
+      return false;
+    });
+
+    if (participatingApps.length === 0) return [];
+
+    // 4) Último mensaje por postulación (incluye rpm_usuario para detección de remitente)
+    const { data: lastMessages, error: lastMsgError } = await db
+      .from("reto_postulacion_mensajes")
+      .select("rpm_postulacion, rpm_mensaje, rpm_fecha, rpm_usuario")
+      .in(
+        "rpm_postulacion",
+        participatingApps.map((a) => a.rtp_id),
+      )
+      .order("rpm_fecha", { ascending: false });
+
+    if (lastMsgError) throw lastMsgError;
+
+    const lastMessageMap = new Map<
+      number,
+      { message: string; date: string; userId: number }
+    >();
+    for (const msg of lastMessages || []) {
+      if (!lastMessageMap.has(msg.rpm_postulacion)) {
+        lastMessageMap.set(msg.rpm_postulacion, {
+          message: msg.rpm_mensaje,
+          date: msg.rpm_fecha,
+          userId: msg.rpm_usuario,
+        });
+      }
+    }
+
+    // 5) Unread counts (como antes)
+    const { data: unreadCounts, error: unreadError } = await db
+      .from("reto_postulacion_mensajes")
+      .select("rpm_postulacion")
+      .in(
+        "rpm_postulacion",
+        participatingApps.map((a) => a.rtp_id),
+      )
+      .eq("rpm_leido", "NO")
+      .neq("rpm_usuario", userId);
+
+    if (unreadError) throw unreadError;
+
+    const unreadMap = new Map<number, number>();
+    for (const msg of unreadCounts || []) {
+      const current = unreadMap.get(msg.rpm_postulacion) || 0;
+      unreadMap.set(msg.rpm_postulacion, current + 1);
+    }
+
+    // 6) Determinar otros usuarios (collect ids y luego pedirlos en lote)
+    const otherUserIds = new Set<number>();
+    const tempOtherByApp = new Map<number, number>();
+
+    for (const app of participatingApps) {
+      const isApplicant = app.rtp_usuario === userId;
+      const reserva = reservasByReto.get(app.rtp_reto);
+
+      let otherId: number | null = null;
+
+      if (isApplicant && reserva) {
+        otherId = reserva.rsv_reservador;
+      } else if (isApplicant && !reserva) {
+        // intentar usar remitente más reciente distinto a mí
+        const last = lastMessageMap.get(app.rtp_id);
+        if (last && last.userId !== userId) otherId = last.userId;
+        else otherId = app.rtp_usuario; // fallback
+      } else {
+        // no soy postulante -> mostrar postulante como otro usuario
+        otherId = app.rtp_usuario;
+      }
+
+      if (otherId) {
+        tempOtherByApp.set(app.rtp_id, otherId);
+        otherUserIds.add(otherId);
+      }
+    }
+
+    // 7) Traer datos de usuarios en lote
+    const usersById = new Map<number, any>();
+    if (otherUserIds.size > 0) {
+      const { data: usersRaw, error: usersError } = await db
+        .from("usuarios")
+        .select("usr_id, usr_nombre, usr_apellido, usr_foto_perfil")
+        .in("usr_id", Array.from(otherUserIds));
+
+      if (usersError) throw usersError;
+      for (const u of usersRaw || []) usersById.set(u.usr_id, u);
+    }
+
+    // 8) Construir lista de chats
+    const chats: ChatListItem[] = participatingApps.map((app) => {
+      const otherId = tempOtherByApp.get(app.rtp_id) || app.rtp_usuario;
+      const user = usersById.get(otherId) || null;
+      const lastMsg = lastMessageMap.get(app.rtp_id);
+      const unread = unreadMap.get(app.rtp_id) || 0;
+
+      const challengeInfo: ChatChallengeInfo | null =
+        ((): ChatChallengeInfo | null => {
+          const reserva = reservasByReto.get(app.rtp_reto);
+          return reserva
+            ? {
+                challengeId: app.rtp_reto,
+                reservationId: reserva.rsv_id || null,
+                courtName: reserva?.canchas?.cnc_nombre || null,
+                date: reserva?.rsv_fecha || null,
+                message: null,
+              }
+            : {
+                challengeId: app.rtp_reto,
+                reservationId: null,
+                courtName: null,
+                date: null,
+                message: null,
+              };
+        })();
+
+      return {
+        chatId: app.rtp_id,
+        otherUser: {
+          id: otherId,
+          name: user ? user.usr_nombre : "Usuario",
+          lastName: user ? user.usr_apellido : null,
+          avatar: user ? user.usr_foto_perfil : null,
+        },
+        lastMessage: lastMsg?.message || null,
+        lastMessageAt: lastMsg?.date || app.rtp_fecha,
+        unreadCount: unread,
+        challengeInfo,
+        applicationStatus: app.rtp_estado,
+      };
+    });
+
+    // Ordenar por fecha de último mensaje (más reciente primero)
+    chats.sort((a, b) => {
+      const dateA = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
+      const dateB = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
+      return dateB - dateA;
+    });
+
+    return chats;
+  },
+
+  /**
+   * Obtiene el header de un chat específico
+   */
+  async getChatHeader(
+    chatId: number,
+    currentUserId: number,
+  ): Promise<ChatHeaderData | null> {
+    // Obtener datos básicos de la postulación
+    const { data: appRaw, error: appError } = await db
+      .from("reto_postulaciones")
+      .select("rtp_id, rtp_estado, rtp_usuario, rtp_reto")
+      .eq("rtp_id", chatId)
+      .single();
+
+    if (appError || !appRaw) return null;
+
+    const app = appRaw as any;
+
+    const isApplicant = app.rtp_usuario === currentUserId;
+
+    // Intentar obtener reserva asociada al reto
+    const { data: reservaRaw, error: reservaError } = await db
+      .from("reservas")
+      .select("rsv_id, rsv_reservador, rsv_fecha, canchas (cnc_nombre)")
+      .eq("rsv_reto", app.rtp_reto)
+      .limit(1);
+
+    if (reservaError) throw reservaError;
+    const reserva = (reservaRaw && reservaRaw[0]) || null;
+
+    // Si no hay reserva, intentar obtener remitente más reciente distinto al currentUser
+    let otherUserId: number | null = null;
+    if (isApplicant) {
+      if (reserva) otherUserId = reserva.rsv_reservador;
+      else {
+        const { data: lastMsgRaw } = await db
+          .from("reto_postulacion_mensajes")
+          .select("rpm_usuario")
+          .eq("rpm_postulacion", chatId)
+          .neq("rpm_usuario", currentUserId)
+          .order("rpm_fecha", { ascending: false })
+          .limit(1);
+        otherUserId =
+          lastMsgRaw && lastMsgRaw[0] ? lastMsgRaw[0].rpm_usuario : null;
+      }
+    } else {
+      otherUserId = app.rtp_usuario;
+    }
+
+    // Traer datos del usuario que será mostrado en header
+    let title: string;
+    let subtitle: string | undefined;
+    let avatarInitials: string;
+    let avatarUrl: string | null = null;
+
+    if (isApplicant) {
+      // Mostrar info del organizador/cancha si hay reserva
+      if (reserva) {
+        title = reserva.canchas?.cnc_nombre || "Organizador";
+        subtitle = "Conversación sobre tu postulación";
+        avatarInitials = title.substring(0, 2).toUpperCase();
+      } else if (otherUserId) {
+        const { data: userRaw } = await db
+          .from("usuarios")
+          .select("usr_id, usr_nombre, usr_apellido, usr_foto_perfil")
+          .eq("usr_id", otherUserId)
+          .limit(1);
+        const user = userRaw && userRaw[0];
+        title =
+          `${user?.usr_nombre || "Usuario"} ${user?.usr_apellido || ""}`.trim();
+        subtitle = "Conversación sobre tu postulación";
+        avatarInitials = getInitialsFromName(
+          user?.usr_nombre || "",
+          user?.usr_apellido,
+        );
+        avatarUrl = user?.usr_foto_perfil || null;
+      } else {
+        title = "Organizador";
+        subtitle = "Conversación sobre tu postulación";
+        avatarInitials = "OR";
+      }
+    } else {
+      // Soy el dueño, mostrar info del postulante
+      const { data: userRaw } = await db
+        .from("usuarios")
+        .select("usr_id, usr_nombre, usr_apellido, usr_foto_perfil")
+        .eq("usr_id", app.rtp_usuario)
+        .limit(1);
+      const user = userRaw && userRaw[0];
+      title =
+        `${user?.usr_nombre || "Usuario"} ${user?.usr_apellido || ""}`.trim();
+      subtitle = `Postulación: ${app.rtp_estado || "Pendiente"}`;
+      avatarInitials = getInitialsFromName(
+        user?.usr_nombre || "",
+        user?.usr_apellido,
+      );
+      avatarUrl = user?.usr_foto_perfil || null;
+    }
+
+    return {
+      title,
+      subtitle,
+      avatarInitials,
+      avatarUrl,
+      applicationStatus: app.rtp_estado,
+    };
+  },
+
+  /**
+   * Verifica si un usuario tiene acceso a un chat
+   */
+  async canAccessChat(chatId: number, userId: number): Promise<boolean> {
+    // Obtener datos básicos de postulación
+    const { data: appRaw, error: appError } = await db
+      .from("reto_postulaciones")
+      .select("rtp_usuario, rtp_reto")
+      .eq("rtp_id", chatId)
+      .single();
+
+    if (appError || !appRaw) return false;
+
+    const app = appRaw as any;
+
+    // Es el postulante
+    if (app.rtp_usuario === userId) return true;
+
+    // Es el dueño de la reserva asociada al reto
+    const { data: reservaRaw } = await db
+      .from("reservas")
+      .select("rsv_reservador")
+      .eq("rsv_reto", app.rtp_reto)
+      .limit(1);
+
+    const reserva = reservaRaw && reservaRaw[0];
+    if (reserva && reserva.rsv_reservador === userId) return true;
+
+    // Si el usuario ha enviado mensajes en este chat -> acceso permitido
+    const { data: hasMsg } = await db
+      .from("reto_postulacion_mensajes")
+      .select("rpm_id")
+      .eq("rpm_postulacion", chatId)
+      .eq("rpm_usuario", userId)
+      .limit(1);
+
+    if (hasMsg && hasMsg.length > 0) return true;
+
+    return false;
+  },
+
+  /**
+   * Obtiene los mensajes de un chat con paginación
+   */
+  async getChatMessages(
+    chatId: number,
+    params: MessagesPaginationParams = {},
+  ): Promise<PaginatedMessages> {
+    const { pageSize = 50, cursor } = params;
+
+    let query = db
+      .from("reto_postulacion_mensajes")
+      .select("*")
+      .eq("rpm_postulacion", chatId)
+      .order("rpm_fecha", { ascending: true })
+      .limit(pageSize + 1); // +1 para saber si hay más
+
+    if (cursor) {
+      query = query.gt("rpm_fecha", cursor);
+    }
+
+    const { data, error } = await query;
+
+    if (error) throw error;
+
+    const rows = data as MessageQueryRow[];
+    const hasMore = rows.length > pageSize;
+    const messages = rows.slice(0, pageSize).map(mapRowToMessage);
+    const nextCursor = hasMore ? messages[messages.length - 1]?.date : null;
+
+    return {
+      messages,
+      nextCursor,
+      hasMore,
+    };
+  },
+
+  /**
+   * Envía un mensaje a un chat
+   * Incluye validación de profanidad y permisos
+   */
+  async sendMessage(
+    chatId: number,
+    userId: number,
+    messageText: string,
+  ): Promise<SendMessageResult> {
+    // 1. Validar texto no vacío
+    const trimmedText = messageText.trim();
+    if (!trimmedText) {
+      return {
+        success: false,
+        error: "El mensaje no puede estar vacío",
+      };
+    }
+
+    // 2. Verificar permisos
+    const hasAccess = await this.canAccessChat(chatId, userId);
+    if (!hasAccess) {
+      return {
+        success: false,
+        error: "No tienes permiso para enviar mensajes en esta conversación",
+      };
+    }
+
+    // 3. Verificar profanidad
+    const profanityCheck = checkProfanity(trimmedText);
+    if (profanityCheck.hasProfanity) {
+      return {
+        success: false,
+        error: PROFANITY_ERROR_MESSAGE,
+      };
+    }
+
+    // 4. Crear mensaje
+    try {
+      const newMessage = await MatchApplicationMessagesDatasource.create({
+        message: trimmedText,
+        read: YesNoEnum.NO,
+        applicationId: chatId,
+        userId,
+      });
+
+      return {
+        success: true,
+        message: {
+          id: newMessage.id,
+          message: newMessage.message,
+          date: newMessage.date || new Date().toISOString(),
+          read: newMessage.read || YesNoEnum.NO,
+          applicationId: newMessage.applicationId,
+          userId: newMessage.userId,
+        },
+      };
+    } catch (error) {
+      console.error("Error sending message:", error);
+      return {
+        success: false,
+        error: "Error al enviar el mensaje. Intenta de nuevo.",
+      };
+    }
+  },
+
+  /**
+   * Marca todos los mensajes recibidos en un chat como leídos
+   */
+  async markChatAsRead(chatId: number, userId: number): Promise<void> {
+    // Solo marcar como leídos los mensajes que NO fueron enviados por el usuario
+    const { error } = await db
+      .from("reto_postulacion_mensajes")
+      .update({ rpm_leido: "SI" })
+      .eq("rpm_postulacion", chatId)
+      .eq("rpm_leido", "NO")
+      .neq("rpm_usuario", userId);
+
+    if (error) {
+      console.error("Error marking messages as read:", error);
+      throw error;
+    }
+  },
+
+  /**
+   * Obtiene el conteo total de mensajes no leídos para un usuario
+   */
+  async getTotalUnreadCount(userId: number): Promise<number> {
+    // Primero obtener las postulaciones donde participa el usuario
+    const chats = await this.getChatsForUser(userId);
+    return chats.reduce((total, chat) => total + chat.unreadCount, 0);
+  },
+};
+
+export default MessagesService;

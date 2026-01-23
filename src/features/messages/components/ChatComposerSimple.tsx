@@ -1,47 +1,55 @@
 /**
- * ChatComposer Component
- * Compositor de mensajes con input y botones
+ * ChatComposerSimple Component
+ * Compositor de mensajes solo texto (sin adjuntos)
  */
 
 import React from "react";
-import { View, TextInput, Pressable, StyleSheet } from "react-native";
-import { Smile } from "lucide-react-native";
+import { View, TextInput, StyleSheet, ActivityIndicator } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
-import { AttachButton } from "./AttachButton";
 import { SendButton } from "./SendButton";
 
-interface ChatComposerProps {
+interface ChatComposerSimpleProps {
   value: string;
   onChangeText: (value: string) => void;
   onSend: () => void;
-  onAttach: () => void;
+  isSending?: boolean;
+  placeholder?: string;
+  maxLength?: number;
 }
 
-export function ChatComposer({
+export function ChatComposerSimple({
   value,
   onChangeText,
   onSend,
-  onAttach,
-}: ChatComposerProps) {
+  isSending = false,
+  placeholder = "Escribe un mensaje...",
+  maxLength = 1000,
+}: ChatComposerSimpleProps) {
+  const canSend = value.trim().length > 0 && !isSending;
+
   return (
     <View style={styles.container}>
-      <AttachButton onPress={onAttach} />
       <View style={styles.inputWrapper}>
         <TextInput
           value={value}
           onChangeText={onChangeText}
-          placeholder="Escribe un mensaje..."
+          placeholder={placeholder}
           placeholderTextColor={colors.light.text.tertiary}
           style={styles.input}
           returnKeyType="send"
-          onSubmitEditing={onSend}
+          onSubmitEditing={canSend ? onSend : undefined}
           multiline
+          maxLength={maxLength}
+          editable={!isSending}
         />
-        <Pressable style={styles.emojiButton}>
-          <Smile size={18} color={colors.light.text.tertiary} />
-        </Pressable>
       </View>
-      <SendButton onPress={onSend} />
+      {isSending ? (
+        <View style={styles.sendingContainer}>
+          <ActivityIndicator size="small" color={colors.brand.primary} />
+        </View>
+      ) : (
+        <SendButton onPress={onSend} disabled={!canSend} />
+      )}
     </View>
   );
 }
@@ -65,20 +73,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.light.border.light,
     borderRadius: spacing.radius.full,
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: spacing[4],
     paddingVertical: spacing[2],
-    gap: spacing[2],
   },
   input: {
     flex: 1,
     fontSize: typography.fontSize.md,
     color: colors.light.text.primary,
     maxHeight: 100,
+    minHeight: 40,
   },
-  emojiButton: {
-    width: 36,
-    height: 36,
-    borderRadius: spacing.radius.full,
+  sendingContainer: {
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
   },

@@ -10,13 +10,19 @@ import { colors, spacing, shadows } from "@/styles/theme";
 
 interface SendButtonProps {
   onPress?: () => void;
+  disabled?: boolean;
 }
 
-export function SendButton({ onPress }: SendButtonProps) {
+export function SendButton({ onPress, disabled = false }: SendButtonProps) {
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      disabled={disabled}
+      style={({ pressed }) => [
+        styles.button,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
     >
       <Send size={18} color="***REMOVED***ffffff" />
     </Pressable>
@@ -35,5 +41,9 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.9,
+  },
+  disabled: {
+    opacity: 0.5,
+    backgroundColor: colors.light.text.tertiary,
   },
 });
