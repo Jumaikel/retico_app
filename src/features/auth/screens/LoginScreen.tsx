@@ -7,12 +7,12 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
+  Pressable,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Mail, Lock, User } from "lucide-react-native";
 import { colors, spacing } from "@/styles/theme";
 import { Input } from "@/components/ui/Input";
-import { Button } from "@/components/ui/Button";
 import { SegmentedTabs, SegmentedTab } from "@/components/ui/SegmentedTabs";
 import { GradientButton } from "@/components/ui/GradientButton";
 import { AuthCard } from "../components/AuthCard";
@@ -40,6 +40,7 @@ export default function LoginScreen() {
   const [lastName, setLastName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [userType, setUserType] = useState<1 | 2>(1);
 
   const tabs: SegmentedTab<Mode>[] = useMemo(
     () => [
@@ -80,7 +81,7 @@ export default function LoginScreen() {
           password: password,
           phone: phone ? `+${phoneCode}${phone}` : undefined,
           countryCode: phone ? `+${phoneCode}` : undefined,
-          roleId: 1,
+          roleId: userType,
         });
 
         setAuth(result.user, result.authUser);
@@ -142,14 +143,6 @@ export default function LoginScreen() {
     router.push("/(auth)/recover");
   };
 
-  const handlePlayerHome = () => {
-    router.replace("/(app)/(player-tabs)/home");
-  };
-
-  const handleAdminHome = () => {
-    router.replace("/(app)/(admin-tabs)/dashboard");
-  };
-
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -163,6 +156,36 @@ export default function LoginScreen() {
 
         <AuthCard>
           <SegmentedTabs tabs={tabs} value={mode} onChange={setMode} />
+
+          {mode === "register" && (
+            <View style={styles.userTypeContainer}>
+              <Text style={styles.userTypeLabel}>Tipo de cuenta</Text>
+              <View style={styles.userTypeButtons}>
+                <Pressable
+                  style={[
+                    styles.userTypeButton,
+                    userType === 1 && styles.userTypeButtonActive,
+                  ]}
+                  onPress={() => setUserType(1)}
+                >
+                  <Text style={styles.userTypeEmoji}>👤</Text>
+                  <Text style={styles.userTypeText}>Jugador</Text>
+                </Pressable>
+                <Pressable
+                  style={[
+                    styles.userTypeButton,
+                    userType === 2 && styles.userTypeButtonActive,
+                  ]}
+                  onPress={() => setUserType(2)}
+                >
+                  <Text style={styles.userTypeEmoji}>🏟️</Text>
+                  <Text style={styles.userTypeText}>
+                    Administrador de canchas
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
 
           <View style={styles.form}>
             {mode === "register" && (
@@ -240,13 +263,6 @@ export default function LoginScreen() {
             </GradientButton>
           </View>
         </AuthCard>
-
-        <View style={styles.devButtons}>
-          <Button variant="outline" onPress={handleAdminHome}>
-            Entrar como administrador
-          </Button>
-        </View>
-
         <AuthFooter />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -259,9 +275,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.background.primary,
   },
   scrollContent: {
+    flexGrow: 1,
+    justifyContent: "center",
     paddingHorizontal: spacing.screen.horizontal,
-    paddingTop: spacing[12],
-    paddingBottom: spacing[10],
+    paddingBottom: spacing[6],
   },
   form: {
     gap: spacing[4],
@@ -285,5 +302,41 @@ const styles = StyleSheet.create({
   devButtons: {
     gap: spacing[3],
     marginTop: spacing[6],
+  },
+  userTypeContainer: {
+    marginTop: spacing[6],
+  },
+  userTypeLabel: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: colors.light.text.primary,
+    marginBottom: spacing[2],
+  },
+  userTypeButtons: {
+    flexDirection: "row",
+    gap: spacing[3],
+  },
+  userTypeButton: {
+    flex: 1,
+    padding: spacing[4],
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.light.border.light,
+    backgroundColor: colors.light.background.primary,
+    alignItems: "center",
+  },
+  userTypeButtonActive: {
+    borderColor: colors.light.border.strong,
+    backgroundColor: "***REMOVED***e0f2fe",
+  },
+  userTypeEmoji: {
+    fontSize: 32,
+    marginBottom: spacing[2],
+  },
+  userTypeText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.light.text.primary,
+    textAlign: "center",
   },
 });
