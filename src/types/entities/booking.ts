@@ -3,7 +3,12 @@
  * Tipos para reservas y eventos del calendario
  */
 
-export type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'no-show';
+export type BookingStatus =
+  | "pending"
+  | "confirmed"
+  | "cancelled"
+  | "completed"
+  | "no-show";
 
 export interface BookingEvent {
   id: number;
@@ -32,4 +37,4 @@ export interface CalendarStats {
   pending: number;
 }
 
-export type CalendarViewMode = 'day' | 'week' | 'month';
+export type CalendarViewMode = "day" | "week" | "month";

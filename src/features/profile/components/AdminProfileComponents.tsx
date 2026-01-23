@@ -22,6 +22,7 @@ import {
   LucideIcon,
   Camera,
   ChevronLeft,
+  Calendar,
 } from "lucide-react-native";
 import { colors, spacing, typography, gradients } from "@/styles/theme";
 import { getShadow } from "@/utils/shadowHelper";
@@ -31,6 +32,7 @@ import {
   ProfileMenuItem,
   BadgeTag,
 } from "./ProfileSharedComponents";
+import { YesNo } from "@/types/enums/UserRole";
 
 // AdminProfileHeaderBar Component
 interface AdminProfileHeaderBarProps {
@@ -319,6 +321,167 @@ export function DangerOutlineButton({
   );
 }
 
+// SubscriptionCard Component
+interface SubscriptionCardProps {
+  planName: string;
+  price: number;
+  statusLabel?: string;
+  features: string[];
+  endDate?: string | null;
+  onManagePlan?: () => void;
+  style?: ViewProps["style"];
+}
+
+type PlanTier = "premium" | "pro" | "basic";
+
+export function SubscriptionCard({
+  planName,
+  price,
+  statusLabel = "Activo",
+  features,
+  endDate,
+  onManagePlan,
+  style,
+}: SubscriptionCardProps) {
+  const formatEndDate = () => {
+    if (!endDate) return "Indefinido";
+    
+    const date = new Date(endDate);
+    return date.toLocaleDateString("es-ES", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+  };
+
+  // Determinar el tier del plan
+  const getPlanTier = (): PlanTier => {
+    const planLower = planName.toLowerCase();
+    if (planLower.includes("premium")) return "premium";
+    if (planLower.includes("pro") || planLower.includes("sin anuncios")) return "pro";
+    return "basic";
+  };
+
+  const planTier = getPlanTier();
+
+  // Colores según el tier
+  const getGradientColors = (): [string, string] => {
+    switch (planTier) {
+      case "premium":
+        return ["***REMOVED***f97316", "***REMOVED***ea580c"]; // Naranja
+      case "pro":
+        return ["***REMOVED***94a3b8", "***REMOVED***64748b"]; // Plateado
+      default:
+        return ["***REMOVED***64748b", "***REMOVED***475569"]; // Gris azulado
+    }
+  };
+
+  const getBadgeColor = (): string => {
+    switch (planTier) {
+      case "premium":
+        return "***REMOVED***f97316";
+      case "pro":
+        return "***REMOVED***64748b";
+      default:
+        return "***REMOVED***475569";
+    }
+  };
+
+  const gradientColors = getGradientColors();
+  const badgeColor = getBadgeColor();
+
+  return (
+    <Card style={[styles.subscriptionCard, style]}>
+      <LinearGradient
+        colors={gradientColors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.subscriptionGradient}
+      >
+        {/* Emoji de corona gigante en el fondo para Premium */}
+        {planTier === "premium" && (
+          <Text style={styles.subscriptionCrownEmoji}>👑</Text>
+        )}
+
+        {/* Contenido */}
+        <View style={styles.subscriptionContent}>
+          {/* Header */}
+          <View style={styles.subscriptionHeader}>
+            <View style={styles.subscriptionHeaderLeft}>
+              <Text style={styles.subscriptionLabel}>Plan actual</Text>
+              <Text style={styles.subscriptionPlanName}>{planName}</Text>
+              {statusLabel && (
+                <View
+                  style={[
+                    styles.subscriptionStatusBadge,
+                    { backgroundColor: "rgba(255, 255, 255, 0.95)" },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.subscriptionStatusText,
+                      { color: badgeColor },
+                    ]}
+                  >
+                    {statusLabel}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <Crown
+              size={48}
+              color="***REMOVED***ffffff"
+              strokeWidth={2}
+              style={{ opacity: 0.8 }}
+            />
+          </View>
+
+          {/* Features */}
+          <View style={styles.subscriptionFeaturesContainer}>
+            {features.map((feature, idx) => (
+              <View key={idx} style={styles.subscriptionFeatureItem}>
+                <CheckCircle size={16} color="***REMOVED***ffffff" strokeWidth={2.5} />
+                <Text style={styles.subscriptionFeatureText}>{feature}</Text>
+              </View>
+            ))}
+          </View>
+
+          {/* Validity Date */}
+          <View style={styles.subscriptionValidityContainer}>
+            <Calendar size={20} color="***REMOVED***ffffff" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.subscriptionValidityLabel}>Válido hasta</Text>
+              <Text style={styles.subscriptionValidityDate}>
+                {formatEndDate()}
+              </Text>
+            </View>
+          </View>
+
+          {/* Manage Button */}
+          {onManagePlan && (
+            <Pressable
+              onPress={onManagePlan}
+              style={({ pressed }) => [
+                styles.subscriptionManageButton,
+                pressed && styles.subscriptionManageButtonPressed,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.subscriptionManageButtonText,
+                  { color: badgeColor },
+                ]}
+              >
+                Gestionar suscripción
+              </Text>
+            </Pressable>
+          )}
+        </View>
+      </LinearGradient>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
   // AdminProfileHeaderBar
   headerBar: {
@@ -526,6 +689,110 @@ const styles = StyleSheet.create({
   },
   dangerButtonText: {
     color: colors.semantic.error.main,
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.bold,
+  },
+
+  // SubscriptionCard
+  subscriptionCard: {
+    marginHorizontal: spacing[3],
+    marginTop: spacing[3],
+  },
+  subscriptionGradient: {
+    borderRadius: spacing.radius.lg,
+    padding: spacing[4],
+    position: "relative",
+    overflow: "hidden",
+  },
+  subscriptionCrownEmoji: {
+    position: "absolute",
+    top: -20,
+    right: -20,
+    fontSize: 140,
+    opacity: 0.1,
+  },
+  subscriptionContent: {
+    position: "relative",
+    zIndex: 1,
+  },
+  subscriptionHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    marginBottom: spacing[4],
+  },
+  subscriptionHeaderLeft: {
+    flex: 1,
+    gap: spacing[2],
+  },
+  subscriptionLabel: {
+    color: "***REMOVED***ffffff",
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.semibold,
+    opacity: 0.9,
+  },
+  subscriptionPlanName: {
+    color: "***REMOVED***ffffff",
+    fontSize: typography.fontSize["2xl"],
+    fontWeight: typography.fontWeight.extrabold,
+  },
+  subscriptionStatusBadge: {
+    alignSelf: "flex-start",
+    borderRadius: spacing.radius.full,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1],
+  },
+  subscriptionStatusText: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.bold,
+  },
+  subscriptionFeaturesContainer: {
+    gap: spacing[2],
+    marginBottom: spacing[4],
+  },
+  subscriptionFeatureItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  subscriptionFeatureText: {
+    color: "***REMOVED***ffffff",
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.medium,
+  },
+  subscriptionValidityContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[3],
+    borderRadius: spacing.radius.xl,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    marginBottom: spacing[4],
+  },
+  subscriptionValidityLabel: {
+    color: "***REMOVED***ffffff",
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.semibold,
+    opacity: 0.8,
+  },
+  subscriptionValidityDate: {
+    color: "***REMOVED***ffffff",
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
+    marginTop: spacing[1],
+  },
+  subscriptionManageButton: {
+    backgroundColor: "***REMOVED***ffffff",
+    borderRadius: spacing.radius.lg,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: spacing[3],
+  },
+  subscriptionManageButtonPressed: {
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+  },
+  subscriptionManageButtonText: {
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.bold,
   },

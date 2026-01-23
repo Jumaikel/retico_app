@@ -11,6 +11,7 @@ import {
   AdminIdentityCard,
   SettingsMenuSection,
   DangerOutlineButton,
+  SubscriptionCard,
 } from "../components/AdminProfileComponents";
 import {
   ProfileSection,
@@ -20,10 +21,13 @@ import {
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/Button";
 import { useUpdateProfilePicture } from "../hooks/useUpdateProfilePicture";
+import { useActiveSubscription } from "../hooks/useActiveSubscription";
 import { AuthProvider } from "@/types/enums/UserRole";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
 import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
 import { CountryCode } from "react-native-country-picker-modal";
+import { YesNo } from "@/types/enums/UserRole";
+import { LoadingState } from "@/components/ui/LoadingState";
 
 const usersRepo = new UsersRepositoryImpl();
 
@@ -43,6 +47,13 @@ export default function ProfileScreenAdmin({
     isUploading,
     error: uploadError,
   } = useUpdateProfilePicture();
+
+  // Hook para obtener suscripción activa
+  const {
+    data: subscriptionData,
+    isLoading: isLoadingSubscription,
+    error: subscriptionError,
+  } = useActiveSubscription(user?.id);
 
   // Estado para edición
   const [isEditing, setIsEditing] = useState(false);
@@ -210,6 +221,48 @@ export default function ProfileScreenAdmin({
     }
   };
 
+  // Helper para generar las características del plan
+  const getPlanFeatures = (): string[] => {
+    if (!subscriptionData) return [];
+
+    const { plan, limits } = subscriptionData;
+    const features: string[] = [];
+
+    // Características basadas en límites
+    if (limits) {
+      // Canchas
+      if (limits.maxCourts !== null && limits.maxCourts !== undefined) {
+        if (limits.maxCourts === 0) {
+          features.push("Canchas ilimitadas");
+        } else {
+          features.push(`Hasta ${limits.maxCourts} ${limits.maxCourts === 1 ? "cancha" : "canchas"}`);
+        }
+      }
+
+      // Anuncios
+      if (limits.showAds === YesNo.NO) {
+        features.push("Sin anuncios");
+      }
+
+      // Equipos
+      if (limits.maxTeams !== null && limits.maxTeams !== undefined) {
+        if (limits.maxTeams === 0) {
+          features.push("Equipos ilimitados");
+        } else {
+          features.push(`Hasta ${limits.maxTeams} ${limits.maxTeams === 1 ? "equipo" : "equipos"}`);
+        }
+      }
+    }
+
+    // Características generales según precio
+    if (plan.price > 0) {
+      features.push("Soporte prioritario");
+      features.push("Reportes avanzados");
+    }
+
+    return features;
+  };
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -228,6 +281,27 @@ export default function ProfileScreenAdmin({
           isLocalUser={isLocalUser}
           onChangePhoto={handleChangeProfilePicture}
         />
+
+        {/* Tarjeta de Suscripción */}
+        {isLoadingSubscription ? (
+          <View style={styles.subscriptionLoadingContainer}>
+            <LoadingState message="Cargando suscripción..." />
+          </View>
+        ) : subscriptionData ? (
+          <SubscriptionCard
+            planName={subscriptionData.plan.name}
+            price={subscriptionData.plan.price}
+            statusLabel="Activo"
+            features={getPlanFeatures()}
+            endDate={subscriptionData.subscription.endDate}
+            onManagePlan={() => {
+              Alert.alert(
+                "Administrar Plan",
+                "Esta funcionalidad estará disponible próximamente",
+              );
+            }}
+          />
+        ) : null}
 
         <ProfileSection title="Información personal" style={styles.section}>
           <View style={styles.infoContainer}>
@@ -409,6 +483,11 @@ const styles = StyleSheet.create({
     ...typography.variants.body,
     color: colors.light.text.secondary,
     textAlign: "center",
+  },
+  subscriptionLoadingContainer: {
+    marginHorizontal: spacing[3],
+    marginTop: spacing[3],
+    paddingVertical: spacing[8],
   },
   profilePictureContainer: {
     alignItems: "center",
