@@ -135,7 +135,7 @@ export default function AdminCourtsScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <View style={styles.container}>
       {/* Overlay for closing options menu */}
       {selectedCourtId !== null && (
         <Pressable style={styles.overlay} onPress={closeOptions} />
@@ -152,7 +152,7 @@ export default function AdminCourtsScreen() {
         ListEmptyComponent={renderEmpty}
         showsVerticalScrollIndicator={false}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

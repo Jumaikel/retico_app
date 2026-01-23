@@ -70,7 +70,7 @@ export function Header({
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container]}>
       <View style={styles.content}>
         {/* Logo - Zona Izquierda */}
         {showLogo && (

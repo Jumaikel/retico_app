@@ -1,8 +1,11 @@
-/**
- * Courts Screen (Admin Tab)
- * Gestión de canchas
- */
+import { Header } from "@/components/layout/Header";
+import AdminCourtsScreen from "@/features/courts/screens/AdminCourtsScreen";
 
-import { AdminCourtsScreen } from "@/features/courts";
-
-export default AdminCourtsScreen;
+export default function CourtsScreen() {
+  return (
+    <>
+      <Header title="Gestión de Canchas" context="admin" />
+      <AdminCourtsScreen />
+    </>
+  );
+}

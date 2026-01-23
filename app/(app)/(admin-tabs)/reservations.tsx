@@ -1,9 +1,5 @@
-/**
- * Reservations Screen (Admin Tab)
- * Gestión de reservas
- */
-
 import React from "react";
+import { Header } from "@/components/layout/Header";
 import { useRouter } from "expo-router";
 import AdminBookingsScreen from "@/features/reservations/screens/AdminBookingsScreen";
 import { Booking } from "@/features/reservations/types";
@@ -70,11 +66,14 @@ export default function AdminReservationsScreen() {
   };
 
   return (
-    <AdminBookingsScreen
-      bookings={mockBookings}
-      onOpenBooking={handleOpenBooking}
-      onAccept={handleAccept}
-      onReject={handleReject}
-    />
+    <>
+      <Header title="Reservaciones" context="admin" />
+      <AdminBookingsScreen
+        bookings={mockBookings}
+        onOpenBooking={handleOpenBooking}
+        onAccept={handleAccept}
+        onReject={handleReject}
+      />
+    </>
   );
 }
