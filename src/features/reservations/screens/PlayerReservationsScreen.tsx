@@ -9,7 +9,7 @@ import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
+  FlatList,
   ActivityIndicator,
   Pressable,
   RefreshControl,
@@ -31,8 +31,16 @@ export function PlayerReservationsScreen() {
   const router = useRouter();
 
   // React Query for server state
-  const { reservations, isLoading, error, refetch, isRefetching } =
-    useMyReservations();
+  const {
+    reservations,
+    isLoading,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    error,
+    refetch,
+    isRefetching,
+  } = useMyReservations();
 
   // Zustand for UI state
   const activeTab = useReservationFiltersStore((state) => state.activeTab);
@@ -53,12 +61,113 @@ export function PlayerReservationsScreen() {
     setActiveTab(tab);
   };
 
+  const handleLoadMore = () => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  };
+
+  const renderItem = ({ item }: { item: any }) => (
+    <PlayerReservationCard
+      reservation={{
+        id: String(item.id),
+        courtName: item.courtName,
+        sportName: item.sportName as any,
+        dateISO: item.dateISO,
+        startTime: item.startTime,
+        endTime: item.endTime,
+        totalPaidCents: item.totalPaidCents,
+        status: item.status,
+        needsRival: item.needsRival,
+        interestedTeamsCount: item.interestedTeamsCount,
+      }}
+      onPress={() => handleReservationPress(item.id)}
+    />
+  );
+
+  const renderHeader = () => (
+    <>
+      {/* CTA Nueva Reserva */}
+      <NewReservationCtaCard onPress={handleNewReservation} />
+
+      {/* Tabs Container */}
+      <View style={styles.tabsContainer}>
+        <SegmentedTabs<ReservationTab>
+          tabs={[
+            { value: "upcoming", label: "Próximas" },
+            { value: "history", label: "Historial" },
+            { value: "all", label: "Todas" },
+          ]}
+          value={activeTab}
+          onChange={handleTabChange}
+        />
+      </View>
+    </>
+  );
+
+  const renderFooter = () => {
+    if (!isFetchingNextPage) return null;
+    return (
+      <View style={styles.footerLoader}>
+        <ActivityIndicator size="small" color={colors.brand.primary} />
+      </View>
+    );
+  };
+
+  const renderEmpty = () => {
+    if (isLoading) {
+      return (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color={colors.brand.primary} />
+        </View>
+      );
+    }
+
+    if (error) {
+      return (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyTitle}>Error</Text>
+          <Text style={styles.emptyDescription}>
+            {error instanceof Error
+              ? error.message
+              : "No se pudieron cargar las reservaciones"}
+          </Text>
+          <Pressable style={styles.retryButton} onPress={() => refetch()}>
+            <Text style={styles.retryText}>Reintentar</Text>
+          </Pressable>
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyTitle}>
+          {activeTab === "upcoming"
+            ? "No tienes reservas próximas"
+            : "No tienes reservas en historial"}
+        </Text>
+        <Text style={styles.emptyDescription}>
+          {activeTab === "upcoming"
+            ? "¡Haz tu primera reserva ahora!"
+            : "Tus reservas pasadas aparecerán aquí"}
+        </Text>
+      </View>
+    );
+  };
+
   return (
     <View style={styles.container}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+      <FlatList
+        data={reservations}
+        renderItem={renderItem}
+        keyExtractor={(item) => String(item.id)}
+        ListHeaderComponent={renderHeader}
+        ListEmptyComponent={renderEmpty}
+        ListFooterComponent={renderFooter}
+        contentContainerStyle={styles.flatListContent}
         showsVerticalScrollIndicator={false}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
@@ -67,76 +176,7 @@ export function PlayerReservationsScreen() {
             tintColor={colors.brand.primary}
           />
         }
-      >
-        {/* CTA Nueva Reserva */}
-        <NewReservationCtaCard onPress={handleNewReservation} />
-
-        {/* Tabs Container */}
-        <View style={styles.tabsContainer}>
-          <SegmentedTabs<ReservationTab>
-            tabs={[
-              { value: "upcoming", label: "Próximas" },
-              { value: "history", label: "Historial" },
-              { value: "all", label: "Todas" },
-            ]}
-            value={activeTab}
-            onChange={handleTabChange}
-          />
-        </View>
-
-        {/* Content */}
-        {isLoading ? (
-          <View style={styles.loaderContainer}>
-            <ActivityIndicator size="large" color={colors.brand.primary} />
-          </View>
-        ) : error ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>Error</Text>
-            <Text style={styles.emptyDescription}>
-              {error instanceof Error
-                ? error.message
-                : "No se pudieron cargar las reservaciones"}
-            </Text>
-            <Pressable style={styles.retryButton} onPress={() => refetch()}>
-              <Text style={styles.retryText}>Reintentar</Text>
-            </Pressable>
-          </View>
-        ) : reservations.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>
-              {activeTab === "upcoming"
-                ? "No tienes reservas próximas"
-                : "No tienes reservas en historial"}
-            </Text>
-            <Text style={styles.emptyDescription}>
-              {activeTab === "upcoming"
-                ? "¡Haz tu primera reserva ahora!"
-                : "Tus reservas pasadas aparecerán aquí"}
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.listContainer}>
-            {reservations.map((reservation) => (
-              <PlayerReservationCard
-                key={reservation.id}
-                reservation={{
-                  id: String(reservation.id),
-                  courtName: reservation.courtName,
-                  sportName: reservation.sportName as any,
-                  dateISO: reservation.dateISO,
-                  startTime: reservation.startTime,
-                  endTime: reservation.endTime,
-                  totalPaidCents: reservation.totalPaidCents,
-                  status: reservation.status,
-                  needsRival: reservation.needsRival,
-                  interestedTeamsCount: reservation.interestedTeamsCount,
-                }}
-                onPress={() => handleReservationPress(reservation.id)}
-              />
-            ))}
-          </View>
-        )}
-      </ScrollView>
+      />
     </View>
   );
 }
@@ -146,10 +186,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.background.secondary,
   },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
+  flatListContent: {
     paddingHorizontal: spacing[4],
     paddingTop: spacing[4],
     paddingBottom: spacing[8],
@@ -157,11 +194,12 @@ const styles = StyleSheet.create({
   tabsContainer: {
     marginBottom: spacing[4],
   },
-  listContainer: {
-    gap: spacing[3],
-  },
   loaderContainer: {
     paddingVertical: spacing[12],
+    alignItems: "center",
+  },
+  footerLoader: {
+    paddingVertical: spacing[4],
     alignItems: "center",
   },
   emptyContainer: {

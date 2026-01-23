@@ -24,6 +24,7 @@ import {
   useReservationDetail,
   useCancelReservation,
 } from "../hooks/useReservations";
+import { canEditReservation } from "../utils/reservationValidators";
 import {
   ReservationStatusBadge,
   ReservationInfoRow,
@@ -129,6 +130,8 @@ export function PlayerReservationDetailScreen() {
   const canCancel =
     reservation.status === "confirmed" || reservation.status === "pending";
 
+  const canEdit = canEditReservation(reservation.status);
+
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       {/* Header */}
@@ -225,18 +228,32 @@ export function PlayerReservationDetailScreen() {
           />
         )}
 
-        {/* Cancel Button */}
-        {canCancel && (
-          <View style={styles.cancelButtonContainer}>
-            <Button
-              variant="outline"
-              onPress={handleCancel}
-              disabled={isCancelling || cancelMutation.isPending}
-            >
-              {isCancelling || cancelMutation.isPending
-                ? "Cancelando..."
-                : "Cancelar Reserva"}
-            </Button>
+        {/* Action Buttons */}
+        {(canEdit || canCancel) && (
+          <View style={styles.actionsContainer}>
+            {/* Edit/Reschedule Button */}
+            {canEdit && (
+              <Button
+                onPress={() =>
+                  router.push(`/reservations/${reservationId}/edit` as any)
+                }
+              >
+                Reprogramar
+              </Button>
+            )}
+
+            {/* Cancel Button */}
+            {canCancel && (
+              <Button
+                variant="outline"
+                onPress={handleCancel}
+                disabled={isCancelling || cancelMutation.isPending}
+              >
+                {isCancelling || cancelMutation.isPending
+                  ? "Cancelando..."
+                  : "Cancelar Reserva"}
+              </Button>
+            )}
           </View>
         )}
       </ScrollView>
@@ -359,7 +376,8 @@ const styles = StyleSheet.create({
     color: colors.light.text.primary,
     fontWeight: "500",
   },
-  cancelButtonContainer: {
+  actionsContainer: {
     marginTop: spacing[4],
+    gap: spacing[3],
   },
 });

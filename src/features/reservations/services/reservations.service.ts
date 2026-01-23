@@ -197,6 +197,59 @@ export const ReservationsService = {
   },
 
   /**
+   * Get reservations with server-side filtering and pagination
+   */
+  async getMyReservationsWithFilters(params: {
+    userId: number;
+    tab?: "upcoming" | "history" | "all";
+    statuses?: string[];
+    needsOpponent?: "ANY" | "YES" | "NO";
+    searchQuery?: string;
+    dateFrom?: string | null;
+    dateTo?: string | null;
+    pageSize?: number;
+    offset?: number;
+  }): Promise<{ data: PlayerReservationViewModel[]; count: number }> {
+    // Map UI statuses to backend statuses if provided
+    const backendStatuses = params.statuses?.flatMap((status) => {
+      switch (status) {
+        case "confirmed":
+          return ["ACEPTADA", "PAGADA"];
+        case "pending":
+          return ["PENDIENTE"];
+        case "cancelled":
+          return ["CANCELADA", "RECHAZADA"];
+        case "completed":
+          // Handled by date filter, not status
+          return [];
+        default:
+          return [];
+      }
+    });
+
+    const { data: reservations, count } =
+      await ReservationsDatasource.getByBookerIdWithFilters({
+        ...params,
+        statuses:
+          backendStatuses && backendStatuses.length > 0
+            ? backendStatuses
+            : undefined,
+        dateFrom: params.dateFrom || undefined,
+        dateTo: params.dateTo || undefined,
+      });
+
+    // Validate with Zod
+    const validatedData = validateReservationList(reservations);
+
+    // Transform to view models
+    const viewModels = await Promise.all(
+      validatedData.map(transformToViewModel),
+    );
+
+    return { data: viewModels, count };
+  },
+
+  /**
    * Get reservation detail by ID
    */
   async getReservationById(
@@ -357,6 +410,32 @@ export const ReservationsService = {
 
     // Filter courts with available slots
     return results.filter((r) => r.availableSlots.length > 0);
+  },
+
+  /**
+   * Update a reservation
+   */
+  async updateReservation(params: {
+    id: number;
+    date?: string;
+    startTime?: string;
+    endTime?: string;
+    comment?: string | null;
+  }): Promise<boolean> {
+    try {
+      const updates: Partial<Reservation> = {};
+
+      if (params.date !== undefined) updates.date = params.date;
+      if (params.startTime !== undefined) updates.startTime = params.startTime;
+      if (params.endTime !== undefined) updates.endTime = params.endTime;
+      if (params.comment !== undefined) updates.comment = params.comment;
+
+      await ReservationsDatasource.update(params.id, updates);
+      return true;
+    } catch (error) {
+      console.error("Error updating reservation:", error);
+      return false;
+    }
   },
 };
 

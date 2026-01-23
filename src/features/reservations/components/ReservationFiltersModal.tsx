@@ -3,7 +3,7 @@
  * Modal para filtrar reservas por estado y rango de fechas
  */
 
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -11,15 +11,19 @@ import {
   Modal,
   Pressable,
   ScrollView,
+  Alert,
 } from "react-native";
 import { X, Calendar, Filter as FilterIcon, Users } from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
+import { DatePickerField } from "@/components/ui/DatePickerField";
 import {
   useReservationFiltersStore,
   type UIReservationStatus,
   type NeedsOpponentFilter,
 } from "../store/reservationFiltersStore";
+import { validateDateRange } from "../utils/reservationValidators";
+import { formatDateISO } from "../utils/reservationDateHelpers";
 
 // ============================================================================
 // Types
@@ -102,19 +106,44 @@ export function ReservationFiltersModal() {
     (s) => s.selectedStatuses,
   );
   const needsOpponent = useReservationFiltersStore((s) => s.needsOpponent);
+  const dateFrom = useReservationFiltersStore((s) => s.dateFrom);
+  const dateTo = useReservationFiltersStore((s) => s.dateTo);
   const toggleStatus = useReservationFiltersStore((s) => s.toggleStatus);
   const setNeedsOpponent = useReservationFiltersStore(
     (s) => s.setNeedsOpponent,
   );
+  const setDateRange = useReservationFiltersStore((s) => s.setDateRange);
   const resetFilters = useReservationFiltersStore((s) => s.resetFilters);
   const closeModal = useReservationFiltersStore((s) => s.closeFiltersModal);
 
+  // Local state for temporary date values before applying
+  const [tempDateFrom, setTempDateFrom] = useState<string | null>(dateFrom);
+  const [tempDateTo, setTempDateTo] = useState<string | null>(dateTo);
+
   const handleApply = () => {
+    // Validate date range
+    const validation = validateDateRange(tempDateFrom, tempDateTo);
+    if (!validation.valid) {
+      Alert.alert("Error", validation.error || "Rango de fechas inválido");
+      return;
+    }
+
+    // Apply filters
+    setDateRange(tempDateFrom, tempDateTo);
     closeModal();
   };
 
   const handleClear = () => {
     resetFilters();
+    setTempDateFrom(null);
+    setTempDateTo(null);
+  };
+
+  const handleCancel = () => {
+    // Restore original values
+    setTempDateFrom(dateFrom);
+    setTempDateTo(dateTo);
+    closeModal();
   };
 
   return (
@@ -198,6 +227,61 @@ export function ReservationFiltersModal() {
             </View>
           </View>
 
+          {/* Date Range Section */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Rango de fechas</Text>
+            <Text style={styles.sectionDescription}>
+              Filtra por un periodo específico (opcional)
+            </Text>
+
+            <View style={styles.dateRangeContainer}>
+              <View style={styles.dateInputWrapper}>
+                <Text style={styles.dateLabel}>Desde</Text>
+                <DatePickerField
+                  value={tempDateFrom || undefined}
+                  onChange={(date) => setTempDateFrom(date)}
+                  placeholder="Seleccionar"
+                  minimumDate={undefined} // Allow past dates for "Desde"
+                />
+                {tempDateFrom && (
+                  <Pressable
+                    onPress={() => setTempDateFrom(null)}
+                    style={styles.clearDateButton}
+                  >
+                    <Text style={styles.clearDateText}>Limpiar</Text>
+                  </Pressable>
+                )}
+              </View>
+
+              <View style={styles.dateInputWrapper}>
+                <Text style={styles.dateLabel}>Hasta</Text>
+                <DatePickerField
+                  value={tempDateTo || undefined}
+                  onChange={(date) => setTempDateTo(date)}
+                  placeholder="Seleccionar"
+                  minimumDate={undefined} // Allow past dates for "Hasta"
+                />
+                {tempDateTo && (
+                  <Pressable
+                    onPress={() => setTempDateTo(null)}
+                    style={styles.clearDateButton}
+                  >
+                    <Text style={styles.clearDateText}>Limpiar</Text>
+                  </Pressable>
+                )}
+              </View>
+            </View>
+
+            {tempDateFrom && tempDateTo && (
+              <View style={styles.dateRangeInfo}>
+                <Calendar size={14} color={colors.brand.primary} />
+                <Text style={styles.dateRangeInfoText}>
+                  {formatDateISO(tempDateFrom)} - {formatDateISO(tempDateTo)}
+                </Text>
+              </View>
+            )}
+          </View>
+
           {/* Info */}
           <View style={styles.infoBox}>
             <Calendar size={18} color={colors.brand.primary} />
@@ -214,10 +298,14 @@ export function ReservationFiltersModal() {
             <Text style={styles.clearButtonText}>Limpiar filtros</Text>
           </Pressable>
           <View style={styles.footerButtons}>
-            <Button variant="outline" onPress={closeModal}>
-              Cancelar
-            </Button>
-            <Button onPress={handleApply}>Aplicar</Button>
+            <View style={styles.actionButton}>
+              <Button variant="outline" onPress={handleCancel}>
+                Cancelar
+              </Button>
+            </View>
+            <View style={styles.actionButton}>
+              <Button onPress={handleApply}>Aplicar</Button>
+            </View>
           </View>
         </View>
       </View>
@@ -343,6 +431,43 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.semibold as any,
   },
 
+  // Date range
+  dateRangeContainer: {
+    gap: spacing[4],
+  },
+  dateInputWrapper: {
+    gap: spacing[2],
+  },
+  dateLabel: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.medium as any,
+    color: colors.light.text.primary,
+  },
+  clearDateButton: {
+    alignSelf: "flex-start",
+    paddingVertical: spacing[1],
+  },
+  clearDateText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.brand.primary,
+    textDecorationLine: "underline",
+  },
+  dateRangeInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    marginTop: spacing[3],
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
+    backgroundColor: colors.brand.primaryLight + "20",
+    borderRadius: spacing[2],
+  },
+  dateRangeInfoText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+    fontWeight: typography.fontWeight.medium as any,
+  },
+
   // Info box
   infoBox: {
     flexDirection: "row",
@@ -372,16 +497,24 @@ const styles = StyleSheet.create({
   },
   clearButton: {
     alignItems: "center",
-    paddingVertical: spacing[2],
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[4],
+    borderRadius: spacing[3],
+    borderWidth: 1.5,
+    borderColor: colors.semantic.error.main,
+    backgroundColor: "transparent",
   },
   clearButtonText: {
     fontSize: typography.fontSize.sm,
     color: colors.semantic.error.main,
-    fontWeight: typography.fontWeight.medium as any,
+    fontWeight: typography.fontWeight.semibold as any,
   },
   footerButtons: {
     flexDirection: "row",
     gap: spacing[3],
+  },
+  actionButton: {
+    flex: 1,
   },
 });
 

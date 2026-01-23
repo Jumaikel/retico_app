@@ -3,7 +3,12 @@
  * Server state management with caching and mutations
  */
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { ReservationsService } from "../services/reservations.service";
 import { useAuthStore } from "@/store/authStore";
 import {
@@ -12,7 +17,6 @@ import {
   type UIReservationStatus,
 } from "../store/reservationFiltersStore";
 import type {
-  PlayerReservationViewModel,
   PlayerReservationDetailViewModel,
   CreateReservationPayload,
 } from "../schemas/reservation.schema";
@@ -24,7 +28,17 @@ import type {
 export const reservationKeys = {
   all: ["reservations"] as const,
   lists: () => [...reservationKeys.all, "list"] as const,
-  list: (bookerId: number) => [...reservationKeys.lists(), bookerId] as const,
+  list: (
+    bookerId: number,
+    filters?: {
+      tab: ReservationTab;
+      statuses: UIReservationStatus[];
+      needsOpponent: string;
+      searchQuery: string;
+      dateFrom?: string | null;
+      dateTo?: string | null;
+    },
+  ) => [...reservationKeys.lists(), bookerId, filters] as const,
   details: () => [...reservationKeys.all, "detail"] as const,
   detail: (id: number) => [...reservationKeys.details(), id] as const,
   needingOpponent: () => [...reservationKeys.all, "needingOpponent"] as const,
@@ -38,43 +52,75 @@ export const reservationKeys = {
 // ============================================================================
 
 /**
- * Hook to fetch player's reservations with filters
+ * Hook to fetch player's reservations with server-side filtering and pagination
  */
 export function useMyReservations() {
   const { user } = useAuthStore();
   const {
     activeTab,
     selectedStatuses,
+    needsOpponent,
+    searchQuery,
     dateFrom,
     dateTo,
-    searchQuery,
-    needsOpponent,
   } = useReservationFiltersStore();
 
   const bookerId = user?.id ?? 0;
+  const PAGE_SIZE = 20;
 
-  const query = useQuery({
-    queryKey: reservationKeys.list(bookerId),
-    queryFn: () => ReservationsService.getMyReservations(bookerId),
+  const query = useInfiniteQuery({
+    queryKey: reservationKeys.list(bookerId, {
+      tab: activeTab,
+      statuses: selectedStatuses,
+      needsOpponent,
+      searchQuery,
+      dateFrom,
+      dateTo,
+    }),
+    queryFn: ({ pageParam = 0 }) =>
+      ReservationsService.getMyReservationsWithFilters({
+        userId: bookerId,
+        tab: activeTab,
+        statuses: selectedStatuses,
+        needsOpponent,
+        searchQuery: searchQuery.trim() || undefined,
+        dateFrom,
+        dateTo,
+        pageSize: PAGE_SIZE,
+        offset: pageParam,
+      }),
     enabled: bookerId > 0,
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      const loadedCount = allPages.reduce(
+        (acc, page) => acc + page.data.length,
+        0,
+      );
+      // If we got less than PAGE_SIZE, there are no more pages
+      if (lastPage.data.length < PAGE_SIZE) return undefined;
+      // If we've loaded all items, no more pages
+      if (loadedCount >= lastPage.count) return undefined;
+      // Return next offset
+      return loadedCount;
+    },
+    staleTime: 1000 * 60 * 2, // 2 minutes
   });
 
-  // Apply client-side filtering
-  const filteredReservations = filterReservations(
-    query.data ?? [],
-    activeTab,
-    selectedStatuses,
-    dateFrom,
-    dateTo,
-    searchQuery,
-    needsOpponent,
-  );
+  // Flatten all pages into a single array
+  const reservations = query.data?.pages.flatMap((page) => page.data) ?? [];
+  const totalCount = query.data?.pages[0]?.count ?? 0;
 
   return {
-    ...query,
-    reservations: filteredReservations,
-    allReservations: query.data ?? [],
+    reservations,
+    totalCount,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isRefetching: query.isRefetching,
+    isFetchingNextPage: query.isFetchingNextPage,
+    hasNextPage: query.hasNextPage,
+    fetchNextPage: query.fetchNextPage,
+    refetch: query.refetch,
+    error: query.error,
   };
 }
 
@@ -164,6 +210,30 @@ export function useCancelReservation() {
 }
 
 /**
+ * Hook to update/reschedule a reservation
+ */
+export function useUpdateReservation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (params: {
+      id: number;
+      date?: string;
+      startTime?: string;
+      endTime?: string;
+      comment?: string | null;
+    }) => ReservationsService.updateReservation(params),
+    onSuccess: (_, variables) => {
+      // Invalidate detail and list queries
+      queryClient.invalidateQueries({
+        queryKey: reservationKeys.detail(variables.id),
+      });
+      queryClient.invalidateQueries({ queryKey: reservationKeys.lists() });
+    },
+  });
+}
+
+/**
  * Hook to fetch reservations needing opponent
  */
 export function useReservationsNeedingOpponent() {
@@ -194,72 +264,5 @@ export function useAvailableCourts(sportId: number, date: string) {
     queryFn: () => ReservationsService.getAvailableCourts(sportId, date),
     enabled: sportId > 0 && date.length > 0,
     staleTime: 1000 * 60 * 2, // 2 minutes
-  });
-}
-
-// ============================================================================
-// Helper Functions
-// ============================================================================
-
-/**
- * Filter reservations based on tab and filters
- */
-function filterReservations(
-  reservations: PlayerReservationViewModel[],
-  tab: ReservationTab,
-  statuses: UIReservationStatus[],
-  dateFrom: string | null,
-  dateTo: string | null,
-  searchQuery: string,
-  needsOpponent: import("../store/reservationFiltersStore").NeedsOpponentFilter,
-): PlayerReservationViewModel[] {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  return reservations.filter((r) => {
-    const resDate = new Date(r.dateISO);
-    resDate.setHours(0, 0, 0, 0);
-
-    // Tab filter
-    if (tab === "upcoming") {
-      const isUpcoming = resDate >= today;
-      if (!isUpcoming) return false;
-    } else if (tab === "history") {
-      const isUpcoming = resDate >= today;
-      if (isUpcoming) return false;
-    }
-    // tab === "all" -> no filtrar por fecha
-
-    // Status filter
-    if (statuses.length > 0 && !statuses.includes(r.status)) {
-      return false;
-    }
-
-    // Date range filter
-    if (dateFrom) {
-      const fromDate = new Date(dateFrom);
-      fromDate.setHours(0, 0, 0, 0);
-      if (resDate < fromDate) return false;
-    }
-    if (dateTo) {
-      const toDate = new Date(dateTo);
-      toDate.setHours(23, 59, 59, 999);
-      if (resDate > toDate) return false;
-    }
-
-    // Needs opponent filter
-    if (needsOpponent === "YES" && !r.needsRival) return false;
-    if (needsOpponent === "NO" && r.needsRival) return false;
-    // needsOpponent === "ANY" -> no filtrar
-
-    // Search query filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      const matchesCourtName = r.courtName.toLowerCase().includes(query);
-      const matchesSportName = r.sportName.toLowerCase().includes(query);
-      if (!matchesCourtName && !matchesSportName) return false;
-    }
-
-    return true;
   });
 }

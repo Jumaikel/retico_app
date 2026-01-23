@@ -169,4 +169,104 @@ export const ReservationsDatasource = {
     const { error } = await db.from("reservas").delete().eq("rsv_id", id);
     if (error) throw error;
   },
+
+  /**
+   * Get reservations by bookerId with server-side filtering and pagination
+   * @param params - Filter parameters
+   * @returns Paginated reservations
+   */
+  async getByBookerIdWithFilters(params: {
+    userId: number;
+    tab?: "upcoming" | "history" | "all";
+    statuses?: string[];
+    needsOpponent?: "ANY" | "YES" | "NO";
+    searchQuery?: string;
+    dateFrom?: string | null;
+    dateTo?: string | null;
+    pageSize?: number;
+    offset?: number;
+  }): Promise<{ data: Reservation[]; count: number }> {
+    const {
+      userId,
+      tab = "all",
+      statuses,
+      needsOpponent = "ANY",
+      searchQuery,
+      dateFrom,
+      dateTo,
+      pageSize = 20,
+      offset = 0,
+    } = params;
+
+    const today = new Date().toISOString().split("T")[0];
+
+    // Build query
+    let query = db
+      .from("reservas")
+      .select("*", { count: "exact" })
+      .eq("rsv_reservador", userId);
+
+    // Tab filter (temporal) - if dateFrom/dateTo are provided, they intersect with tab logic
+    if (tab === "upcoming") {
+      query = query.gte("rsv_fecha", today);
+    } else if (tab === "history") {
+      query = query.lt("rsv_fecha", today);
+    }
+    // tab === "all" -> no tab-based temporal filter
+
+    // Date range filter (custom range)
+    if (dateFrom) {
+      query = query.gte("rsv_fecha", dateFrom);
+    }
+    if (dateTo) {
+      query = query.lte("rsv_fecha", dateTo);
+    }
+
+    // Status filter
+    if (statuses && statuses.length > 0) {
+      query = query.in("rsv_estado", statuses);
+    }
+
+    // Needs opponent filter
+    if (needsOpponent === "YES") {
+      query = query.eq("rsv_necesita_rival", "SI");
+    } else if (needsOpponent === "NO") {
+      query = query.eq("rsv_necesita_rival", "NO");
+    }
+    // needsOpponent === "ANY" -> no filter
+
+    // Search by court name (requires join with canchas table)
+    if (searchQuery && searchQuery.trim()) {
+      // First get court IDs matching the search
+      const { data: courts } = await db
+        .from("canchas")
+        .select("cnc_id")
+        .ilike("cnc_nombre", `%${searchQuery.trim()}%`);
+
+      if (courts && courts.length > 0) {
+        const courtIds = courts.map((c: { cnc_id: number }) => c.cnc_id);
+        query = query.in("rsv_cancha", courtIds);
+      } else {
+        // No courts found, return empty result
+        return { data: [], count: 0 };
+      }
+    }
+
+    // Order by date descending (most recent first)
+    query = query.order("rsv_fecha", { ascending: false });
+
+    // Pagination
+    const from = offset;
+    const to = offset + pageSize - 1;
+    query = query.range(from, to);
+
+    const { data, error, count } = await query;
+
+    if (error) throw error;
+
+    return {
+      data: (data as ReservationsRow[]).map(mapRowToReservation),
+      count: count ?? 0,
+    };
+  },
 };
