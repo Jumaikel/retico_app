@@ -3,9 +3,17 @@
  * Pantalla de perfil para usuarios administradores
  */
 
-import React from "react";
-import { ScrollView, View, Text, StyleSheet } from "react-native";
-import { Bell, Shield, Lock, HelpCircle } from "lucide-react-native";
+import React, { useState } from "react";
+import {
+  ScrollView,
+  View,
+  Text,
+  StyleSheet,
+  Alert,
+  Image,
+  TouchableOpacity,
+} from "react-native";
+import { Bell, Shield, Lock, HelpCircle, Camera } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
   AdminProfileHeaderBar,
@@ -21,6 +29,9 @@ import {
 } from "../components/ProfileSharedComponents";
 import { useAuthStore } from "@/store/authStore";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { useUpdateProfilePicture } from "../hooks/useUpdateProfilePicture";
+import { AuthProvider } from "@/types/enums/UserRole";
 
 interface ProfileScreenAdminProps {
   onPressSettings?: () => void;
@@ -34,6 +45,12 @@ export default function ProfileScreenAdmin({
   onPressMyReservations,
 }: ProfileScreenAdminProps) {
   const { user, authUser } = useAuthStore();
+  const {
+    pickAndUploadImage,
+    removeProfilePicture,
+    isUploading,
+    error: uploadError,
+  } = useUpdateProfilePicture();
 
   // Si no hay usuario logueado, mostrar mensaje
   if (!user) {
@@ -51,10 +68,11 @@ export default function ProfileScreenAdmin({
   }
 
   // Obtener iniciales del nombre
-  const initials = user.firstName
-    .split(" ")
-    .map((w) => w[0])
-    .join("") + (user.lastName ? user.lastName[0] : "");
+  const initials =
+    user.firstName
+      .split(" ")
+      .map((w) => w[0])
+      .join("") + (user.lastName ? user.lastName[0] : "");
 
   const fullName = `${user.firstName}${user.lastName ? ` ${user.lastName}` : ""}`;
 
@@ -73,6 +91,59 @@ export default function ProfileScreenAdmin({
     { icon: HelpCircle, label: "Ayuda y soporte", onPress: () => {} },
   ];
 
+  const handleChangeProfilePicture = async () => {
+    Alert.alert(
+      "Foto de perfil",
+      user.profilePicture ? "¿Qué deseas hacer?" : "Selecciona una foto",
+      [
+        {
+          text: "Cambiar foto",
+          onPress: async () => {
+            try {
+              const success = await pickAndUploadImage();
+              if (success) {
+                Alert.alert(
+                  "Éxito",
+                  "Foto de perfil actualizada correctamente",
+                );
+              }
+              // Si es false, significa que se canceló la selección (no mostrar nada)
+            } catch (err) {
+              Alert.alert("Error", "No se pudo actualizar la foto de perfil");
+            }
+          },
+        },
+        ...(user.profilePicture
+          ? [
+              {
+                text: "Eliminar foto",
+                style: "destructive" as const,
+                onPress: async () => {
+                  try {
+                    const success = await removeProfilePicture();
+                    if (success) {
+                      Alert.alert("Éxito", "Foto de perfil eliminada");
+                    }
+                  } catch (err) {
+                    Alert.alert(
+                      "Error",
+                      "No se pudo eliminar la foto de perfil",
+                    );
+                  }
+                },
+              },
+            ]
+          : []),
+        {
+          text: "Cancelar",
+          style: "cancel" as const,
+        },
+      ],
+    );
+  };
+
+  const isLocalUser = user.authProvider === AuthProvider.LOCAL;
+
   return (
     <View style={styles.container}>
       <AdminProfileHeaderBar
@@ -89,11 +160,12 @@ export default function ProfileScreenAdmin({
           initials={initials}
           fullName={fullName}
           badgeLabel={
-            user.roleId === 3
-              ? "Administrador Sistema"
-              : "Administrador Cancha"
+            user.roleId === 3 ? "Administrador Sistema" : "Administrador Cancha"
           }
           memberSince={`Miembro desde ${memberSince}`}
+          profilePicture={user.profilePicture}
+          isLocalUser={isLocalUser}
+          onChangePhoto={handleChangeProfilePicture}
         />
 
         <ProfileSection title="Información personal" style={styles.section}>
@@ -102,43 +174,8 @@ export default function ProfileScreenAdmin({
             {user.lastName && (
               <InfoRowItem label="Apellido" value={user.lastName} />
             )}
-            <InfoRowItem label="Email" value={user.email} tone="info" />
-            {user.emailVerified && (
-              <View style={styles.badgeRow}>
-                <Text style={styles.badgeLabel}>Estado del email:</Text>
-                <Badge
-                  variant={user.emailVerified === "SI" ? "success" : "warning"}
-                  size="sm"
-                >
-                  {user.emailVerified === "SI" ? "Verificado" : "No verificado"}
-                </Badge>
-              </View>
-            )}
-            {user.phone && (
-              <InfoRowItem
-                label="Teléfono"
-                value={user.phone}
-                tone="success"
-              />
-            )}
-            {user.authProvider && (
-              <InfoRowItem
-                label="Proveedor de autenticación"
-                value={user.authProvider}
-              />
-            )}
-            {user.authUid && (
-              <InfoRowItem
-                label="ID de autenticación"
-                value={user.authUid.substring(0, 20) + "..."}
-                tone="info"
-              />
-            )}
-            <InfoRowItem
-              label="Estado de la cuenta"
-              value={user.active === "SI" ? "Activa" : "Inactiva"}
-              tone={user.active === "SI" ? "success" : "error"}
-            />
+            <InfoRowItem label="Email" value={user.email} />
+            {user.phone && <InfoRowItem label="Teléfono" value={user.phone} />}
             {user.registeredAt && (
               <InfoRowItem
                 label="Fecha de registro"
@@ -158,10 +195,17 @@ export default function ProfileScreenAdmin({
           </View>
         </ProfileSection>
 
-        {user.profilePicture && (
-          <ProfileSection title="Foto de perfil" style={styles.section}>
+        {user.profilePicture && !isLocalUser && (
+          <ProfileSection
+            title="Foto de perfil (solo lectura)"
+            style={styles.section}
+          >
             <View style={styles.infoContainer}>
               <InfoRowItem label="URL" value={user.profilePicture} />
+              <Text style={styles.readOnlyNote}>
+                La foto de perfil de cuentas {user.authProvider} no se puede
+                cambiar desde aquí
+              </Text>
             </View>
           </ProfileSection>
         )}
@@ -187,7 +231,7 @@ export default function ProfileScreenAdmin({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.light.surface.primary,
+    backgroundColor: colors.light.background.primary,
   },
   scrollView: {
     flex: 1,
@@ -232,6 +276,66 @@ const styles = StyleSheet.create({
     ...typography.variants.body,
     color: colors.light.text.secondary,
     textAlign: "center",
+  },
+  profilePictureContainer: {
+    alignItems: "center",
+    paddingVertical: spacing[5],
+    paddingHorizontal: spacing[4],
+    gap: spacing[4],
+  },
+  profilePictureWrapper: {
+    position: "relative",
+  },
+  profilePicture: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: colors.light.background.secondary,
+    borderWidth: 3,
+    borderColor: colors.light.border.light,
+  },
+  cameraButton: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: colors.brand.primary,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 3,
+    borderColor: colors.light.surface.primary,
+  },
+  noProfilePicture: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: colors.light.background.secondary,
+    borderWidth: 2,
+    borderColor: colors.light.border.medium,
+    borderStyle: "dashed",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  noProfilePictureText: {
+    ...typography.variants.caption,
+    color: colors.light.text.tertiary,
+  },
+  changePhotoButton: {
+    minWidth: 200,
+  },
+  errorText: {
+    ...typography.variants.caption,
+    color: colors.semantic.error.main,
+    textAlign: "center",
+  },
+  readOnlyNote: {
+    ...typography.variants.caption,
+    color: colors.light.text.tertiary,
+    fontStyle: "italic",
+    marginTop: spacing[2],
   },
   logoutContainer: {
     marginHorizontal: spacing[3],

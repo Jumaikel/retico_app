@@ -3,11 +3,25 @@
  * Componentes específicos para el perfil de administrador
  */
 
-import React from "react";
-import { View, Text, StyleSheet, Pressable, ViewProps } from "react-native";
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  ViewProps,
+  Image,
+  TouchableOpacity,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { Settings, Crown, CheckCircle, LucideIcon } from "lucide-react-native";
+import {
+  Settings,
+  Crown,
+  CheckCircle,
+  LucideIcon,
+  Camera,
+} from "lucide-react-native";
 import { colors, spacing, typography, gradients } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import {
@@ -53,6 +67,9 @@ interface AdminIdentityCardProps {
   fullName: string;
   badgeLabel?: string;
   memberSince?: string;
+  profilePicture?: string | null;
+  isLocalUser?: boolean;
+  onChangePhoto?: () => void;
   style?: ViewProps["style"];
 }
 
@@ -61,19 +78,49 @@ export function AdminIdentityCard({
   fullName,
   badgeLabel = "Administrador Verificado",
   memberSince = "Miembro desde Enero 2025",
+  profilePicture,
+  isLocalUser = false,
+  onChangePhoto,
   style,
 }: AdminIdentityCardProps) {
+  const [imageError, setImageError] = useState(false);
+
+  const showImage = profilePicture && !imageError;
+
   return (
     <Card style={[styles.identityCard, style]}>
       <View style={styles.identityContent}>
-        <LinearGradient
-          colors={[gradients.primary.colors[0], gradients.primary.colors[1]]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.avatar}
-        >
-          <Text style={styles.avatarText}>{initials}</Text>
-        </LinearGradient>
+        <View style={styles.avatarWrapper}>
+          {showImage ? (
+            <Image
+              source={{ uri: profilePicture }}
+              style={styles.avatarImage}
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <LinearGradient
+              colors={[
+                gradients.primary.colors[0],
+                gradients.primary.colors[1],
+              ]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.avatar}
+            >
+              <Text style={styles.avatarText}>{initials}</Text>
+            </LinearGradient>
+          )}
+
+          {isLocalUser && onChangePhoto && (
+            <TouchableOpacity
+              style={styles.avatarCameraButton}
+              onPress={onChangePhoto}
+              activeOpacity={0.7}
+            >
+              <Camera size={18} color="***REMOVED***ffffff" />
+            </TouchableOpacity>
+          )}
+        </View>
 
         <Text style={styles.fullName}>{fullName}</Text>
 
@@ -288,17 +335,39 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[6],
     paddingHorizontal: spacing[4],
   },
+  avatarWrapper: {
+    position: "relative",
+  },
   avatar: {
     width: 96,
     height: 96,
-    borderRadius: spacing.radius.full,
+    borderRadius: 48,
     alignItems: "center",
     justifyContent: "center",
+  },
+  avatarImage: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: colors.light.background.secondary,
   },
   avatarText: {
     color: "***REMOVED***ffffff",
     fontSize: typography.fontSize["3xl"],
     fontWeight: typography.fontWeight.extrabold,
+  },
+  avatarCameraButton: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    backgroundColor: colors.brand.primary,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 3,
+    borderColor: colors.light.background.primary,
   },
   fullName: {
     ...typography.variants.h4,
