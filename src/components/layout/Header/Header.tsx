@@ -8,13 +8,15 @@
  * - Acceso al perfil del usuario
  */
 
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, Pressable, Image } from "react-native";
 import { useRouter } from "expo-router";
 import { User } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./Header.styles";
-import { colors } from "@/styles/theme";
+import { colors, gradients } from "@/styles/theme";
+import { useAuthStore } from "@/store/authStore";
 
 export interface HeaderProps {
   title: string;
@@ -33,6 +35,18 @@ export function Header({
 }: HeaderProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { user } = useAuthStore();
+  const [imageError, setImageError] = useState(false);
+
+  // Calcular iniciales del usuario
+  const initials = user
+    ? user.firstName
+        .split(" ")
+        .map((w) => w[0])
+        .join("") + (user.lastName ? user.lastName[0] : "")
+    : "U";
+
+  const showImage = user?.profilePicture && !imageError;
 
   const handleLogoPress = () => {
     if (onPressLogo) {
@@ -80,11 +94,31 @@ export function Header({
         {showProfile && (
           <Pressable onPress={handleProfilePress} style={styles.profileButton}>
             <View style={styles.profileIconContainer}>
-              <User
-                size={24}
-                color={colors.light.text.primary}
-                strokeWidth={2}
-              />
+              {showImage ? (
+                <Image
+                  source={{ uri: user.profilePicture! }}
+                  style={styles.profileImage}
+                  onError={() => setImageError(true)}
+                />
+              ) : user ? (
+                <LinearGradient
+                  colors={[
+                    gradients.primary.colors[0],
+                    gradients.primary.colors[1],
+                  ]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.profileGradient}
+                >
+                  <Text style={styles.profileInitials}>{initials}</Text>
+                </LinearGradient>
+              ) : (
+                <User
+                  size={24}
+                  color={colors.light.text.primary}
+                  strokeWidth={2}
+                />
+              )}
             </View>
           </Pressable>
         )}

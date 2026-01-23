@@ -57,5 +57,24 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.light.background.secondary,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
+  },
+  profileImage: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+  },
+  profileGradient: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  profileInitials: {
+    color: "***REMOVED***ffffff",
+    fontSize: 14,
+    fontWeight: "700",
+    textTransform: "uppercase",
   },
 });
