@@ -19,7 +19,8 @@ import {
   ProfileSection,
   InfoRowItem,
 } from "../components/ProfileSharedComponents";
-import { AdminProfile } from "../types";
+import { useAuthStore } from "@/store/authStore";
+import { Badge } from "@/components/ui/Badge";
 
 interface ProfileScreenAdminProps {
   onPressSettings?: () => void;
@@ -32,30 +33,38 @@ export default function ProfileScreenAdmin({
   onPressLogout,
   onPressMyReservations,
 }: ProfileScreenAdminProps) {
-  // Mock data - En producción vendría del backend o store
-  const profile: AdminProfile = {
-    fullName: "Juan Delgado",
-    email: "juan.delgado@empresa.com",
-    phone: "8888-8888",
-    businessName: "Canchas El Sol",
-    location: "San José, Costa Rica",
-    memberSince: "Enero 2025",
-    stats: {
-      courts: 4,
-      reservations: 127,
-      rating: 4.9,
-    },
-    plan: {
-      name: "Premium",
-      status: "Activo",
-      features: [
-        "Canchas ilimitadas",
-        "Reportes avanzados",
-        "Soporte prioritario",
-      ],
-      validUntil: "06 Febrero 2026",
-    },
-  };
+  const { user, authUser } = useAuthStore();
+
+  // Si no hay usuario logueado, mostrar mensaje
+  if (!user) {
+    return (
+      <View style={styles.container}>
+        <AdminProfileHeaderBar
+          title="Mi Perfil"
+          onPressSettings={onPressSettings}
+        />
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>No hay usuario logueado</Text>
+        </View>
+      </View>
+    );
+  }
+
+  // Obtener iniciales del nombre
+  const initials = user.firstName
+    .split(" ")
+    .map((w) => w[0])
+    .join("") + (user.lastName ? user.lastName[0] : "");
+
+  const fullName = `${user.firstName}${user.lastName ? ` ${user.lastName}` : ""}`;
+
+  // Formatear fecha de registro
+  const memberSince = user.registeredAt
+    ? new Date(user.registeredAt).toLocaleDateString("es-ES", {
+        month: "long",
+        year: "numeric",
+      })
+    : "Reciente";
 
   const settingsItems = [
     { icon: Bell, label: "Notificaciones", onPress: () => {} },
@@ -63,11 +72,6 @@ export default function ProfileScreenAdmin({
     { icon: Lock, label: "Seguridad", onPress: () => {} },
     { icon: HelpCircle, label: "Ayuda y soporte", onPress: () => {} },
   ];
-
-  const initials = profile.fullName
-    .split(" ")
-    .map((w) => w[0])
-    .join("");
 
   return (
     <View style={styles.container}>
@@ -83,28 +87,66 @@ export default function ProfileScreenAdmin({
       >
         <AdminIdentityCard
           initials={initials}
-          fullName={profile.fullName}
-          badgeLabel="Administrador Verificado"
-          memberSince={`Miembro desde ${profile.memberSince}`}
-        />
-
-        <AdminPlanCard
-          planName={profile.plan.name}
-          statusLabel={profile.plan.status}
-          features={profile.plan.features}
-          validUntil={profile.plan.validUntil}
-          onManagePlan={() => {}}
+          fullName={fullName}
+          badgeLabel={
+            user.roleId === 3
+              ? "Administrador Sistema"
+              : "Administrador Cancha"
+          }
+          memberSince={`Miembro desde ${memberSince}`}
         />
 
         <ProfileSection title="Información personal" style={styles.section}>
           <View style={styles.infoContainer}>
-            <InfoRowItem label="Nombre completo" value={profile.fullName} />
-            <InfoRowItem label="Email" value={profile.email} tone="info" />
-            {profile.phone && (
+            <InfoRowItem label="Nombre" value={user.firstName} />
+            {user.lastName && (
+              <InfoRowItem label="Apellido" value={user.lastName} />
+            )}
+            <InfoRowItem label="Email" value={user.email} tone="info" />
+            {user.emailVerified && (
+              <View style={styles.badgeRow}>
+                <Text style={styles.badgeLabel}>Estado del email:</Text>
+                <Badge
+                  variant={user.emailVerified === "SI" ? "success" : "warning"}
+                  size="sm"
+                >
+                  {user.emailVerified === "SI" ? "Verificado" : "No verificado"}
+                </Badge>
+              </View>
+            )}
+            {user.phone && (
               <InfoRowItem
                 label="Teléfono"
-                value={profile.phone}
+                value={user.phone}
                 tone="success"
+              />
+            )}
+            {user.authProvider && (
+              <InfoRowItem
+                label="Proveedor de autenticación"
+                value={user.authProvider}
+              />
+            )}
+            {user.authUid && (
+              <InfoRowItem
+                label="ID de autenticación"
+                value={user.authUid.substring(0, 20) + "..."}
+                tone="info"
+              />
+            )}
+            <InfoRowItem
+              label="Estado de la cuenta"
+              value={user.active === "SI" ? "Activa" : "Inactiva"}
+              tone={user.active === "SI" ? "success" : "error"}
+            />
+            {user.registeredAt && (
+              <InfoRowItem
+                label="Fecha de registro"
+                value={new Date(user.registeredAt).toLocaleDateString("es-ES", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
               />
             )}
             <View style={styles.editButtonContainer}>
@@ -116,42 +158,13 @@ export default function ProfileScreenAdmin({
           </View>
         </ProfileSection>
 
-        <ProfileSection title="Información del negocio" style={styles.section}>
-          <View style={styles.infoContainer}>
-            {profile.businessName && (
-              <InfoRowItem
-                label="Nombre del negocio"
-                value={profile.businessName}
-              />
-            )}
-            {profile.location && (
-              <InfoRowItem
-                label="Ubicación principal"
-                value={profile.location}
-              />
-            )}
-          </View>
-        </ProfileSection>
-
-        <ProfileSection title="Estadísticas" style={styles.section}>
-          <View style={styles.statsContainer}>
-            <StatMiniCard
-              value={profile.stats.courts}
-              label="Canchas"
-              tone="blue"
-            />
-            <StatMiniCard
-              value={profile.stats.reservations}
-              label="Reservas"
-              tone="green"
-            />
-            <StatMiniCard
-              value={profile.stats.rating}
-              label="Rating"
-              tone="purple"
-            />
-          </View>
-        </ProfileSection>
+        {user.profilePicture && (
+          <ProfileSection title="Foto de perfil" style={styles.section}>
+            <View style={styles.infoContainer}>
+              <InfoRowItem label="URL" value={user.profilePicture} />
+            </View>
+          </ProfileSection>
+        )}
 
         <SettingsMenuSection
           title="Configuración"
@@ -193,11 +206,32 @@ const styles = StyleSheet.create({
   editButtonContainer: {
     marginTop: spacing[2],
   },
+  badgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    paddingVertical: spacing[2],
+  },
+  badgeLabel: {
+    ...typography.variants.body,
+    color: colors.light.text.secondary,
+  },
   statsContainer: {
     flexDirection: "row",
     gap: spacing[3],
     paddingHorizontal: spacing[3],
     paddingVertical: spacing[3],
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: spacing[6],
+  },
+  emptyText: {
+    ...typography.variants.body,
+    color: colors.light.text.secondary,
+    textAlign: "center",
   },
   logoutContainer: {
     marginHorizontal: spacing[3],
