@@ -11,7 +11,15 @@ export class UsersRepositoryImpl implements UsersRepository {
     return UsersDatasource.getByEmail(email);
   }
 
+  create(user: Omit<Partial<User>, "id">): Promise<User> {
+    return UsersDatasource.create(user);
+  }
+
   upsert(user: Partial<User> & Pick<User, "id">): Promise<User> {
     return UsersDatasource.upsert(user);
+  }
+
+  update(id: number, user: Partial<User>): Promise<User> {
+    return UsersDatasource.update(id, user);
   }
 }

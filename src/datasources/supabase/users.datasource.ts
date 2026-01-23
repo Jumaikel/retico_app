@@ -1,9 +1,11 @@
-import { db } from "./supabase.db";
+import { db } from "./supabase_db";
 
 import type { User } from "@/types/entities/user.entity";
+import { AuthProvider } from "@/types/enums/UserRole";
 
 type UsersRow = {
   usr_id: number;
+  usr_auth_uid?: string | null;
   usr_nombre: string;
   usr_apellido?: string | null;
   usr_email: string;
@@ -21,11 +23,12 @@ type UsersRow = {
 function mapRowToUser(row: UsersRow): User {
   return {
     id: row.usr_id,
+    authUid: row.usr_auth_uid ?? null,
     firstName: row.usr_nombre,
     lastName: row.usr_apellido ?? null,
     email: row.usr_email,
     password: row.usr_clave ?? null,
-    authProvider: row.usr_auth_provider ?? null,
+    authProvider: (row.usr_auth_provider as AuthProvider) ?? null,
     emailVerified: (row.usr_email_verificado as any) ?? null,
     phone: row.usr_celular ?? null,
     countryCode: row.usr_codigo_pais ?? null,
@@ -40,6 +43,7 @@ function mapUserToRow(user: Partial<User>): Partial<UsersRow> {
   const row: Partial<UsersRow> = {};
 
   if (user.id !== undefined) row.usr_id = user.id;
+  if (user.authUid !== undefined) row.usr_auth_uid = user.authUid;
   if (user.firstName !== undefined) row.usr_nombre = user.firstName;
   if (user.lastName !== undefined) row.usr_apellido = user.lastName;
   if (user.email !== undefined) row.usr_email = user.email;
@@ -81,6 +85,19 @@ export const UsersDatasource = {
 
     if (error) throw error;
     return data ? mapRowToUser(data as UsersRow) : null;
+  },
+
+  async create(user: Omit<Partial<User>, "id">): Promise<User> {
+    const payload = mapUserToRow(user);
+
+    const { data, error } = await db
+      .from("usuarios")
+      .insert(payload)
+      .select("*")
+      .single();
+
+    if (error) throw error;
+    return mapRowToUser(data as UsersRow);
   },
 
   async upsert(user: Partial<User> & Pick<User, "id">): Promise<User> {

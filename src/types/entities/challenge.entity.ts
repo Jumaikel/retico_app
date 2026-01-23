@@ -1,4 +1,4 @@
-import { ChallengeStatus } from "./common";
+import { ChallengeStatus } from "../enums/ChallengeStatus";
 
 export interface Challenge {
   id: number;

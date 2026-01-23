@@ -1,4 +1,4 @@
-import { db } from "./supabase.db";
+import { db } from "./supabase_db";
 
 import type { Notification } from "@/types/entities/notification.entity";
 

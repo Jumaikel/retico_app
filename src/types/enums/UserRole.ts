@@ -7,8 +7,6 @@ export enum UserRole {
 export enum AuthProvider {
   LOCAL = "LOCAL",
   GOOGLE = "GOOGLE",
-  FACEBOOK = "FACEBOOK",
-  APPLE = "APPLE",
 }
 
 export enum YesNo {

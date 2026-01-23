@@ -1,7 +1,7 @@
-import { db } from "./supabase.db";
+import { db } from "./supabase_db";
 
 import type { MatchApplication } from "@/types/entities/match_application.entity";
-import type { MatchStatus } from "@/types/entities/common";
+import type { MatchStatus } from "@/types/enums/ProposalStatus";
 
 type MatchApplicationsRow = {
   rtp_id: number;

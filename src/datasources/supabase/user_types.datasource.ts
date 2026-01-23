@@ -1,4 +1,4 @@
-import { db } from "./supabase.db";
+import { db } from "./supabase_db";
 
 import type { UserType } from "@/types/entities/user_type.entity";
 

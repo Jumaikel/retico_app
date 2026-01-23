@@ -1,4 +1,4 @@
-import { PaymentStatus } from "./common";
+import { PaymentStatus } from "../enums/PaymentStatus";
 
 export interface Payment {
   id: number;

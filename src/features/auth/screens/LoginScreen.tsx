@@ -1,8 +1,3 @@
-/**
- * LoginScreen
- * Pantalla de inicio de sesión y registro
- */
-
 import React, { useMemo, useState } from "react";
 import {
   View,
@@ -11,9 +6,10 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { Mail, Lock, User, Phone } from "lucide-react-native";
+import { Mail, Lock, User } from "lucide-react-native";
 import { colors, spacing } from "@/styles/theme";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -23,16 +19,27 @@ import { AuthCard } from "../components/AuthCard";
 import { AuthHeader } from "../components/AuthHeader";
 import { AuthFooter } from "../components/AuthFooter";
 import { TextLink } from "../components/TextLink";
+import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
+import { CountryCode } from "react-native-country-picker-modal";
+import { registerUser, loginUser, AuthError } from "@/features/auth/services";
+import { useAuthStore } from "@/store/authStore";
 
 type Mode = "login" | "register";
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { setAuth } = useAuthStore();
+
   const [mode, setMode] = useState<Mode>("login");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phoneCode, setPhoneCode] = useState("506");
+  const [iso2, setIso2] = useState<CountryCode>("CR");
+  const [lastName, setLastName] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const tabs: SegmentedTab<Mode>[] = useMemo(
     () => [
@@ -42,9 +49,93 @@ export default function LoginScreen() {
     [],
   );
 
-  const handleSubmit = () => {
-    // TODO: Implementar lógica de autenticación
-    console.log("Submit", { mode, email, password, fullName, phone });
+  const handleSubmit = async () => {
+    setError("");
+
+    if (!email.trim()) {
+      setError("El correo electrónico es requerido");
+      return;
+    }
+
+    if (!password.trim()) {
+      setError("La contraseña es requerida");
+      return;
+    }
+
+    if (mode === "register") {
+      if (!fullName.trim()) {
+        setError("El nombre es requerido");
+        return;
+      }
+    }
+
+    setIsLoading(true);
+
+    try {
+      if (mode === "register") {
+        const result = await registerUser({
+          firstName: fullName.trim(),
+          lastName: lastName.trim() || undefined,
+          email: email.trim().toLowerCase(),
+          password: password,
+          phone: phone ? `+${phoneCode}${phone}` : undefined,
+          countryCode: phone ? `+${phoneCode}` : undefined,
+          roleId: 1,
+        });
+
+        setAuth(result.user, result.authUser);
+
+        router.replace("/(app)/(player-tabs)/home");
+
+        Alert.alert("¡Bienvenido!", "Tu cuenta ha sido creada exitosamente", [
+          { text: "OK" },
+        ]);
+      } else {
+        const result = await loginUser({
+          email: email.trim().toLowerCase(),
+          password: password,
+        });
+
+        setAuth(result.user, result.authUser);
+
+        if (result.user.roleId === 1) {
+          router.replace("/(app)/(player-tabs)/home");
+        } else if (result.user.roleId === 2 || result.user.roleId === 3) {
+          router.replace("/(app)/(admin-tabs)/dashboard");
+        } else {
+          router.replace("/(app)/(player-tabs)/home");
+        }
+      }
+    } catch (err) {
+      if (err instanceof AuthError) {
+        switch (err.code) {
+          case "EMAIL_ALREADY_EXISTS":
+            setError("Este correo ya está registrado. Intenta iniciar sesión.");
+            break;
+          case "INVALID_PASSWORD":
+            setError("La contraseña debe tener al menos 6 caracteres");
+            break;
+          case "INVALID_AUTH_PROVIDER":
+            Alert.alert("Método de inicio de sesión incorrecto", err.message, [
+              { text: "Entendido" },
+            ]);
+            break;
+          case "INVALID_CREDENTIALS":
+            setError("Correo o contraseña incorrectos");
+            break;
+          case "ACCOUNT_DISABLED":
+            setError("Tu cuenta ha sido desactivada. Contacta a soporte.");
+            break;
+          default:
+            setError(err.message || "Error al procesar tu solicitud");
+        }
+      } else {
+        setError("Error de conexión. Intenta nuevamente.");
+        console.error("Error en auth:", err);
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleForgotPassword = () => {
@@ -77,19 +168,26 @@ export default function LoginScreen() {
             {mode === "register" && (
               <>
                 <Input
-                  label="Nombre completo"
-                  placeholder="Juan Pérez"
+                  label="Nombre"
+                  placeholder="Juan"
                   value={fullName}
                   onChangeText={setFullName}
                   left={<User size={20} color={colors.light.text.tertiary} />}
                 />
                 <Input
-                  label="Teléfono"
-                  placeholder="8888-8888"
-                  keyboardType="phone-pad"
+                  label="Apellido"
+                  placeholder="Pérez"
+                  value={lastName}
+                  onChangeText={setLastName}
+                  left={<User size={20} color={colors.light.text.tertiary} />}
+                />
+                <PhoneInputWithCountry
                   value={phone}
                   onChangeText={setPhone}
-                  left={<Phone size={20} color={colors.light.text.tertiary} />}
+                  defaultCountry={iso2}
+                  defaultCallingCode={phoneCode}
+                  onChangeCallingCode={setPhoneCode}
+                  onChangeCountryCode={setIso2}
                 />
               </>
             )}
@@ -121,17 +219,29 @@ export default function LoginScreen() {
               </View>
             )}
 
-            <GradientButton size="lg" onPress={handleSubmit}>
-              {mode === "login" ? "Ingresar" : "Crear cuenta"}
+            {error && (
+              <View style={styles.errorContainer}>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            )}
+
+            <GradientButton
+              size="lg"
+              onPress={handleSubmit}
+              disabled={isLoading}
+            >
+              {isLoading
+                ? mode === "login"
+                  ? "Ingresando..."
+                  : "Creando cuenta..."
+                : mode === "login"
+                  ? "Ingresar"
+                  : "Crear cuenta"}
             </GradientButton>
           </View>
         </AuthCard>
 
-        {/* Botones temporales de desarrollo */}
         <View style={styles.devButtons}>
-          <Button variant="outline" onPress={handlePlayerHome}>
-            Entrar como invitado (Player)
-          </Button>
           <Button variant="outline" onPress={handleAdminHome}>
             Entrar como administrador
           </Button>
@@ -159,6 +269,18 @@ const styles = StyleSheet.create({
   },
   forgotPassword: {
     alignItems: "flex-end",
+  },
+  errorContainer: {
+    backgroundColor: "***REMOVED***fee",
+    borderRadius: 8,
+    padding: spacing[3],
+    borderWidth: 1,
+    borderColor: "***REMOVED***fcc",
+  },
+  errorText: {
+    color: "***REMOVED***c00",
+    fontSize: 14,
+    textAlign: "center",
   },
   devButtons: {
     gap: spacing[3],

@@ -1,4 +1,4 @@
-import { MatchStatus } from "./common";
+import { MatchStatus } from "../enums/ProposalStatus";
 
 export interface MatchApplication {
   id: number;
