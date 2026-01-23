@@ -4,22 +4,11 @@
  */
 
 import React, { useState } from "react";
-import {
-  ScrollView,
-  View,
-  Text,
-  StyleSheet,
-  Alert,
-  Image,
-  TouchableOpacity,
-} from "react-native";
-import { Bell, Shield, Lock, HelpCircle, Camera } from "lucide-react-native";
+import { ScrollView, View, Text, StyleSheet, Alert } from "react-native";
+import { Bell, Shield, Lock, HelpCircle } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
-  AdminProfileHeaderBar,
   AdminIdentityCard,
-  AdminPlanCard,
-  StatMiniCard,
   SettingsMenuSection,
   DangerOutlineButton,
 } from "../components/AdminProfileComponents";
@@ -29,7 +18,6 @@ import {
   EditableInfoRowItem,
 } from "../components/ProfileSharedComponents";
 import { useAuthStore } from "@/store/authStore";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useUpdateProfilePicture } from "../hooks/useUpdateProfilePicture";
 import { AuthProvider } from "@/types/enums/UserRole";
@@ -40,13 +28,11 @@ import { CountryCode } from "react-native-country-picker-modal";
 const usersRepo = new UsersRepositoryImpl();
 
 interface ProfileScreenAdminProps {
-  onPressSettings?: () => void;
   onPressLogout?: () => void;
   onPressMyReservations?: () => void;
 }
 
 export default function ProfileScreenAdmin({
-  onPressSettings,
   onPressLogout,
   onPressMyReservations,
 }: ProfileScreenAdminProps) {
@@ -71,10 +57,6 @@ export default function ProfileScreenAdmin({
   if (!user) {
     return (
       <View style={styles.container}>
-        <AdminProfileHeaderBar
-          title="Mi Perfil"
-          onPressSettings={onPressSettings}
-        />
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyText}>No hay usuario logueado</Text>
         </View>
@@ -230,11 +212,6 @@ export default function ProfileScreenAdmin({
 
   return (
     <View style={styles.container}>
-      <AdminProfileHeaderBar
-        title="Mi Perfil"
-        onPressSettings={onPressSettings}
-      />
-
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -505,14 +482,10 @@ const styles = StyleSheet.create({
     ...typography.variants.caption,
     color: colors.light.text.tertiary,
   },
-  editButtonContainer: {
-    marginTop: spacing.md,
-  },
   editButtonsContainer: {
     flexDirection: "row",
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-    justifyContent: "space-between",
+    gap: spacing[5],
+    justifyContent: "flex-end",
   },
   editButton: {
     flex: 1,

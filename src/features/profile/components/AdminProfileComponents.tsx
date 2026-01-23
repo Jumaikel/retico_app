@@ -21,8 +21,10 @@ import {
   CheckCircle,
   LucideIcon,
   Camera,
+  ChevronLeft,
 } from "lucide-react-native";
 import { colors, spacing, typography, gradients } from "@/styles/theme";
+import { getShadow } from "@/utils/shadowHelper";
 import { Card } from "@/components/ui/Card";
 import {
   ProfileSection,
@@ -33,31 +35,51 @@ import {
 // AdminProfileHeaderBar Component
 interface AdminProfileHeaderBarProps {
   title?: string;
+  onPressLeft?: () => void;
   onPressSettings?: () => void;
   style?: ViewProps["style"];
 }
 
 export function AdminProfileHeaderBar({
   title = "Mi Perfil",
+  onPressLeft,
   onPressSettings,
   style,
 }: AdminProfileHeaderBarProps) {
   return (
-    <SafeAreaView edges={["top"]} style={[styles.headerBar, style]}>
+    <View style={[styles.headerBar, style]}>
       <View style={styles.headerContent}>
+        {onPressLeft ? (
+          <Pressable
+            accessibilityLabel="Volver"
+            onPress={onPressLeft}
+            style={({ pressed }) => [
+              styles.headerButton,
+              pressed && styles.headerButtonPressed,
+            ]}
+          >
+            <ChevronLeft size={24} color={colors.light.text.primary} />
+          </Pressable>
+        ) : (
+          <View style={styles.headerButton} />
+        )}
         <Text style={styles.headerTitle}>{title}</Text>
-        <Pressable
-          accessibilityLabel="Abrir configuración"
-          onPress={onPressSettings}
-          style={({ pressed }) => [
-            styles.headerButton,
-            pressed && styles.headerButtonPressed,
-          ]}
-        >
-          <Settings size={22} color={colors.light.text.tertiary} />
-        </Pressable>
+        {onPressSettings ? (
+          <Pressable
+            accessibilityLabel="Abrir configuración"
+            onPress={onPressSettings}
+            style={({ pressed }) => [
+              styles.headerButton,
+              pressed && styles.headerButtonPressed,
+            ]}
+          >
+            <Settings size={22} color={colors.light.text.tertiary} />
+          </Pressable>
+        ) : (
+          <View style={styles.headerButton} />
+        )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -301,27 +323,31 @@ const styles = StyleSheet.create({
   // AdminProfileHeaderBar
   headerBar: {
     backgroundColor: colors.light.surface.primary,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.light.border.light,
+    ...getShadow("xs"),
   },
   headerContent: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
+    paddingHorizontal: spacing.screen.horizontal,
     paddingVertical: spacing[3],
+    height: 56,
   },
   headerTitle: {
-    ...typography.variants.h4,
+    ...typography.variants.h3,
     color: colors.light.text.primary,
+    fontWeight: "700",
   },
   headerButton: {
-    width: spacing[10],
-    height: spacing[10],
-    borderRadius: spacing.radius.full,
+    width: 40,
+    height: 40,
     alignItems: "center",
     justifyContent: "center",
   },
   headerButtonPressed: {
-    backgroundColor: colors.light.background.secondary,
+    opacity: 0.6,
   },
 
   // AdminIdentityCard
