@@ -44,7 +44,7 @@ function calculateDistance(
   lat1: number,
   lng1: number,
   lat2: number,
-  lng2: number
+  lng2: number,
 ): number {
   const R = 6371; // Earth radius in km
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -141,7 +141,7 @@ export const CourtsService = {
                 params.userLat,
                 params.userLng,
                 court.latitude,
-                court.longitude
+                court.longitude,
               )
             : undefined,
       }));
@@ -149,7 +149,8 @@ export const CourtsService = {
     // Filter by radius if location provided
     if (params.radiusKm && params.userLat && params.userLng) {
       results = results.filter(
-        (court) => court.distance !== undefined && court.distance <= params.radiusKm!
+        (court) =>
+          court.distance !== undefined && court.distance <= params.radiusKm!,
       );
     }
 
@@ -169,7 +170,7 @@ export const CourtsService = {
    */
   async getCourtsWithAvailability(
     sportId: number,
-    date: string
+    date: string,
   ): Promise<CourtAvailability[]> {
     // Get courts for the sport
     const courts = await CourtsDatasource.getBySportId(sportId);
@@ -186,7 +187,7 @@ export const CourtsService = {
         .map(async (court) => {
           const reservations = await ReservationsDatasource.getByDate(
             date,
-            court.id
+            court.id,
           );
 
           // Generate available slots (7am to 10pm)
@@ -202,13 +203,13 @@ export const CourtsService = {
           const bookedTimes = new Set(
             reservations
               .filter(
-                (r) => r.status !== "CANCELADA" && r.status !== "RECHAZADA"
+                (r) => r.status !== "CANCELADA" && r.status !== "RECHAZADA",
               )
-              .map((r) => formatTime(r.startTime))
+              .map((r) => formatTime(r.startTime)),
           );
 
           const availableSlots = allSlots.filter(
-            (slot) => !bookedTimes.has(slot.start)
+            (slot) => !bookedTimes.has(slot.start),
           );
 
           return {
@@ -216,7 +217,7 @@ export const CourtsService = {
             sportName,
             availableSlots,
           };
-        })
+        }),
     );
 
     // Only return courts with available slots
@@ -228,7 +229,7 @@ export const CourtsService = {
    */
   async getCourtAvailability(
     courtId: number,
-    date: string
+    date: string,
   ): Promise<{ start: string; end: string }[]> {
     const reservations = await ReservationsDatasource.getByDate(date, courtId);
 
@@ -245,7 +246,7 @@ export const CourtsService = {
     const bookedTimes = new Set(
       reservations
         .filter((r) => r.status !== "CANCELADA" && r.status !== "RECHAZADA")
-        .map((r) => formatTime(r.startTime))
+        .map((r) => formatTime(r.startTime)),
     );
 
     return allSlots.filter((slot) => !bookedTimes.has(slot.start));

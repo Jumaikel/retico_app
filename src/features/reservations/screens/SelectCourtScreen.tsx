@@ -21,8 +21,6 @@ import {
   ArrowLeft,
   Search,
   MapPin,
-  List,
-  Map,
   DollarSign,
   ChevronRight,
 } from "lucide-react-native";
@@ -36,7 +34,6 @@ import type { CourtWithDistance } from "@/features/courts/services/courts.servic
 // Types
 // ============================================================================
 
-type ViewMode = "list" | "map";
 type RadiusOption = 2 | 5 | 10 | 20;
 
 const RADIUS_OPTIONS: RadiusOption[] = [2, 5, 10, 20];
@@ -93,54 +90,6 @@ function CourtCard({ court, onSelect, isSelected }: CourtCardProps) {
         <ChevronRight size={20} color={colors.light.text.tertiary} />
       </View>
     </Pressable>
-  );
-}
-
-interface ViewToggleProps {
-  mode: ViewMode;
-  onChange: (mode: ViewMode) => void;
-}
-
-function ViewToggle({ mode, onChange }: ViewToggleProps) {
-  return (
-    <View style={styles.viewToggle}>
-      <Pressable
-        style={[styles.toggleBtn, mode === "list" && styles.toggleBtnActive]}
-        onPress={() => onChange("list")}
-      >
-        <List
-          size={18}
-          color={
-            mode === "list" ? colors.brand.primary : colors.light.text.tertiary
-          }
-        />
-        <Text
-          style={[
-            styles.toggleText,
-            mode === "list" && styles.toggleTextActive,
-          ]}
-        >
-          Lista
-        </Text>
-      </Pressable>
-
-      <Pressable
-        style={[styles.toggleBtn, mode === "map" && styles.toggleBtnActive]}
-        onPress={() => onChange("map")}
-      >
-        <Map
-          size={18}
-          color={
-            mode === "map" ? colors.brand.primary : colors.light.text.tertiary
-          }
-        />
-        <Text
-          style={[styles.toggleText, mode === "map" && styles.toggleTextActive]}
-        >
-          Mapa
-        </Text>
-      </Pressable>
-    </View>
   );
 }
 
@@ -238,7 +187,6 @@ export function SelectCourtScreen() {
   const nextStep = useCreateReservationStore((s) => s.nextStep);
 
   // Local state
-  const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [searchQuery, setSearchQuery] = useState("");
   const [radiusKm, setRadiusKm] = useState<RadiusOption | null>(null);
   const [selectedSportId, setSelectedSportId] = useState<number | null>(null);
@@ -362,43 +310,29 @@ export function SelectCourtScreen() {
         )}
       </View>
 
-      {/* View Toggle */}
-      <View style={styles.toggleContainer}>
-        <ViewToggle mode={viewMode} onChange={setViewMode} />
+      {/* Results count */}
+      <View style={styles.resultsHeader}>
         <Text style={styles.resultsCount}>
-          {courts.length} cancha{courts.length !== 1 ? "s" : ""}
+          {courts.length} cancha{courts.length !== 1 ? "s" : ""} encontrada
+          {courts.length !== 1 ? "s" : ""}
         </Text>
       </View>
 
       {/* Content */}
-      {viewMode === "list" ? (
-        isLoadingCourts ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={colors.brand.primary} />
-            <Text style={styles.loadingText}>Buscando canchas...</Text>
-          </View>
-        ) : (
-          <FlatList
-            data={courts}
-            renderItem={renderCourtItem}
-            keyExtractor={(item) => item.id.toString()}
-            contentContainerStyle={styles.listContent}
-            ListEmptyComponent={renderEmptyList}
-            showsVerticalScrollIndicator={false}
-          />
-        )
-      ) : (
-        <View style={styles.mapContainer}>
-          <View style={styles.mapPlaceholder}>
-            <Map size={48} color={colors.light.text.tertiary} />
-            <Text style={styles.mapPlaceholderText}>
-              Vista de mapa próximamente
-            </Text>
-            <Text style={styles.mapPlaceholderSubtext}>
-              Por ahora, usa la vista de lista para seleccionar una cancha
-            </Text>
-          </View>
+      {isLoadingCourts ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={colors.brand.primary} />
+          <Text style={styles.loadingText}>Buscando canchas...</Text>
         </View>
+      ) : (
+        <FlatList
+          data={courts}
+          renderItem={renderCourtItem}
+          keyExtractor={(item) => item.id.toString()}
+          contentContainerStyle={styles.listContent}
+          ListEmptyComponent={renderEmptyList}
+          showsVerticalScrollIndicator={false}
+        />
       )}
 
       {/* Bottom CTA */}
@@ -542,38 +476,12 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium as any,
   },
 
-  // View toggle
-  toggleContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+  // Results header
+  resultsHeader: {
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[3],
-  },
-  viewToggle: {
-    flexDirection: "row",
-    backgroundColor: colors.light.background.secondary,
-    borderRadius: spacing[2],
-    padding: spacing[1],
-  },
-  toggleBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    borderRadius: spacing[1.5],
-    gap: spacing[1],
-  },
-  toggleBtnActive: {
-    backgroundColor: colors.light.background.primary,
-  },
-  toggleText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.light.text.tertiary,
-  },
-  toggleTextActive: {
-    color: colors.brand.primary,
-    fontWeight: typography.fontWeight.medium as any,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.light.border.light,
   },
   resultsCount: {
     fontSize: typography.fontSize.sm,

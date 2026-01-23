@@ -46,26 +46,6 @@ function mapBackendStatusToUI(
 }
 
 /**
- * Maps UI status to backend status
- */
-function mapUIStatusToBackend(
-  status: "confirmed" | "pending" | "completed" | "cancelled",
-): ReservationStatus {
-  switch (status) {
-    case "confirmed":
-      return ReservationStatus.ACCEPTED;
-    case "pending":
-      return ReservationStatus.PENDING;
-    case "cancelled":
-      return ReservationStatus.CANCELLED;
-    case "completed":
-      return ReservationStatus.PAID;
-    default:
-      return ReservationStatus.PENDING;
-  }
-}
-
-/**
  * Check if reservation is completed based on date
  */
 function isReservationCompleted(
@@ -257,6 +237,16 @@ export const ReservationsService = {
         ? `${validatedPayload.end_time}:00`
         : validatedPayload.end_time;
 
+    // Build comment with opponent info if needed
+    let comment = validatedPayload.opponent_comment ?? "";
+    if (
+      validatedPayload.needs_opponent &&
+      validatedPayload.missing_players_count > 0
+    ) {
+      const playersInfo = `[Busca ${validatedPayload.missing_players_count} jugador(es)]`;
+      comment = comment ? `${playersInfo} ${comment}` : playersInfo;
+    }
+
     const reservation = await ReservationsDatasource.create({
       date: validatedPayload.date,
       startTime,
@@ -266,7 +256,7 @@ export const ReservationsService = {
       pricePerHour: court.pricePerHour,
       payment: null,
       needsOpponent: validatedPayload.needs_opponent ? YesNo.YES : YesNo.NO,
-      comment: validatedPayload.opponent_comment || null,
+      comment: comment || null,
       bookerId: validatedPayload.player_id,
       courtId: validatedPayload.court_id,
       challengeId: null,

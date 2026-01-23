@@ -9,7 +9,9 @@ import { create } from "zustand";
 // Types
 // ============================================================================
 
-export type ReservationTab = "upcoming" | "history";
+export type ReservationTab = "upcoming" | "history" | "all";
+
+export type NeedsOpponentFilter = "ANY" | "YES" | "NO";
 
 export type UIReservationStatus =
   | "confirmed"
@@ -26,6 +28,7 @@ interface ReservationFiltersState {
   dateFrom: string | null;
   dateTo: string | null;
   searchQuery: string;
+  needsOpponent: NeedsOpponentFilter;
 
   // UI state
   isFiltersModalOpen: boolean;
@@ -40,6 +43,7 @@ interface ReservationFiltersActions {
   toggleStatus: (status: UIReservationStatus) => void;
   setDateRange: (from: string | null, to: string | null) => void;
   setSearchQuery: (query: string) => void;
+  setNeedsOpponent: (value: NeedsOpponentFilter) => void;
 
   // UI actions
   openFiltersModal: () => void;
@@ -63,6 +67,7 @@ const initialState: ReservationFiltersState = {
   dateFrom: null,
   dateTo: null,
   searchQuery: "",
+  needsOpponent: "ANY",
   isFiltersModalOpen: false,
 };
 
@@ -96,6 +101,8 @@ export const useReservationFiltersStore = create<ReservationFiltersStore>(
 
     setSearchQuery: (query) => set({ searchQuery: query }),
 
+    setNeedsOpponent: (value) => set({ needsOpponent: value }),
+
     // UI actions
     openFiltersModal: () => set({ isFiltersModalOpen: true }),
     closeFiltersModal: () => set({ isFiltersModalOpen: false }),
@@ -107,6 +114,7 @@ export const useReservationFiltersStore = create<ReservationFiltersStore>(
         dateFrom: null,
         dateTo: null,
         searchQuery: "",
+        needsOpponent: "ANY",
       }),
 
     resetAll: () => set(initialState),
@@ -131,4 +139,5 @@ export const selectHasActiveFilters = (state: ReservationFiltersStore) =>
   state.selectedStatuses.length > 0 ||
   state.dateFrom !== null ||
   state.dateTo !== null ||
-  state.searchQuery.length > 0;
+  state.searchQuery.length > 0 ||
+  state.needsOpponent !== "ANY";

@@ -42,8 +42,14 @@ export const reservationKeys = {
  */
 export function useMyReservations() {
   const { user } = useAuthStore();
-  const { activeTab, selectedStatuses, dateFrom, dateTo, searchQuery } =
-    useReservationFiltersStore();
+  const {
+    activeTab,
+    selectedStatuses,
+    dateFrom,
+    dateTo,
+    searchQuery,
+    needsOpponent,
+  } = useReservationFiltersStore();
 
   const bookerId = user?.id ?? 0;
 
@@ -62,6 +68,7 @@ export function useMyReservations() {
     dateFrom,
     dateTo,
     searchQuery,
+    needsOpponent,
   );
 
   return {
@@ -204,6 +211,7 @@ function filterReservations(
   dateFrom: string | null,
   dateTo: string | null,
   searchQuery: string,
+  needsOpponent: import("../store/reservationFiltersStore").NeedsOpponentFilter,
 ): PlayerReservationViewModel[] {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -213,9 +221,14 @@ function filterReservations(
     resDate.setHours(0, 0, 0, 0);
 
     // Tab filter
-    const isUpcoming = resDate >= today;
-    if (tab === "upcoming" && !isUpcoming) return false;
-    if (tab === "history" && isUpcoming) return false;
+    if (tab === "upcoming") {
+      const isUpcoming = resDate >= today;
+      if (!isUpcoming) return false;
+    } else if (tab === "history") {
+      const isUpcoming = resDate >= today;
+      if (isUpcoming) return false;
+    }
+    // tab === "all" -> no filtrar por fecha
 
     // Status filter
     if (statuses.length > 0 && !statuses.includes(r.status)) {
@@ -233,6 +246,11 @@ function filterReservations(
       toDate.setHours(23, 59, 59, 999);
       if (resDate > toDate) return false;
     }
+
+    // Needs opponent filter
+    if (needsOpponent === "YES" && !r.needsRival) return false;
+    if (needsOpponent === "NO" && r.needsRival) return false;
+    // needsOpponent === "ANY" -> no filtrar
 
     // Search query filter
     if (searchQuery.trim()) {

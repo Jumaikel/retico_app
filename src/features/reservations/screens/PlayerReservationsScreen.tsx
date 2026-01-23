@@ -77,6 +77,7 @@ export function PlayerReservationsScreen() {
             tabs={[
               { value: "upcoming", label: "Próximas" },
               { value: "history", label: "Historial" },
+              { value: "all", label: "Todas" },
             ]}
             value={activeTab}
             onChange={handleTabChange}

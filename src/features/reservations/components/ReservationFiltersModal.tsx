@@ -12,12 +12,13 @@ import {
   Pressable,
   ScrollView,
 } from "react-native";
-import { X, Calendar, Filter as FilterIcon } from "lucide-react-native";
+import { X, Calendar, Filter as FilterIcon, Users } from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import {
   useReservationFiltersStore,
   type UIReservationStatus,
+  type NeedsOpponentFilter,
 } from "../store/reservationFiltersStore";
 
 // ============================================================================
@@ -41,6 +42,15 @@ const STATUS_OPTIONS: {
     color: colors.light.text.tertiary,
   },
   { value: "cancelled", label: "Cancelada", color: colors.semantic.error.main },
+];
+
+const NEEDS_OPPONENT_OPTIONS: {
+  value: NeedsOpponentFilter;
+  label: string;
+}[] = [
+  { value: "ANY", label: "Indiferente" },
+  { value: "YES", label: "Sí" },
+  { value: "NO", label: "No" },
 ];
 
 // ============================================================================
@@ -91,7 +101,11 @@ export function ReservationFiltersModal() {
   const selectedStatuses = useReservationFiltersStore(
     (s) => s.selectedStatuses,
   );
+  const needsOpponent = useReservationFiltersStore((s) => s.needsOpponent);
   const toggleStatus = useReservationFiltersStore((s) => s.toggleStatus);
+  const setNeedsOpponent = useReservationFiltersStore(
+    (s) => s.setNeedsOpponent,
+  );
   const resetFilters = useReservationFiltersStore((s) => s.resetFilters);
   const closeModal = useReservationFiltersStore((s) => s.closeFiltersModal);
 
@@ -142,6 +156,44 @@ export function ReservationFiltersModal() {
                   isSelected={selectedStatuses.includes(option.value)}
                   onPress={() => toggleStatus(option.value)}
                 />
+              ))}
+            </View>
+          </View>
+
+          {/* Needs Opponent Section */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>¿Necesita rival?</Text>
+            <Text style={styles.sectionDescription}>
+              Filtra por reservas que buscan jugadores
+            </Text>
+            <View style={styles.needsOpponentRow}>
+              {NEEDS_OPPONENT_OPTIONS.map((option) => (
+                <Pressable
+                  key={option.value}
+                  style={[
+                    styles.needsOpponentChip,
+                    needsOpponent === option.value &&
+                      styles.needsOpponentChipActive,
+                  ]}
+                  onPress={() => setNeedsOpponent(option.value)}
+                >
+                  {needsOpponent === option.value && (
+                    <Users
+                      size={16}
+                      color={colors.brand.primary}
+                      style={{ marginRight: spacing[2] }}
+                    />
+                  )}
+                  <Text
+                    style={[
+                      styles.needsOpponentText,
+                      needsOpponent === option.value &&
+                        styles.needsOpponentTextActive,
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
               ))}
             </View>
           </View>
@@ -258,6 +310,37 @@ const styles = StyleSheet.create({
   statusChipText: {
     fontSize: typography.fontSize.sm,
     color: colors.light.text.secondary,
+  },
+
+  // Needs opponent
+  needsOpponentRow: {
+    flexDirection: "row",
+    gap: spacing[3],
+  },
+  needsOpponentChip: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[3],
+    borderRadius: spacing[3],
+    backgroundColor: colors.light.background.secondary,
+    borderWidth: 1.5,
+    borderColor: colors.light.border.medium,
+  },
+  needsOpponentChipActive: {
+    backgroundColor: colors.brand.primaryLight + "20",
+    borderColor: colors.brand.primary,
+  },
+  needsOpponentText: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.medium as any,
+    color: colors.light.text.secondary,
+  },
+  needsOpponentTextActive: {
+    color: colors.brand.primary,
+    fontWeight: typography.fontWeight.semibold as any,
   },
 
   // Info box

@@ -15,7 +15,6 @@ export default function Index() {
 
   useEffect(() => {
     // TODO: Check AsyncStorage para sesión guardada y primera vez
-
     // Por ahora, ir directo al login para desarrollo
     setTimeout(() => {
       if (!isAuthenticated) {

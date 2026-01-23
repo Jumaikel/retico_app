@@ -4,7 +4,11 @@
  */
 
 import { useQuery } from "@tanstack/react-query";
-import { CourtsService, type CourtSearchParams, type CourtWithDistance } from "../services/courts.service";
+import {
+  CourtsService,
+  type CourtSearchParams,
+  type CourtWithDistance,
+} from "../services/courts.service";
 import type { Sport } from "@/types/entities/sport.entity";
 
 // ============================================================================
@@ -13,9 +17,11 @@ import type { Sport } from "@/types/entities/sport.entity";
 
 export const courtsQueryKeys = {
   all: ["courts"] as const,
-  search: (params: CourtSearchParams) => [...courtsQueryKeys.all, "search", params] as const,
+  search: (params: CourtSearchParams) =>
+    [...courtsQueryKeys.all, "search", params] as const,
   detail: (id: number) => [...courtsQueryKeys.all, "detail", id] as const,
-  availability: (courtId: number, date: string) => [...courtsQueryKeys.all, "availability", courtId, date] as const,
+  availability: (courtId: number, date: string) =>
+    [...courtsQueryKeys.all, "availability", courtId, date] as const,
   sports: ["sports"] as const,
 };
 
@@ -40,7 +46,7 @@ export function useSports() {
  */
 export function useSearchCourts(
   params: CourtSearchParams,
-  options?: { enabled?: boolean }
+  options?: { enabled?: boolean },
 ) {
   return useQuery<CourtWithDistance[], Error>({
     queryKey: courtsQueryKeys.search(params),
@@ -65,11 +71,15 @@ export function useCourtDetail(courtId: number | null) {
 /**
  * Hook para obtener disponibilidad de una cancha en una fecha
  */
-export function useCourtAvailability(courtId: number | null, date: string | null) {
+export function useCourtAvailability(
+  courtId: number | null,
+  date: string | null,
+) {
   return useQuery({
     queryKey: courtsQueryKeys.availability(courtId ?? 0, date ?? ""),
     queryFn: () => CourtsService.getCourtAvailability(courtId!, date!),
-    enabled: courtId !== null && courtId > 0 && date !== null && date.length > 0,
+    enabled:
+      courtId !== null && courtId > 0 && date !== null && date.length > 0,
     staleTime: 1000 * 60 * 2, // 2 minutos - disponibilidad cambia frecuentemente
   });
 }
@@ -77,11 +87,15 @@ export function useCourtAvailability(courtId: number | null, date: string | null
 /**
  * Hook para obtener canchas con disponibilidad para un deporte y fecha
  */
-export function useCourtsWithAvailability(sportId: number | null, date: string | null) {
+export function useCourtsWithAvailability(
+  sportId: number | null,
+  date: string | null,
+) {
   return useQuery({
     queryKey: [...courtsQueryKeys.all, "with-availability", sportId, date],
     queryFn: () => CourtsService.getCourtsWithAvailability(sportId!, date!),
-    enabled: sportId !== null && sportId > 0 && date !== null && date.length > 0,
+    enabled:
+      sportId !== null && sportId > 0 && date !== null && date.length > 0,
     staleTime: 1000 * 60 * 2, // 2 minutos
   });
 }

@@ -15,7 +15,7 @@ export default function ReservationsLayout() {
     >
       {/* Detalle de reserva existente */}
       <Stack.Screen name="[id]" />
-      
+
       {/* Flujo de creación - 5 pasos */}
       <Stack.Screen name="select-court" />
       <Stack.Screen name="select-date" />

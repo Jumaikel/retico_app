@@ -41,7 +41,7 @@ export function DatePickerField({
 }: DatePickerFieldProps) {
   const [showPicker, setShowPicker] = useState(false);
   const [tempDate, setTempDate] = useState<Date>(
-    value ? new Date(value + "T00:00:00") : new Date()
+    value ? new Date(value + "T00:00:00") : new Date(),
   );
 
   const handleDateChange = useCallback(
@@ -65,7 +65,7 @@ export function DatePickerField({
         setShowPicker(false);
       }
     },
-    [onChange]
+    [onChange],
   );
 
   const handleConfirmIOS = useCallback(() => {
@@ -247,4 +247,3 @@ const styles = StyleSheet.create({
     height: 200,
   },
 });
-

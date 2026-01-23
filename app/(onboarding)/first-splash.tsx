@@ -5,7 +5,7 @@
 
 import { View, Text, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import { colors, spacing, typography } from "@/styles/theme";
+import { colors, spacing, typography } from "@//styles/theme";
 import { Button } from "@/components/ui/Button";
 
 export default function FirstSplashScreen() {
