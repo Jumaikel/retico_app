@@ -1,9 +1,10 @@
 /**
  * PlayerReservationDetailScreen
  * Detalle de una reservación del jugador
+ * Conectado a Supabase via React Query
  */
 
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -11,6 +12,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Pressable,
+  Alert,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { ArrowLeft, Calendar, Clock, MapPin, Phone } from "lucide-react-native";
@@ -18,7 +20,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { usePlayerReservationDetail } from "../hooks/usePlayerReservationDetail";
+import {
+  useReservationDetail,
+  useCancelReservation,
+} from "../hooks/useReservations";
 import {
   ReservationStatusBadge,
   ReservationInfoRow,
@@ -30,14 +35,54 @@ import {
 export function PlayerReservationDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { reservation, isLoading, error, cancelReservation } =
-    usePlayerReservationDetail(id);
+  const reservationId = id ? parseInt(id, 10) : null;
 
-  const handleCancel = async () => {
-    const success = await cancelReservation();
-    if (success) {
-      router.back();
-    }
+  const {
+    data: reservation,
+    isLoading,
+    error,
+  } = useReservationDetail(reservationId);
+  const cancelMutation = useCancelReservation();
+  const [isCancelling, setIsCancelling] = useState(false);
+
+  const handleCancel = () => {
+    Alert.alert(
+      "Cancelar Reserva",
+      "¿Estás seguro de que deseas cancelar esta reserva? Esta acción no se puede deshacer.",
+      [
+        { text: "No", style: "cancel" },
+        {
+          text: "Sí, cancelar",
+          style: "destructive",
+          onPress: async () => {
+            if (!reservationId) return;
+            setIsCancelling(true);
+            try {
+              const success = await cancelMutation.mutateAsync(reservationId);
+              if (success) {
+                Alert.alert(
+                  "Reserva cancelada",
+                  "Tu reserva ha sido cancelada exitosamente.",
+                  [{ text: "OK", onPress: () => router.back() }],
+                );
+              } else {
+                Alert.alert(
+                  "Error",
+                  "No se pudo cancelar la reserva. Intenta de nuevo.",
+                );
+              }
+            } catch {
+              Alert.alert(
+                "Error",
+                "No se pudo cancelar la reserva. Intenta de nuevo.",
+              );
+            } finally {
+              setIsCancelling(false);
+            }
+          },
+        },
+      ],
+    );
   };
 
   if (isLoading) {
@@ -55,7 +100,9 @@ export function PlayerReservationDetailScreen() {
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>
-            {error || "Reservación no encontrada"}
+            {error instanceof Error
+              ? error.message
+              : "Reservación no encontrada"}
           </Text>
           <Button onPress={() => router.back()}>Volver</Button>
         </View>
@@ -181,8 +228,14 @@ export function PlayerReservationDetailScreen() {
         {/* Cancel Button */}
         {canCancel && (
           <View style={styles.cancelButtonContainer}>
-            <Button variant="outline" onPress={handleCancel}>
-              Cancelar Reserva
+            <Button
+              variant="outline"
+              onPress={handleCancel}
+              disabled={isCancelling || cancelMutation.isPending}
+            >
+              {isCancelling || cancelMutation.isPending
+                ? "Cancelando..."
+                : "Cancelar Reserva"}
             </Button>
           </View>
         )}

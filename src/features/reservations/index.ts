@@ -36,17 +36,65 @@ export * from "./hooks/useBookingsFilters";
 export * from "./hooks/useBookingDetail";
 
 // ============================================
-// PLAYER HOOKS
+// PLAYER HOOKS - React Query (NEW)
+// ============================================
+export * from "./hooks/useReservations";
+
+// ============================================
+// PLAYER HOOKS - Legacy (deprecated, use useReservations instead)
 // ============================================
 export * from "./hooks/usePlayerReservations";
 export * from "./hooks/usePlayerReservationDetail";
 export * from "./hooks/useNewReservationFlow";
 
 // ============================================
+// SERVICES
+// ============================================
+export { ReservationsService } from "./services/reservations.service";
+
+// ============================================
+// STORES - Zustand
+// ============================================
+export * from "./store/reservationFiltersStore";
+
+// ============================================
+// SCHEMAS - Zod
+// ============================================
+export {
+  ReservationSchema,
+  ReservationListSchema,
+  CourtSchema,
+  SportSchema,
+  PlayerReservationViewModelSchema,
+  PlayerReservationDetailViewModelSchema,
+  CreateReservationPayloadSchema,
+  ReservationFiltersSchema,
+  ReservationStatusSchema,
+  YesNoSchema,
+  type ReservationEntity,
+  type CourtEntity,
+  type SportEntity,
+  type PlayerReservationViewModel,
+  type PlayerReservationDetailViewModel,
+  type CreateReservationPayload,
+  type ReservationFilters as ReservationFiltersType,
+} from "./schemas/reservation.schema";
+
+// ============================================
 // TYPES
 // ============================================
 export * from "./types";
-export * from "./types/player-reservation.types";
+export type {
+  ReservationStatus,
+  ReservationTab as ReservationTabType,
+  SportName,
+  PlayerReservationListItem,
+  PlayerReservationDetail,
+  StatusFilters,
+  BookingSummary,
+  CourtsAvailabilityListItem,
+  Sport,
+} from "./types/player-reservation.types";
 
 // ============================================
 // CONSTANTS
@@ -54,6 +102,6 @@ export * from "./types/player-reservation.types";
 export * from "./constants/bookings";
 
 // ============================================
-// DATA / API
+// DATA / API (Legacy - deprecated)
 // ============================================
 export { PlayerReservationsAPI } from "./data/playerReservations.mock";

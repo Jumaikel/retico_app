@@ -1,9 +1,10 @@
 /**
  * PlayerReservationsScreen
  * Lista de reservaciones del jugador con tabs y filtros
+ * Conectado a Supabase via React Query + Zustand
  */
 
-import React, { useState } from "react";
+import React from "react";
 import {
   View,
   Text,
@@ -11,30 +12,51 @@ import {
   ScrollView,
   ActivityIndicator,
   Pressable,
+  RefreshControl,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Filter } from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
-import { usePlayerReservations } from "../hooks/usePlayerReservations";
+import { useMyReservations } from "../hooks/useReservations";
+import {
+  useReservationFiltersStore,
+  selectHasActiveFilters,
+  type ReservationTab,
+} from "../store/reservationFiltersStore";
 import {
   PlayerReservationCard,
   NewReservationCtaCard,
 } from "../components/PlayerReservationComponents";
-import type { ReservationTab } from "../types/player-reservation.types";
 
 export function PlayerReservationsScreen() {
   const router = useRouter();
-  const { reservations, tab, setTab, isLoading, error } =
-    usePlayerReservations();
-  const [showFilters, setShowFilters] = useState(false);
+
+  // React Query for server state
+  const { reservations, isLoading, error, refetch, isRefetching } =
+    useMyReservations();
+
+  // Zustand for UI state
+  const activeTab = useReservationFiltersStore((state) => state.activeTab);
+  const setActiveTab = useReservationFiltersStore(
+    (state) => state.setActiveTab,
+  );
+  const openFiltersModal = useReservationFiltersStore(
+    (state) => state.openFiltersModal,
+  );
+  const hasActiveFilters = useReservationFiltersStore(selectHasActiveFilters);
 
   const handleNewReservation = () => {
-    router.push("/new-reservation/filters");
+    // Nuevo flujo de 5 pasos: Court → Date → Time → Opponent → Confirm
+    router.push("/(app)/reservations/select-court");
   };
 
-  const handleReservationPress = (id: string) => {
-    router.push(`/reservations/${id}`);
+  const handleReservationPress = (id: number) => {
+    router.push(`/(app)/reservations/${id}`);
+  };
+
+  const handleTabChange = (tab: ReservationTab) => {
+    setActiveTab(tab);
   };
 
   return (
@@ -43,6 +65,14 @@ export function PlayerReservationsScreen() {
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={refetch}
+            colors={[colors.brand.primary]}
+            tintColor={colors.brand.primary}
+          />
+        }
       >
         {/* CTA Nueva Reserva */}
         <NewReservationCtaCard onPress={handleNewReservation} />
@@ -54,18 +84,36 @@ export function PlayerReservationsScreen() {
               { value: "upcoming", label: "Próximas" },
               { value: "history", label: "Historial" },
             ]}
-            value={tab}
-            onChange={setTab}
+            value={activeTab}
+            onChange={handleTabChange}
           />
         </View>
 
         {/* Filter Button */}
         <Pressable
-          style={styles.filterButton}
-          onPress={() => setShowFilters(!showFilters)}
+          style={[
+            styles.filterButton,
+            hasActiveFilters && styles.filterButtonActive,
+          ]}
+          onPress={openFiltersModal}
         >
-          <Filter size={20} color={colors.light.text.secondary} />
-          <Text style={styles.filterText}>Filtrar</Text>
+          <Filter
+            size={20}
+            color={
+              hasActiveFilters
+                ? colors.brand.primary
+                : colors.light.text.secondary
+            }
+          />
+          <Text
+            style={[
+              styles.filterText,
+              hasActiveFilters && styles.filterTextActive,
+            ]}
+          >
+            Filtrar
+            {hasActiveFilters && " •"}
+          </Text>
         </Pressable>
 
         {/* Content */}
@@ -76,17 +124,24 @@ export function PlayerReservationsScreen() {
         ) : error ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyTitle}>Error</Text>
-            <Text style={styles.emptyDescription}>{error}</Text>
+            <Text style={styles.emptyDescription}>
+              {error instanceof Error
+                ? error.message
+                : "No se pudieron cargar las reservaciones"}
+            </Text>
+            <Pressable style={styles.retryButton} onPress={() => refetch()}>
+              <Text style={styles.retryText}>Reintentar</Text>
+            </Pressable>
           </View>
         ) : reservations.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyTitle}>
-              {tab === "upcoming"
+              {activeTab === "upcoming"
                 ? "No tienes reservas próximas"
                 : "No tienes reservas en historial"}
             </Text>
             <Text style={styles.emptyDescription}>
-              {tab === "upcoming"
+              {activeTab === "upcoming"
                 ? "¡Haz tu primera reserva ahora!"
                 : "Tus reservas pasadas aparecerán aquí"}
             </Text>
@@ -96,7 +151,18 @@ export function PlayerReservationsScreen() {
             {reservations.map((reservation) => (
               <PlayerReservationCard
                 key={reservation.id}
-                reservation={reservation}
+                reservation={{
+                  id: String(reservation.id),
+                  courtName: reservation.courtName,
+                  sportName: reservation.sportName as any,
+                  dateISO: reservation.dateISO,
+                  startTime: reservation.startTime,
+                  endTime: reservation.endTime,
+                  totalPaidCents: reservation.totalPaidCents,
+                  status: reservation.status,
+                  needsRival: reservation.needsRival,
+                  interestedTeamsCount: reservation.interestedTeamsCount,
+                }}
                 onPress={() => handleReservationPress(reservation.id)}
               />
             ))}
@@ -163,5 +229,24 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm,
     color: colors.light.text.secondary,
     textAlign: "center",
+  },
+  retryButton: {
+    marginTop: spacing[4],
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[4],
+    backgroundColor: colors.brand.primary,
+    borderRadius: spacing[2],
+  },
+  retryText: {
+    color: colors.light.surface.primary,
+    fontWeight: "600",
+    fontSize: typography.fontSize.sm,
+  },
+  filterButtonActive: {
+    borderColor: colors.brand.primary,
+    borderWidth: 1,
+  },
+  filterTextActive: {
+    color: colors.brand.primary,
   },
 });
