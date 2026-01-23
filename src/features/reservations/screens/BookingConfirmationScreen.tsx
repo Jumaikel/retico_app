@@ -73,7 +73,7 @@ export function BookingConfirmationScreen() {
           ],
         );
       }
-    } catch (error) {
+    } catch {
       Alert.alert(
         "Error",
         "No se pudo completar la reserva. Intenta nuevamente.",

@@ -162,7 +162,9 @@ export const useCreateReservationStore = create<CreateReservationStore>(
         case "opponent":
           // Siempre puede avanzar (opponent es opcional)
           if (state.needsOpponent) {
-            return state.missingPlayersCount >= 1 && state.missingPlayersCount <= 20;
+            return (
+              state.missingPlayersCount >= 1 && state.missingPlayersCount <= 20
+            );
           }
           return true;
         case "confirm":
@@ -237,7 +239,7 @@ export const useCreateReservationStore = create<CreateReservationStore>(
 
       set(updates);
     },
-  })
+  }),
 );
 
 // ============================================================================

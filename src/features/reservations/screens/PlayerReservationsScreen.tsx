@@ -15,13 +15,11 @@ import {
   RefreshControl,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { Filter } from "lucide-react-native";
-import { colors, spacing, typography, shadows } from "@/styles/theme";
+import { colors, spacing, typography } from "@/styles/theme";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useMyReservations } from "../hooks/useReservations";
 import {
   useReservationFiltersStore,
-  selectHasActiveFilters,
   type ReservationTab,
 } from "../store/reservationFiltersStore";
 import {
@@ -41,10 +39,6 @@ export function PlayerReservationsScreen() {
   const setActiveTab = useReservationFiltersStore(
     (state) => state.setActiveTab,
   );
-  const openFiltersModal = useReservationFiltersStore(
-    (state) => state.openFiltersModal,
-  );
-  const hasActiveFilters = useReservationFiltersStore(selectHasActiveFilters);
 
   const handleNewReservation = () => {
     // Nuevo flujo de 5 pasos: Court → Date → Time → Opponent → Confirm
@@ -88,33 +82,6 @@ export function PlayerReservationsScreen() {
             onChange={handleTabChange}
           />
         </View>
-
-        {/* Filter Button */}
-        <Pressable
-          style={[
-            styles.filterButton,
-            hasActiveFilters && styles.filterButtonActive,
-          ]}
-          onPress={openFiltersModal}
-        >
-          <Filter
-            size={20}
-            color={
-              hasActiveFilters
-                ? colors.brand.primary
-                : colors.light.text.secondary
-            }
-          />
-          <Text
-            style={[
-              styles.filterText,
-              hasActiveFilters && styles.filterTextActive,
-            ]}
-          >
-            Filtrar
-            {hasActiveFilters && " •"}
-          </Text>
-        </Pressable>
 
         {/* Content */}
         {isLoading ? (
@@ -189,23 +156,6 @@ const styles = StyleSheet.create({
   tabsContainer: {
     marginBottom: spacing[4],
   },
-  filterButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-end",
-    paddingVertical: spacing[2],
-    paddingHorizontal: spacing[3],
-    borderRadius: spacing[2],
-    backgroundColor: colors.light.surface.primary,
-    marginBottom: spacing[4],
-    gap: spacing[2],
-    ...shadows.xs,
-  },
-  filterText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.light.text.secondary,
-    fontWeight: "500",
-  },
   listContainer: {
     gap: spacing[3],
   },
@@ -241,12 +191,5 @@ const styles = StyleSheet.create({
     color: colors.light.surface.primary,
     fontWeight: "600",
     fontSize: typography.fontSize.sm,
-  },
-  filterButtonActive: {
-    borderColor: colors.brand.primary,
-    borderWidth: 1,
-  },
-  filterTextActive: {
-    color: colors.brand.primary,
   },
 });

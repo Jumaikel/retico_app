@@ -3,7 +3,7 @@
  * Paso 4: Configuración de contrincante/compañeros
  */
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback } from "react";
 import {
   View,
   Text,
@@ -50,21 +50,27 @@ function formatDate(dateStr: string): string {
 
 export function OpponentScreen() {
   const router = useRouter();
-  
+
   // Store
   const selectedCourt = useCreateReservationStore((s) => s.selectedCourt);
   const selectedSport = useCreateReservationStore((s) => s.selectedSport);
   const selectedDate = useCreateReservationStore((s) => s.selectedDate);
   const selectedTimeSlot = useCreateReservationStore((s) => s.selectedTimeSlot);
   const needsOpponent = useCreateReservationStore((s) => s.needsOpponent);
-  const missingPlayersCount = useCreateReservationStore((s) => s.missingPlayersCount);
+  const missingPlayersCount = useCreateReservationStore(
+    (s) => s.missingPlayersCount,
+  );
   const opponentComment = useCreateReservationStore((s) => s.opponentComment);
   const setNeedsOpponent = useCreateReservationStore((s) => s.setNeedsOpponent);
-  const setMissingPlayersCount = useCreateReservationStore((s) => s.setMissingPlayersCount);
-  const setOpponentComment = useCreateReservationStore((s) => s.setOpponentComment);
+  const setMissingPlayersCount = useCreateReservationStore(
+    (s) => s.setMissingPlayersCount,
+  );
+  const setOpponentComment = useCreateReservationStore(
+    (s) => s.setOpponentComment,
+  );
   const nextStep = useCreateReservationStore((s) => s.nextStep);
   const prevStep = useCreateReservationStore((s) => s.prevStep);
-  
+
   // Handlers
   const handleToggleNeedsOpponent = useCallback(() => {
     const newValue = !needsOpponent;
@@ -75,25 +81,30 @@ export function OpponentScreen() {
     } else {
       setMissingPlayersCount(1);
     }
-  }, [needsOpponent, setNeedsOpponent, setMissingPlayersCount, setOpponentComment]);
-  
+  }, [
+    needsOpponent,
+    setNeedsOpponent,
+    setMissingPlayersCount,
+    setOpponentComment,
+  ]);
+
   const handleIncrementPlayers = useCallback(() => {
     if (missingPlayersCount < 10) {
       setMissingPlayersCount(missingPlayersCount + 1);
     }
   }, [missingPlayersCount, setMissingPlayersCount]);
-  
+
   const handleDecrementPlayers = useCallback(() => {
     if (missingPlayersCount > 1) {
       setMissingPlayersCount(missingPlayersCount - 1);
     }
   }, [missingPlayersCount, setMissingPlayersCount]);
-  
+
   const handleContinue = useCallback(() => {
     nextStep();
     router.push("/reservations/confirm");
   }, [nextStep, router]);
-  
+
   const handleBack = useCallback(() => {
     prevStep();
     router.back();
@@ -113,7 +124,7 @@ export function OpponentScreen() {
           <Text style={styles.headerTitle}>¿Necesitas rival?</Text>
           <View style={{ width: 40 }} />
         </View>
-        
+
         {/* Progress indicator */}
         <View style={styles.progressContainer}>
           <View style={styles.progressBar}>
@@ -121,13 +132,14 @@ export function OpponentScreen() {
           </View>
           <Text style={styles.progressText}>Paso 4 de 5</Text>
         </View>
-        
+
         {/* Summary card */}
         <View style={styles.summaryCard}>
           <View style={styles.summaryRow}>
             <MapPin size={16} color={colors.brand.primary} />
             <Text style={styles.summaryText}>
-              {selectedCourt?.name || "Cancha"} • {selectedSport?.name || "Deporte"}
+              {selectedCourt?.name || "Cancha"} •{" "}
+              {selectedSport?.name || "Deporte"}
             </Text>
           </View>
           <View style={styles.summaryRow}>
@@ -145,7 +157,7 @@ export function OpponentScreen() {
             </Text>
           </View>
         </View>
-        
+
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
@@ -178,7 +190,7 @@ export function OpponentScreen() {
               <View style={styles.toggleInfo}>
                 <Text style={styles.toggleTitle}>Busco contrincante</Text>
                 <Text style={styles.toggleSubtitle}>
-                  Tu reserva aparecerá en "Retos abiertos"
+                  Tu reserva aparecerá en &quot;Retos abiertos&quot;
                 </Text>
               </View>
             </View>
@@ -196,14 +208,14 @@ export function OpponentScreen() {
               />
             </View>
           </Pressable>
-          
+
           {/* Players count */}
           {needsOpponent && (
             <View style={styles.playersSection}>
               <Text style={styles.sectionTitle}>
                 ¿Cuántos jugadores necesitas?
               </Text>
-              
+
               <View style={styles.counterContainer}>
                 <Pressable
                   onPress={handleDecrementPlayers}
@@ -222,14 +234,16 @@ export function OpponentScreen() {
                     }
                   />
                 </Pressable>
-                
+
                 <View style={styles.counterValue}>
-                  <Text style={styles.counterNumber}>{missingPlayersCount}</Text>
+                  <Text style={styles.counterNumber}>
+                    {missingPlayersCount}
+                  </Text>
                   <Text style={styles.counterLabel}>
                     jugador{missingPlayersCount !== 1 ? "es" : ""}
                   </Text>
                 </View>
-                
+
                 <Pressable
                   onPress={handleIncrementPlayers}
                   disabled={missingPlayersCount >= 10}
@@ -248,7 +262,7 @@ export function OpponentScreen() {
                   />
                 </Pressable>
               </View>
-              
+
               {/* Comment */}
               <View style={styles.commentSection}>
                 <Text style={styles.commentLabel}>
@@ -268,7 +282,7 @@ export function OpponentScreen() {
                   {opponentComment.length}/200
                 </Text>
               </View>
-              
+
               {/* Info box */}
               <View style={styles.infoBox}>
                 <Info size={18} color={colors.brand.primary} />
@@ -279,7 +293,7 @@ export function OpponentScreen() {
               </View>
             </View>
           )}
-          
+
           {!needsOpponent && (
             <View style={styles.skipInfo}>
               <Users size={32} color={colors.light.text.tertiary} />
@@ -291,7 +305,7 @@ export function OpponentScreen() {
             </View>
           )}
         </ScrollView>
-        
+
         {/* Bottom CTA */}
         <View style={styles.bottomCTA}>
           <Button onPress={handleContinue}>Continuar</Button>
@@ -313,7 +327,7 @@ const styles = StyleSheet.create({
   keyboardView: {
     flex: 1,
   },
-  
+
   // Header
   header: {
     flexDirection: "row",
@@ -336,7 +350,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.semibold as any,
     color: colors.light.text.primary,
   },
-  
+
   // Progress
   progressContainer: {
     paddingHorizontal: spacing[4],
@@ -358,7 +372,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
     textAlign: "center",
   },
-  
+
   // Summary card
   summaryCard: {
     marginHorizontal: spacing[4],
@@ -377,7 +391,7 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm,
     color: colors.light.text.secondary,
   },
-  
+
   // Content
   scrollView: {
     flex: 1,
@@ -386,7 +400,7 @@ const styles = StyleSheet.create({
     padding: spacing[4],
     paddingBottom: spacing[32],
   },
-  
+
   // Toggle card
   toggleCard: {
     flexDirection: "row",
@@ -453,7 +467,7 @@ const styles = StyleSheet.create({
   toggleKnobActive: {
     alignSelf: "flex-end",
   },
-  
+
   // Players section
   playersSection: {
     marginBottom: spacing[4],
@@ -464,7 +478,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.primary,
     marginBottom: spacing[4],
   },
-  
+
   // Counter
   counterContainer: {
     flexDirection: "row",
@@ -492,7 +506,7 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm,
     color: colors.light.text.secondary,
   },
-  
+
   // Comment
   commentSection: {
     marginBottom: spacing[4],
@@ -520,7 +534,7 @@ const styles = StyleSheet.create({
     textAlign: "right",
     marginTop: spacing[1],
   },
-  
+
   // Info box
   infoBox: {
     flexDirection: "row",
@@ -536,7 +550,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.secondary,
     lineHeight: 20,
   },
-  
+
   // Skip info
   skipInfo: {
     alignItems: "center",
@@ -554,7 +568,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
     textAlign: "center",
   },
-  
+
   // Bottom CTA
   bottomCTA: {
     padding: spacing[4],

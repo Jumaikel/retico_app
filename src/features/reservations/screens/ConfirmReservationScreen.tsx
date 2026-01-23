@@ -65,7 +65,10 @@ function SummaryRow({ icon, label, value, highlight }: SummaryRowProps) {
       <View style={styles.summaryContent}>
         <Text style={styles.summaryLabel}>{label}</Text>
         <Text
-          style={[styles.summaryValue, highlight && styles.summaryValueHighlight]}
+          style={[
+            styles.summaryValue,
+            highlight && styles.summaryValueHighlight,
+          ]}
         >
           {value}
         </Text>
@@ -80,39 +83,41 @@ function SummaryRow({ icon, label, value, highlight }: SummaryRowProps) {
 
 export function ConfirmReservationScreen() {
   const router = useRouter();
-  
+
   // Auth
   const user = useAuthStore((s) => s.user);
   const playerId = user?.id ?? 0;
-  
+
   // Store
   const selectedCourt = useCreateReservationStore((s) => s.selectedCourt);
   const selectedSport = useCreateReservationStore((s) => s.selectedSport);
   const selectedDate = useCreateReservationStore((s) => s.selectedDate);
   const selectedTimeSlot = useCreateReservationStore((s) => s.selectedTimeSlot);
   const needsOpponent = useCreateReservationStore((s) => s.needsOpponent);
-  const missingPlayersCount = useCreateReservationStore((s) => s.missingPlayersCount);
+  const missingPlayersCount = useCreateReservationStore(
+    (s) => s.missingPlayersCount,
+  );
   const opponentComment = useCreateReservationStore((s) => s.opponentComment);
   const prevStep = useCreateReservationStore((s) => s.prevStep);
   const resetFlow = useCreateReservationStore((s) => s.resetFlow);
-  
+
   // Mutation
   const createReservation = useCreateReservation();
   const createParams = useBuildCreateParams(playerId);
-  
+
   // Calculate price (1 hour)
   const totalPrice = selectedCourt?.pricePerHour ?? 0;
-  
+
   // Handlers
   const handleConfirm = useCallback(async () => {
     if (!createParams) {
       Alert.alert("Error", "Faltan datos para crear la reserva");
       return;
     }
-    
+
     try {
       await createReservation.mutateAsync(createParams);
-      
+
       // Success - show confirmation and navigate
       Alert.alert(
         "¡Reserva creada!",
@@ -125,7 +130,7 @@ export function ConfirmReservationScreen() {
               router.replace("/(player)/(tabs)/bookings");
             },
           },
-        ]
+        ],
       );
     } catch (error) {
       const message =
@@ -133,12 +138,12 @@ export function ConfirmReservationScreen() {
       Alert.alert("Error", message);
     }
   }, [createParams, createReservation, resetFlow, router]);
-  
+
   const handleBack = useCallback(() => {
     prevStep();
     router.back();
   }, [prevStep, router]);
-  
+
   const handleCancel = useCallback(() => {
     Alert.alert(
       "¿Cancelar reserva?",
@@ -153,7 +158,7 @@ export function ConfirmReservationScreen() {
             router.replace("/(player)/(tabs)/bookings");
           },
         },
-      ]
+      ],
     );
   }, [resetFlow, router]);
 
@@ -167,7 +172,7 @@ export function ConfirmReservationScreen() {
         <Text style={styles.headerTitle}>Confirmar Reserva</Text>
         <View style={{ width: 40 }} />
       </View>
-      
+
       {/* Progress indicator */}
       <View style={styles.progressContainer}>
         <View style={styles.progressBar}>
@@ -175,7 +180,7 @@ export function ConfirmReservationScreen() {
         </View>
         <Text style={styles.progressText}>Paso 5 de 5</Text>
       </View>
-      
+
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -188,17 +193,17 @@ export function ConfirmReservationScreen() {
             ¡Casi listo! Revisa los detalles
           </Text>
         </View>
-        
+
         {/* Reservation summary card */}
         <View style={styles.summaryCard}>
           <Text style={styles.cardTitle}>Resumen de Reserva</Text>
-          
+
           <SummaryRow
             icon={<MapPin size={20} color={colors.brand.primary} />}
             label="Cancha"
             value={selectedCourt?.name ?? "Sin seleccionar"}
           />
-          
+
           <SummaryRow
             icon={
               <View style={styles.sportBadge}>
@@ -210,13 +215,15 @@ export function ConfirmReservationScreen() {
             label="Deporte"
             value={selectedSport?.name ?? "Sin seleccionar"}
           />
-          
+
           <SummaryRow
             icon={<Calendar size={20} color={colors.brand.primary} />}
             label="Fecha"
-            value={selectedDate ? formatFullDate(selectedDate) : "Sin seleccionar"}
+            value={
+              selectedDate ? formatFullDate(selectedDate) : "Sin seleccionar"
+            }
           />
-          
+
           <SummaryRow
             icon={<Clock size={20} color={colors.brand.primary} />}
             label="Horario"
@@ -226,7 +233,7 @@ export function ConfirmReservationScreen() {
                 : "Sin seleccionar"
             }
           />
-          
+
           {needsOpponent && (
             <SummaryRow
               icon={<Users size={20} color={colors.brand.primary} />}
@@ -234,9 +241,9 @@ export function ConfirmReservationScreen() {
               value={`${missingPlayersCount} jugador${missingPlayersCount !== 1 ? "es" : ""}`}
             />
           )}
-          
+
           <View style={styles.divider} />
-          
+
           <SummaryRow
             icon={<DollarSign size={20} color={colors.semantic.success.main} />}
             label="Total a pagar"
@@ -244,7 +251,7 @@ export function ConfirmReservationScreen() {
             highlight
           />
         </View>
-        
+
         {/* Opponent comment */}
         {needsOpponent && opponentComment && (
           <View style={styles.commentCard}>
@@ -252,7 +259,7 @@ export function ConfirmReservationScreen() {
             <Text style={styles.commentText}>{opponentComment}</Text>
           </View>
         )}
-        
+
         {/* Court location */}
         {selectedCourt && (
           <View style={styles.locationCard}>
@@ -260,17 +267,18 @@ export function ConfirmReservationScreen() {
             <Text style={styles.locationText}>{selectedCourt.address}</Text>
           </View>
         )}
-        
+
         {/* Info notice */}
         <View style={styles.infoNotice}>
           <Info size={18} color={colors.brand.primary} />
           <Text style={styles.infoNoticeText}>
-            Tu reserva quedará en estado "Pendiente" hasta que el administrador
-            la confirme. Recibirás una notificación cuando sea aprobada.
+            Tu reserva quedará en estado &quot;Pendiente&quot; hasta que el
+            administrador la confirme. Recibirás una notificación cuando sea
+            aprobada.
           </Text>
         </View>
       </ScrollView>
-      
+
       {/* Bottom CTAs */}
       <View style={styles.bottomCTA}>
         <Button
@@ -297,7 +305,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.background.secondary,
   },
-  
+
   // Header
   header: {
     flexDirection: "row",
@@ -321,7 +329,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.semibold as any,
     color: colors.light.text.primary,
   },
-  
+
   // Progress
   progressContainer: {
     paddingHorizontal: spacing[4],
@@ -344,7 +352,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
     textAlign: "center",
   },
-  
+
   // Content
   scrollView: {
     flex: 1,
@@ -353,7 +361,7 @@ const styles = StyleSheet.create({
     padding: spacing[4],
     paddingBottom: spacing[40],
   },
-  
+
   // Success badge
   successBadge: {
     flexDirection: "row",
@@ -371,7 +379,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium as any,
     color: colors.semantic.success.dark,
   },
-  
+
   // Summary card
   summaryCard: {
     backgroundColor: colors.light.background.primary,
@@ -390,7 +398,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.primary,
     marginBottom: spacing[4],
   },
-  
+
   // Summary row
   summaryRow: {
     flexDirection: "row",
@@ -434,14 +442,14 @@ const styles = StyleSheet.create({
   sportEmoji: {
     fontSize: 16,
   },
-  
+
   // Divider
   divider: {
     height: 1,
     backgroundColor: colors.light.border.light,
     marginVertical: spacing[2],
   },
-  
+
   // Comment card
   commentCard: {
     backgroundColor: colors.light.background.primary,
@@ -459,7 +467,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.primary,
     fontStyle: "italic",
   },
-  
+
   // Location card
   locationCard: {
     flexDirection: "row",
@@ -475,7 +483,7 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm,
     color: colors.light.text.secondary,
   },
-  
+
   // Info notice
   infoNotice: {
     flexDirection: "row",
@@ -491,7 +499,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.secondary,
     lineHeight: 20,
   },
-  
+
   // Bottom CTA
   bottomCTA: {
     position: "absolute",

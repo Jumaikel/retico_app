@@ -371,7 +371,3 @@ export const ReservationsService = {
 };
 
 export default ReservationsService;
-
-
-
-

@@ -4,16 +4,16 @@
  */
 
 import React, { useCallback, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  Platform,
-} from "react-native";
+import { View, Text, StyleSheet, Pressable, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ArrowLeft, Calendar, MapPin, ChevronLeft, ChevronRight } from "lucide-react-native";
+import {
+  ArrowLeft,
+  Calendar,
+  MapPin,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
@@ -50,7 +50,7 @@ function getDateString(date: Date): string {
 
 export function SelectDateScreen() {
   const router = useRouter();
-  
+
   // Store
   const selectedCourt = useCreateReservationStore((s) => s.selectedCourt);
   const selectedSport = useCreateReservationStore((s) => s.selectedSport);
@@ -58,18 +58,26 @@ export function SelectDateScreen() {
   const setSelectedDate = useCreateReservationStore((s) => s.setSelectedDate);
   const nextStep = useCreateReservationStore((s) => s.nextStep);
   const prevStep = useCreateReservationStore((s) => s.prevStep);
-  
+
   // Local state for calendar
-  const today = new Date();
+  const today = React.useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, []);
+
   const [displayDate, setDisplayDate] = useState(
-    selectedDate ? new Date(selectedDate + "T12:00:00") : today
+    selectedDate ? new Date(selectedDate + "T12:00:00") : today,
   );
-  
+
   // Min date is today, max is 30 days from now
   const minDate = today;
-  const maxDate = new Date();
-  maxDate.setDate(today.getDate() + 30);
-  
+  const maxDate = React.useMemo(() => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + 30);
+    return d;
+  }, [today]);
+
   // Handlers
   const handleDateChange = useCallback(
     (_event: any, date?: Date) => {
@@ -78,9 +86,9 @@ export function SelectDateScreen() {
         setDisplayDate(date);
       }
     },
-    [setSelectedDate]
+    [setSelectedDate],
   );
-  
+
   const handlePrevMonth = useCallback(() => {
     const newDate = new Date(displayDate);
     newDate.setMonth(newDate.getMonth() - 1);
@@ -88,7 +96,7 @@ export function SelectDateScreen() {
       setDisplayDate(newDate);
     }
   }, [displayDate, minDate]);
-  
+
   const handleNextMonth = useCallback(() => {
     const newDate = new Date(displayDate);
     newDate.setMonth(newDate.getMonth() + 1);
@@ -96,14 +104,14 @@ export function SelectDateScreen() {
       setDisplayDate(newDate);
     }
   }, [displayDate, maxDate]);
-  
+
   const handleContinue = useCallback(() => {
     if (selectedDate) {
       nextStep();
       router.push("/reservations/select-time");
     }
   }, [selectedDate, nextStep, router]);
-  
+
   const handleBack = useCallback(() => {
     prevStep();
     router.back();
@@ -119,7 +127,7 @@ export function SelectDateScreen() {
         <Text style={styles.headerTitle}>Seleccionar Fecha</Text>
         <View style={{ width: 40 }} />
       </View>
-      
+
       {/* Progress indicator */}
       <View style={styles.progressContainer}>
         <View style={styles.progressBar}>
@@ -127,7 +135,7 @@ export function SelectDateScreen() {
         </View>
         <Text style={styles.progressText}>Paso 2 de 5</Text>
       </View>
-      
+
       {/* Court info summary */}
       {selectedCourt && (
         <View style={styles.courtSummary}>
@@ -140,7 +148,7 @@ export function SelectDateScreen() {
           </View>
         </View>
       )}
-      
+
       {/* Calendar Header */}
       <View style={styles.calendarHeader}>
         <Pressable onPress={handlePrevMonth} style={styles.monthNav}>
@@ -151,7 +159,7 @@ export function SelectDateScreen() {
           <ChevronRight size={24} color={colors.light.text.secondary} />
         </Pressable>
       </View>
-      
+
       {/* Date Picker */}
       <View style={styles.pickerContainer}>
         <DateTimePicker
@@ -165,7 +173,7 @@ export function SelectDateScreen() {
           style={styles.datePicker}
         />
       </View>
-      
+
       {/* Selected date display */}
       {selectedDate && (
         <View style={styles.selectedDateContainer}>
@@ -175,7 +183,7 @@ export function SelectDateScreen() {
           </Text>
         </View>
       )}
-      
+
       {/* Bottom CTA */}
       <View style={styles.bottomCTA}>
         <Button onPress={handleContinue} disabled={!selectedDate}>
@@ -195,7 +203,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.background.primary,
   },
-  
+
   // Header
   header: {
     flexDirection: "row",
@@ -218,7 +226,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.semibold as any,
     color: colors.light.text.primary,
   },
-  
+
   // Progress
   progressContainer: {
     paddingHorizontal: spacing[4],
@@ -240,7 +248,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
     textAlign: "center",
   },
-  
+
   // Court summary
   courtSummary: {
     flexDirection: "row",
@@ -264,7 +272,7 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm,
     color: colors.light.text.secondary,
   },
-  
+
   // Calendar header
   calendarHeader: {
     flexDirection: "row",
@@ -282,7 +290,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.primary,
     textTransform: "capitalize",
   },
-  
+
   // Date picker
   pickerContainer: {
     alignItems: "center",
@@ -292,7 +300,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 350,
   },
-  
+
   // Selected date
   selectedDateContainer: {
     flexDirection: "row",
@@ -307,7 +315,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium as any,
     textTransform: "capitalize",
   },
-  
+
   // Bottom CTA
   bottomCTA: {
     position: "absolute",

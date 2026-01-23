@@ -22,6 +22,7 @@ export interface HeaderProps {
   showProfile?: boolean;
   onPressLogo?: () => void;
   context?: "player" | "admin";
+  rightElement?: React.ReactNode;
 }
 
 export function Header({
@@ -30,6 +31,7 @@ export function Header({
   showProfile = true,
   onPressLogo,
   context = "player",
+  rightElement,
 }: HeaderProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -77,7 +79,9 @@ export function Header({
         </View>
 
         {/* Profile - Zona Derecha */}
-        {showProfile && (
+        {rightElement ? (
+          rightElement
+        ) : showProfile ? (
           <Pressable onPress={handleProfilePress} style={styles.profileButton}>
             <View style={styles.profileIconContainer}>
               <User
@@ -87,7 +91,7 @@ export function Header({
               />
             </View>
           </Pressable>
-        )}
+        ) : null}
       </View>
     </View>
   );

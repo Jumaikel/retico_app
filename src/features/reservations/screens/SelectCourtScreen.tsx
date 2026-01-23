@@ -61,7 +61,7 @@ function CourtCard({ court, onSelect, isSelected }: CourtCardProps) {
         <Text style={styles.courtName} numberOfLines={1}>
           {court.name}
         </Text>
-        
+
         <View style={styles.courtMeta}>
           <MapPin size={14} color={colors.light.text.tertiary} />
           <Text style={styles.courtAddress} numberOfLines={1}>
@@ -85,11 +85,11 @@ function CourtCard({ court, onSelect, isSelected }: CourtCardProps) {
             ₡{court.pricePerHour.toLocaleString()}
           </Text>
         </View>
-        
+
         {court.sportName && (
           <Text style={styles.sportLabel}>{court.sportName}</Text>
         )}
-        
+
         <ChevronRight size={20} color={colors.light.text.tertiary} />
       </View>
     </Pressable>
@@ -110,22 +110,33 @@ function ViewToggle({ mode, onChange }: ViewToggleProps) {
       >
         <List
           size={18}
-          color={mode === "list" ? colors.brand.primary : colors.light.text.tertiary}
+          color={
+            mode === "list" ? colors.brand.primary : colors.light.text.tertiary
+          }
         />
-        <Text style={[styles.toggleText, mode === "list" && styles.toggleTextActive]}>
+        <Text
+          style={[
+            styles.toggleText,
+            mode === "list" && styles.toggleTextActive,
+          ]}
+        >
           Lista
         </Text>
       </Pressable>
-      
+
       <Pressable
         style={[styles.toggleBtn, mode === "map" && styles.toggleBtnActive]}
         onPress={() => onChange("map")}
       >
         <Map
           size={18}
-          color={mode === "map" ? colors.brand.primary : colors.light.text.tertiary}
+          color={
+            mode === "map" ? colors.brand.primary : colors.light.text.tertiary
+          }
         />
-        <Text style={[styles.toggleText, mode === "map" && styles.toggleTextActive]}>
+        <Text
+          style={[styles.toggleText, mode === "map" && styles.toggleTextActive]}
+        >
           Mapa
         </Text>
       </Pressable>
@@ -189,7 +200,7 @@ function SportFilter({ sports, selected, onChange }: SportFilterProps) {
           Todos
         </Text>
       </Pressable>
-      
+
       {sports.map((sport) => (
         <Pressable
           key={sport.id}
@@ -219,59 +230,72 @@ function SportFilter({ sports, selected, onChange }: SportFilterProps) {
 
 export function SelectCourtScreen() {
   const router = useRouter();
-  
+
   // Store
   const setSelectedCourt = useCreateReservationStore((s) => s.setSelectedCourt);
   const setSelectedSport = useCreateReservationStore((s) => s.setSelectedSport);
   const selectedCourt = useCreateReservationStore((s) => s.selectedCourt);
   const nextStep = useCreateReservationStore((s) => s.nextStep);
-  
+
   // Local state
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [searchQuery, setSearchQuery] = useState("");
   const [radiusKm, setRadiusKm] = useState<RadiusOption | null>(null);
   const [selectedSportId, setSelectedSportId] = useState<number | null>(null);
-  
+
   // TODO: Get user location from device
   const userLocation = {
     lat: 9.9281, // San José, Costa Rica
     lng: -84.0907,
   };
-  
+
   // Queries
   const { data: sports = [], isLoading: isLoadingSports } = useSports();
-  
-  const searchParams = useMemo(() => ({
-    query: searchQuery || undefined,
-    sportId: selectedSportId ?? undefined,
-    radiusKm: radiusKm ?? undefined,
-    userLat: userLocation.lat,
-    userLng: userLocation.lng,
-  }), [searchQuery, selectedSportId, radiusKm, userLocation.lat, userLocation.lng]);
-  
-  const { data: courts = [], isLoading: isLoadingCourts } = useSearchCourts(searchParams);
-  
+
+  const searchParams = useMemo(
+    () => ({
+      query: searchQuery || undefined,
+      sportId: selectedSportId ?? undefined,
+      radiusKm: radiusKm ?? undefined,
+      userLat: userLocation.lat,
+      userLng: userLocation.lng,
+    }),
+    [
+      searchQuery,
+      selectedSportId,
+      radiusKm,
+      userLocation.lat,
+      userLocation.lng,
+    ],
+  );
+
+  const { data: courts = [], isLoading: isLoadingCourts } =
+    useSearchCourts(searchParams);
+
   // Handlers
-  const handleCourtSelect = useCallback((court: CourtWithDistance) => {
-    setSelectedCourt(court);
-    // Also set sport from the selected court
-    const sport = sports.find(s => s.id === court.sportId);
-    if (sport) {
-      setSelectedSport(sport);
-    }
-  }, [setSelectedCourt, setSelectedSport, sports]);
-  
+  const handleCourtSelect = useCallback(
+    (court: CourtWithDistance) => {
+      setSelectedCourt(court);
+      // Also set sport from the selected court
+      const sport = sports.find((s) => s.id === court.sportId);
+      if (sport) {
+        setSelectedSport(sport);
+      }
+    },
+    [setSelectedCourt, setSelectedSport, sports],
+  );
+
   const handleContinue = useCallback(() => {
     if (selectedCourt) {
       nextStep();
       router.push("/reservations/select-date");
     }
   }, [selectedCourt, nextStep, router]);
-  
+
   const handleBack = useCallback(() => {
     router.back();
   }, [router]);
-  
+
   // Render
   const renderCourtItem = useCallback(
     ({ item }: { item: CourtWithDistance }) => (
@@ -281,9 +305,9 @@ export function SelectCourtScreen() {
         isSelected={selectedCourt?.id === item.id}
       />
     ),
-    [handleCourtSelect, selectedCourt?.id]
+    [handleCourtSelect, selectedCourt?.id],
   );
-  
+
   const renderEmptyList = () => (
     <View style={styles.emptyContainer}>
       <MapPin size={48} color={colors.light.text.tertiary} />
@@ -304,7 +328,7 @@ export function SelectCourtScreen() {
         <Text style={styles.headerTitle}>Seleccionar Cancha</Text>
         <View style={{ width: 40 }} />
       </View>
-      
+
       {/* Search Bar */}
       <View style={styles.searchContainer}>
         <View style={styles.searchInput}>
@@ -318,14 +342,14 @@ export function SelectCourtScreen() {
           />
         </View>
       </View>
-      
+
       {/* Filters */}
       <View style={styles.filtersSection}>
         <View style={styles.filterRow}>
           <Text style={styles.filterLabel}>Distancia:</Text>
           <RadiusFilter selected={radiusKm} onChange={setRadiusKm} />
         </View>
-        
+
         {!isLoadingSports && sports.length > 0 && (
           <View style={styles.filterRow}>
             <Text style={styles.filterLabel}>Deporte:</Text>
@@ -337,7 +361,7 @@ export function SelectCourtScreen() {
           </View>
         )}
       </View>
-      
+
       {/* View Toggle */}
       <View style={styles.toggleContainer}>
         <ViewToggle mode={viewMode} onChange={setViewMode} />
@@ -345,7 +369,7 @@ export function SelectCourtScreen() {
           {courts.length} cancha{courts.length !== 1 ? "s" : ""}
         </Text>
       </View>
-      
+
       {/* Content */}
       {viewMode === "list" ? (
         isLoadingCourts ? (
@@ -376,7 +400,7 @@ export function SelectCourtScreen() {
           </View>
         </View>
       )}
-      
+
       {/* Bottom CTA */}
       {selectedCourt && (
         <View style={styles.bottomCTA}>
@@ -402,7 +426,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.background.primary,
   },
-  
+
   // Header
   header: {
     flexDirection: "row",
@@ -425,7 +449,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.semibold as any,
     color: colors.light.text.primary,
   },
-  
+
   // Search
   searchContainer: {
     paddingHorizontal: spacing[4],
@@ -445,7 +469,7 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.base,
     color: colors.light.text.primary,
   },
-  
+
   // Filters
   filtersSection: {
     paddingBottom: spacing[2],
@@ -464,7 +488,7 @@ const styles = StyleSheet.create({
     marginRight: spacing[2],
     minWidth: 70,
   },
-  
+
   // Radius filter
   radiusContainer: {
     flexDirection: "row",
@@ -490,7 +514,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.onPrimary,
     fontWeight: typography.fontWeight.medium as any,
   },
-  
+
   // Sport filter
   sportFilterContainer: {
     flexDirection: "row",
@@ -517,7 +541,7 @@ const styles = StyleSheet.create({
     color: colors.brand.primaryDark,
     fontWeight: typography.fontWeight.medium as any,
   },
-  
+
   // View toggle
   toggleContainer: {
     flexDirection: "row",
@@ -555,13 +579,13 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm,
     color: colors.light.text.tertiary,
   },
-  
+
   // List
   listContent: {
     padding: spacing[4],
     paddingBottom: spacing[32],
   },
-  
+
   // Court card
   courtCard: {
     flexDirection: "row",
@@ -632,7 +656,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[0.5],
     borderRadius: spacing[1],
   },
-  
+
   // Empty state
   emptyContainer: {
     flex: 1,
@@ -652,7 +676,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
     textAlign: "center",
   },
-  
+
   // Loading
   loadingContainer: {
     flex: 1,
@@ -664,7 +688,7 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.base,
     color: colors.light.text.secondary,
   },
-  
+
   // Map placeholder
   mapContainer: {
     flex: 1,
@@ -688,7 +712,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
     textAlign: "center",
   },
-  
+
   // Bottom CTA
   bottomCTA: {
     position: "absolute",

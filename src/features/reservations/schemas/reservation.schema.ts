@@ -139,7 +139,9 @@ export const CreateReservationPayloadSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha debe ser YYYY-MM-DD"),
   start_time: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/, "Hora inválida"),
   end_time: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/, "Hora inválida"),
-  status: z.enum(["PENDIENTE", "ACEPTADA", "RECHAZADA", "CANCELADA", "PAGADA"]).default("PENDIENTE"),
+  status: z
+    .enum(["PENDIENTE", "ACEPTADA", "RECHAZADA", "CANCELADA", "PAGADA"])
+    .default("PENDIENTE"),
   needs_opponent: z.boolean().default(false),
   missing_players_count: z.number().min(0).max(10).default(0),
   opponent_comment: z.string().max(200).optional(),

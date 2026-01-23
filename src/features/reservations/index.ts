@@ -28,6 +28,8 @@ export * from "./components/ReservationDetailComponents";
 // PLAYER COMPONENTS
 // ============================================
 export * from "./components/PlayerReservationComponents";
+export { FilterButton } from "./components/FilterButton";
+export { ReservationFiltersModal } from "./components/ReservationFiltersModal";
 
 // ============================================
 // ADMIN HOOKS

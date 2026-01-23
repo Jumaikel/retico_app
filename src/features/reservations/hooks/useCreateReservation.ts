@@ -51,12 +51,15 @@ export function useCreateReservation() {
     onSuccess: () => {
       // Invalidar cache de reservaciones para refrescar la lista
       queryClient.invalidateQueries({ queryKey: reservationKeys.all });
-      
+
       // Reset del store del flujo de creación
       resetFlow();
     },
     onError: (error) => {
-      console.error("[useCreateReservation] Error creating reservation:", error);
+      console.error(
+        "[useCreateReservation] Error creating reservation:",
+        error,
+      );
     },
   });
 }
@@ -64,14 +67,12 @@ export function useCreateReservation() {
 /**
  * Hook helper que construye los parámetros de creación desde el store
  */
-export function useBuildCreateParams(playerId: number): CreateReservationParams | null {
+export function useBuildCreateParams(
+  playerId: number,
+): CreateReservationParams | null {
   const store = useCreateReservationStore();
 
-  if (
-    !store.selectedCourt ||
-    !store.selectedDate ||
-    !store.selectedTimeSlot
-  ) {
+  if (!store.selectedCourt || !store.selectedDate || !store.selectedTimeSlot) {
     return null;
   }
 

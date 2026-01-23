@@ -17,7 +17,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ArrowLeft, Clock, MapPin, Calendar } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
-import { useCreateReservationStore, type TimeSlot } from "@/features/reservations/store/createReservationStore";
+import {
+  useCreateReservationStore,
+  type TimeSlot,
+} from "@/features/reservations/store/createReservationStore";
 import { useCourtAvailability } from "@/features/courts/hooks/useCourts";
 
 // ============================================================================
@@ -51,9 +54,13 @@ function TimeSlotButton({ slot, isSelected, onSelect }: TimeSlotButtonProps) {
     >
       <Clock
         size={16}
-        color={isSelected ? colors.light.text.onPrimary : colors.light.text.secondary}
+        color={
+          isSelected ? colors.light.text.onPrimary : colors.light.text.secondary
+        }
       />
-      <Text style={[styles.timeSlotText, isSelected && styles.timeSlotTextSelected]}>
+      <Text
+        style={[styles.timeSlotText, isSelected && styles.timeSlotTextSelected]}
+      >
         {slot.start} - {slot.end}
       </Text>
     </Pressable>
@@ -66,59 +73,61 @@ function TimeSlotButton({ slot, isSelected, onSelect }: TimeSlotButtonProps) {
 
 export function SelectTimeScreen() {
   const router = useRouter();
-  
+
   // Store
   const selectedCourt = useCreateReservationStore((s) => s.selectedCourt);
   const selectedSport = useCreateReservationStore((s) => s.selectedSport);
   const selectedDate = useCreateReservationStore((s) => s.selectedDate);
   const selectedTimeSlot = useCreateReservationStore((s) => s.selectedTimeSlot);
-  const setSelectedTimeSlot = useCreateReservationStore((s) => s.setSelectedTimeSlot);
+  const setSelectedTimeSlot = useCreateReservationStore(
+    (s) => s.setSelectedTimeSlot,
+  );
   const nextStep = useCreateReservationStore((s) => s.nextStep);
   const prevStep = useCreateReservationStore((s) => s.prevStep);
-  
+
   // Query availability
   const { data: availableSlots = [], isLoading } = useCourtAvailability(
     selectedCourt?.id ?? null,
-    selectedDate
+    selectedDate,
   );
-  
+
   // Convert to TimeSlot format
   const timeSlots: TimeSlot[] = availableSlots.map((slot) => ({
     start: slot.start,
     end: slot.end,
   }));
-  
+
   // Group by morning, afternoon, evening
   const morningSlots = timeSlots.filter((s) => parseInt(s.start) < 12);
   const afternoonSlots = timeSlots.filter(
-    (s) => parseInt(s.start) >= 12 && parseInt(s.start) < 18
+    (s) => parseInt(s.start) >= 12 && parseInt(s.start) < 18,
   );
   const eveningSlots = timeSlots.filter((s) => parseInt(s.start) >= 18);
-  
+
   // Handlers
   const handleTimeSelect = useCallback(
     (slot: TimeSlot) => {
       setSelectedTimeSlot(slot);
     },
-    [setSelectedTimeSlot]
+    [setSelectedTimeSlot],
   );
-  
+
   const handleContinue = useCallback(() => {
     if (selectedTimeSlot) {
       nextStep();
       router.push("/reservations/opponent");
     }
   }, [selectedTimeSlot, nextStep, router]);
-  
+
   const handleBack = useCallback(() => {
     prevStep();
     router.back();
   }, [prevStep, router]);
-  
+
   // Render time slot group
   const renderTimeGroup = (title: string, slots: TimeSlot[]) => {
     if (slots.length === 0) return null;
-    
+
     return (
       <View style={styles.timeGroup}>
         <Text style={styles.timeGroupTitle}>{title}</Text>
@@ -149,7 +158,7 @@ export function SelectTimeScreen() {
         <Text style={styles.headerTitle}>Seleccionar Horario</Text>
         <View style={{ width: 40 }} />
       </View>
-      
+
       {/* Progress indicator */}
       <View style={styles.progressContainer}>
         <View style={styles.progressBar}>
@@ -157,13 +166,14 @@ export function SelectTimeScreen() {
         </View>
         <Text style={styles.progressText}>Paso 3 de 5</Text>
       </View>
-      
+
       {/* Summary card */}
       <View style={styles.summaryCard}>
         <View style={styles.summaryRow}>
           <MapPin size={16} color={colors.brand.primary} />
           <Text style={styles.summaryText}>
-            {selectedCourt?.name || "Cancha"} • {selectedSport?.name || "Deporte"}
+            {selectedCourt?.name || "Cancha"} •{" "}
+            {selectedSport?.name || "Deporte"}
           </Text>
         </View>
         <View style={styles.summaryRow}>
@@ -173,7 +183,7 @@ export function SelectTimeScreen() {
           </Text>
         </View>
       </View>
-      
+
       {/* Content */}
       {isLoading ? (
         <View style={styles.loadingContainer}>
@@ -185,7 +195,8 @@ export function SelectTimeScreen() {
           <Clock size={48} color={colors.light.text.tertiary} />
           <Text style={styles.emptyTitle}>Sin disponibilidad</Text>
           <Text style={styles.emptySubtitle}>
-            No hay horarios disponibles para esta fecha. Intenta seleccionar otro día.
+            No hay horarios disponibles para esta fecha. Intenta seleccionar
+            otro día.
           </Text>
           <View style={{ marginTop: spacing[4] }}>
             <Button variant="outline" onPress={handleBack}>
@@ -200,13 +211,13 @@ export function SelectTimeScreen() {
           showsVerticalScrollIndicator={false}
         >
           <Text style={styles.sectionTitle}>Horarios disponibles</Text>
-          
+
           {renderTimeGroup("🌅 Mañana", morningSlots)}
           {renderTimeGroup("☀️ Tarde", afternoonSlots)}
           {renderTimeGroup("🌙 Noche", eveningSlots)}
         </ScrollView>
       )}
-      
+
       {/* Bottom CTA */}
       {selectedTimeSlot && (
         <View style={styles.bottomCTA}>
@@ -232,7 +243,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.background.primary,
   },
-  
+
   // Header
   header: {
     flexDirection: "row",
@@ -255,7 +266,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.semibold as any,
     color: colors.light.text.primary,
   },
-  
+
   // Progress
   progressContainer: {
     paddingHorizontal: spacing[4],
@@ -277,7 +288,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
     textAlign: "center",
   },
-  
+
   // Summary card
   summaryCard: {
     marginHorizontal: spacing[4],
@@ -296,7 +307,7 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm,
     color: colors.light.text.secondary,
   },
-  
+
   // Content
   scrollView: {
     flex: 1,
@@ -311,7 +322,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.primary,
     marginBottom: spacing[4],
   },
-  
+
   // Time groups
   timeGroup: {
     marginBottom: spacing[6],
@@ -327,7 +338,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: spacing[2],
   },
-  
+
   // Time slot button
   timeSlot: {
     flexDirection: "row",
@@ -353,7 +364,7 @@ const styles = StyleSheet.create({
   timeSlotTextSelected: {
     color: colors.light.text.onPrimary,
   },
-  
+
   // Empty state
   emptyContainer: {
     flex: 1,
@@ -373,7 +384,7 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
     textAlign: "center",
   },
-  
+
   // Loading
   loadingContainer: {
     flex: 1,
@@ -385,7 +396,7 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.base,
     color: colors.light.text.secondary,
   },
-  
+
   // Selected info
   selectedInfo: {
     flexDirection: "row",
@@ -399,7 +410,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium as any,
     color: colors.brand.primary,
   },
-  
+
   // Bottom CTA
   bottomCTA: {
     position: "absolute",
