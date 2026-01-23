@@ -240,13 +240,6 @@ export default function LoginScreen() {
             </GradientButton>
           </View>
         </AuthCard>
-
-        <View style={styles.devButtons}>
-          <Button variant="outline" onPress={handleAdminHome}>
-            Entrar como administrador
-          </Button>
-        </View>
-
         <AuthFooter />
       </ScrollView>
     </KeyboardAvoidingView>
