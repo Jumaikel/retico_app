@@ -1,4 +1,4 @@
-import { db } from "./supabase.db";
+import { db } from "./supabase_db";
 
 import type { PlayerRating } from "@/types/entities/player_rating.entity";
 

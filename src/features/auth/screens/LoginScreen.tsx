@@ -23,6 +23,8 @@ import { AuthCard } from "../components/AuthCard";
 import { AuthHeader } from "../components/AuthHeader";
 import { AuthFooter } from "../components/AuthFooter";
 import { TextLink } from "../components/TextLink";
+import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
+import { CountryCode } from "react-native-country-picker-modal";
 
 type Mode = "login" | "register";
 
@@ -33,6 +35,9 @@ export default function LoginScreen() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phoneCode, setPhoneCode] = useState("506"); // sin +
+  const [iso2, setIso2] = useState<CountryCode>("CR");
+  const [lastName, setLastName] = useState("");
 
   const tabs: SegmentedTab<Mode>[] = useMemo(
     () => [
@@ -77,19 +82,26 @@ export default function LoginScreen() {
             {mode === "register" && (
               <>
                 <Input
-                  label="Nombre completo"
-                  placeholder="Juan Pérez"
+                  label="Nombre"
+                  placeholder="Juan"
                   value={fullName}
                   onChangeText={setFullName}
                   left={<User size={20} color={colors.light.text.tertiary} />}
                 />
                 <Input
-                  label="Teléfono"
-                  placeholder="8888-8888"
-                  keyboardType="phone-pad"
+                  label="Apellido"
+                  placeholder="Pérez"
+                  value={lastName}
+                  onChangeText={setLastName}
+                  left={<User size={20} color={colors.light.text.tertiary} />}
+                />
+                <PhoneInputWithCountry
                   value={phone}
                   onChangeText={setPhone}
-                  left={<Phone size={20} color={colors.light.text.tertiary} />}
+                  defaultCountry={iso2}
+                  defaultCallingCode={phoneCode}
+                  onChangeCallingCode={setPhoneCode}
+                  onChangeCountryCode={setIso2}
                 />
               </>
             )}

@@ -1,4 +1,4 @@
-import { db } from "./supabase.db";
+import { db } from "./supabase_db";
 
 import type { Subscription } from "@/types/entities/subscription.entity";
 import type { SubscriptionStatus } from "@/types/enums/SubscriptionStatus";

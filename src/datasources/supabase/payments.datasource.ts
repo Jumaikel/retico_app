@@ -1,4 +1,4 @@
-import { db } from "./supabase.db";
+import { db } from "./supabase_db";
 
 import type { Payment } from "@/types/entities/payment.entity";
 import type { PaymentStatus } from "@/types/enums/PaymentStatus";

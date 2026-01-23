@@ -1,4 +1,4 @@
-import { db } from "./supabase.db";
+import { db } from "./supabase_db";
 
 import type { MatchApplicationMessage } from "@/types/entities/match_application_message.entity";
 

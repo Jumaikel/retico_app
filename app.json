@@ -36,7 +36,8 @@
       "expo-router",
       "expo-web-browser",
       "expo-font",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "react-native-localize"
     ]
   }
 }

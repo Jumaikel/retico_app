@@ -1,4 +1,4 @@
-import { db } from "./supabase.db";
+import { db } from "./supabase_db";
 
 import type { User } from "@/types/entities/user.entity";
 import { AuthProvider } from "@/types/enums/UserRole";

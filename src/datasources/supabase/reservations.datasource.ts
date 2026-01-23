@@ -1,4 +1,4 @@
-import { db } from "./supabase.db";
+import { db } from "./supabase_db";
 
 import type { Reservation } from "@/types/entities/reservation.entity";
 import type { ReservationStatus } from "@/types/enums/ReservationStatus";
