@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+import * as Crypto from "expo-crypto";
 import { AuthRepositoryImpl } from "@/datasources/repositories/auth.repository.impl";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
 import type { AuthUser } from "@/types/repositories/auth.repository";
@@ -8,7 +8,21 @@ import { AuthProvider } from "@/types/enums/UserRole";
 const authRepo = AuthRepositoryImpl;
 const usersRepo = new UsersRepositoryImpl();
 
-const SALT_ROUNDS = 10;
+async function hashPassword(password: string): Promise<string> {
+  const hash = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    password,
+  );
+  return hash;
+}
+
+async function verifyPassword(
+  password: string,
+  hash: string,
+): Promise<boolean> {
+  const passwordHash = await hashPassword(password);
+  return passwordHash === hash;
+}
 
 export interface RegisterData {
   firstName: string;
@@ -40,12 +54,7 @@ export class AuthError extends Error {
   }
 }
 
-/**
- * Registra un nuevo usuario con authProvider LOCAL
- * Solo permite registro para usuarios locales con contraseña encriptada
- */
 export async function registerUser(data: RegisterData): Promise<AuthResult> {
-  // Validar que el email no esté en uso
   const existingUser = await usersRepo.getByEmail(data.email);
   if (existingUser) {
     throw new AuthError(
@@ -54,7 +63,6 @@ export async function registerUser(data: RegisterData): Promise<AuthResult> {
     );
   }
 
-  // Validar contraseña
   if (!data.password || data.password.length < 6) {
     throw new AuthError(
       "La contraseña debe tener al menos 6 caracteres",
@@ -63,15 +71,12 @@ export async function registerUser(data: RegisterData): Promise<AuthResult> {
   }
 
   try {
-    // 1. Crear usuario en Supabase Auth (sin contraseña encriptada aquí)
     const authUser = await authRepo.signUpWithEmail(data.email, data.password);
 
-    // 2. Encriptar contraseña para guardar en la base de datos
-    const hashedPassword = await bcrypt.hash(data.password, SALT_ROUNDS);
+    const hashedPassword = await hashPassword(data.password);
 
-    // 3. Crear registro en la tabla usuarios con authProvider LOCAL
-    const user = await usersRepo.upsert({
-      id: Number(authUser.authUid), // Convertir UUID a número si es necesario
+    const user = await usersRepo.create({
+      authUid: authUser.authUid,
       firstName: data.firstName,
       lastName: data.lastName ?? null,
       email: data.email,
@@ -100,20 +105,14 @@ export async function registerUser(data: RegisterData): Promise<AuthResult> {
   }
 }
 
-/**
- * Inicia sesión con email y contraseña
- * Valida que el usuario sea LOCAL antes de intentar el login
- */
 export async function loginUser(data: LoginData): Promise<AuthResult> {
   try {
-    // 1. Buscar usuario en la base de datos
     const user = await usersRepo.getByEmail(data.email);
 
     if (!user) {
       throw new AuthError("Credenciales inválidas", "INVALID_CREDENTIALS");
     }
 
-    // 2. Validar que el usuario sea LOCAL
     if (user.authProvider !== AuthProvider.LOCAL) {
       const providerName = user.authProvider || "el proveedor correspondiente";
       throw new AuthError(
@@ -122,7 +121,6 @@ export async function loginUser(data: LoginData): Promise<AuthResult> {
       );
     }
 
-    // 3. Verificar que el usuario tenga contraseña
     if (!user.password) {
       throw new AuthError(
         "Esta cuenta no tiene contraseña configurada",
@@ -130,18 +128,15 @@ export async function loginUser(data: LoginData): Promise<AuthResult> {
       );
     }
 
-    // 4. Verificar contraseña encriptada
-    const passwordMatch = await bcrypt.compare(data.password, user.password);
+    const passwordMatch = await verifyPassword(data.password, user.password);
     if (!passwordMatch) {
       throw new AuthError("Credenciales inválidas", "INVALID_CREDENTIALS");
     }
 
-    // 5. Verificar que la cuenta esté activa
     if (user.active === "NO") {
       throw new AuthError("Esta cuenta está desactivada", "ACCOUNT_DISABLED");
     }
 
-    // 6. Iniciar sesión en Supabase Auth
     const authUser = await authRepo.signInWithEmail(data.email, data.password);
 
     return {
@@ -159,26 +154,20 @@ export async function loginUser(data: LoginData): Promise<AuthResult> {
   }
 }
 
-/**
- * Inicia sesión con Google OAuth
- * Crea o actualiza el usuario en la base de datos con authProvider GOOGLE
- */
 export async function loginWithGoogle(): Promise<AuthResult> {
   try {
     const authUser = await authRepo.signInWithGoogle();
 
-    // Buscar o crear usuario en la base de datos
     let user = await usersRepo.getByEmail(authUser.email);
 
     if (!user) {
-      // Crear nuevo usuario con datos de Google
       const firstName =
         (authUser.metadata?.name as string) || authUser.email.split("@")[0];
       const lastName = (authUser.metadata?.last_name as string) || null;
       const profilePicture = (authUser.metadata?.avatar_url as string) || null;
 
-      user = await usersRepo.upsert({
-        id: Number(authUser.authUid),
+      user = await usersRepo.create({
+        authUid: authUser.authUid,
         firstName,
         lastName,
         email: authUser.email,
@@ -186,14 +175,17 @@ export async function loginWithGoogle(): Promise<AuthResult> {
         emailVerified: "SI" as any,
         profilePicture,
         active: "SI" as any,
-        roleId: 1, // Rol por defecto (JUGADOR)
+        roleId: 1,
         registeredAt: new Date().toISOString(),
       });
     } else {
-      // Actualizar authProvider si cambió
-      if (user.authProvider !== AuthProvider.GOOGLE) {
+      if (
+        user.authProvider !== AuthProvider.GOOGLE ||
+        user.authUid !== authUser.authUid
+      ) {
         user = await usersRepo.update(user.id, {
           authProvider: AuthProvider.GOOGLE,
+          authUid: authUser.authUid,
         });
       }
     }
@@ -210,9 +202,6 @@ export async function loginWithGoogle(): Promise<AuthResult> {
   }
 }
 
-/**
- * Cierra sesión del usuario actual
- */
 export async function logout(): Promise<void> {
   try {
     await authRepo.signOut();
@@ -224,9 +213,6 @@ export async function logout(): Promise<void> {
   }
 }
 
-/**
- * Obtiene el usuario autenticado actual
- */
 export async function getCurrentUser(): Promise<AuthResult | null> {
   try {
     const authUser = await authRepo.getCurrentAuthUser();
@@ -244,9 +230,6 @@ export async function getCurrentUser(): Promise<AuthResult | null> {
   }
 }
 
-/**
- * Verifica si hay una sesión activa
- */
 export async function hasActiveSession(): Promise<boolean> {
   try {
     return await authRepo.hasSession();

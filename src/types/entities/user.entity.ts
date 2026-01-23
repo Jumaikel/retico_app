@@ -2,6 +2,7 @@ import { AuthProvider, YesNo } from "../enums/UserRole";
 
 export interface User {
   id: number;
+  authUid?: string | null;
   firstName: string;
   lastName?: string | null;
   email: string;
