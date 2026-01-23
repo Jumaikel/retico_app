@@ -44,6 +44,22 @@ export const colors = {
       tertiary: "***REMOVED***94a3b8",
       disabled: "***REMOVED***cbd5e1",
       onPrimary: "***REMOVED***ffffff",
+      inverted: "***REMOVED***ffffff",
+    },
+
+    // Brand colors within light theme
+    brand: {
+      primary: "***REMOVED***59a5d8",
+      primaryDark: "***REMOVED***386fa4",
+      primaryLight: "***REMOVED***84d2f6",
+    },
+
+    // Status within light theme
+    status: {
+      success: "***REMOVED***22c55e",
+      error: "***REMOVED***ef4444",
+      warning: "***REMOVED***f59e0b",
+      info: "***REMOVED***0ea5e9",
     },
   },
 

@@ -35,8 +35,6 @@ export default function AdminReportsScreen() {
 
   return (
     <View style={styles.container}>
-      <ReportsHeader onPressExport={handleExport} />
-
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}

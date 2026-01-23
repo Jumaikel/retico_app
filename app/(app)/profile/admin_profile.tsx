@@ -5,22 +5,19 @@
 
 import { useRouter } from "expo-router";
 import ProfileScreenAdmin from "@/features/profile/screens/ProfileScreenAdmin";
+import { AdminProfileHeaderBar } from "@/features/profile";
 
 export default function AdminProfileScreen() {
   const router = useRouter();
 
-  const handlePressSettings = () => {
-    router.push("/(app)/settings");
-  };
-
-  const handlePressLogout = () => {
-    router.push("/(app)/logout");
-  };
-
   return (
-    <ProfileScreenAdmin
-      onPressSettings={handlePressSettings}
-      onPressLogout={handlePressLogout}
-    />
+    <>
+      <AdminProfileHeaderBar
+        title="Mi Perfil"
+        onPressSettings={() => router.push("/(app)/settings")}
+        onPressLeft={() => router.back()}
+      />
+      <ProfileScreenAdmin onPressLogout={() => router.push("/(app)/logout")} />
+    </>
   );
 }

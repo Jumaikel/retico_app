@@ -4,7 +4,7 @@
  */
 
 import React from "react";
-import { View, Text, StyleSheet, Pressable, ViewProps } from "react-native";
+import { View, Text, StyleSheet, Pressable, ViewProps, TextInput, TextInputProps } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { ChevronRight, LucideIcon } from "lucide-react-native";
@@ -88,6 +88,40 @@ export function InfoRowItem({
         <Text style={[styles.infoValue, { color: toneStyle.text }]}>
           {value}
         </Text>
+      </View>
+    </View>
+  );
+}
+
+// EditableInfoRowItem Component (para edición con borde celeste)
+interface EditableInfoRowItemProps extends Omit<TextInputProps, 'style'> {
+  icon?: React.ReactNode;
+  label?: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  style?: ViewProps["style"];
+}
+
+export function EditableInfoRowItem({
+  icon,
+  label,
+  value,
+  onChangeText,
+  style,
+  ...textInputProps
+}: EditableInfoRowItemProps) {
+  return (
+    <View style={[styles.infoRow, styles.editableInfoRow, style]}>
+      {icon}
+      <View style={styles.infoContent}>
+        {label && <Text style={styles.infoLabel}>{label}</Text>}
+        <TextInput
+          style={styles.editableInfoValue}
+          value={value}
+          onChangeText={onChangeText}
+          placeholderTextColor={colors.light.text.tertiary}
+          {...textInputProps}
+        />
       </View>
     </View>
   );
@@ -218,6 +252,19 @@ const styles = StyleSheet.create({
   infoValue: {
     ...typography.variants.label,
     fontWeight: typography.fontWeight.bold,
+  },
+
+  // EditableInfoRowItem
+  editableInfoRow: {
+    backgroundColor: colors.light.surface.primary,
+    borderColor: colors.semantic.info.main, // Borde celeste
+  },
+  editableInfoValue: {
+    ...typography.variants.label,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.light.text.primary,
+    padding: 0, // Remove default padding
+    margin: 0,
   },
 
   // ProfileMenuItem

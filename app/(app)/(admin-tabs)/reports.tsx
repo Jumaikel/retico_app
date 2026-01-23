@@ -1,8 +1,11 @@
-/**
- * Reports Route (Admin Tab)
- * Ruta de reportes para administradores
- */
-
+import { Header } from "@/components/layout/Header";
 import { AdminReportsScreen } from "@/features/reports";
 
-export default AdminReportsScreen;
+export default function ReportsScreen() {
+  return (
+    <>
+      <Header title="Reportes" context="admin" />
+      <AdminReportsScreen />
+    </>
+  );
+}

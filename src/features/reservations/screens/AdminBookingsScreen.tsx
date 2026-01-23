@@ -46,12 +46,6 @@ export default function AdminBookingsScreen({
 
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <AdminBookingsHeader
-        title="Reservas"
-        onToggleFilters={() => setShowFilters(!showFilters)}
-      />
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
