@@ -23,11 +23,13 @@ import {
   Calendar,
   Clock,
   Star,
+  User,
 } from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import type { CourtImage, TimeSlot, Amenity } from "../types/courtDetail";
+import type { CommentWithUser } from "../hooks/useCourtDetail";
 import { addDays, toISODate, weekdayShort } from "../utils/date";
 
 const { width } = Dimensions.get("window");
@@ -401,10 +403,91 @@ export function AmenitiesGrid({ amenities }: AmenitiesGridProps) {
 // ReviewsPreview Component
 // ====================================
 interface ReviewsPreviewProps {
+  comments: CommentWithUser[];
+  ratings: Array<{ rating: number; courtId: number; userId?: number | null; date?: string | null }>;
   onSeeAll: () => void;
 }
 
-export function ReviewsPreview({ onSeeAll }: ReviewsPreviewProps) {
+/**
+ * Calcula el tiempo relativo desde una fecha
+ */
+function getRelativeTime(dateStr: string | null | undefined): string {
+  if (!dateStr) return "Fecha desconocida";
+
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return "Hoy";
+  if (diffDays === 1) return "Ayer";
+  if (diffDays < 7) return `Hace ${diffDays} días`;
+  if (diffDays < 30) {
+    const weeks = Math.floor(diffDays / 7);
+    return `Hace ${weeks} ${weeks === 1 ? "semana" : "semanas"}`;
+  }
+  if (diffDays < 365) {
+    const months = Math.floor(diffDays / 30);
+    return `Hace ${months} ${months === 1 ? "mes" : "meses"}`;
+  }
+  const years = Math.floor(diffDays / 365);
+  return `Hace ${years} ${years === 1 ? "año" : "años"}`;
+}
+
+/**
+ * Obtiene las iniciales de un nombre
+ */
+function getInitials(firstName?: string, lastName?: string | null): string {
+  if (!firstName) return "AN";
+  const first = firstName.charAt(0).toUpperCase();
+  const last = lastName ? lastName.charAt(0).toUpperCase() : "";
+  return first + last;
+}
+
+/**
+ * Obtiene el rating de un comentario específico buscando por usuario y fecha
+ */
+function getRatingForComment(
+  comment: CommentWithUser,
+  ratings: Array<{ rating: number; courtId: number; userId?: number | null; date?: string | null }>
+): number {
+  if (!comment.userId || !comment.date) return 5;
+
+  // Buscar rating del mismo usuario con fecha similar (mismo minuto)
+  const commentDate = new Date(comment.date).toISOString().substring(0, 16);
+  const userRating = ratings.find(
+    (r) =>
+      r.userId === comment.userId &&
+      r.date &&
+      new Date(r.date).toISOString().substring(0, 16) === commentDate
+  );
+
+  return userRating?.rating ?? 5;
+}
+
+export function ReviewsPreview({
+  comments,
+  ratings,
+  onSeeAll,
+}: ReviewsPreviewProps) {
+  // Mostrar solo los últimos 2 comentarios
+  const recentComments = comments.slice(0, 2);
+
+  if (recentComments.length === 0) {
+    return (
+      <View>
+        <View style={styles.reviewsHeader}>
+          <Text style={styles.reviewsTitle}>Reseñas recientes</Text>
+        </View>
+        <Card style={styles.emptyReviewsCard}>
+          <Text style={styles.emptyReviewsText}>
+            No hay comentarios aún. ¡Sé el primero en comentar!
+          </Text>
+        </Card>
+      </View>
+    );
+  }
+
   return (
     <View>
       <View style={styles.reviewsHeader}>
@@ -415,69 +498,86 @@ export function ReviewsPreview({ onSeeAll }: ReviewsPreviewProps) {
       </View>
 
       <View style={styles.reviewsList}>
-        <Card style={styles.reviewCard}>
-          <View style={styles.reviewContent}>
-            <View
-              style={[
-                styles.reviewAvatar,
-                { backgroundColor: colors.semantic.success.main },
-              ]}
-            >
-              <Text style={styles.reviewAvatarText}>JR</Text>
-            </View>
-            <View style={styles.reviewTextContainer}>
-              <View style={styles.reviewHeader}>
-                <Text style={styles.reviewName}>Juan Ramírez</Text>
-                <View style={styles.reviewStars}>
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      size={14}
-                      color={colors.semantic.warning.main}
-                      fill={colors.semantic.warning.main}
-                    />
-                  ))}
-                </View>
-              </View>
-              <Text style={styles.reviewText}>
-                Excelente cancha, muy bien mantenida. El personal muy amable.
-              </Text>
-              <Text style={styles.reviewDate}>Hace 2 días</Text>
-            </View>
-          </View>
-        </Card>
+        {recentComments.map((comment) => {
+          const isAnonymous = comment.anonymous === "SI";
+          const user = comment.user;
+          const displayName = isAnonymous
+            ? "Usuario Anónimo"
+            : user
+              ? `${user.firstName}${user.lastName ? ` ${user.lastName}` : ""}`
+              : "Usuario";
+          const initials = isAnonymous
+            ? "AN"
+            : getInitials(user?.firstName, user?.lastName);
+          const profilePicture = !isAnonymous ? user?.profilePicture : null;
+          const commentRating = getRatingForComment(comment, ratings);
 
-        <Card style={styles.reviewCard}>
-          <View style={styles.reviewContent}>
-            <View
-              style={[
-                styles.reviewAvatar,
-                { backgroundColor: colors.sport.basketball },
-              ]}
-            >
-              <Text style={styles.reviewAvatarText}>MC</Text>
-            </View>
-            <View style={styles.reviewTextContainer}>
-              <View style={styles.reviewHeader}>
-                <Text style={styles.reviewName}>María Castro</Text>
-                <View style={styles.reviewStars}>
-                  {[1, 2, 3, 4].map((star) => (
-                    <Star
-                      key={star}
-                      size={14}
-                      color={colors.semantic.warning.main}
-                      fill={colors.semantic.warning.main}
-                    />
-                  ))}
+          return (
+            <Card key={comment.id} style={styles.reviewCard}>
+              <View style={styles.reviewContent}>
+                {/* Avatar o Imagen */}
+                {profilePicture ? (
+                  <Image
+                    source={{ uri: profilePicture }}
+                    style={styles.reviewAvatarImage}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.reviewAvatar,
+                      {
+                        backgroundColor: isAnonymous
+                          ? colors.light.border.medium
+                          : colors.brand.primary,
+                      },
+                    ]}
+                  >
+                    {isAnonymous ? (
+                      <User size={20} color={colors.light.text.secondary} />
+                    ) : (
+                      <Text style={styles.reviewAvatarText}>{initials}</Text>
+                    )}
+                  </View>
+                )}
+
+                <View style={styles.reviewTextContainer}>
+                  <View style={styles.reviewHeader}>
+                    <Text
+                      style={[
+                        styles.reviewName,
+                        isAnonymous && styles.reviewNameAnonymous,
+                      ]}
+                    >
+                      {displayName}
+                    </Text>
+                    <View style={styles.reviewStars}>
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          size={14}
+                          color={
+                            star <= commentRating
+                              ? colors.semantic.warning.main
+                              : colors.light.text.tertiary
+                          }
+                          fill={
+                            star <= commentRating
+                              ? colors.semantic.warning.main
+                              : "transparent"
+                          }
+                        />
+                      ))}
+                    </View>
+                  </View>
+                  <Text style={styles.reviewText}>{comment.text}</Text>
+                  <Text style={styles.reviewDate}>
+                    {getRelativeTime(comment.date)}
+                  </Text>
                 </View>
               </View>
-              <Text style={styles.reviewText}>
-                Buena ubicación y precio justo. Recomendada.
-              </Text>
-              <Text style={styles.reviewDate}>Hace 1 semana</Text>
-            </View>
-          </View>
-        </Card>
+            </Card>
+          );
+        })}
       </View>
     </View>
   );
@@ -838,6 +938,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  reviewAvatarImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
   reviewAvatarText: {
     color: colors.light.background.primary,
     fontWeight: "700",
@@ -856,6 +961,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.light.text.primary,
   },
+  reviewNameAnonymous: {
+    fontStyle: "italic",
+    color: colors.light.text.secondary,
+  },
   reviewStars: {
     flexDirection: "row",
     gap: 2,
@@ -868,6 +977,15 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xs,
     color: colors.light.text.secondary,
     marginTop: spacing[2],
+  },
+  emptyReviewsCard: {
+    padding: spacing[6],
+    alignItems: "center",
+  },
+  emptyReviewsText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+    textAlign: "center",
   },
 
   // Bottom Bar

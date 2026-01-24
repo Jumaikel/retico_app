@@ -15,6 +15,13 @@ export class CourtRatingsRepositoryImpl implements CourtRatingsRepository {
     return CourtRatingsDatasource.create(rating);
   }
 
+  update(
+    id: number,
+    rating: Partial<Omit<CourtRating, "id" | "date">>,
+  ): Promise<CourtRating> {
+    return CourtRatingsDatasource.update(id, rating);
+  }
+
   delete(id: number): Promise<void> {
     return CourtRatingsDatasource.delete(id);
   }

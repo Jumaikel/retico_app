@@ -3,10 +3,19 @@
  * Pantalla de detalle de una cancha con información completa y reserva
  */
 
-import React, { useMemo, useState } from "react";
-import { View, ScrollView, StyleSheet, Text, Alert } from "react-native";
+import React, { useState } from "react";
+import {
+  View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  Alert,
+  ActivityIndicator,
+  Pressable,
+} from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { MessageSquarePlus, Edit2, Trash2 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
   CourtImageCarousel,
@@ -19,33 +28,44 @@ import {
   ReviewsPreview,
   BottomReserveBar,
 } from "../components/CourtsDetailComponents";
-import {
-  mockCourtById,
-  mockCourtImagesByCourtId,
-  mockRatingsByCourtId,
-  mockTimeSlots,
-} from "../constants/courtDetailMocks";
-import { computeRating } from "../utils/rating";
+import { CommentModal, type CommentFormData } from "../components/CommentModal";
+import { mockTimeSlots } from "../constants/courtDetailMocks";
+import { useCourtDetail } from "../hooks/useCourtDetail";
+import { useAuthStore } from "@/store/authStore";
 import { toISODate } from "../utils/date";
 
 export default function CourtDetailScreen() {
   const router = useRouter();
   const { courtId } = useLocalSearchParams<{ courtId?: string }>();
-  const id = Number(courtId);
+  const id = courtId ? Number(courtId) : null;
+  const currentUser = useAuthStore((state) => state.user);
 
-  // Mock data - En producción vendría del backend o store
-  const court = mockCourtById[id];
-  const images = mockCourtImagesByCourtId[id] ?? [];
+  // Cargar datos reales de la cancha
+  const {
+    court,
+    images,
+    ratings,
+    ratingAverage,
+    comments,
+    userComment,
+    userRating,
+    loading,
+    error,
+    submitting,
+    createComment,
+    updateComment,
+    deleteComment,
+  } = useCourtDetail(id);
 
-  const { avg, count } = useMemo(() => {
-    const ratings = mockRatingsByCourtId[id] ?? [];
-    return computeRating(ratings);
-  }, [id]);
+  // Calcular conteo de ratings
+  const ratingCount = ratings.length;
 
   // State
   const [selectedDate, setSelectedDate] = useState(() => toISODate(new Date()));
   const [selectedTime, setSelectedTime] = useState("");
   const [needsRival, setNeedsRival] = useState(false);
+  const [commentModalVisible, setCommentModalVisible] = useState(false);
+  const [isEditingComment, setIsEditingComment] = useState(false);
 
   // Handlers
   const handleReserve = () => {
@@ -83,12 +103,76 @@ export default function CourtDetailScreen() {
   };
 
   const handleSeeAllReviews = () => {
-    console.log("Ver todas las reseñas:", id);
-    // TODO: Navegar a pantalla de reseñas
+    if (id) {
+      router.push(`/courts/${id}-comments`);
+    }
   };
 
-  // Not found state
-  if (!court) {
+  const handleAddComment = () => {
+    if (!currentUser) {
+      Alert.alert("Inicia sesión", "Debes iniciar sesión para comentar");
+      return;
+    }
+    setIsEditingComment(false);
+    setCommentModalVisible(true);
+  };
+
+  const handleEditComment = () => {
+    if (!userComment) return;
+    setIsEditingComment(true);
+    setCommentModalVisible(true);
+  };
+
+  const handleDeleteComment = () => {
+    if (!userComment) return;
+    deleteComment(userComment.id);
+  };
+
+  const handleSubmitComment = async (data: CommentFormData) => {
+    if (isEditingComment && userComment) {
+      await updateComment(
+        userComment.id,
+        data.text,
+        data.anonymous,
+        data.rating,
+      );
+    } else {
+      await createComment(data.text, data.anonymous, data.rating);
+    }
+    setCommentModalVisible(false);
+  };
+
+  const showCommentOptions = () => {
+    if (!userComment) return;
+
+    Alert.alert("Tu comentario", "¿Qué deseas hacer?", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Editar",
+        onPress: handleEditComment,
+      },
+      {
+        text: "Eliminar",
+        style: "destructive",
+        onPress: handleDeleteComment,
+      },
+    ]);
+  };
+
+  // Loading state
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={colors.brand.primary} />
+          <Text style={styles.loadingText}>Cargando cancha...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Error or not found state
+  if (error || !court) {
     return (
       <SafeAreaView style={styles.container} edges={["top"]}>
         <View style={styles.notFoundContainer}>
@@ -119,8 +203,8 @@ export default function CourtDetailScreen() {
           <CourtInfoBlock
             name={court.name}
             address={court.address}
-            ratingAvg={avg || court.reputation || 0}
-            ratingCount={count}
+            ratingAvg={ratingAverage || 0}
+            ratingCount={ratingCount}
             showNeedsRivalBadge={false}
           />
 
@@ -142,10 +226,11 @@ export default function CourtDetailScreen() {
             value={needsRival}
             onToggle={() => setNeedsRival((p) => !p)}
           />
-
-          <AmenitiesGrid />
-
-          <ReviewsPreview onSeeAll={handleSeeAllReviews} />
+          <ReviewsPreview
+            comments={comments}
+            ratings={ratings}
+            onSeeAll={handleSeeAllReviews}
+          />
         </View>
       </ScrollView>
 
@@ -153,6 +238,41 @@ export default function CourtDetailScreen() {
         pricePerHour={court.pricePerHour}
         disabled={!selectedTime}
         onReserve={handleReserve}
+      />
+
+      {/* Floating Comment Button */}
+      {currentUser && (
+        <Pressable
+          style={styles.floatingCommentButton}
+          onPress={userComment ? showCommentOptions : handleAddComment}
+        >
+          {userComment ? (
+            <Edit2 size={24} color={colors.light.background.primary} />
+          ) : (
+            <MessageSquarePlus
+              size={24}
+              color={colors.light.background.primary}
+            />
+          )}
+        </Pressable>
+      )}
+
+      {/* Comment Modal */}
+      <CommentModal
+        visible={commentModalVisible}
+        onClose={() => setCommentModalVisible(false)}
+        onSubmit={handleSubmitComment}
+        isEditing={isEditingComment}
+        submitting={submitting}
+        initialData={
+          isEditingComment && userComment
+            ? {
+                text: userComment.text,
+                anonymous: userComment.anonymous === "SI",
+                rating: userRating?.rating || 5,
+              }
+            : undefined
+        }
       />
     </View>
   );
@@ -172,6 +292,19 @@ const styles = StyleSheet.create({
   contentContainer: {
     padding: spacing[4],
     gap: spacing[4],
+  },
+
+  // Center Container (Loading/Error)
+  centerContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: spacing[6],
+  },
+  loadingText: {
+    ...typography.variants.body,
+    color: colors.light.text.secondary,
+    marginTop: spacing[3],
   },
 
   // Not Found State
@@ -195,5 +328,26 @@ const styles = StyleSheet.create({
     ...typography.variants.body,
     color: colors.light.text.secondary,
     textAlign: "center",
+  },
+
+  // Floating Comment Button
+  floatingCommentButton: {
+    position: "absolute",
+    bottom: 120, // Above the bottom bar
+    right: spacing[4],
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.brand.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "***REMOVED***000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 8,
   },
 });
