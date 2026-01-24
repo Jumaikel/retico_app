@@ -12,7 +12,7 @@ import {
   Text,
   ActivityIndicator,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
@@ -30,6 +30,13 @@ export default function AdminCourtsScreen() {
   // Cargar canchas del administrador
   const { courts, loading, stats, toggleCourtStatus, deleteCourt, refetch } =
     useAdminCourts();
+
+  // Recargar canchas cuando la pantalla se enfoca
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch]),
+  );
 
   // Handlers
   const openOptions = useCallback((courtId: number) => {
