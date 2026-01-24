@@ -1,6 +1,8 @@
 /**
  * ProposalParticipantsScreen
  * Pantalla de gestión de participantes de una propuesta
+ *
+ * Actualizado para usar useProposalParticipantsQuery y useProposalMutations
  */
 
 import React, { useCallback } from "react";
@@ -10,11 +12,12 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { useLocalSearchParams, Stack } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useProposalParticipants } from "../hooks/useProposalParticipants";
-import { useProposalDetail } from "../hooks/useProposalDetail";
+import { useProposalParticipantsQuery } from "../hooks/useProposalParticipantsQuery";
+import { useProposalMutations } from "../hooks/useProposalMutations";
 import { ParticipantRow } from "../components";
 import {
   Card,
@@ -23,34 +26,79 @@ import {
   LoadingState,
 } from "@/components/ui";
 import { colors, spacing, typography } from "@/styles/theme";
+import { useAuthStore } from "@/store/authStore";
 
 export function ProposalParticipantsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const currentUserId = useAuthStore((state) => state.user?.id);
 
   const proposalId = parseInt(id || "0", 10);
-  const { proposal, isOrganizer } = useProposalDetail(proposalId);
+
   const {
     confirmedParticipants,
     pendingParticipants,
+    isOrganizer,
+    maxPlayers,
+    confirmedCount,
+    pendingCount,
     isLoading,
-    isProcessing,
-    acceptParticipant,
-    rejectParticipant,
-  } = useProposalParticipants(proposalId);
+    refetch,
+  } = useProposalParticipantsQuery({
+    challengeId: proposalId || 0,
+    currentUserId,
+  });
+
+  const {
+    acceptApplication,
+    rejectApplication,
+    isAccepting,
+    isRejecting,
+  } = useProposalMutations({
+    currentUserId,
+    challengeId: proposalId,
+    onSuccess: () => {
+      refetch();
+    },
+  });
 
   const handleAccept = useCallback(
-    async (participantId: number) => {
-      await acceptParticipant(participantId);
+    async (applicationId: number) => {
+      Alert.alert(
+        "Confirmar participante",
+        "¿Deseas confirmar a este participante para el partido?",
+        [
+          { text: "No", style: "cancel" },
+          {
+            text: "Sí, confirmar",
+            onPress: async () => {
+              await acceptApplication(applicationId);
+            },
+          },
+        ],
+      );
     },
-    [acceptParticipant],
+    [acceptApplication],
   );
 
   const handleReject = useCallback(
-    async (participantId: number) => {
-      await rejectParticipant(participantId);
+    async (applicationId: number) => {
+      Alert.alert(
+        "Rechazar solicitud",
+        "¿Estás seguro de que deseas rechazar esta solicitud?",
+        [
+          { text: "No", style: "cancel" },
+          {
+            text: "Sí, rechazar",
+            style: "destructive",
+            onPress: async () => {
+              await rejectApplication(applicationId);
+            },
+          },
+        ],
+      );
     },
-    [rejectParticipant],
+    [rejectApplication],
   );
 
   if (isLoading) {
@@ -61,15 +109,13 @@ export function ProposalParticipantsScreen() {
     );
   }
 
-  const totalPlayers = proposal?.playersNeeded || 0;
-  const confirmedCount = confirmedParticipants.length;
-  const pendingCount = pendingParticipants.length;
-
   const summaryStats = [
     { value: confirmedCount, label: "Confirmados" },
     { value: pendingCount, label: "Pendientes" },
-    { value: totalPlayers, label: "Necesarios" },
+    { value: maxPlayers, label: "Necesarios" },
   ];
+
+  const isProcessing = isAccepting || isRejecting;
 
   return (
     <>
@@ -106,7 +152,7 @@ export function ProposalParticipantsScreen() {
           {confirmedParticipants.length > 0 ? (
             confirmedParticipants.map((participant) => (
               <ParticipantRow
-                key={participant.id}
+                key={participant.applicationId}
                 participant={participant}
                 showActions={isOrganizer}
                 isOrganizer={isOrganizer}
@@ -133,12 +179,12 @@ export function ProposalParticipantsScreen() {
           {pendingParticipants.length > 0 ? (
             pendingParticipants.map((participant) => (
               <ParticipantRow
-                key={participant.id}
+                key={participant.applicationId}
                 participant={participant}
                 showActions={isOrganizer}
                 isOrganizer={isOrganizer}
-                onAccept={() => handleAccept(participant.id)}
-                onReject={() => handleReject(participant.id)}
+                onAccept={() => handleAccept(participant.applicationId)}
+                onReject={() => handleReject(participant.applicationId)}
               />
             ))
           ) : (

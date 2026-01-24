@@ -1,6 +1,9 @@
 /**
  * ProposalDetailScreen
  * Pantalla de detalle de una propuesta
+ *
+ * Actualizado para usar useProposalDetailQuery y useProposalMutations
+ * con datos reales de Supabase
  */
 
 import React, { useState, useCallback } from "react";
@@ -10,11 +13,13 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Alert,
 } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useProposalDetail } from "../hooks/useProposalDetail";
+import { useProposalDetailQuery } from "../hooks/useProposalDetailQuery";
+import { useProposalMutations } from "../hooks/useProposalMutations";
 import {
   ProposalDetailHeader,
   ProposalSection,
@@ -28,32 +33,76 @@ import {
   LoadingState,
   EmptyState,
   FixedBottomAction,
+  Badge,
 } from "@/components/ui";
 import { colors, spacing, typography } from "@/styles/theme";
+import { useAuthStore } from "@/store/authStore";
+import { ChallengeStatus } from "@/types/enums";
 
 export function ProposalDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const currentUserId = useAuthStore((state) => state.user?.id);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const proposalId = parseInt(id || "0", 10);
+
   const {
     proposal,
     isLoading,
     error,
-    isApplying,
-    hasApplied,
     isOrganizer,
-    applyToProposal,
-  } = useProposalDetail(proposalId);
+    hasApplied,
+    canApply,
+    isExpired,
+    isFull,
+    isConfirmed,
+    isCancelled,
+    refetch,
+  } = useProposalDetailQuery({
+    challengeId: proposalId || 0,
+    currentUserId,
+  });
+
+  const {
+    apply,
+    cancelApplication,
+    isApplying,
+    isCancelling,
+  } = useProposalMutations({
+    currentUserId,
+    challengeId: proposalId,
+    onSuccess: () => {
+      refetch();
+    },
+  });
 
   const handleApply = useCallback(async () => {
-    const success = await applyToProposal();
+    if (!proposalId) return;
+    const success = await apply(proposalId);
     if (success) {
       setShowSuccessModal(true);
     }
-  }, [applyToProposal]);
+  }, [apply, proposalId]);
+
+  const handleCancelApplication = useCallback(async () => {
+    if (!proposalId) return;
+    Alert.alert(
+      "Cancelar postulación",
+      "¿Estás seguro de que deseas cancelar tu postulación?",
+      [
+        { text: "No", style: "cancel" },
+        {
+          text: "Sí, cancelar",
+          style: "destructive",
+          onPress: async () => {
+            await cancelApplication(proposalId);
+          },
+        },
+      ],
+    );
+  }, [cancelApplication, proposalId]);
 
   const handleCloseModal = useCallback(() => {
     setShowSuccessModal(false);
@@ -83,11 +132,100 @@ export function ProposalDetailScreen() {
     );
   }
 
-  const canApply =
-    !hasApplied &&
-    !isOrganizer &&
-    proposal.status === "open" &&
-    proposal.playersConfirmed < proposal.playersNeeded;
+  // Determine what action button to show
+  const renderActionButton = () => {
+    if (isExpired) {
+      return (
+        <View style={styles.expiredContainer}>
+          <Ionicons
+            name="time-outline"
+            size={24}
+            color={colors.semantic.error.dark}
+          />
+          <Text style={styles.expiredText}>Esta propuesta ha expirado</Text>
+        </View>
+      );
+    }
+
+    if (isCancelled) {
+      return (
+        <View style={styles.cancelledContainer}>
+          <Ionicons
+            name="close-circle"
+            size={24}
+            color={colors.semantic.error.dark}
+          />
+          <Text style={styles.cancelledText}>Propuesta cancelada</Text>
+        </View>
+      );
+    }
+
+    if (isConfirmed) {
+      return (
+        <View style={styles.confirmedContainer}>
+          <Ionicons
+            name="checkmark-circle"
+            size={24}
+            color={colors.semantic.success.dark}
+          />
+          <Text style={styles.confirmedText}>Partido confirmado</Text>
+        </View>
+      );
+    }
+
+    if (isOrganizer) {
+      return (
+        <Button variant="outline" onPress={handleViewParticipants}>
+          Ver solicitudes
+        </Button>
+      );
+    }
+
+    if (hasApplied) {
+      return (
+        <View style={styles.appliedActionsContainer}>
+          <View style={styles.appliedContainer}>
+            <Ionicons
+              name="checkmark-circle"
+              size={24}
+              color={colors.semantic.success.dark}
+            />
+            <Text style={styles.appliedText}>Ya te postulaste</Text>
+          </View>
+          <Button
+            variant="outline"
+            onPress={handleCancelApplication}
+            loading={isCancelling}
+          >
+            Cancelar postulación
+          </Button>
+        </View>
+      );
+    }
+
+    if (isFull) {
+      return (
+        <View style={styles.fullContainer}>
+          <Ionicons
+            name="people"
+            size={24}
+            color={colors.semantic.warning.dark}
+          />
+          <Text style={styles.fullText}>Cupos completos</Text>
+        </View>
+      );
+    }
+
+    return (
+      <Button
+        onPress={handleApply}
+        loading={isApplying}
+        disabled={!canApply}
+      >
+        Postularme
+      </Button>
+    );
+  };
 
   return (
     <>
@@ -110,6 +248,16 @@ export function ProposalDetailScreen() {
           ]}
           showsVerticalScrollIndicator={false}
         >
+          {/* Expiration warning banner */}
+          {isExpired && (
+            <View style={styles.expirationBanner}>
+              <Ionicons name="warning" size={20} color={colors.semantic.error.dark} />
+              <Text style={styles.expirationBannerText}>
+                Esta propuesta ha expirado
+              </Text>
+            </View>
+          )}
+
           <ProposalDetailHeader proposal={proposal} />
 
           <ProposalSection title="Ubicación" icon="location-outline">
@@ -163,28 +311,7 @@ export function ProposalDetailScreen() {
         </ScrollView>
 
         <FixedBottomAction>
-          {isOrganizer ? (
-            <Button variant="outline" onPress={handleViewParticipants}>
-              Ver solicitudes
-            </Button>
-          ) : hasApplied ? (
-            <View style={styles.appliedContainer}>
-              <Ionicons
-                name="checkmark-circle"
-                size={24}
-                color={colors.semantic.success.dark}
-              />
-              <Text style={styles.appliedText}>Ya te postulaste</Text>
-            </View>
-          ) : (
-            <Button
-              onPress={handleApply}
-              loading={isApplying}
-              disabled={!canApply}
-            >
-              Postularme
-            </Button>
-          )}
+          {renderActionButton()}
         </FixedBottomAction>
       </View>
 
@@ -209,6 +336,20 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: spacing[8],
+  },
+  expirationBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    backgroundColor: colors.semantic.error.bg,
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing.screen.horizontal,
+  },
+  expirationBannerText: {
+    ...typography.variants.body,
+    color: colors.semantic.error.dark,
+    fontWeight: "600",
   },
   description: {
     ...typography.variants.body,
@@ -236,6 +377,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingVertical: spacing[4],
   },
+  appliedActionsContainer: {
+    gap: spacing[2],
+  },
   appliedContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -248,6 +392,62 @@ const styles = StyleSheet.create({
   appliedText: {
     ...typography.variants.body,
     color: colors.semantic.success.dark,
+    fontWeight: "600",
+  },
+  expiredContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    paddingVertical: spacing[3],
+    backgroundColor: colors.semantic.error.bg,
+    borderRadius: spacing.radius.md,
+  },
+  expiredText: {
+    ...typography.variants.body,
+    color: colors.semantic.error.dark,
+    fontWeight: "600",
+  },
+  cancelledContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    paddingVertical: spacing[3],
+    backgroundColor: colors.semantic.error.bg,
+    borderRadius: spacing.radius.md,
+  },
+  cancelledText: {
+    ...typography.variants.body,
+    color: colors.semantic.error.dark,
+    fontWeight: "600",
+  },
+  confirmedContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    paddingVertical: spacing[3],
+    backgroundColor: colors.semantic.success.bg,
+    borderRadius: spacing.radius.md,
+  },
+  confirmedText: {
+    ...typography.variants.body,
+    color: colors.semantic.success.dark,
+    fontWeight: "600",
+  },
+  fullContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    paddingVertical: spacing[3],
+    backgroundColor: colors.semantic.warning.bg,
+    borderRadius: spacing.radius.md,
+  },
+  fullText: {
+    ...typography.variants.body,
+    color: colors.semantic.warning.dark,
     fontWeight: "600",
   },
 });

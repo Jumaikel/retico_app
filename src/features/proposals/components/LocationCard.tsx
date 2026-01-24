@@ -1,6 +1,8 @@
 /**
  * LocationCard Component
  * Tarjeta de ubicación con mapa
+ *
+ * Actualizado para usar ProposalLocationVM
  */
 
 import React from "react";
@@ -13,10 +15,10 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, typography } from "@/styles/theme";
-import type { ProposalLocation } from "../data/proposals.mock";
+import type { ProposalLocationVM } from "../utils/proposalMappers";
 
 interface LocationCardProps {
-  location: ProposalLocation;
+  location: ProposalLocationVM;
   onOpenMap?: () => void;
 }
 

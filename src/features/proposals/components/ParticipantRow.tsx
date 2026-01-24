@@ -1,6 +1,9 @@
 /**
  * ParticipantRow Component
  * Fila de participante para la lista de participantes
+ *
+ * Actualizado para usar ProposalParticipantVM
+ * - Eliminado rating y matchesPlayed que no existen en el contexto de propuestas
  */
 
 import React from "react";
@@ -8,13 +11,11 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Badge } from "@/components/ui/Badge";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
-import type {
-  ProposalParticipant,
-  ApplicationStatus,
-} from "../data/proposals.mock";
+import type { ProposalParticipantVM } from "../utils/proposalMappers";
+import { MatchStatus } from "@/types/enums/ProposalStatus";
 
 interface ParticipantRowProps {
-  participant: ProposalParticipant;
+  participant: ProposalParticipantVM;
   showActions?: boolean;
   isOrganizer?: boolean;
   onAccept?: () => void;
@@ -23,19 +24,21 @@ interface ParticipantRowProps {
   onRemove?: () => void;
 }
 
-const statusLabels: Record<ApplicationStatus, string> = {
-  pending: "Pendiente",
-  accepted: "Confirmado",
-  rejected: "Rechazado",
+const statusLabels: Record<MatchStatus, string> = {
+  [MatchStatus.PENDING]: "Pendiente",
+  [MatchStatus.ACCEPTED]: "Confirmado",
+  [MatchStatus.REJECTED]: "Rechazado",
+  [MatchStatus.CANCELLED]: "Cancelado",
 };
 
 const statusVariants: Record<
-  ApplicationStatus,
-  "warning" | "success" | "error"
+  MatchStatus,
+  "warning" | "success" | "error" | "neutral"
 > = {
-  pending: "warning",
-  accepted: "success",
-  rejected: "error",
+  [MatchStatus.PENDING]: "warning",
+  [MatchStatus.ACCEPTED]: "success",
+  [MatchStatus.REJECTED]: "error",
+  [MatchStatus.CANCELLED]: "neutral",
 };
 
 export function ParticipantRow({
@@ -47,8 +50,8 @@ export function ParticipantRow({
   onContact,
   onRemove,
 }: ParticipantRowProps) {
-  const isPending = participant.applicationStatus === "pending";
-  const isConfirmed = participant.applicationStatus === "accepted";
+  const isPending = participant.applicationStatus === MatchStatus.PENDING;
+  const isConfirmed = participant.applicationStatus === MatchStatus.ACCEPTED;
 
   return (
     <View style={styles.container}>
@@ -72,26 +75,21 @@ export function ParticipantRow({
         <Text style={styles.name} numberOfLines={1}>
           {participant.firstName} {participant.lastName}
         </Text>
-        <View style={styles.statsRow}>
-          <View style={styles.stat}>
+        {participant.phone && (
+          <View style={styles.phoneRow}>
             <Ionicons
-              name="star"
-              size={14}
-              color={colors.semantic.warning.dark}
-            />
-            <Text style={styles.statText}>{participant.rating.toFixed(1)}</Text>
-          </View>
-          <View style={styles.stat}>
-            <Ionicons
-              name="trophy-outline"
+              name="call-outline"
               size={14}
               color={colors.light.text.tertiary}
             />
-            <Text style={styles.statText}>
-              {participant.matchesPlayed} partidos
-            </Text>
+            <Text style={styles.phoneText}>{participant.phone}</Text>
           </View>
-        </View>
+        )}
+        {participant.appliedAt && (
+          <Text style={styles.appliedAtText}>
+            Postulado {formatRelativeDate(participant.appliedAt)}
+          </Text>
+        )}
       </View>
 
       {/* Status Badge (when not showing actions) */}
@@ -153,6 +151,18 @@ export function ParticipantRow({
   );
 }
 
+function formatRelativeDate(dateString: string): string {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return "hoy";
+  if (diffDays === 1) return "ayer";
+  if (diffDays < 7) return `hace ${diffDays} días`;
+  return date.toLocaleDateString("es-CR", { day: "numeric", month: "short" });
+}
+
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
@@ -186,20 +196,21 @@ const styles = StyleSheet.create({
     ...typography.variants.body,
     color: colors.light.text.primary,
     fontWeight: "600",
-    marginBottom: spacing[1],
+    marginBottom: spacing[0.5],
   },
-  statsRow: {
-    flexDirection: "row",
-    gap: spacing[3],
-  },
-  stat: {
+  phoneRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[1],
+    marginBottom: spacing[0.5],
   },
-  statText: {
+  phoneText: {
     ...typography.variants.labelSmall,
     color: colors.light.text.secondary,
+  },
+  appliedAtText: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.tertiary,
   },
   actions: {
     flexDirection: "row",

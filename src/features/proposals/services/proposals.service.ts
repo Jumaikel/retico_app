@@ -1,0 +1,543 @@
+/**
+ * Proposals Service
+ * Centralized business logic for proposals/challenges
+ * No direct Supabase calls from screens/hooks - use this service
+ */
+
+import { ChallengesDatasource } from "@/datasources/supabase/challenges.datasource";
+import { MatchApplicationsDatasource } from "@/datasources/supabase/match_applications.datasource";
+import { ReservationsDatasource } from "@/datasources/supabase/reservations.datasource";
+import { CourtsDatasource } from "@/datasources/supabase/courts.datasource";
+import { SportsDatasource } from "@/datasources/supabase/sports.datasource";
+import { UsersDatasource } from "@/datasources/supabase/users.datasource";
+
+import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
+import { MatchStatus } from "@/types/enums/ProposalStatus";
+import { ReservationStatus } from "@/types/enums/ReservationStatus";
+import { YesNo } from "@/types/enums/UserRole";
+
+import type { Challenge } from "@/types/entities/challenge.entity";
+import type { Reservation } from "@/types/entities/reservation.entity";
+import type { User } from "@/types/entities/user.entity";
+import type { Court } from "@/types/entities/court.entity";
+import type { Sport } from "@/types/entities/sport.entity";
+import type { MatchApplication } from "@/types/entities/match_application.entity";
+
+import {
+  mapToProposalVM,
+  mapToProposalListItem,
+  type ProposalVM,
+  type ProposalListItemVM,
+} from "../utils/proposalMappers";
+
+import {
+  canUserApply,
+  canAcceptApplication,
+  canUpdateChallengeStatus,
+  getStatusAfterAccept,
+  isExpired,
+  calculateDefaultExpiration,
+} from "../utils/proposalRules";
+
+import type { CreateProposalInput, ProposalFilters } from "../schemas";
+
+// ============================================
+// Types
+// ============================================
+
+export interface ProposalsListResult {
+  proposals: ProposalListItemVM[];
+  total: number;
+}
+
+export interface ProposalDetailResult {
+  proposal: ProposalVM;
+  userApplication: MatchApplication | null;
+}
+
+export interface CreateProposalResult {
+  challengeId: number;
+  reservationId: number;
+}
+
+// ============================================
+// Service
+// ============================================
+
+export const ProposalsService = {
+  /**
+   * Get list of proposals with filters
+   */
+  async getList(
+    filters: ProposalFilters,
+    currentUserId?: number,
+  ): Promise<ProposalsListResult> {
+    // 1. Get challenges based on filter
+    let challenges: Challenge[];
+
+    if (filters.status === "my_proposals") {
+      if (!currentUserId) return { proposals: [], total: 0 };
+      // Get reservations where user is booker, then get linked challenges
+      const userReservations =
+        await ReservationsDatasource.getByBookerId(currentUserId);
+      const challengeIds = userReservations
+        .filter((r) => r.challengeId)
+        .map((r) => r.challengeId as number);
+
+      if (challengeIds.length === 0) {
+        return { proposals: [], total: 0 };
+      }
+
+      // Get those specific challenges
+      challenges = await Promise.all(
+        challengeIds.map((id) => ChallengesDatasource.getById(id)),
+      );
+    } else if (filters.status === "applied") {
+      if (!currentUserId) return { proposals: [], total: 0 };
+      // Get user's applications, then get those challenges
+      const userApplications =
+        await MatchApplicationsDatasource.getByUserId(currentUserId);
+      const challengeIds = [...new Set(userApplications.map((a) => a.challengeId))];
+
+      if (challengeIds.length === 0) {
+        return { proposals: [], total: 0 };
+      }
+
+      challenges = await Promise.all(
+        challengeIds.map((id) => ChallengesDatasource.getById(id)),
+      );
+    } else if (filters.status === "open") {
+      // Get only open challenges (not expired)
+      challenges = await ChallengesDatasource.getOpen();
+    } else {
+      // Get all challenges
+      challenges = await ChallengesDatasource.getAll();
+    }
+
+    // Filter out expired OPEN challenges (mark them visually but include in list)
+    // We include all to show expired state in UI
+
+    // 2. Get linked reservations for all challenges
+    const allReservations = await ReservationsDatasource.getAll();
+    const reservationsByChallenge = new Map<number, Reservation>();
+    for (const r of allReservations) {
+      if (r.challengeId) {
+        reservationsByChallenge.set(r.challengeId, r);
+      }
+    }
+
+    // 3. Filter challenges that have linked reservations
+    const validChallenges = challenges.filter((c) =>
+      reservationsByChallenge.has(c.id),
+    );
+
+    // 4. Get unique court IDs and sport IDs needed
+    const courtIds = [
+      ...new Set(
+        validChallenges.map((c) => reservationsByChallenge.get(c.id)!.courtId),
+      ),
+    ];
+
+    // 5. Get courts and sports
+    const courts = await Promise.all(
+      courtIds.map((id) => CourtsDatasource.getById(id)),
+    );
+    const courtsMap = new Map(courts.map((c) => [c.id, c]));
+
+    const sportIds = [...new Set(courts.map((c) => c.sportId))];
+    const sports = await Promise.all(
+      sportIds.map((id) => SportsDatasource.getById(id)),
+    );
+    const sportsMap = new Map(sports.map((s) => [s.id, s]));
+
+    // Apply sport filter if provided
+    let filteredChallenges = validChallenges;
+    if (filters.sportId) {
+      filteredChallenges = validChallenges.filter((c) => {
+        const res = reservationsByChallenge.get(c.id)!;
+        const court = courtsMap.get(res.courtId);
+        return court?.sportId === filters.sportId;
+      });
+    }
+
+    // 6. Get organizers (bookers)
+    const organizerIds = [
+      ...new Set(
+        filteredChallenges.map(
+          (c) => reservationsByChallenge.get(c.id)!.bookerId,
+        ),
+      ),
+    ];
+    const organizers = await Promise.all(
+      organizerIds.map((id) => UsersDatasource.getById(id)),
+    );
+    const organizersMap = new Map(organizers.map((u) => [u.id, u]));
+
+    // 7. Get application counts per challenge
+    const allApplications = await MatchApplicationsDatasource.getAll();
+    const confirmedCountMap = new Map<number, number>();
+    for (const app of allApplications) {
+      if (app.status === MatchStatus.ACCEPTED) {
+        const current = confirmedCountMap.get(app.challengeId) || 0;
+        confirmedCountMap.set(app.challengeId, current + 1);
+      }
+    }
+
+    // 8. Map to list items
+    const proposals: ProposalListItemVM[] = filteredChallenges.map((challenge) => {
+      const reservation = reservationsByChallenge.get(challenge.id)!;
+      const court = courtsMap.get(reservation.courtId)!;
+      const sport = sportsMap.get(court.sportId)!;
+      const organizer = organizersMap.get(reservation.bookerId)!;
+      const confirmedCount = confirmedCountMap.get(challenge.id) || 0;
+
+      return mapToProposalListItem({
+        challenge,
+        reservation,
+        court: { name: court.name, address: court.address },
+        sport: { name: sport.name },
+        organizer: {
+          firstName: organizer.firstName,
+          lastName: organizer.lastName || undefined,
+          profilePicture: organizer.profilePicture || undefined,
+        },
+        confirmedCount,
+      });
+    });
+
+    // Sort by date (nearest first), then by expired status (non-expired first)
+    proposals.sort((a, b) => {
+      // Non-expired first
+      if (a.isExpired !== b.isExpired) {
+        return a.isExpired ? 1 : -1;
+      }
+      // Then by date
+      return new Date(a.date).getTime() - new Date(b.date).getTime();
+    });
+
+    return { proposals, total: proposals.length };
+  },
+
+  /**
+   * Get single proposal detail
+   */
+  async getDetail(
+    challengeId: number,
+    currentUserId?: number,
+  ): Promise<ProposalDetailResult> {
+    // 1. Get challenge
+    const challenge = await ChallengesDatasource.getById(challengeId);
+
+    // 2. Get linked reservation
+    const allReservations = await ReservationsDatasource.getAll();
+    const reservation = allReservations.find((r) => r.challengeId === challengeId);
+
+    if (!reservation) {
+      throw new Error("Reserva no encontrada para este reto");
+    }
+
+    // 3. Get court and sport
+    const court = await CourtsDatasource.getById(reservation.courtId);
+    const sport = await SportsDatasource.getById(court.sportId);
+
+    // 4. Get organizer
+    const organizer = await UsersDatasource.getById(reservation.bookerId);
+
+    // 5. Get all applications with users
+    const applications =
+      await MatchApplicationsDatasource.getByChallengeId(challengeId);
+
+    const applicationsWithUsers = await Promise.all(
+      applications.map(async (app) => ({
+        application: app,
+        user: await UsersDatasource.getById(app.userId),
+      })),
+    );
+
+    // 6. Get current user's application (if any)
+    const userApplication = currentUserId
+      ? await MatchApplicationsDatasource.getByChallengeAndUserId(
+          challengeId,
+          currentUserId,
+        )
+      : null;
+
+    // 7. Map to VM
+    const proposal = mapToProposalVM({
+      challenge,
+      reservation,
+      court,
+      sport,
+      organizer,
+      applications: applicationsWithUsers,
+    });
+
+    return { proposal, userApplication };
+  },
+
+  /**
+   * Create a new proposal (challenge + reservation)
+   */
+  async create(
+    input: CreateProposalInput,
+    currentUserId: number,
+  ): Promise<CreateProposalResult> {
+    // 1. Create the challenge first
+    const challenge = await ChallengesDatasource.create({
+      status: ChallengeStatus.OPEN,
+      maxPlayers: input.maxPlayers,
+      confirmedPlayers: 0,
+      expiresAt: input.expiresAt,
+      message: input.message || "",
+    });
+
+    // 2. Create the linked reservation
+    const reservation = await ReservationsDatasource.create({
+      date: input.date,
+      startTime: input.startTime,
+      endTime: input.endTime,
+      status: ReservationStatus.PENDING,
+      pricePerHour: input.pricePerHour,
+      needsOpponent: YesNo.YES,
+      bookerId: currentUserId,
+      courtId: input.courtId,
+      challengeId: challenge.id,
+    });
+
+    return {
+      challengeId: challenge.id,
+      reservationId: reservation.id,
+    };
+  },
+
+  /**
+   * Apply to a proposal
+   */
+  async apply(
+    challengeId: number,
+    currentUserId: number,
+  ): Promise<MatchApplication> {
+    // 1. Get challenge
+    const challenge = await ChallengesDatasource.getById(challengeId);
+
+    // 2. Get organizer (from reservation)
+    const allReservations = await ReservationsDatasource.getAll();
+    const reservation = allReservations.find((r) => r.challengeId === challengeId);
+
+    if (!reservation) {
+      throw new Error("Reserva no encontrada");
+    }
+
+    // 3. Get existing application
+    const existingApplication =
+      await MatchApplicationsDatasource.getByChallengeAndUserId(
+        challengeId,
+        currentUserId,
+      );
+
+    // 4. Get confirmed count
+    const applications =
+      await MatchApplicationsDatasource.getByChallengeId(challengeId);
+    const confirmedCount = applications.filter(
+      (a) => a.status === MatchStatus.ACCEPTED,
+    ).length;
+
+    // 5. Validate
+    const validation = canUserApply({
+      challenge,
+      userId: currentUserId,
+      organizerId: reservation.bookerId,
+      existingApplication,
+      confirmedCount,
+    });
+
+    if (!validation.canApply) {
+      throw new Error(validation.reason || "No se puede postular");
+    }
+
+    // 6. Create application
+    const application = await MatchApplicationsDatasource.create({
+      status: MatchStatus.PENDING,
+      userId: currentUserId,
+      challengeId,
+    });
+
+    return application;
+  },
+
+  /**
+   * Cancel own application
+   */
+  async cancelApplication(
+    challengeId: number,
+    currentUserId: number,
+  ): Promise<MatchApplication> {
+    // Get existing application
+    const application =
+      await MatchApplicationsDatasource.getByChallengeAndUserId(
+        challengeId,
+        currentUserId,
+      );
+
+    if (!application) {
+      throw new Error("No tienes una postulación en este reto");
+    }
+
+    if (
+      application.status === MatchStatus.CANCELLED ||
+      application.status === MatchStatus.REJECTED
+    ) {
+      throw new Error("Esta postulación ya no está activa");
+    }
+
+    // Update to cancelled
+    return MatchApplicationsDatasource.updateStatus(
+      application.id,
+      MatchStatus.CANCELLED,
+    );
+  },
+
+  /**
+   * Accept an application (organizer only)
+   */
+  async acceptApplication(
+    applicationId: number,
+    currentUserId: number,
+  ): Promise<{ application: MatchApplication; challengeStatus: ChallengeStatus }> {
+    // 1. Get application
+    const application = await MatchApplicationsDatasource.getById(applicationId);
+
+    // 2. Get challenge
+    const challenge = await ChallengesDatasource.getById(application.challengeId);
+
+    // 3. Verify organizer
+    const allReservations = await ReservationsDatasource.getAll();
+    const reservation = allReservations.find(
+      (r) => r.challengeId === application.challengeId,
+    );
+
+    if (!reservation || reservation.bookerId !== currentUserId) {
+      throw new Error("Solo el organizador puede aceptar postulaciones");
+    }
+
+    // 4. Get confirmed count
+    const applications =
+      await MatchApplicationsDatasource.getByChallengeId(application.challengeId);
+    const confirmedCount = applications.filter(
+      (a) => a.status === MatchStatus.ACCEPTED,
+    ).length;
+
+    // 5. Validate
+    const validation = canAcceptApplication({
+      challenge,
+      application,
+      confirmedCount,
+    });
+
+    if (!validation.canAccept) {
+      throw new Error(validation.reason || "No se puede aceptar esta postulación");
+    }
+
+    // 6. Accept the application
+    const updatedApplication = await MatchApplicationsDatasource.updateStatus(
+      applicationId,
+      MatchStatus.ACCEPTED,
+    );
+
+    // 7. Check if challenge should transition to FULL
+    const newStatus = getStatusAfterAccept(challenge.maxPlayers, confirmedCount);
+
+    if (newStatus === ChallengeStatus.FULL && challenge.status !== ChallengeStatus.FULL) {
+      await ChallengesDatasource.update(challenge.id, { status: ChallengeStatus.FULL });
+    }
+
+    return { application: updatedApplication, challengeStatus: newStatus };
+  },
+
+  /**
+   * Reject an application (organizer only)
+   */
+  async rejectApplication(
+    applicationId: number,
+    currentUserId: number,
+  ): Promise<MatchApplication> {
+    // 1. Get application
+    const application = await MatchApplicationsDatasource.getById(applicationId);
+
+    // 2. Verify organizer
+    const allReservations = await ReservationsDatasource.getAll();
+    const reservation = allReservations.find(
+      (r) => r.challengeId === application.challengeId,
+    );
+
+    if (!reservation || reservation.bookerId !== currentUserId) {
+      throw new Error("Solo el organizador puede rechazar postulaciones");
+    }
+
+    if (application.status !== MatchStatus.PENDING) {
+      throw new Error("Solo se pueden rechazar postulaciones pendientes");
+    }
+
+    // 3. Reject
+    return MatchApplicationsDatasource.updateStatus(
+      applicationId,
+      MatchStatus.REJECTED,
+    );
+  },
+
+  /**
+   * Update challenge status (confirm/cancel - organizer only)
+   */
+  async updateChallengeStatus(
+    challengeId: number,
+    newStatus: ChallengeStatus,
+    currentUserId: number,
+  ): Promise<Challenge> {
+    // 1. Get challenge
+    const challenge = await ChallengesDatasource.getById(challengeId);
+
+    // 2. Verify organizer
+    const allReservations = await ReservationsDatasource.getAll();
+    const reservation = allReservations.find((r) => r.challengeId === challengeId);
+
+    if (!reservation || reservation.bookerId !== currentUserId) {
+      throw new Error("Solo el organizador puede modificar el reto");
+    }
+
+    // 3. Validate transition
+    const validation = canUpdateChallengeStatus({
+      userId: currentUserId,
+      organizerId: reservation.bookerId,
+      currentStatus: challenge.status || null,
+      newStatus,
+    });
+
+    if (!validation.canUpdate) {
+      throw new Error(validation.reason || "Transición no permitida");
+    }
+
+    // 4. Update
+    return ChallengesDatasource.update(challengeId, { status: newStatus });
+  },
+
+  /**
+   * Get sports list (for filters)
+   */
+  async getSports(): Promise<Sport[]> {
+    return SportsDatasource.getAll();
+  },
+
+  /**
+   * Get courts (for create screen)
+   */
+  async getCourts(): Promise<Court[]> {
+    return CourtsDatasource.getAll();
+  },
+
+  /**
+   * Calculate default expiration for a new proposal
+   */
+  getDefaultExpiration(date: string, startTime: string): string {
+    return calculateDefaultExpiration(date, startTime);
+  },
+};

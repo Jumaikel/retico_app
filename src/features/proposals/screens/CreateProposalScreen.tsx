@@ -1,6 +1,11 @@
 /**
  * CreateProposalScreen
  * Pantalla para crear una nueva propuesta
+ *
+ * Actualizado para usar useCreateProposalMutation
+ * - Eliminado skillLevel y format que no existen en la BD
+ * - Agregado expiresAt para fecha de expiración
+ * - description se mapea a rto_mensaje
  */
 
 import React, { useState, useCallback } from "react";
@@ -17,44 +22,39 @@ import {
 import { useRouter, Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCreateProposal } from "../hooks/useCreateProposal";
+import { useCreateProposalMutation } from "../hooks/useCreateProposalMutation";
 import { SuccessModal } from "../components";
 import { Card, Button, Chip, FixedBottomAction } from "@/components/ui";
 import { colors, spacing, typography } from "@/styles/theme";
-import type { SkillLevel } from "../data/proposals.mock";
-import { mockCourts } from "../data/proposals.mock";
-
-const skillLevels: { value: SkillLevel; label: string }[] = [
-  { value: "beginner", label: "Principiante" },
-  { value: "intermediate", label: "Intermedio" },
-  { value: "advanced", label: "Avanzado" },
-  { value: "expert", label: "Experto" },
-];
-
-const formats = ["Singles", "Dobles", "2v2", "3v3", "5v5"];
+import { useAuthStore } from "@/store/authStore";
 
 export function CreateProposalScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const currentUserId = useAuthStore((state) => state.user?.id);
 
   const {
     form,
     sports,
+    courts,
+    validationErrors,
     isSubmitting,
     error,
     isValid,
     updateField,
-    submitProposal,
+    submit,
     resetForm,
-  } = useCreateProposal();
+  } = useCreateProposalMutation({
+    currentUserId,
+  });
 
   const handleSubmit = useCallback(async () => {
-    const success = await submitProposal();
-    if (success) {
+    const result = await submit();
+    if (result) {
       setShowSuccessModal(true);
     }
-  }, [submitProposal]);
+  }, [submit]);
 
   const handleSuccessClose = useCallback(() => {
     setShowSuccessModal(false);
@@ -62,14 +62,7 @@ export function CreateProposalScreen() {
     router.back();
   }, [resetForm, router]);
 
-  const handleSelectCourt = useCallback(
-    (court: (typeof mockCourts)[0]) => {
-      updateField("courtId", court.id);
-      updateField("courtName", court.name);
-      updateField("courtAddress", court.address);
-    },
-    [updateField],
-  );
+  const selectedCourt = courts.find((c) => c.id === form.courtId);
 
   return (
     <>
@@ -111,6 +104,9 @@ export function CreateProposalScreen() {
                 />
               ))}
             </View>
+            {validationErrors.sportId && (
+              <Text style={styles.fieldError}>{validationErrors.sportId}</Text>
+            )}
           </Card>
 
           {/* Date & Time */}
@@ -118,7 +114,7 @@ export function CreateProposalScreen() {
             <Text style={styles.cardTitle}>Fecha y Hora</Text>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Fecha</Text>
+              <Text style={styles.inputLabel}>Fecha del partido</Text>
               <TextInput
                 style={styles.input}
                 placeholder="YYYY-MM-DD"
@@ -126,6 +122,9 @@ export function CreateProposalScreen() {
                 onChangeText={(value) => updateField("date", value)}
                 placeholderTextColor={colors.light.text.tertiary}
               />
+              {validationErrors.date && (
+                <Text style={styles.fieldError}>{validationErrors.date}</Text>
+              )}
             </View>
 
             <View style={styles.timeRow}>
@@ -138,6 +137,11 @@ export function CreateProposalScreen() {
                   onChangeText={(value) => updateField("startTime", value)}
                   placeholderTextColor={colors.light.text.tertiary}
                 />
+                {validationErrors.startTime && (
+                  <Text style={styles.fieldError}>
+                    {validationErrors.startTime}
+                  </Text>
+                )}
               </View>
               <View style={[styles.inputGroup, { flex: 1 }]}>
                 <Text style={styles.inputLabel}>Fin</Text>
@@ -148,7 +152,28 @@ export function CreateProposalScreen() {
                   onChangeText={(value) => updateField("endTime", value)}
                   placeholderTextColor={colors.light.text.tertiary}
                 />
+                {validationErrors.endTime && (
+                  <Text style={styles.fieldError}>
+                    {validationErrors.endTime}
+                  </Text>
+                )}
               </View>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>
+                Fecha límite para postulaciones (opcional)
+              </Text>
+              <TextInput
+                style={styles.input}
+                placeholder="YYYY-MM-DD HH:mm"
+                value={form.expiresAt || ""}
+                onChangeText={(value) => updateField("expiresAt", value)}
+                placeholderTextColor={colors.light.text.tertiary}
+              />
+              <Text style={styles.helperText}>
+                Si no se indica, expirará 24h antes del partido
+              </Text>
             </View>
           </Card>
 
@@ -156,19 +181,22 @@ export function CreateProposalScreen() {
           <Card style={styles.card}>
             <Text style={styles.cardTitle}>Ubicación</Text>
             <View style={styles.courtsList}>
-              {mockCourts.map((court) => (
+              {courts.map((court) => (
                 <TouchableOpacity
                   key={court.id}
                   style={[
                     styles.courtOption,
                     form.courtId === court.id && styles.courtOptionSelected,
                   ]}
-                  onPress={() => handleSelectCourt(court)}
+                  onPress={() => updateField("courtId", court.id)}
                   activeOpacity={0.7}
                 >
                   <View style={styles.courtInfo}>
                     <Text style={styles.courtName}>{court.name}</Text>
                     <Text style={styles.courtAddress}>{court.address}</Text>
+                    <Text style={styles.courtPrice}>
+                      ₡{court.pricePerHour?.toLocaleString() ?? 0}/hora
+                    </Text>
                   </View>
                   {form.courtId === court.id && (
                     <Ionicons
@@ -180,34 +208,22 @@ export function CreateProposalScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-          </Card>
-
-          {/* Format */}
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>Formato</Text>
-            <View style={styles.chipsContainer}>
-              {formats.map((format) => (
-                <Chip
-                  key={format}
-                  label={format}
-                  selected={form.format === format}
-                  onPress={() => updateField("format", format)}
-                />
-              ))}
-            </View>
+            {validationErrors.courtId && (
+              <Text style={styles.fieldError}>{validationErrors.courtId}</Text>
+            )}
           </Card>
 
           {/* Players Needed */}
           <Card style={styles.card}>
             <Text style={styles.cardTitle}>Jugadores necesarios</Text>
+            <Text style={styles.helperText}>
+              Incluye a todos los jugadores que necesitas (incluyéndote a ti)
+            </Text>
             <View style={styles.counterContainer}>
               <TouchableOpacity
                 style={styles.counterButton}
                 onPress={() =>
-                  updateField(
-                    "playersNeeded",
-                    Math.max(1, form.playersNeeded - 1),
-                  )
+                  updateField("maxPlayers", Math.max(2, form.maxPlayers - 1))
                 }
               >
                 <Ionicons
@@ -216,40 +232,49 @@ export function CreateProposalScreen() {
                   color={colors.brand.primary}
                 />
               </TouchableOpacity>
-              <Text style={styles.counterValue}>{form.playersNeeded}</Text>
+              <Text style={styles.counterValue}>{form.maxPlayers}</Text>
               <TouchableOpacity
                 style={styles.counterButton}
-                onPress={() =>
-                  updateField("playersNeeded", form.playersNeeded + 1)
-                }
+                onPress={() => updateField("maxPlayers", form.maxPlayers + 1)}
               >
                 <Ionicons name="add" size={24} color={colors.brand.primary} />
               </TouchableOpacity>
             </View>
+            {validationErrors.maxPlayers && (
+              <Text style={styles.fieldError}>
+                {validationErrors.maxPlayers}
+              </Text>
+            )}
           </Card>
 
-          {/* Skill Level */}
+          {/* Price Per Hour */}
           <Card style={styles.card}>
-            <Text style={styles.cardTitle}>Nivel de juego</Text>
-            <View style={styles.chipsContainer}>
-              {skillLevels.map((level) => (
-                <Chip
-                  key={level.value}
-                  label={level.label}
-                  selected={form.skillLevel === level.value}
-                  onPress={() => updateField("skillLevel", level.value)}
-                />
-              ))}
-            </View>
+            <Text style={styles.cardTitle}>Precio por hora (₡)</Text>
+            <TextInput
+              style={styles.input}
+              placeholder={`${selectedCourt?.pricePerHour ?? 0}`}
+              value={form.pricePerHour?.toString() || ""}
+              onChangeText={(value) => {
+                const numValue = parseInt(value, 10);
+                updateField("pricePerHour", isNaN(numValue) ? 0 : numValue);
+              }}
+              keyboardType="numeric"
+              placeholderTextColor={colors.light.text.tertiary}
+            />
+            {validationErrors.pricePerHour && (
+              <Text style={styles.fieldError}>
+                {validationErrors.pricePerHour}
+              </Text>
+            )}
           </Card>
 
-          {/* Description */}
+          {/* Description (maps to rto_mensaje) */}
           <Card style={styles.card}>
-            <Text style={styles.cardTitle}>Descripción (opcional)</Text>
+            <Text style={styles.cardTitle}>Mensaje (opcional)</Text>
             <TextInput
               style={[styles.input, styles.textArea]}
               placeholder="Añade detalles sobre el partido..."
-              value={form.description}
+              value={form.description || ""}
               onChangeText={(value) => updateField("description", value)}
               multiline
               numberOfLines={4}
@@ -373,11 +398,17 @@ const styles = StyleSheet.create({
     ...typography.variants.bodySmall,
     color: colors.light.text.secondary,
   },
+  courtPrice: {
+    ...typography.variants.labelSmall,
+    color: colors.brand.primary,
+    marginTop: spacing[1],
+  },
   counterContainer: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing[4],
+    marginTop: spacing[2],
   },
   counterButton: {
     width: 48,
@@ -394,6 +425,16 @@ const styles = StyleSheet.create({
     color: colors.light.text.primary,
     minWidth: 48,
     textAlign: "center",
+  },
+  helperText: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.tertiary,
+    marginTop: spacing[1],
+  },
+  fieldError: {
+    ...typography.variants.labelSmall,
+    color: colors.semantic.error.dark,
+    marginTop: spacing[1],
   },
   errorContainer: {
     flexDirection: "row",

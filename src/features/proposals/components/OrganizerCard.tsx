@@ -1,16 +1,19 @@
 /**
  * OrganizerCard Component
  * Tarjeta del organizador de la propuesta
+ *
+ * Actualizado para usar ProposalOrganizerVM
+ * - Eliminado rating y matchesPlayed que no existen en la BD para el contexto de propuestas
  */
 
 import React from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
-import type { ProposalOrganizer } from "../data/proposals.mock";
+import type { ProposalOrganizerVM } from "../utils/proposalMappers";
 
 interface OrganizerCardProps {
-  organizer: ProposalOrganizer;
+  organizer: ProposalOrganizerVM;
   onContact?: () => void;
   onViewProfile?: () => void;
 }
@@ -44,26 +47,16 @@ export function OrganizerCard({
         <Text style={styles.name} numberOfLines={1}>
           {organizer.firstName} {organizer.lastName}
         </Text>
-        <View style={styles.statsRow}>
-          <View style={styles.stat}>
+        {organizer.phone && (
+          <View style={styles.phoneRow}>
             <Ionicons
-              name="star"
-              size={14}
-              color={colors.semantic.warning.dark}
-            />
-            <Text style={styles.statText}>{organizer.rating.toFixed(1)}</Text>
-          </View>
-          <View style={styles.stat}>
-            <Ionicons
-              name="trophy-outline"
+              name="call-outline"
               size={14}
               color={colors.light.text.tertiary}
             />
-            <Text style={styles.statText}>
-              {organizer.matchesPlayed} partidos
-            </Text>
+            <Text style={styles.phoneText}>{organizer.phone}</Text>
           </View>
-        </View>
+        )}
       </View>
 
       {/* Contact Button */}
@@ -112,16 +105,12 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: spacing[1],
   },
-  statsRow: {
-    flexDirection: "row",
-    gap: spacing[4],
-  },
-  stat: {
+  phoneRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[1],
   },
-  statText: {
+  phoneText: {
     ...typography.variants.labelSmall,
     color: colors.light.text.secondary,
   },

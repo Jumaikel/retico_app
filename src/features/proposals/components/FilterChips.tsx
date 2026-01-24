@@ -1,6 +1,8 @@
 /**
  * FilterChips Component
  * Chips de filtro para la pantalla de propuestas
+ *
+ * Actualizado para usar tipos compatibles con el hook useProposalsList
  */
 
 import React from "react";
@@ -13,11 +15,14 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
-import type { ProposalFilter, SportFilter } from "../data/proposals.mock";
 import type { Sport } from "@/types/entities/sport.entity";
 
+// Tipos de filtros
+export type ProposalStatusFilter = "all" | "open" | "my_proposals" | "applied";
+export type SportFilter = "all" | number;
+
 interface StatusChipOption {
-  value: ProposalFilter;
+  value: ProposalStatusFilter;
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
 }
@@ -30,10 +35,10 @@ const statusOptions: StatusChipOption[] = [
 ];
 
 interface FilterChipsProps {
-  selectedStatus: ProposalFilter;
+  selectedStatus: ProposalStatusFilter;
   selectedSport: SportFilter;
   sports: Sport[];
-  onStatusChange: (status: ProposalFilter) => void;
+  onStatusChange: (status: ProposalStatusFilter) => void;
   onSportChange: (sport: SportFilter) => void;
 }
 

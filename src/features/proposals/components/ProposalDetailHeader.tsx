@@ -1,6 +1,9 @@
 /**
  * ProposalDetailHeader Component
  * Header con gradiente para el detalle de propuesta
+ *
+ * Actualizado para usar ProposalVM de Supabase
+ * - Eliminado skillLevel y format que no existen en la BD
  */
 
 import React from "react";
@@ -9,38 +12,29 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { Badge } from "@/components/ui/Badge";
 import { spacing, typography, gradients } from "@/styles/theme";
-import type {
-  ProposalVM,
-  ProposalStatus,
-  SkillLevel,
-} from "../data/proposals.mock";
+import type { ProposalVM } from "../utils/proposalMappers";
+import { ChallengeStatus } from "@/types/enums";
+import { inferFormatFromMaxPlayers } from "../utils/proposalRules";
 
 interface ProposalDetailHeaderProps {
   proposal: ProposalVM;
 }
 
-const statusLabels: Record<ProposalStatus, string> = {
-  open: "Abierto",
-  closed: "Cerrado",
-  confirmed: "Confirmado",
-  cancelled: "Cancelado",
+const statusLabels: Record<ChallengeStatus, string> = {
+  [ChallengeStatus.OPEN]: "Abierto",
+  [ChallengeStatus.FULL]: "Completo",
+  [ChallengeStatus.CONFIRMED]: "Confirmado",
+  [ChallengeStatus.CANCELLED]: "Cancelado",
 };
 
 const statusVariants: Record<
-  ProposalStatus,
+  ChallengeStatus,
   "success" | "warning" | "info" | "error" | "neutral"
 > = {
-  open: "success",
-  closed: "neutral",
-  confirmed: "info",
-  cancelled: "error",
-};
-
-const skillLevelLabels: Record<SkillLevel, string> = {
-  beginner: "Principiante",
-  intermediate: "Intermedio",
-  advanced: "Avanzado",
-  expert: "Experto",
+  [ChallengeStatus.OPEN]: "success",
+  [ChallengeStatus.FULL]: "warning",
+  [ChallengeStatus.CONFIRMED]: "info",
+  [ChallengeStatus.CANCELLED]: "error",
 };
 
 function formatDate(dateString: string): string {
@@ -60,6 +54,7 @@ function formatTime(time: string): string {
 
 export function ProposalDetailHeader({ proposal }: ProposalDetailHeaderProps) {
   const spotsLeft = proposal.playersNeeded - proposal.playersConfirmed;
+  const format = inferFormatFromMaxPlayers(proposal.playersNeeded);
 
   return (
     <LinearGradient
@@ -93,18 +88,11 @@ export function ProposalDetailHeader({ proposal }: ProposalDetailHeaderProps) {
         </View>
       </View>
 
-      {/* Match Info */}
+      {/* Match Info - simplified without skillLevel */}
       <View style={styles.infoRow}>
         <View style={styles.infoItem}>
           <Text style={styles.infoLabel}>Formato</Text>
-          <Text style={styles.infoValue}>{proposal.format}</Text>
-        </View>
-        <View style={styles.infoSeparator} />
-        <View style={styles.infoItem}>
-          <Text style={styles.infoLabel}>Nivel</Text>
-          <Text style={styles.infoValue}>
-            {skillLevelLabels[proposal.skillLevel]}
-          </Text>
+          <Text style={styles.infoValue}>{format}</Text>
         </View>
         <View style={styles.infoSeparator} />
         <View style={styles.infoItem}>

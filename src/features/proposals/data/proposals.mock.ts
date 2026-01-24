@@ -8,6 +8,7 @@
 import type { User } from "@/types/entities/user.entity";
 import type { Court } from "@/types/entities/court.entity";
 import type { Sport } from "@/types/entities/sport.entity";
+import { YesNo } from "@/types/enums";
 
 // ============================================
 // View Models para la UI
@@ -171,7 +172,7 @@ export const mockCourts: Court[] = [
     phone: "+506 2222-1234",
     sportId: 1,
     reputation: 4.6,
-    active: "SI",
+    active: YesNo.YES,
   },
   {
     id: 2,
@@ -185,7 +186,7 @@ export const mockCourts: Court[] = [
     phone: "+506 2222-5678",
     sportId: 2,
     reputation: 4.8,
-    active: "SI",
+    active: YesNo.YES,
   },
   {
     id: 3,
@@ -199,7 +200,7 @@ export const mockCourts: Court[] = [
     phone: "+506 2222-9012",
     sportId: 3,
     reputation: 4.2,
-    active: "SI",
+    active: YesNo.YES,
   },
 ];
 

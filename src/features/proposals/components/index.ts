@@ -5,6 +5,7 @@
 
 export { ProposalCard } from "./ProposalCard";
 export { FilterChips } from "./FilterChips";
+export type { ProposalStatusFilter, SportFilter } from "./FilterChips";
 export { ProposalDetailHeader } from "./ProposalDetailHeader";
 export { ParticipantRow } from "./ParticipantRow";
 export { ProposalSection } from "./ProposalSection";

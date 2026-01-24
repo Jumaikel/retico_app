@@ -3,8 +3,14 @@
  * Re-exports all proposals functionality
  */
 
-// Data
-export * from "./data";
+// Schemas
+export * from "./schemas";
+
+// Utils (mappers, rules)
+export * from "./utils";
+
+// Services
+export * from "./services";
 
 // Hooks
 export * from "./hooks";

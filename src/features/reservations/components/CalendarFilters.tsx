@@ -74,8 +74,6 @@ export function CalendarFilters({ courts, selectedCourt, onCourtChange }: Calend
 
           <Button
             variant="outline"
-            size="sm"
-            fullWidth
             onPress={() => onCourtChange(null)}
           >
             Limpiar filtros
