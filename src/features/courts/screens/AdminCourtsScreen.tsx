@@ -50,7 +50,7 @@ export default function AdminCourtsScreen() {
 
   const goToDetail = useCallback(
     (courtId: number) => {
-      router.push(`/courts/${courtId}`);
+      router.push(`/(admin-tabs)/reservations?courtId=${courtId}`);
     },
     [router],
   );
