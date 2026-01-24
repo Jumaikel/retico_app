@@ -29,7 +29,6 @@ import {
   BottomReserveBar,
 } from "../components/CourtsDetailComponents";
 import { CommentModal, type CommentFormData } from "../components/CommentModal";
-import { mockTimeSlots } from "../constants/courtDetailMocks";
 import { useCourtDetail } from "../hooks/useCourtDetail";
 import { useAuthStore } from "@/store/authStore";
 import { toISODate } from "../utils/date";
@@ -44,6 +43,7 @@ export default function CourtDetailScreen() {
   const {
     court,
     images,
+    schedules,
     ratings,
     ratingAverage,
     comments,
@@ -213,11 +213,11 @@ export default function CourtDetailScreen() {
           <DateSelector
             selectedISO={selectedDate}
             onSelect={setSelectedDate}
-            daysAhead={10}
           />
 
           <TimeSlotsGrid
-            slots={mockTimeSlots}
+            schedules={schedules}
+            selectedDate={selectedDate}
             selectedTime={selectedTime}
             onSelect={setSelectedTime}
           />

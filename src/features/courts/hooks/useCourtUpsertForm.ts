@@ -5,7 +5,7 @@
 
 import { useReducer, useCallback, useMemo, useState } from "react";
 import { Alert } from "react-native";
-import type { Court, CourtStatus } from "../types";
+import { Court, CourtStatus } from "../types";
 import type { CourtImage } from "../types/courtDetail";
 import type { CourtSchedule } from "../types/courtSchedule";
 import {
@@ -185,7 +185,7 @@ function buildInitialState(
       active: true,
       visibleOnMap: true,
       blockReservations: false,
-      status: "ACTIVA",
+      status: CourtStatus.ACTIVE,
       images: [],
       schedules: initializeWeekSchedules(),
       errors: {},
@@ -205,7 +205,7 @@ function buildInitialState(
     active: fromYesNo(court.active),
     visibleOnMap: fromYesNo(court.visibleOnMap),
     blockReservations: fromYesNo(court.blockReservations),
-    status: court.status || "ACTIVA",
+    status: court.status || CourtStatus.ACTIVE,
     images: (images || []).map((img) => ({
       uri: img.url,
       id: img.id.toString(),
@@ -262,17 +262,16 @@ export function useCourtUpsertForm({
     try {
       setUploadingImage(true);
       const pickedImage = await imagePickerService.pickFromGallery();
-      
+
       if (!pickedImage) {
         return; // Usuario canceló
       }
 
       // Subir la imagen a Supabase
       const uploadedImage = await imagePickerService.uploadImage(pickedImage);
-      
+
       // Agregar la imagen al estado
       dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
-      
     } catch (error: any) {
       console.error("Error picking image:", error);
       Alert.alert("Error", error.message || "No se pudo seleccionar la imagen");
@@ -288,17 +287,16 @@ export function useCourtUpsertForm({
     try {
       setUploadingImage(true);
       const photo = await imagePickerService.takePhoto();
-      
+
       if (!photo) {
         return; // Usuario canceló
       }
 
       // Subir la imagen a Supabase
       const uploadedImage = await imagePickerService.uploadImage(photo);
-      
+
       // Agregar la imagen al estado
       dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
-      
     } catch (error: any) {
       console.error("Error taking photo:", error);
       Alert.alert("Error", error.message || "No se pudo tomar la foto");
@@ -315,12 +313,10 @@ export function useCourtUpsertForm({
     dispatch({ type: "ADD_SCHEDULE" });
   }, []);
 
+  type ScheduleField = "active" | "dayOfWeek" | "startTime" | "endTime";
+
   const updateSchedule = useCallback(
-    (
-      index: number,
-      field: "dayOfWeek" | "startTime" | "endTime",
-      value: any,
-    ) => {
+    (index: number, field: ScheduleField, value: any) => {
       dispatch({ type: "UPDATE_SCHEDULE", index, field, value });
     },
     [],

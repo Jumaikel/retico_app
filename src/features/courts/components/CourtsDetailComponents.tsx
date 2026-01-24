@@ -28,7 +28,9 @@ import {
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { DatePickerField } from "@/components/ui/DatePickerField";
 import type { CourtImage, TimeSlot, Amenity } from "../types/courtDetail";
+import type { CourtSchedule } from "@/types/entities/court_schedule.entity";
 import type { CommentWithUser } from "../hooks/useCourtDetail";
 import { addDays, toISODate, weekdayShort } from "../utils/date";
 
@@ -211,65 +213,24 @@ export function CourtPriceCard({ pricePerHour }: CourtPriceCardProps) {
 interface DateSelectorProps {
   selectedISO: string;
   onSelect: (iso: string) => void;
-  daysAhead?: number;
 }
 
-export function DateSelector({
-  selectedISO,
-  onSelect,
-  daysAhead = 10,
-}: DateSelectorProps) {
-  const items = useMemo(() => {
-    const base = new Date();
-    return Array.from({ length: daysAhead }, (_, i) => {
-      const d = addDays(base, i);
-      return { iso: toISODate(d), label: weekdayShort(d), day: d.getDate() };
-    });
-  }, [daysAhead]);
+export function DateSelector({ selectedISO, onSelect }: DateSelectorProps) {
+  const dayName = useMemo(() => {
+    const date = new Date(selectedISO);
+    return date.toLocaleDateString("es-ES", { weekday: "long" });
+  }, [selectedISO]);
 
   return (
     <View>
-      <View style={styles.sectionHeader}>
-        <Calendar size={18} color={colors.brand.primary} />
-        <Text style={styles.sectionTitle}>Selecciona fecha</Text>
-      </View>
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.dateScrollContent}
-      >
-        {items.map((it) => {
-          const selected = it.iso === selectedISO;
-          return (
-            <Pressable
-              key={it.iso}
-              onPress={() => onSelect(it.iso)}
-              style={[
-                styles.dateButton,
-                selected ? styles.dateButtonSelected : styles.dateButtonDefault,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.dateLabelText,
-                  selected ? styles.dateLabelSelected : styles.dateLabelDefault,
-                ]}
-              >
-                {it.label}
-              </Text>
-              <Text
-                style={[
-                  styles.dateDayText,
-                  selected ? styles.dateDaySelected : styles.dateDayDefault,
-                ]}
-              >
-                {it.day}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <DatePickerField
+        label="Fecha de reserva"
+        value={selectedISO}
+        onChange={onSelect}
+        placeholder="Seleccionar fecha"
+        minimumDate={new Date()}
+      />
+      <Text style={styles.selectedDayName}>{dayName}</Text>
     </View>
   );
 }
@@ -278,16 +239,82 @@ export function DateSelector({
 // TimeSlotsGrid Component
 // ====================================
 interface TimeSlotsGridProps {
-  slots: TimeSlot[];
+  schedules: CourtSchedule[];
+  selectedDate: string;
   selectedTime: string;
   onSelect: (time: string) => void;
 }
 
+/**
+ * Genera slots de tiempo de 1 hora desde startTime hasta endTime
+ */
+function generateTimeSlots(
+  startTime: string,
+  endTime: string,
+): { time: string; available: boolean }[] {
+  const slots: { time: string; available: boolean }[] = [];
+
+  // Parse start and end times (formato HH:mm:ss)
+  const [startHour] = startTime.split(":").map(Number);
+  const [endHour] = endTime.split(":").map(Number);
+
+  // Generar slots de 1 hora
+  for (let hour = startHour; hour < endHour; hour++) {
+    const timeStr = `${hour.toString().padStart(2, "0")}:00`;
+    slots.push({ time: timeStr, available: true });
+  }
+
+  return slots;
+}
+
 export function TimeSlotsGrid({
-  slots,
+  schedules,
+  selectedDate,
   selectedTime,
   onSelect,
 }: TimeSlotsGridProps) {
+  const { slots, isClosed } = useMemo(() => {
+    // Obtener el día de la semana (1-7, donde 1 = Lunes)
+    const date = new Date(selectedDate);
+    const dayOfWeek = date.getDay(); // 0 = Domingo, 1 = Lunes, ...
+    const adjustedDay = dayOfWeek === 0 ? 7 : dayOfWeek; // Convertir 0 a 7
+
+    // Buscar el schedule para ese día
+    const daySchedule = schedules.find((s) => s.dayOfWeek === adjustedDay);
+
+    // Si no hay schedule o está inactivo, la cancha está cerrada
+    if (!daySchedule || daySchedule.active === "NO") {
+      return { slots: [], isClosed: true };
+    }
+
+    // Generar slots de tiempo
+    const timeSlots = generateTimeSlots(
+      daySchedule.startTime,
+      daySchedule.endTime,
+    );
+
+    return { slots: timeSlots, isClosed: false };
+  }, [schedules, selectedDate]);
+
+  if (isClosed) {
+    return (
+      <View>
+        <View style={styles.sectionHeader}>
+          <Clock size={18} color={colors.brand.primary} />
+          <Text style={styles.sectionTitle}>Horarios disponibles</Text>
+        </View>
+        <Card style={styles.closedCard}>
+          <Text style={styles.closedEmoji}>🚫</Text>
+          <Text style={styles.closedTitle}>Cancha cerrada</Text>
+          <Text style={styles.closedDescription}>
+            La cancha no está disponible este día. Por favor selecciona otra
+            fecha.
+          </Text>
+        </Card>
+      </View>
+    );
+  }
+
   return (
     <View>
       <View style={styles.sectionHeader}>
@@ -764,45 +791,12 @@ const styles = StyleSheet.create({
   },
 
   // Date Selector
-  dateScrollContent: {
-    gap: spacing[2],
-  },
-  dateButton: {
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    borderRadius: 16,
-    borderWidth: 1,
-    minWidth: 70,
-    alignItems: "center",
-  },
-  dateButtonDefault: {
-    backgroundColor: colors.light.background.primary,
-    borderColor: colors.light.border.light,
-  },
-  dateButtonSelected: {
-    backgroundColor: `${colors.brand.primary}15`,
-    borderColor: colors.brand.primary,
-  },
-  dateLabelText: {
-    fontSize: typography.fontSize.xs,
-    fontWeight: "600",
-  },
-  dateLabelDefault: {
-    color: colors.light.text.secondary,
-  },
-  dateLabelSelected: {
-    color: colors.brand.primary,
-  },
-  dateDayText: {
+  selectedDayName: {
     fontSize: typography.fontSize.base,
-    fontWeight: "700",
-    marginTop: spacing[1],
-  },
-  dateDayDefault: {
-    color: colors.light.text.primary,
-  },
-  dateDaySelected: {
+    fontWeight: "600",
     color: colors.brand.primary,
+    textTransform: "capitalize",
+    marginTop: spacing[2],
   },
 
   // Time Slots
@@ -810,6 +804,25 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing[2],
+  },
+  closedCard: {
+    padding: spacing[6],
+    alignItems: "center",
+  },
+  closedEmoji: {
+    fontSize: 48,
+    marginBottom: spacing[3],
+  },
+  closedTitle: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: "700",
+    color: colors.light.text.primary,
+    marginBottom: spacing[2],
+  },
+  closedDescription: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+    textAlign: "center",
   },
   timeSlotButton: {
     width: "23%",
