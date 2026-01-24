@@ -13,7 +13,6 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
   CreateCourtCTA,

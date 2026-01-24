@@ -72,12 +72,14 @@ export async function uploadAvatar(userId: string, fileUri: string) {
 /**
  * Obtiene la URL pública de un avatar
  * @param path Path del archivo en storage
- * @returns URL pública
+ * @returns URL pública con cache-busting parameter
  */
 export function getPublicAvatarUrl(path: string) {
   const { data } = supabase.storage.from("avatars").getPublicUrl(path);
-  console.log("🔗 [STORAGE] URL pública generada:", data.publicUrl);
-  return data.publicUrl;
+  // Agregar timestamp para evitar cache
+  const urlWithTimestamp = `${data.publicUrl}?t=${Date.now()}`;
+  console.log("🔗 [STORAGE] URL pública generada:", urlWithTimestamp);
+  return urlWithTimestamp;
 }
 
 /**

@@ -4,7 +4,11 @@
 
 import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
-import { uploadAvatar, getPublicAvatarUrl, deleteAvatar } from "@/lib/supabase/storage";
+import {
+  uploadAvatar,
+  getPublicAvatarUrl,
+  deleteAvatar,
+} from "@/lib/supabase/storage";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
 import { useAuthStore } from "@/store/authStore";
 
@@ -89,7 +93,10 @@ export function useUpdateProfilePicture() {
       try {
         await deleteAvatar(user.id.toString());
       } catch (storageError) {
-        console.warn("⚠️ [PROFILE] Error al eliminar del storage (puede que no exista):", storageError);
+        console.warn(
+          "⚠️ [PROFILE] Error al eliminar del storage (puede que no exista):",
+          storageError,
+        );
         // Continuar aunque falle el storage
       }
 
