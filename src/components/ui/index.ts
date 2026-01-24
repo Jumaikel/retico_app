@@ -25,6 +25,7 @@ export { LoadingState } from "./LoadingState";
 // Selectors
 export { SportSelector } from "./SportSelector";
 export { DatePickerField } from "./DatePickerField";
+export { TimePickerField } from "./TimePickerField";
 export { TimeSlotSelector } from "./TimeSlotSelector";
 
 // Types

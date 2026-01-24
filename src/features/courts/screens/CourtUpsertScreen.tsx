@@ -129,9 +129,7 @@ export function CourtUpsertScreen({
           <CourtSchedulesCard
             schedules={state.schedules}
             errors={errors}
-            onAddSchedule={addSchedule}
             onUpdateSchedule={updateSchedule}
-            onRemoveSchedule={removeSchedule}
           />
 
           {/* Bottom spacing for buttons */}

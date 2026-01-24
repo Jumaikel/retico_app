@@ -24,6 +24,7 @@ import {
 } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { TimePickerField } from "@/components/ui/TimePickerField";
 import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
 import { SectionTitle, FieldLabel, ToggleRow } from "./form/FormComponents";
 import { LocationMapPicker } from "./LocationMapPicker";
@@ -355,102 +356,76 @@ interface CourtSchedulesCardProps {
     active: boolean;
   }[];
   errors: FormErrors;
-  onAddSchedule: () => void;
   onUpdateSchedule: (
     index: number,
-    field: "dayOfWeek" | "startTime" | "endTime",
+    field: "dayOfWeek" | "startTime" | "endTime" | "active",
     value: any,
   ) => void;
-  onRemoveSchedule: (index: number) => void;
 }
 
 export function CourtSchedulesCard({
   schedules,
   errors,
-  onAddSchedule,
   onUpdateSchedule,
-  onRemoveSchedule,
 }: CourtSchedulesCardProps) {
   return (
     <Card style={styles.card}>
-      <SectionTitle icon={Calendar} title="Horarios" />
+      <SectionTitle icon={Calendar} title="Horarios por día" />
+      <Text style={styles.schedulesHelperText}>
+        Configure el horario de apertura para cada día de la semana
+      </Text>
 
       {schedules.map((schedule, index) => {
         const scheduleError = errors.schedules?.[index];
+        const dayName = DAYS.find((d) => d.value === schedule.dayOfWeek)?.label || "";
+        
         return (
-          <View key={index} style={styles.scheduleItem}>
-            <View style={styles.scheduleHeader}>
-              <Text style={styles.scheduleTitle}>Horario {index + 1}</Text>
-              <Pressable onPress={() => onRemoveSchedule(index)}>
-                <Trash2 size={20} color={colors.semantic.error.main} />
+          <View key={schedule.dayOfWeek} style={styles.scheduleRow}>
+            <View style={styles.scheduleRowHeader}>
+              <Text style={styles.dayName}>{dayName}</Text>
+              <Pressable
+                style={[
+                  styles.activeToggle,
+                  schedule.active && styles.activeToggleOn,
+                ]}
+                onPress={() => onUpdateSchedule(index, "active", !schedule.active)}
+              >
+                <View
+                  style={[
+                    styles.activeToggleThumb,
+                    schedule.active && styles.activeToggleThumbOn,
+                  ]}
+                />
               </Pressable>
             </View>
 
-            <View style={styles.fieldContainer}>
-              <FieldLabel label="Día de la semana" />
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.daysChipsContainer}
-              >
-                {DAYS.map((day) => {
-                  const isSelected = schedule.dayOfWeek === day.value;
-                  return (
-                    <Pressable
-                      key={day.value}
-                      style={[
-                        styles.dayChip,
-                        isSelected && styles.dayChipSelected,
-                      ]}
-                      onPress={() =>
-                        onUpdateSchedule(index, "dayOfWeek", day.value)
-                      }
-                    >
-                      <Text
-                        style={[
-                          styles.dayChipText,
-                          isSelected && styles.dayChipTextSelected,
-                        ]}
-                      >
-                        {day.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
-
-            <View style={styles.timeRow}>
-              <View style={styles.timeField}>
-                <FieldLabel
-                  label="Hora inicio"
-                  error={scheduleError?.startTime}
-                />
-                <Input
-                  value={schedule.startTime}
-                  onChangeText={(v) => onUpdateSchedule(index, "startTime", v)}
-                  placeholder="08:00:00"
-                />
+            {schedule.active && (
+              <View style={styles.timeRow}>
+                <View style={styles.timeField}>
+                  <TimePickerField
+                    label="Inicio"
+                    value={schedule.startTime}
+                    onChange={(v) => onUpdateSchedule(index, "startTime", v)}
+                    placeholder="08:00"
+                    error={scheduleError?.startTime}
+                  />
+                </View>
+                <View style={styles.timeField}>
+                  <TimePickerField
+                    label="Fin"
+                    value={schedule.endTime}
+                    onChange={(v) => onUpdateSchedule(index, "endTime", v)}
+                    placeholder="20:00"
+                    error={scheduleError?.endTime}
+                  />
+                </View>
               </View>
-              <View style={styles.timeField}>
-                <FieldLabel label="Hora fin" error={scheduleError?.endTime} />
-                <Input
-                  value={schedule.endTime}
-                  onChangeText={(v) => onUpdateSchedule(index, "endTime", v)}
-                  placeholder="20:00:00"
-                />
-              </View>
-            </View>
+            )}
 
             {index < schedules.length - 1 && <View style={styles.divider} />}
           </View>
         );
       })}
-
-      <Pressable style={styles.addScheduleButton} onPress={onAddSchedule}>
-        <Plus size={20} color={colors.brand.primary} />
-        <Text style={styles.addScheduleText}>Agregar horario</Text>
-      </Pressable>
     </Card>
   );
 }
@@ -579,68 +554,51 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.border.light,
     marginVertical: spacing[3],
   },
-  scheduleItem: {
+  schedulesHelperText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
     marginBottom: spacing[4],
   },
-  scheduleHeader: {
+  scheduleRow: {
+    marginBottom: spacing[3],
+  },
+  scheduleRowHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: spacing[3],
+    marginBottom: spacing[2],
   },
-  scheduleTitle: {
+  dayName: {
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.semibold,
     color: colors.light.text.primary,
   },
-  daysChipsContainer: {
-    flexDirection: "row",
-    gap: spacing[2],
+  activeToggle: {
+    width: 48,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.light.border.medium,
+    justifyContent: "center",
+    paddingHorizontal: 2,
   },
-  dayChip: {
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.light.border.medium,
-    backgroundColor: colors.light.background.primary,
-    minWidth: 48,
-    alignItems: "center",
-  },
-  dayChipSelected: {
+  activeToggleOn: {
     backgroundColor: colors.brand.primary,
-    borderColor: colors.brand.primary,
   },
-  dayChipText: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.light.text.secondary,
+  activeToggleThumb: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: colors.light.background.primary,
   },
-  dayChipTextSelected: {
-    color: colors.light.background.primary,
+  activeToggleThumbOn: {
+    alignSelf: "flex-end",
   },
   timeRow: {
     flexDirection: "row",
     gap: spacing[3],
+    marginTop: spacing[2],
   },
   timeField: {
     flex: 1,
-  },
-  addScheduleButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: spacing[3],
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: colors.light.border.light,
-    borderStyle: "dashed",
-    backgroundColor: colors.light.background.secondary,
-    gap: spacing[2],
-  },
-  addScheduleText: {
-    fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.brand.primary,
   },
 });

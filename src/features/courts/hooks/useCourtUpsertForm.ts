@@ -76,7 +76,7 @@ type Action =
   | {
       type: "UPDATE_SCHEDULE";
       index: number;
-      field: "dayOfWeek" | "startTime" | "endTime";
+      field: "dayOfWeek" | "startTime" | "endTime" | "active";
       value: any;
     }
   | { type: "REMOVE_SCHEDULE"; index: number };
@@ -90,6 +90,28 @@ const DEFAULT_SCHEDULE = {
   endTime: "20:00:00",
   active: true,
 };
+
+/**
+ * Inicializa los 7 días de la semana con horarios por defecto
+ */
+function initializeWeekSchedules(
+  existingSchedules?: CourtSchedule[],
+): FormState["schedules"] {
+  const schedules: FormState["schedules"] = [];
+
+  for (let day = 1; day <= 7; day++) {
+    const existing = existingSchedules?.find((s) => s.dayOfWeek === day);
+    schedules.push({
+      dayOfWeek: day,
+      startTime: existing?.startTime || "08:00:00",
+      endTime: existing?.endTime || "20:00:00",
+      active: existing ? fromYesNo(existing.active) : false,
+      id: existing?.id?.toString(),
+    });
+  }
+
+  return schedules;
+}
 
 /**
  * Reducer para manejar el estado del formulario
@@ -165,7 +187,7 @@ function buildInitialState(
       blockReservations: false,
       status: "ACTIVA",
       images: [],
-      schedules: [],
+      schedules: initializeWeekSchedules(),
       errors: {},
     };
   }
@@ -188,14 +210,7 @@ function buildInitialState(
       uri: img.url,
       id: img.id.toString(),
     })),
-    schedules:
-      schedules?.map((s) => ({
-        dayOfWeek: s.dayOfWeek,
-        startTime: s.startTime,
-        endTime: s.endTime,
-        active: fromYesNo(s.active),
-        id: s.id?.toString(),
-      })) || [],
+    schedules: initializeWeekSchedules(schedules),
     errors: {},
   };
 }
