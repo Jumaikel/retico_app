@@ -14,8 +14,21 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
+  TextInput,
 } from "react-native";
-import { Heart, Share2, MapPin, Clock, Star, User } from "lucide-react-native";
+import {
+  Heart,
+  Share2,
+  MapPin,
+  Clock,
+  Star,
+  User,
+  ChevronDown,
+  Phone,
+  Users,
+  Calendar,
+  MessageCircle,
+} from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -186,6 +199,163 @@ export function CourtInfoBlock({
 }
 
 // ====================================
+// CourtContactCard Component
+// ====================================
+interface CourtContactCardProps {
+  countryCode: string;
+  phone: string;
+}
+
+export function CourtContactCard({
+  countryCode,
+  phone,
+}: CourtContactCardProps) {
+  const formattedPhone = `${countryCode} ${phone}`;
+
+  return (
+    <Card style={styles.contactCard}>
+      <View style={styles.contactContent}>
+        <View style={styles.contactIconContainer}>
+          <Phone size={20} color={colors.brand.primary} />
+        </View>
+        <View style={styles.contactTextContainer}>
+          <Text style={styles.contactLabel}>Teléfono</Text>
+          <Text style={styles.contactValue}>{formattedPhone}</Text>
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+// ====================================
+// CourtScheduleCard Component
+// ====================================
+interface CourtScheduleCardProps {
+  schedules: CourtSchedule[];
+}
+
+const WEEKDAYS = [
+  { id: 1, name: "lunes" },
+  { id: 2, name: "martes" },
+  { id: 3, name: "miércoles" },
+  { id: 4, name: "jueves" },
+  { id: 5, name: "viernes" },
+  { id: 6, name: "sábado" },
+  { id: 7, name: "domingo" },
+];
+
+export function CourtScheduleCard({ schedules }: CourtScheduleCardProps) {
+  const [expanded, setExpanded] = React.useState(false);
+
+  // Obtener el día actual (1-7)
+  const currentDay = new Date().getDay() || 7; // 0 = domingo -> 7
+  const todaySchedule = schedules.find((s) => s.dayOfWeek === currentDay);
+
+  const formatTime = (time: string) => {
+    // Convertir HH:mm:ss a formato HH:mm a.m./p.m.
+    const [hours] = time.split(":").map(Number);
+    const period = hours >= 12 ? "p.m." : "a.m.";
+    const displayHours = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
+    return `${displayHours} ${period}`;
+  };
+
+  const getStatusText = () => {
+    if (!todaySchedule || todaySchedule.active === "NO") {
+      return "Cerrado";
+    }
+
+    const now = new Date();
+    const currentHour = now.getHours();
+    const [openHour] = todaySchedule.startTime.split(":").map(Number);
+    const [closeHour] = todaySchedule.endTime.split(":").map(Number);
+
+    if (currentHour >= openHour && currentHour < closeHour) {
+      return `Abierto · Cierra ${formatTime(todaySchedule.endTime)}`;
+    } else if (currentHour < openHour) {
+      return `Cerrado · Abre ${formatTime(todaySchedule.startTime)}`;
+    } else {
+      return "Cerrado";
+    }
+  };
+
+  const isOpen =
+    todaySchedule &&
+    todaySchedule.active === "SI" &&
+    (() => {
+      const now = new Date();
+      const currentHour = now.getHours();
+      const [openHour] = todaySchedule.startTime.split(":").map(Number);
+      const [closeHour] = todaySchedule.endTime.split(":").map(Number);
+      return currentHour >= openHour && currentHour < closeHour;
+    })();
+
+  return (
+    <Card style={styles.scheduleCard}>
+      <Pressable
+        onPress={() => setExpanded(!expanded)}
+        style={styles.scheduleHeader}
+      >
+        <View style={styles.scheduleHeaderContent}>
+          <Clock size={20} color={colors.brand.primary} />
+          <View style={styles.scheduleHeaderText}>
+            <Text style={styles.scheduleLabel}>Horario</Text>
+            <Text
+              style={[
+                styles.scheduleStatus,
+                isOpen ? styles.scheduleOpen : styles.scheduleClosed,
+              ]}
+            >
+              {getStatusText()}
+            </Text>
+          </View>
+        </View>
+        <ChevronDown
+          size={20}
+          color={colors.light.text.secondary}
+          style={[styles.chevron, expanded && styles.chevronExpanded]}
+        />
+      </Pressable>
+
+      {expanded && (
+        <View style={styles.scheduleList}>
+          {WEEKDAYS.map((day) => {
+            const schedule = schedules.find((s) => s.dayOfWeek === day.id);
+            const isClosed = !schedule || schedule.active === "NO";
+            const isToday = day.id === currentDay;
+
+            return (
+              <View
+                key={day.id}
+                style={[styles.scheduleRow, isToday && styles.scheduleRowToday]}
+              >
+                <Text
+                  style={[
+                    styles.scheduleDayName,
+                    isToday && styles.scheduleTextToday,
+                  ]}
+                >
+                  {day.name}
+                </Text>
+                <Text
+                  style={[
+                    styles.scheduleTime,
+                    isToday && styles.scheduleTextToday,
+                  ]}
+                >
+                  {isClosed
+                    ? "Cerrado"
+                    : `${formatTime(schedule.startTime)} - ${formatTime(schedule.endTime)}`}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      )}
+    </Card>
+  );
+}
+
+// ====================================
 // CourtPriceCard Component
 // ====================================
 interface CourtPriceCardProps {
@@ -244,6 +414,14 @@ interface TimeSlotsGridProps {
   selectedDate: string;
   selectedTime: string;
   onSelect: (time: string) => void;
+  getReservationsByDate: (date: string) => Promise<
+    {
+      id: number;
+      date: string;
+      startTime: string;
+      endTime: string;
+    }[]
+  >;
 }
 
 /**
@@ -268,12 +446,51 @@ function generateTimeSlots(
   return slots;
 }
 
+/**
+ * Verifica si un slot está reservado
+ */
+function isTimeSlotReserved(
+  slotTime: string,
+  reservations: { startTime: string; endTime: string }[],
+): boolean {
+  // Convertir el slot a formato comparable (HH:mm)
+  const slotHour = parseInt(slotTime.split(":")[0]);
+
+  return reservations.some((reservation) => {
+    const resStartHour = parseInt(reservation.startTime.split(":")[0]);
+    const resEndHour = parseInt(reservation.endTime.split(":")[0]);
+
+    // Verificar si el slot está dentro del rango de la reserva
+    return slotHour >= resStartHour && slotHour < resEndHour;
+  });
+}
+
 export function TimeSlotsGrid({
   schedules,
   selectedDate,
   selectedTime,
   onSelect,
+  getReservationsByDate,
 }: TimeSlotsGridProps) {
+  const [reservations, setReservations] = React.useState<
+    { startTime: string; endTime: string }[]
+  >([]);
+
+  // Cargar reservaciones cuando cambia la fecha
+  React.useEffect(() => {
+    const loadReservations = async () => {
+      try {
+        const data = await getReservationsByDate(selectedDate);
+        setReservations(data);
+      } catch (error) {
+        console.error("Error loading reservations:", error);
+        setReservations([]);
+      }
+    };
+
+    loadReservations();
+  }, [selectedDate, getReservationsByDate]);
+
   const { slots, isClosed } = useMemo(() => {
     // Obtener el día de la semana (1-7, donde 1 = Lunes)
     const date = new Date(selectedDate);
@@ -294,8 +511,14 @@ export function TimeSlotsGrid({
       daySchedule.endTime,
     );
 
-    return { slots: timeSlots, isClosed: false };
-  }, [schedules, selectedDate]);
+    // Marcar slots reservados como no disponibles
+    const slotsWithAvailability = timeSlots.map((slot) => ({
+      ...slot,
+      available: !isTimeSlotReserved(slot.time, reservations),
+    }));
+
+    return { slots: slotsWithAvailability, isClosed: false };
+  }, [schedules, selectedDate, reservations]);
 
   if (isClosed) {
     return (
@@ -363,34 +586,256 @@ export function TimeSlotsGrid({
 }
 
 // ====================================
+// ReservationCommentCard Component
+// ====================================
+interface ReservationCommentCardProps {
+  value: string;
+  onChange: (text: string) => void;
+  disabled?: boolean;
+}
+
+export function ReservationCommentCard({
+  value,
+  onChange,
+  disabled = false,
+}: ReservationCommentCardProps) {
+  return (
+    <Card style={[styles.commentCard, disabled && styles.disabledCard]}>
+      <Text style={[styles.commentLabel, disabled && styles.disabledText]}>
+        Comentario (opcional)
+      </Text>
+      <Text
+        style={[styles.commentDescription, disabled && styles.disabledText]}
+      >
+        {disabled
+          ? "Selecciona un horario primero"
+          : "Agrega un mensaje adicional para tu reserva"}
+      </Text>
+      <View
+        style={[styles.commentInputContainer, disabled && styles.disabledInput]}
+      >
+        <TextInput
+          style={styles.commentInputText}
+          value={value}
+          onChangeText={onChange}
+          placeholder={
+            disabled
+              ? "Selecciona un horario primero"
+              : "Ej: Traer balón, necesito portero, etc."
+          }
+          placeholderTextColor={colors.light.text.tertiary}
+          multiline
+          numberOfLines={3}
+          textAlignVertical="top"
+          editable={!disabled}
+        />
+      </View>
+    </Card>
+  );
+}
+
+// ====================================
 // NeedsRivalCard Component
 // ====================================
 interface NeedsRivalCardProps {
   value: boolean;
   onToggle: () => void;
+  disabled?: boolean;
 }
 
-export function NeedsRivalCard({ value, onToggle }: NeedsRivalCardProps) {
+export function NeedsRivalCard({
+  value,
+  onToggle,
+  disabled = false,
+}: NeedsRivalCardProps) {
   return (
-    <Card style={styles.rivalCard}>
-      <Pressable onPress={onToggle} style={styles.rivalContent}>
+    <Card style={[styles.rivalCard, disabled && styles.disabledCard]}>
+      <Pressable
+        onPress={disabled ? undefined : onToggle}
+        style={styles.rivalContent}
+        disabled={disabled}
+      >
         <View
           style={[
             styles.checkbox,
             value ? styles.checkboxChecked : styles.checkboxUnchecked,
+            disabled && styles.checkboxDisabled,
           ]}
         >
           {value && <Text style={styles.checkmark}>✓</Text>}
         </View>
 
         <View style={styles.rivalTextContainer}>
-          <Text style={styles.rivalTitle}>¿Necesitas rival?</Text>
-          <Text style={styles.rivalDescription}>
-            Tu reserva se publicará para que otros jugadores o equipos puedan
-            postularse
+          <Text style={[styles.rivalTitle, disabled && styles.disabledText]}>
+            ¿Necesitas rival?
+          </Text>
+          <Text
+            style={[styles.rivalDescription, disabled && styles.disabledText]}
+          >
+            {disabled
+              ? "Selecciona un horario primero"
+              : "Tu reserva se publicará para que otros jugadores o equipos puedan postularse"}
           </Text>
         </View>
       </Pressable>
+    </Card>
+  );
+}
+
+// ====================================
+// ChallengeInfoCard Component
+// ====================================
+interface ChallengeInfoCardProps {
+  maxPlayers: number;
+  message: string;
+  confirmedPlayers: number;
+  onMaxPlayersChange: (value: number) => void;
+  onMessageChange: (text: string) => void;
+  onConfirmedPlayersChange: (value: number) => void;
+  userName?: string;
+  userAvatar?: string;
+  reservationDate?: string;
+  reservationTime?: string;
+}
+
+export function ChallengeInfoCard({
+  maxPlayers,
+  message,
+  confirmedPlayers,
+  onMaxPlayersChange,
+  onMessageChange,
+  onConfirmedPlayersChange,
+  userName = "Usuario",
+  userAvatar,
+  reservationDate,
+  reservationTime,
+}: ChallengeInfoCardProps) {
+  const getInitials = (name: string) => {
+    const parts = name.split(" ");
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  };
+
+  return (
+    <Card style={styles.postCard}>
+      {/* Header con avatar y usuario */}
+      <View style={styles.postHeader}>
+        <View style={styles.postUserInfo}>
+          {userAvatar ? (
+            <Image source={{ uri: userAvatar }} style={styles.postAvatar} />
+          ) : (
+            <View style={styles.postAvatarPlaceholder}>
+              <Text style={styles.postAvatarText}>{getInitials(userName)}</Text>
+            </View>
+          )}
+          <View style={styles.postUserText}>
+            <Text style={styles.postUserName}>{userName}</Text>
+            <Text style={styles.postSubtitle}>Busca rival para jugar</Text>
+          </View>
+        </View>
+        <View style={styles.postBadge}>
+          <Text style={styles.postBadgeText}>🎯 RETO</Text>
+        </View>
+      </View>
+
+      {/* Mensaje del reto */}
+      <View style={styles.postContent}>
+        <TextInput
+          style={styles.postMessageInput}
+          value={message}
+          onChangeText={onMessageChange}
+          placeholder="¿Qué tipo de rival buscas? Cuéntale a la comunidad sobre tu reto..."
+          placeholderTextColor={colors.light.text.tertiary}
+          multiline
+          numberOfLines={4}
+          textAlignVertical="top"
+        />
+      </View>
+
+      {/* Metadata del reto */}
+      <View style={styles.postMetadata}>
+        {/* Fecha y hora de reserva */}
+        {reservationDate && reservationTime && (
+          <View style={styles.metadataItem}>
+            <Calendar size={18} color={colors.brand.primary} />
+            <View style={styles.metadataContent}>
+              <Text style={styles.metadataLabel}>Fecha del partido</Text>
+              <Text style={styles.metadataValue}>
+                {new Date(reservationDate).toLocaleDateString("es-ES", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}{" "}
+                • {reservationTime}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* Jugadores necesarios */}
+        <View style={styles.metadataItem}>
+          <Users size={18} color={colors.brand.primary} />
+          <View style={styles.metadataContent}>
+            <Text style={styles.metadataLabel}>Jugadores necesarios</Text>
+            <View style={styles.metadataCounter}>
+              <Pressable
+                onPress={() => onMaxPlayersChange(Math.max(1, maxPlayers - 1))}
+                style={styles.counterButton}
+              >
+                <Text style={styles.counterButtonText}>-</Text>
+              </Pressable>
+              <Text style={styles.counterValue}>{maxPlayers}</Text>
+              <Pressable
+                onPress={() => onMaxPlayersChange(Math.min(20, maxPlayers + 1))}
+                style={styles.counterButton}
+              >
+                <Text style={styles.counterButtonText}>+</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+
+        {/* Jugadores confirmados */}
+        <View style={styles.metadataItem}>
+          <Users size={18} color={colors.semantic.success.main} />
+          <View style={styles.metadataContent}>
+            <Text style={styles.metadataLabel}>Jugadores confirmados</Text>
+            <View style={styles.metadataCounter}>
+              <Pressable
+                onPress={() =>
+                  onConfirmedPlayersChange(Math.max(0, confirmedPlayers - 1))
+                }
+                style={styles.counterButton}
+                disabled={confirmedPlayers === 0}
+              >
+                <Text style={styles.counterButtonText}>-</Text>
+              </Pressable>
+              <Text style={styles.counterValue}>{confirmedPlayers}</Text>
+              <Pressable
+                onPress={() =>
+                  onConfirmedPlayersChange(
+                    Math.min(maxPlayers, confirmedPlayers + 1),
+                  )
+                }
+                style={styles.counterButton}
+                disabled={confirmedPlayers >= maxPlayers}
+              >
+                <Text style={styles.counterButtonText}>+</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Footer informativo */}
+      <View style={styles.postFooter}>
+        <MessageCircle size={16} color={colors.light.text.secondary} />
+        <Text style={styles.postFooterText}>
+          Tu reto se publicará en el feed para que otros jugadores se postulen
+        </Text>
+      </View>
     </Card>
   );
 }
@@ -778,6 +1223,108 @@ const styles = StyleSheet.create({
     fontSize: 40,
   },
 
+  // Contact Card
+  contactCard: {
+    padding: spacing[4],
+  },
+  contactContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[3],
+  },
+  contactIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: `${colors.brand.primary}15`,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  contactTextContainer: {
+    flex: 1,
+  },
+  contactLabel: {
+    fontSize: typography.fontSize.xs,
+    color: colors.light.text.secondary,
+    marginBottom: spacing[1],
+  },
+  contactValue: {
+    fontSize: typography.fontSize.base,
+    fontWeight: "600",
+    color: colors.light.text.primary,
+  },
+
+  // Schedule Card
+  scheduleCard: {
+    padding: spacing[4],
+    overflow: "hidden",
+  },
+  scheduleHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  scheduleHeaderContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[3],
+    flex: 1,
+  },
+  scheduleHeaderText: {
+    flex: 1,
+  },
+  scheduleLabel: {
+    fontSize: typography.fontSize.xs,
+    color: colors.light.text.secondary,
+    marginBottom: spacing[1],
+  },
+  scheduleStatus: {
+    fontSize: typography.fontSize.base,
+    fontWeight: "600",
+  },
+  scheduleOpen: {
+    color: colors.semantic.success.main,
+  },
+  scheduleClosed: {
+    color: colors.semantic.error.main,
+  },
+  chevron: {
+    transform: [{ rotate: "0deg" }],
+  },
+  chevronExpanded: {
+    transform: [{ rotate: "180deg" }],
+  },
+  scheduleList: {
+    marginTop: spacing[4],
+    borderTopWidth: 1,
+    borderTopColor: colors.light.border.light,
+    paddingTop: spacing[3],
+  },
+  scheduleRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: spacing[2],
+  },
+  scheduleRowToday: {
+    backgroundColor: `${colors.brand.primary}10`,
+    marginHorizontal: -spacing[2],
+    paddingHorizontal: spacing[2],
+    borderRadius: 8,
+  },
+  scheduleDayName: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.primary,
+    textTransform: "capitalize",
+  },
+  scheduleTime: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+  },
+  scheduleTextToday: {
+    fontWeight: "600",
+    color: colors.brand.primary,
+  },
+
   // Section Headers
   sectionHeader: {
     flexDirection: "row",
@@ -858,6 +1405,35 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
   },
 
+  // Reservation Comment Card
+  commentCard: {
+    padding: spacing[4],
+  },
+  commentLabel: {
+    fontSize: typography.fontSize.base,
+    fontWeight: "600",
+    color: colors.light.text.primary,
+    marginBottom: spacing[1],
+  },
+  commentDescription: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+    marginBottom: spacing[3],
+  },
+  commentInputContainer: {
+    borderWidth: 1,
+    borderColor: colors.light.border.medium,
+    borderRadius: 12,
+    backgroundColor: colors.light.background.secondary,
+    minHeight: 80,
+  },
+  commentInputText: {
+    fontSize: typography.fontSize.base,
+    color: colors.light.text.primary,
+    padding: spacing[3],
+    minHeight: 80,
+  },
+
   // Needs Rival Card
   rivalCard: {
     padding: spacing[4],
@@ -899,6 +1475,233 @@ const styles = StyleSheet.create({
   rivalDescription: {
     fontSize: typography.fontSize.sm,
     color: colors.light.text.secondary,
+  },
+
+  // Disabled states
+  disabledCard: {
+    opacity: 0.5,
+  },
+  disabledText: {
+    color: colors.light.text.tertiary,
+  },
+  disabledInput: {
+    backgroundColor: colors.light.background.tertiary,
+  },
+  checkboxDisabled: {
+    opacity: 0.4,
+  },
+
+  // Post Card (Challenge como post de feed)
+  postCard: {
+    padding: 0,
+    overflow: "hidden",
+    ...shadows.md,
+  },
+  postHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: spacing[4],
+    paddingBottom: spacing[3],
+  },
+  postUserInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[3],
+    flex: 1,
+  },
+  postAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+  },
+  postAvatarPlaceholder: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.brand.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  postAvatarText: {
+    fontSize: typography.fontSize.base,
+    fontWeight: "700",
+    color: colors.light.background.primary,
+  },
+  postUserText: {
+    flex: 1,
+  },
+  postUserName: {
+    fontSize: typography.fontSize.base,
+    fontWeight: "700",
+    color: colors.light.text.primary,
+    marginBottom: 2,
+  },
+  postSubtitle: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+  },
+  postBadge: {
+    backgroundColor: `${colors.brand.primary}15`,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1],
+    borderRadius: 12,
+  },
+  postBadgeText: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: "700",
+    color: colors.brand.primary,
+  },
+  postContent: {
+    paddingHorizontal: spacing[4],
+    paddingBottom: spacing[3],
+  },
+  postMessageInput: {
+    fontSize: typography.fontSize.base,
+    lineHeight: 22,
+    color: colors.light.text.primary,
+    minHeight: 100,
+    textAlignVertical: "top",
+  },
+  postMetadata: {
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    backgroundColor: colors.light.background.secondary,
+    gap: spacing[3],
+  },
+  metadataItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[3],
+  },
+  metadataContent: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  metadataLabel: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: "600",
+    color: colors.light.text.primary,
+  },
+  metadataValue: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: "600",
+    color: colors.brand.primary,
+  },
+  metadataCounter: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  counterButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.brand.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  counterButtonText: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: "600",
+    color: colors.light.background.primary,
+  },
+  counterValue: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: "700",
+    color: colors.brand.primary,
+    minWidth: 30,
+    textAlign: "center",
+  },
+  postFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    backgroundColor: `${colors.brand.primary}05`,
+    borderTopWidth: 1,
+    borderTopColor: colors.light.border.light,
+  },
+  postFooterText: {
+    fontSize: typography.fontSize.xs,
+    color: colors.light.text.secondary,
+    flex: 1,
+  },
+
+  // Legacy Challenge Card styles (deprecated)
+  challengeCard: {
+    padding: spacing[4],
+    backgroundColor: `${colors.brand.primary}05`,
+    borderWidth: 1,
+    borderColor: `${colors.brand.primary}20`,
+  },
+  challengeHeader: {
+    marginBottom: spacing[4],
+  },
+  challengeTitle: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: "700",
+    color: colors.brand.primary,
+    marginBottom: spacing[1],
+  },
+  challengeSubtitle: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+  },
+  challengeField: {
+    marginBottom: spacing[4],
+  },
+  challengeFieldLabel: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: "600",
+    color: colors.light.text.primary,
+    marginBottom: spacing[2],
+  },
+  challengeFieldDescription: {
+    fontSize: typography.fontSize.xs,
+    color: colors.light.text.secondary,
+    marginBottom: spacing[2],
+  },
+  playerCountContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[3],
+  },
+  playerButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.brand.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  playerButtonText: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: "600",
+    color: colors.light.background.primary,
+  },
+  playerCount: {
+    fontSize: typography.fontSize["2xl"],
+    fontWeight: "700",
+    color: colors.brand.primary,
+    minWidth: 40,
+    textAlign: "center",
+  },
+  challengeInputContainer: {
+    borderWidth: 1,
+    borderColor: colors.light.border.medium,
+    borderRadius: 12,
+    backgroundColor: colors.light.background.primary,
+    minHeight: 80,
+  },
+  challengeInputText: {
+    fontSize: typography.fontSize.base,
+    color: colors.light.text.primary,
+    padding: spacing[3],
+    minHeight: 80,
   },
 
   // Amenities

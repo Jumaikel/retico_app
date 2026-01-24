@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Alert } from "react-native";
 import { CourtRatingsRepositoryImpl } from "@/datasources/repositories/court_ratings.repository.impl";
 import { CourtCommentsRepositoryImpl } from "@/datasources/repositories/court_comments.repository.impl";
+import { ReservationsRepositoryImpl } from "@/datasources/repositories/reservations.repository.impl";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
 import { useAuthStore } from "@/store/authStore";
 import { courtService } from "../services/CourtService";
@@ -15,11 +16,13 @@ import type { CourtImage } from "@/types/entities/court_image.entity";
 import type { CourtSchedule } from "@/types/entities/court_schedule.entity";
 import type { CourtRating } from "@/types/entities/court_rating.entity";
 import type { CourtComment } from "@/types/entities/court_comment.entity";
+import type { Reservation } from "@/types/entities/reservation.entity";
 import type { User } from "@/types/entities/user.entity";
 import type { YesNo } from "@/types/enums/UserRole";
 
 const ratingsRepo = new CourtRatingsRepositoryImpl();
 const commentsRepo = new CourtCommentsRepositoryImpl();
+const reservationsRepo = new ReservationsRepositoryImpl();
 const usersRepo = new UsersRepositoryImpl();
 
 export interface CommentWithUser extends CourtComment {
@@ -266,5 +269,14 @@ export function useCourtDetail(courtId: number | null) {
     createComment,
     updateComment,
     deleteComment,
+    getReservationsByDate: async (date: string): Promise<Reservation[]> => {
+      if (!courtId) return [];
+      try {
+        return await reservationsRepo.getByDate(date, courtId);
+      } catch (err) {
+        console.error("Error loading reservations:", err);
+        return [];
+      }
+    },
   };
 }

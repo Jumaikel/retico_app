@@ -16,6 +16,7 @@ interface DatePickerFieldProps {
   onChange: (date: string) => void;
   placeholder?: string;
   minimumDate?: Date;
+  maximumDate?: Date;
 }
 
 export function DatePickerField({
@@ -25,6 +26,7 @@ export function DatePickerField({
   onChange,
   placeholder = "Seleccionar fecha",
   minimumDate = new Date(),
+  maximumDate,
 }: DatePickerFieldProps) {
   const [showPicker, setShowPicker] = useState(false);
   const [tempDate, setTempDate] = useState<Date>(
@@ -74,6 +76,7 @@ export function DatePickerField({
           display={Platform.OS === "ios" ? "spinner" : "default"}
           onChange={handleDateChange}
           minimumDate={minimumDate}
+          maximumDate={maximumDate}
         />
       )}
     </View>

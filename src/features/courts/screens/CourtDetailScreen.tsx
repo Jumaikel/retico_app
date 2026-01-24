@@ -17,16 +17,19 @@ import {
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { MessageSquarePlus, Edit2, Trash2 } from "lucide-react-native";
+import { MessageSquarePlus, Edit2 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
   CourtImageCarousel,
   CourtInfoBlock,
+  CourtContactCard,
+  CourtScheduleCard,
   CourtPriceCard,
   DateSelector,
   TimeSlotsGrid,
+  ReservationCommentCard,
   NeedsRivalCard,
-  AmenitiesGrid,
+  ChallengeInfoCard,
   ReviewsPreview,
   BottomReserveBar,
 } from "../components/CourtsDetailComponents";
@@ -58,6 +61,7 @@ export default function CourtDetailScreen() {
     createComment,
     updateComment,
     deleteComment,
+    getReservationsByDate,
   } = useCourtDetail(id);
 
   // Calcular conteo de ratings
@@ -72,7 +76,13 @@ export default function CourtDetailScreen() {
   // State
   const [selectedDate, setSelectedDate] = useState(() => toISODate(new Date()));
   const [selectedTime, setSelectedTime] = useState("");
+  const [reservationComment, setReservationComment] = useState("");
   const [needsRival, setNeedsRival] = useState(false);
+  const [challengeData, setChallengeData] = useState({
+    maxPlayers: 2,
+    message: "",
+    confirmedPlayers: 0,
+  });
   const [commentModalVisible, setCommentModalVisible] = useState(false);
   const [isEditingComment, setIsEditingComment] = useState(false);
 
@@ -86,19 +96,31 @@ export default function CourtDetailScreen() {
       return;
     }
 
+    if (needsRival && !challengeData.message) {
+      Alert.alert(
+        "Completa el reto",
+        "Por favor agrega un mensaje para tu reto.",
+      );
+      return;
+    }
+
     // TODO: Implementar lógica de reserva
     console.log("Reservar:", {
       courtId: id,
       date: selectedDate,
       time: selectedTime,
+      comment: reservationComment,
       needsRival,
+      ...(needsRival && { challenge: challengeData }),
     });
 
-    Alert.alert(
-      "Reserva solicitada",
-      `Cancha: ${court?.name}\nFecha: ${selectedDate}\nHora: ${selectedTime}`,
-      [{ text: "OK", onPress: () => router.back() }],
-    );
+    const message = needsRival
+      ? `Cancha: ${court?.name}\nFecha: ${selectedDate}\nHora: ${selectedTime}\n\n🎯 Reto creado: ${challengeData.maxPlayers} jugadores`
+      : `Cancha: ${court?.name}\nFecha: ${selectedDate}\nHora: ${selectedTime}`;
+
+    Alert.alert("Reserva solicitada", message, [
+      { text: "OK", onPress: () => router.back() },
+    ]);
   };
 
   const handleShare = async () => {
@@ -242,13 +264,6 @@ export default function CourtDetailScreen() {
             showNeedsRivalBadge={false}
           />
 
-          {/* Descripción */}
-          {court.description && (
-            <View style={styles.descriptionContainer}>
-              <Text style={styles.descriptionText}>{court.description}</Text>
-            </View>
-          )}
-
           {/* Likes Count */}
           <View style={styles.likesContainer}>
             <Text style={styles.likesEmoji}>❤️</Text>
@@ -258,24 +273,74 @@ export default function CourtDetailScreen() {
             </Text>
           </View>
 
+          {/* Descripción */}
+          {court.description && (
+            <View>
+              <Text style={styles.descriptionText}>{court.description}</Text>
+            </View>
+          )}
+
+          {/* Contact and Schedule */}
+          <CourtContactCard
+            countryCode={court.countryCode}
+            phone={court.phone}
+          />
+
+          <CourtScheduleCard schedules={schedules} />
+
           <CourtPriceCard pricePerHour={court.pricePerHour} />
 
-          <DateSelector
-            selectedISO={selectedDate}
-            onSelect={setSelectedDate}
-          />
+          <DateSelector selectedISO={selectedDate} onSelect={setSelectedDate} />
 
           <TimeSlotsGrid
             schedules={schedules}
             selectedDate={selectedDate}
             selectedTime={selectedTime}
             onSelect={setSelectedTime}
+            getReservationsByDate={getReservationsByDate}
+          />
+
+          <ReservationCommentCard
+            value={reservationComment}
+            onChange={setReservationComment}
+            disabled={!selectedTime}
           />
 
           <NeedsRivalCard
             value={needsRival}
             onToggle={() => setNeedsRival((p) => !p)}
+            disabled={!selectedTime}
           />
+
+          {needsRival && selectedTime && (
+            <ChallengeInfoCard
+              maxPlayers={challengeData.maxPlayers}
+              message={challengeData.message}
+              confirmedPlayers={challengeData.confirmedPlayers}
+              onMaxPlayersChange={(value) =>
+                setChallengeData((prev) => ({ ...prev, maxPlayers: value }))
+              }
+              onMessageChange={(text) =>
+                setChallengeData((prev) => ({ ...prev, message: text }))
+              }
+              onConfirmedPlayersChange={(value) =>
+                setChallengeData((prev) => ({
+                  ...prev,
+                  confirmedPlayers: value,
+                }))
+              }
+              userName={
+                currentUser
+                  ? `${currentUser.firstName || ""} ${currentUser.lastName || ""}`.trim() ||
+                    "Usuario"
+                  : "Usuario"
+              }
+              userAvatar={currentUser?.profilePicture || undefined}
+              reservationDate={selectedDate}
+              reservationTime={selectedTime}
+            />
+          )}
+
           <ReviewsPreview
             comments={comments}
             ratings={ratings}
@@ -343,11 +408,6 @@ const styles = StyleSheet.create({
     padding: spacing[4],
     gap: spacing[4],
   },
-
-  // Description
-  descriptionContainer: {
-    paddingVertical: spacing[3],
-  },
   descriptionText: {
     fontSize: typography.fontSize.base,
     lineHeight: 24,
@@ -359,7 +419,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[2],
-    paddingVertical: spacing[2],
   },
   likesEmoji: {
     fontSize: 20,
