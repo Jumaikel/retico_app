@@ -16,8 +16,8 @@ export function useUpdateProfilePicture() {
   const { user, setUser } = useAuthStore();
 
   const pickAndUploadImage = async () => {
-    if (!user?.id || !user?.authUid) {
-      setError("No hay usuario logueado o falta authUid");
+    if (!user?.id) {
+      setError("No hay usuario logueado");
       return false;
     }
 
@@ -49,9 +49,10 @@ export function useUpdateProfilePicture() {
 
       setIsUploading(true);
       console.log("📤 [PROFILE] Subiendo nueva foto de perfil...");
+      console.log("📤 [PROFILE] user.id:", user.id);
 
-      // Subir imagen a storage usando authUid
-      const path = await uploadAvatar(user.authUid, result.assets[0].uri);
+      // Subir imagen a storage usando user.id
+      const path = await uploadAvatar(user.id.toString(), result.assets[0].uri);
 
       // Obtener URL pública
       const publicUrl = getPublicAvatarUrl(path);

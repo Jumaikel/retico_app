@@ -267,8 +267,17 @@ export function useCourtUpsertForm({
         return; // Usuario canceló
       }
 
+      // Generar courtId temporal si no existe
+      const courtId = court?.id?.toString() || `temp_${Date.now()}`;
+      // Número de imagen basado en las imágenes actuales + 1
+      const imageNumber = state.images.length + 1;
+
       // Subir la imagen a Supabase
-      const uploadedImage = await imagePickerService.uploadImage(pickedImage);
+      const uploadedImage = await imagePickerService.uploadImage(
+        pickedImage,
+        courtId,
+        imageNumber,
+      );
 
       // Agregar la imagen al estado
       dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
@@ -278,7 +287,7 @@ export function useCourtUpsertForm({
     } finally {
       setUploadingImage(false);
     }
-  }, []);
+  }, [court?.id, state.images.length]);
 
   /**
    * Tomar foto con la cámara
@@ -292,8 +301,17 @@ export function useCourtUpsertForm({
         return; // Usuario canceló
       }
 
+      // Generar courtId temporal si no existe
+      const courtId = court?.id?.toString() || `temp_${Date.now()}`;
+      // Número de imagen basado en las imágenes actuales + 1
+      const imageNumber = state.images.length + 1;
+
       // Subir la imagen a Supabase
-      const uploadedImage = await imagePickerService.uploadImage(photo);
+      const uploadedImage = await imagePickerService.uploadImage(
+        photo,
+        courtId,
+        imageNumber,
+      );
 
       // Agregar la imagen al estado
       dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
@@ -303,7 +321,7 @@ export function useCourtUpsertForm({
     } finally {
       setUploadingImage(false);
     }
-  }, []);
+  }, [court?.id, state.images.length]);
 
   const removeImage = useCallback((index: number) => {
     dispatch({ type: "REMOVE_IMAGE", index });

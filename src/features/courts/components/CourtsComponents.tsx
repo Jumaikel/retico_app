@@ -186,13 +186,17 @@ export function CourtCard({
           <View style={styles.courtContent}>
             {/* Image */}
             <View style={styles.courtImageContainer}>
-              <Image
-                source={{
-                  uri: "https://www.shutterstock.com/image-illustration/3d-render-open-air-football-600nw-2472453001.jpg",
-                }}
-                style={styles.courtImage}
-                resizeMode="cover"
-              />
+              {court.firstImageUrl ? (
+                <Image
+                  source={{ uri: court.firstImageUrl }}
+                  style={styles.courtImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={styles.placeholderImage}>
+                  <Text style={styles.placeholderText}>Sin imagen</Text>
+                </View>
+              )}
               <View
                 style={[
                   styles.statusDot,
@@ -205,14 +209,16 @@ export function CourtCard({
             <View style={styles.courtDetails}>
               <View style={styles.courtHeader}>
                 <View style={styles.courtTitleContainer}>
-                  <Text style={styles.courtTitle} numberOfLines={1}>
+                  <Text style={styles.courtTitle}>
                     {court.name}
                   </Text>
-                  <View style={styles.courtBadge}>
-                    <Badge variant="info" size="sm">
-                      Deporte
-                    </Badge>
-                  </View>
+                  {court.sportName && (
+                    <View style={styles.courtBadge}>
+                      <Badge variant="info" size="sm">
+                        {court.sportName}
+                      </Badge>
+                    </View>
+                  )}
                 </View>
 
                 <Pressable
@@ -227,7 +233,7 @@ export function CourtCard({
               <View style={styles.courtInfo}>
                 <View style={styles.courtInfoRow}>
                   <MapPin size={18} color={colors.light.text.secondary} />
-                  <Text style={styles.courtAddress} numberOfLines={1}>
+                  <Text style={styles.courtAddress}>
                     {court.address}
                   </Text>
                 </View>
@@ -400,6 +406,18 @@ const styles = StyleSheet.create({
   courtImage: {
     width: "100%",
     height: "100%",
+  },
+  placeholderImage: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: colors.light.background.tertiary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  placeholderText: {
+    ...typography.variants.caption,
+    color: colors.light.text.tertiary,
+    fontWeight: "500",
   },
   statusDot: {
     position: "absolute",

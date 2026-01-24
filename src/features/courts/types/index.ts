@@ -26,6 +26,8 @@ export interface Court {
   blockReservations?: YesNo | null;
   sportId: number;
   adminId?: number | null;
+  firstImageUrl?: string | null;
+  sportName?: string | null;
 }
 
 // Stats interface

@@ -16,10 +16,11 @@ export interface PickedImage {
 export interface UploadedImage {
   url: string;
   name: string;
+  path: string;
 }
 
 export class ImagePickerService {
-  private readonly BUCKET_NAME = "court-images";
+  private readonly BUCKET_NAME = "canchas";
   private readonly MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
   /**
@@ -98,68 +99,130 @@ export class ImagePickerService {
   }
 
   /**
-   * Subir imagen a Supabase Storage
+   * Convierte un URI local a ArrayBuffer para React Native
    */
-  async uploadImage(image: PickedImage): Promise<UploadedImage> {
+  private async uriToArrayBuffer(uri: string): Promise<ArrayBuffer> {
+    const response = await fetch(uri);
+    const blob = await response.blob();
+
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (reader.result instanceof ArrayBuffer) {
+          resolve(reader.result);
+        } else {
+          reject(new Error("Failed to convert blob to ArrayBuffer"));
+        }
+      };
+      reader.onerror = reject;
+      reader.readAsArrayBuffer(blob);
+    });
+  }
+
+  /**
+   * Subir imagen a Supabase Storage
+   * @param image Imagen seleccionada
+   * @param courtId ID de la cancha
+   * @param imageNumber Número de la imagen (1-6)
+   */
+  async uploadImage(
+    image: PickedImage,
+    courtId: string,
+    imageNumber: number,
+  ): Promise<UploadedImage> {
     try {
+      console.log("📤 [IMAGE_PICKER] Iniciando upload de imagen");
+      console.log("📤 [IMAGE_PICKER] Court ID:", courtId);
+      console.log("📤 [IMAGE_PICKER] Número imagen:", imageNumber);
+      console.log("📤 [IMAGE_PICKER] URI:", image.uri);
+      console.log("📤 [IMAGE_PICKER] Tamaño:", image.fileSize);
+
+      // Validar courtId
+      if (!courtId || courtId.trim() === "") {
+        throw new Error("courtId no puede estar vacío");
+      }
+
+      // Validar número de imagen
+      if (imageNumber < 1 || imageNumber > 6) {
+        throw new Error("El número de imagen debe estar entre 1 y 6");
+      }
+
       // Validar tamaño del archivo
       if (image.fileSize && image.fileSize > this.MAX_FILE_SIZE) {
         throw new Error("La imagen es muy grande. Máximo 5MB");
       }
+      console.log("✅ [IMAGE_PICKER] Validaciones pasadas");
 
-      // Generar nombre único para el archivo
-      const fileExt = image.fileName.split(".").pop() || "jpg";
-      const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `courts/${fileName}`;
+      // Generar path siguiendo el mismo patrón que avatars
+      const filePath = `canchas/${courtId}/${courtId}_${imageNumber}.jpg`;
+      const fileName = `${courtId}_${imageNumber}.jpg`;
+      console.log("✅ [IMAGE_PICKER] Path completo:", filePath);
 
-      // Convertir URI a blob para upload
-      const response = await fetch(image.uri);
-      const blob = await response.blob();
+      // Convertir URI a ArrayBuffer (método que funciona en React Native)
+      console.log("📥 [IMAGE_PICKER] Convirtiendo URI a ArrayBuffer...");
+      const arrayBuffer = await this.uriToArrayBuffer(image.uri);
+      console.log(
+        "✅ [IMAGE_PICKER] ArrayBuffer creado, tamaño:",
+        arrayBuffer.byteLength,
+      );
 
-      // Subir a Supabase Storage
+      // Subir a Supabase Storage con las mismas opciones que funcionan para avatars
+      console.log("⬆️ [IMAGE_PICKER] Iniciando upload a Supabase...");
+
       const { data, error } = await supabase.storage
         .from(this.BUCKET_NAME)
-        .upload(filePath, blob, {
-          contentType: image.mimeType,
-          upsert: false,
+        .upload(filePath, arrayBuffer, {
+          upsert: true,
+          contentType: "image/jpeg",
         });
 
       if (error) {
-        console.error("Upload error:", error);
-        throw new Error("No se pudo subir la imagen");
+        console.error("❌ [IMAGE_PICKER] Upload error:", error);
+        console.error("❌ [IMAGE_PICKER] Error message:", error.message);
+        throw error;
       }
 
+      console.log("✅ [IMAGE_PICKER] Upload exitoso:", data);
+
       // Obtener URL pública
+      console.log("🔗 [IMAGE_PICKER] Obteniendo URL pública...");
       const {
         data: { publicUrl },
       } = supabase.storage.from(this.BUCKET_NAME).getPublicUrl(data.path);
 
+      console.log("✅ [IMAGE_PICKER] URL pública obtenida:", publicUrl);
+
       return {
         url: publicUrl,
         name: fileName,
+        path: data.path,
       };
     } catch (error) {
-      console.error("Error uploading image:", error);
+      console.error("❌ [IMAGE_PICKER] Error general:", error);
       throw error;
     }
   }
 
   /**
    * Eliminar imagen de Supabase Storage
+   * @param path Path completo del archivo (ej: "courtId/courtId_1.jpg")
    */
-  async deleteImage(fileName: string): Promise<void> {
+  async deleteImage(path: string): Promise<void> {
     try {
-      const filePath = `courts/${fileName}`;
+      console.log("🗑️ [IMAGE_PICKER] Eliminando imagen:", path);
+
       const { error } = await supabase.storage
         .from(this.BUCKET_NAME)
-        .remove([filePath]);
+        .remove([path]);
 
       if (error) {
-        console.error("Delete error:", error);
+        console.error("❌ [IMAGE_PICKER] Delete error:", error);
         throw new Error("No se pudo eliminar la imagen");
       }
+
+      console.log("✅ [IMAGE_PICKER] Imagen eliminada exitosamente");
     } catch (error) {
-      console.error("Error deleting image:", error);
+      console.error("❌ [IMAGE_PICKER] Error deleting image:", error);
       throw error;
     }
   }

@@ -6,11 +6,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { Alert } from "react-native";
 import { CourtsRepositoryImpl } from "@/datasources/repositories/courts.repository.impl";
+import { CourtImagesRepositoryImpl } from "@/datasources/repositories/court_images.repository.impl";
+import { SportsRepositoryImpl } from "@/datasources/repositories/sports.repository.impl";
 import { useAuthStore } from "@/store/authStore";
 import type { Court } from "@/types/entities/court.entity";
 import type { YesNo } from "@/types/enums/UserRole";
 
 const courtsRepo = new CourtsRepositoryImpl();
+const courtImagesRepo = new CourtImagesRepositoryImpl();
+const sportsRepo = new SportsRepositoryImpl();
 
 export function useAdminCourts() {
   const user = useAuthStore((state) => state.user);
@@ -31,7 +35,33 @@ export function useAdminCourts() {
       setLoading(true);
       setError(null);
       const data = await courtsRepo.getByAdminId(user.id);
-      setCourts(data);
+      
+      // Cargar deportes
+      const sports = await sportsRepo.getAll();
+      const sportsMap = new Map(sports.map(sport => [sport.id, sport.name]));
+      
+      // Cargar primera imagen y deporte de cada cancha
+      const courtsWithDetails = await Promise.all(
+        data.map(async (court) => {
+          try {
+            const images = await courtImagesRepo.getByCourtId(court.id);
+            return {
+              ...court,
+              firstImageUrl: images.length > 0 ? images[0].url : null,
+              sportName: sportsMap.get(court.sportId) || null,
+            };
+          } catch (err) {
+            console.error(`Error loading details for court ${court.id}:`, err);
+            return {
+              ...court,
+              firstImageUrl: null,
+              sportName: sportsMap.get(court.sportId) || null,
+            };
+          }
+        })
+      );
+      
+      setCourts(courtsWithDetails);
     } catch (err) {
       console.error("Error loading courts:", err);
       setError("No se pudieron cargar las canchas");

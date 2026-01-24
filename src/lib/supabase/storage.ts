@@ -30,7 +30,14 @@ async function uriToArrayBuffer(uri: string): Promise<ArrayBuffer> {
 export async function uploadAvatar(userId: string, fileUri: string) {
   try {
     console.log("📤 [STORAGE] Subiendo avatar para usuario:", userId);
+    console.log("📤 [STORAGE] Tipo de userId:", typeof userId);
+    console.log("📤 [STORAGE] userId es null/undefined?", userId == null);
     console.log("📤 [STORAGE] URI:", fileUri);
+
+    // Validar que userId no esté vacío
+    if (!userId || userId.trim() === "") {
+      throw new Error("userId no puede estar vacío");
+    }
 
     // Convertir URI a ArrayBuffer
     const arrayBuffer = await uriToArrayBuffer(fileUri);
@@ -75,20 +82,45 @@ export function getPublicAvatarUrl(path: string) {
 
 /**
  * Sube una imagen de cancha al bucket de storage
+ * @param courtId ID de la cancha
+ * @param fileUri URI del archivo local
+ * @param imageNumber Número de la imagen (1-6)
+ * @returns Path del archivo en storage
  */
-export async function uploadCourtImage(courtId: string, fileUri: string) {
+export async function uploadCourtImage(
+  courtId: string,
+  fileUri: string,
+  imageNumber: number,
+) {
   try {
     console.log("📤 [STORAGE] Subiendo imagen de cancha:", courtId);
+    console.log("📤 [STORAGE] Número de imagen:", imageNumber);
+    console.log("📤 [STORAGE] URI:", fileUri);
 
+    // Validar que courtId no esté vacío
+    if (!courtId || courtId.trim() === "") {
+      throw new Error("courtId no puede estar vacío");
+    }
+
+    // Validar número de imagen
+    if (imageNumber < 1 || imageNumber > 6) {
+      throw new Error("imageNumber debe estar entre 1 y 6");
+    }
+
+    // Convertir URI a ArrayBuffer
     const arrayBuffer = await uriToArrayBuffer(fileUri);
+    console.log(
+      "✅ [STORAGE] ArrayBuffer creado, tamaño:",
+      arrayBuffer.byteLength,
+    );
 
-    const filename = `${Date.now()}.jpg`;
-    const path = `${courtId}/${filename}`;
+    const path = `canchas/${courtId}/${courtId}_${imageNumber}.jpg`;
+    console.log("📤 [STORAGE] Path destino:", path);
 
     const { data, error } = await supabase.storage
       .from("canchas")
       .upload(path, arrayBuffer, {
-        upsert: false,
+        upsert: true,
         contentType: "image/jpeg",
       });
 
@@ -103,4 +135,15 @@ export async function uploadCourtImage(courtId: string, fileUri: string) {
     console.error("❌ [STORAGE] Error general cancha:", error);
     throw error;
   }
+}
+
+/**
+ * Obtiene la URL pública de una imagen de cancha
+ * @param path Path del archivo en storage
+ * @returns URL pública
+ */
+export function getPublicCourtImageUrl(path: string) {
+  const { data } = supabase.storage.from("canchas").getPublicUrl(path);
+  console.log("🔗 [STORAGE] URL pública de cancha generada:", data.publicUrl);
+  return data.publicUrl;
 }
