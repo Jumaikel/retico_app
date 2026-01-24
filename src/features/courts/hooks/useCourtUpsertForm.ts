@@ -3,7 +3,8 @@
  * Hook para manejar el estado del formulario de creación/edición de canchas
  */
 
-import { useReducer, useCallback, useMemo } from "react";
+import { useReducer, useCallback, useMemo, useState } from "react";
+import { Alert } from "react-native";
 import type { Court, CourtStatus } from "../types";
 import type { CourtImage } from "../types/courtDetail";
 import type { CourtSchedule } from "../types/courtSchedule";
@@ -14,6 +15,7 @@ import {
   type CourtUpsertPayload,
 } from "../utils/courtMappers";
 import { PLACEHOLDER_IMAGES } from "../constants/courtConstants";
+import { imagePickerService } from "../services/ImagePickerService";
 
 /**
  * FormState
@@ -218,6 +220,8 @@ export function useCourtUpsertForm({
     buildInitialState(court, images, schedules),
   );
 
+  const [uploadingImage, setUploadingImage] = useState(false);
+
   const setField = useCallback((field: keyof FormState, value: any) => {
     dispatch({ type: "SET_FIELD", field, value });
   }, []);
@@ -234,6 +238,58 @@ export function useCourtUpsertForm({
     const randomUri =
       PLACEHOLDER_IMAGES[Math.floor(Math.random() * PLACEHOLDER_IMAGES.length)];
     dispatch({ type: "ADD_IMAGE", uri: randomUri });
+  }, []);
+
+  /**
+   * Seleccionar imagen real de la galería
+   */
+  const pickImageFromGallery = useCallback(async () => {
+    try {
+      setUploadingImage(true);
+      const pickedImage = await imagePickerService.pickFromGallery();
+      
+      if (!pickedImage) {
+        return; // Usuario canceló
+      }
+
+      // Subir la imagen a Supabase
+      const uploadedImage = await imagePickerService.uploadImage(pickedImage);
+      
+      // Agregar la imagen al estado
+      dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
+      
+    } catch (error: any) {
+      console.error("Error picking image:", error);
+      Alert.alert("Error", error.message || "No se pudo seleccionar la imagen");
+    } finally {
+      setUploadingImage(false);
+    }
+  }, []);
+
+  /**
+   * Tomar foto con la cámara
+   */
+  const takePhotoWithCamera = useCallback(async () => {
+    try {
+      setUploadingImage(true);
+      const photo = await imagePickerService.takePhoto();
+      
+      if (!photo) {
+        return; // Usuario canceló
+      }
+
+      // Subir la imagen a Supabase
+      const uploadedImage = await imagePickerService.uploadImage(photo);
+      
+      // Agregar la imagen al estado
+      dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
+      
+    } catch (error: any) {
+      console.error("Error taking photo:", error);
+      Alert.alert("Error", error.message || "No se pudo tomar la foto");
+    } finally {
+      setUploadingImage(false);
+    }
   }, []);
 
   const removeImage = useCallback((index: number) => {
@@ -383,10 +439,28 @@ export function useCourtUpsertForm({
   const canAddImages = useMemo(() => state.images.length < 6, [state.images]);
 
   return {
-    state: state as FormState,
+    state: {
+      name: state.name,
+      description: state.description,
+      address: state.address,
+      latitude: state.latitude,
+      longitude: state.longitude,
+      pricePerHour: state.pricePerHour,
+      sportId: state.sportId,
+      countryCode: state.countryCode,
+      phone: state.phone,
+      active: state.active,
+      visibleOnMap: state.visibleOnMap,
+      blockReservations: state.blockReservations,
+      status: state.status,
+      images: state.images,
+      schedules: state.schedules,
+    },
     errors: state.errors,
     setField,
     addPlaceholderImage,
+    pickImageFromGallery,
+    takePhotoWithCamera,
     removeImage,
     addSchedule,
     updateSchedule,
@@ -394,5 +468,6 @@ export function useCourtUpsertForm({
     validate,
     buildPayload,
     canAddImages,
+    uploadingImage,
   };
 }

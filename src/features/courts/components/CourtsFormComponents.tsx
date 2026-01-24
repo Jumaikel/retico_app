@@ -24,10 +24,13 @@ import {
 } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
 import { SectionTitle, FieldLabel, ToggleRow } from "./form/FormComponents";
-import { SPORT_OPTIONS, DAYS } from "../constants/courtConstants";
+import { LocationMapPicker } from "./LocationMapPicker";
+import { DAYS } from "../constants/courtConstants";
 import { colors, spacing, typography } from "@/styles/theme";
 import type { FormState, FormErrors } from "../hooks/useCourtUpsertForm";
+import type { Sport } from "@/types/entities/sport.entity";
 
 /**
  * CourtBasicInfoCard
@@ -36,12 +39,14 @@ import type { FormState, FormErrors } from "../hooks/useCourtUpsertForm";
 interface CourtBasicInfoCardProps {
   state: FormState;
   errors: FormErrors;
+  sports: Sport[];
   onFieldChange: (field: keyof FormState, value: any) => void;
 }
 
 export function CourtBasicInfoCard({
   state,
   errors,
+  sports,
   onFieldChange,
 }: CourtBasicInfoCardProps) {
   return (
@@ -64,8 +69,7 @@ export function CourtBasicInfoCard({
           onChangeText={(v) => onFieldChange("description", v)}
           placeholder="Descripción de la cancha"
           multiline
-          numberOfLines={3}
-          style={styles.textArea}
+          numberOfLines={4}
         />
       </View>
 
@@ -76,7 +80,7 @@ export function CourtBasicInfoCard({
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.sportChipsContainer}
         >
-          {SPORT_OPTIONS.map((sport) => {
+          {sports.map((sport) => {
             const isSelected = state.sportId === sport.id;
             return (
               <Pressable
@@ -137,6 +141,14 @@ export function CourtLocationCard({
   errors,
   onFieldChange,
 }: CourtLocationCardProps) {
+  const handleLocationSelect = (latitude: number, longitude: number) => {
+    onFieldChange("latitude", latitude.toString());
+    onFieldChange("longitude", longitude.toString());
+  };
+
+  const currentLat = state.latitude ? parseFloat(state.latitude) : null;
+  const currentLng = state.longitude ? parseFloat(state.longitude) : null;
+
   return (
     <Card style={styles.card}>
       <SectionTitle icon={MapPin} title="Ubicación" />
@@ -148,15 +160,17 @@ export function CourtLocationCard({
           onChangeText={(v) => onFieldChange("address", v)}
           placeholder="Dirección completa de la cancha"
           multiline
-          numberOfLines={2}
+          numberOfLines={3}
         />
       </View>
 
-      <View style={styles.mapPlaceholder}>
-        <MapPin size={32} color={colors.light.text.tertiary} />
-        <Text style={styles.mapPlaceholderText}>
-          Vista del mapa (próximamente)
-        </Text>
+      <View style={styles.fieldContainer}>
+        <LocationMapPicker
+          latitude={currentLat}
+          longitude={currentLng}
+          onLocationSelect={handleLocationSelect}
+          height={250}
+        />
       </View>
 
       <View style={styles.coordsRow}>
@@ -165,7 +179,7 @@ export function CourtLocationCard({
           <Input
             value={state.latitude}
             onChangeText={(v) => onFieldChange("latitude", v)}
-            placeholder="9.9333"
+            placeholder="9.9281"
             keyboardType="numeric"
           />
         </View>
@@ -174,7 +188,7 @@ export function CourtLocationCard({
           <Input
             value={state.longitude}
             onChangeText={(v) => onFieldChange("longitude", v)}
-            placeholder="-84.0833"
+            placeholder="-84.0907"
             keyboardType="numeric"
           />
         </View>
@@ -198,28 +212,22 @@ export function CourtContactCard({
   errors,
   onFieldChange,
 }: CourtContactCardProps) {
+  const handleCallingCodeChange = (code: string) => {
+    onFieldChange("countryCode", `+${code}`);
+  };
+
   return (
     <Card style={styles.card}>
       <SectionTitle icon={Phone} title="Contacto" />
 
-      <View style={styles.fieldContainer}>
-        <FieldLabel label="Teléfono" required error={errors.phone} />
-        <View style={styles.phoneRow}>
-          <Input
-            value={state.countryCode}
-            onChangeText={(v) => onFieldChange("countryCode", v)}
-            placeholder="+506"
-            style={styles.countryCodeInput}
-          />
-          <Input
-            value={state.phone}
-            onChangeText={(v) => onFieldChange("phone", v)}
-            placeholder="8888-8888"
-            keyboardType="phone-pad"
-            style={styles.phoneInput}
-          />
-        </View>
-      </View>
+      <PhoneInputWithCountry
+        value={state.phone}
+        onChangeText={(v) => onFieldChange("phone", v)}
+        defaultCallingCode={state.countryCode.replace("+", "")}
+        onChangeCallingCode={handleCallingCodeChange}
+        label="Teléfono"
+        error={errors.phone}
+      />
     </Card>
   );
 }
@@ -231,15 +239,19 @@ export function CourtContactCard({
 interface CourtImagesCardProps {
   images: { uri: string; id?: string }[];
   onAddImage: () => void;
+  onTakePhoto: () => void;
   onRemoveImage: (index: number) => void;
   canAddImages: boolean;
+  uploadingImage: boolean;
 }
 
 export function CourtImagesCard({
   images,
   onAddImage,
+  onTakePhoto,
   onRemoveImage,
   canAddImages,
+  uploadingImage,
 }: CourtImagesCardProps) {
   return (
     <Card style={styles.card}>
@@ -262,11 +274,24 @@ export function CourtImagesCard({
           </View>
         ))}
 
-        {canAddImages && (
-          <Pressable style={styles.addImageButton} onPress={onAddImage}>
-            <Plus size={24} color={colors.brand.primary} />
-            <Text style={styles.addImageText}>Agregar</Text>
-          </Pressable>
+        {canAddImages && !uploadingImage && (
+          <>
+            <Pressable style={styles.addImageButton} onPress={onAddImage}>
+              <ImagePlus size={24} color={colors.brand.primary} />
+              <Text style={styles.addImageText}>Galería</Text>
+            </Pressable>
+
+            <Pressable style={styles.addImageButton} onPress={onTakePhoto}>
+              <Plus size={24} color={colors.brand.primary} />
+              <Text style={styles.addImageText}>Cámara</Text>
+            </Pressable>
+          </>
+        )}
+
+        {uploadingImage && (
+          <View style={[styles.addImageButton, styles.uploadingButton]}>
+            <Text style={styles.uploadingText}>Subiendo...</Text>
+          </View>
         )}
       </View>
     </Card>
@@ -432,14 +457,24 @@ export function CourtSchedulesCard({
 
 const styles = StyleSheet.create({
   card: {
-    marginBottom: spacing[4],
+    marginHorizontal: spacing[3],
+    marginTop: spacing[4],
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[4],
   },
   fieldContainer: {
     marginBottom: spacing[4],
   },
   textArea: {
-    minHeight: 80,
+    minHeight: 100,
+    maxHeight: 150,
+    paddingTop: spacing[3],
+    paddingBottom: spacing[3],
     textAlignVertical: "top",
+    backgroundColor: colors.light.background.secondary,
+    borderWidth: 1,
+    borderColor: colors.light.border.medium,
+    borderRadius: 8,
   },
   sportChipsContainer: {
     flexDirection: "row",
@@ -478,37 +513,11 @@ const styles = StyleSheet.create({
   priceInput: {
     flex: 1,
   },
-  mapPlaceholder: {
-    height: 160,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: colors.light.border.light,
-    borderStyle: "dashed",
-    backgroundColor: colors.light.background.secondary,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: spacing[4],
-  },
-  mapPlaceholderText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.light.text.tertiary,
-    marginTop: spacing[2],
-  },
   coordsRow: {
     flexDirection: "row",
     gap: spacing[3],
   },
   coordField: {
-    flex: 1,
-  },
-  phoneRow: {
-    flexDirection: "row",
-    gap: spacing[3],
-  },
-  countryCodeInput: {
-    width: 112,
-  },
-  phoneInput: {
     flex: 1,
   },
   imagesHelperText: {
@@ -558,10 +567,17 @@ const styles = StyleSheet.create({
     color: colors.brand.primary,
     marginTop: spacing[1],
   },
+  uploadingButton: {
+    justifyContent: "center",
+  },
+  uploadingText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+  },
   divider: {
     height: 1,
     backgroundColor: colors.light.border.light,
-    marginVertical: spacing[2],
+    marginVertical: spacing[3],
   },
   scheduleItem: {
     marginBottom: spacing[4],

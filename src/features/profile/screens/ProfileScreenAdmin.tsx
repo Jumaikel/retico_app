@@ -235,7 +235,9 @@ export default function ProfileScreenAdmin({
         if (limits.maxCourts === 0) {
           features.push("Canchas ilimitadas");
         } else {
-          features.push(`Hasta ${limits.maxCourts} ${limits.maxCourts === 1 ? "cancha" : "canchas"}`);
+          features.push(
+            `Hasta ${limits.maxCourts} ${limits.maxCourts === 1 ? "cancha" : "canchas"}`,
+          );
         }
       }
 
@@ -249,7 +251,9 @@ export default function ProfileScreenAdmin({
         if (limits.maxTeams === 0) {
           features.push("Equipos ilimitados");
         } else {
-          features.push(`Hasta ${limits.maxTeams} ${limits.maxTeams === 1 ? "equipo" : "equipos"}`);
+          features.push(
+            `Hasta ${limits.maxTeams} ${limits.maxTeams === 1 ? "equipo" : "equipos"}`,
+          );
         }
       }
     }

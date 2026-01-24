@@ -3,8 +3,15 @@
  * Pantalla de gestión de canchas para administradores
  */
 
-import React, { useCallback, useMemo, useState } from "react";
-import { View, FlatList, Pressable, StyleSheet, Text } from "react-native";
+import React, { useCallback, useState } from "react";
+import {
+  View,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  ActivityIndicator,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing, typography } from "@/styles/theme";
@@ -13,30 +20,18 @@ import {
   CourtsStats,
   CourtCard,
 } from "../components/CourtsComponents";
-import { mockCourts } from "../constants/mockData";
+import { useAdminCourts } from "../hooks/useAdminCourts";
 import type { Court } from "../types";
 
 export default function AdminCourtsScreen() {
   const router = useRouter();
   const [selectedCourtId, setSelectedCourtId] = useState<number | null>(null);
 
-  // Mock data - En producción vendría del backend o store
-  const courts = mockCourts as Court[];
-
-  // Calculate stats
-  const stats = useMemo(() => {
-    const total = courts.length;
-    const active = courts.filter((c) => c.active === "SI").length;
-    const inactive = total - active;
-    return { total, active, inactive };
-  }, [courts]);
+  // Cargar canchas del administrador
+  const { courts, loading, stats, toggleCourtStatus, deleteCourt, refetch } =
+    useAdminCourts();
 
   // Handlers
-  const toggleCourtStatus = useCallback((courtId: number) => {
-    console.log("Toggle court status:", courtId);
-    // TODO: Implementar lógica de activación/desactivación
-  }, []);
-
   const openOptions = useCallback((courtId: number) => {
     setSelectedCourtId((prev) => (prev === courtId ? null : courtId));
   }, []);
@@ -66,11 +61,6 @@ export default function AdminCourtsScreen() {
     // TODO: Implementar ruta de horarios
   }, []);
 
-  const handleDelete = useCallback((courtId: number) => {
-    console.log("Delete court:", courtId);
-    // TODO: Implementar lógica de eliminación
-  }, []);
-
   const renderItem = useCallback(
     ({ item }: { item: Court }) => (
       <CourtCard
@@ -82,15 +72,15 @@ export default function AdminCourtsScreen() {
         onPressOptions={() => openOptions(item.id)}
         onPressSchedule={() => handleSchedule(item.id)}
         onPressDetails={() => goToDetail(item.id)}
-        onPressDelete={() => handleDelete(item.id)}
+        onPressDelete={() => deleteCourt(item.id)}
         onRequestCloseOptions={closeOptions}
       />
     ),
     [
       closeOptions,
+      deleteCourt,
       goToDetail,
       goToEdit,
-      handleDelete,
       handleSchedule,
       openOptions,
       selectedCourtId,
@@ -134,6 +124,16 @@ export default function AdminCourtsScreen() {
     [],
   );
 
+  // Loading state
+  if (loading) {
+    return (
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color={colors.brand.primary} />
+        <Text style={styles.loadingText}>Cargando canchas...</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {/* Overlay for closing options menu */}
@@ -151,6 +151,8 @@ export default function AdminCourtsScreen() {
         ListHeaderComponent={renderHeader}
         ListEmptyComponent={renderEmpty}
         showsVerticalScrollIndicator={false}
+        onRefresh={refetch}
+        refreshing={loading}
       />
     </View>
   );
@@ -184,6 +186,20 @@ const styles = StyleSheet.create({
   },
   itemSeparator: {
     height: spacing[3],
+  },
+
+  // Center State (Loading)
+  centerContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.light.background.primary,
+    paddingHorizontal: spacing[4],
+  },
+  loadingText: {
+    ...typography.variants.body,
+    color: colors.light.text.secondary,
+    marginTop: spacing[3],
   },
 
   // Empty State Styles
