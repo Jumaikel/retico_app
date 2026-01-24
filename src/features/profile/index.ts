@@ -16,6 +16,14 @@ export * from "./components/player";
 
 // Hooks
 export { usePlayerProfile } from "./hooks/usePlayerProfile";
+export { usePlayerSubscription } from "./hooks/usePlayerSubscription";
+export { useActiveSubscription } from "./hooks/useActiveSubscription";
+
+// Services
+export { profileService } from "./services";
+
+// Schemas
+export * from "./schemas";
 
 // Types
 export * from "./types";

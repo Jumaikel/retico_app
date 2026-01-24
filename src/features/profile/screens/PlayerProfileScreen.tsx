@@ -1,165 +1,180 @@
 /**
  * PlayerProfileScreen
  * Pantalla de perfil del jugador (PLAYER role)
+ * Conectada a backend real (Supabase)
  *
  * Features:
- * - Header con avatar, nombre, fecha registro y rating
- * - Stats: Reservas, Equipos, Partidos
- * - Shortcut a "Mis Equipos"
- * - Información de contacto (email, teléfono, ubicación)
- * - Deportes favoritos (chips)
- * - Acciones: Configuración, Reseñas, Logros, Cerrar sesión
- *
- * Sin NativeWind - usa StyleSheet + tokens del Theme
- * Sin backend - usa mocks basados en entidades
- *
- * TODO: Conectar con servicios reales (ver usePlayerProfile.ts)
+ * - Header con avatar, nombre, fecha registro
+ * - Información de contacto (email, teléfono)
+ * - Plan y límites de suscripción
+ * - Acciones: Editar perfil, Configuración, Soporte, Cerrar sesión
  */
 
-import React from "react";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import React, { useState, useCallback } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  ActivityIndicator,
+  Pressable,
+  Alert,
+  RefreshControl,
+} from "react-native";
 import { useRouter } from "expo-router";
 import {
   Settings,
-  Star,
-  Trophy,
   LogOut,
   Mail,
   Phone,
   MapPin,
-  Calendar,
-  Users,
-  Target,
+  Edit3,
+  HelpCircle,
+  CreditCard,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
+import { useAuthStore } from "@/store/authStore";
 import { usePlayerProfile } from "../hooks/usePlayerProfile";
+import { usePlayerSubscription } from "../hooks/usePlayerSubscription";
 import {
   PlayerProfileHeaderCard,
-  PlayerStatsRow,
-  PlayerTeamsShortcutCard,
   PlayerContactInfoCard,
-  PlayerFavoriteSportsCard,
   PlayerActionItem,
 } from "../components/player";
 
-interface PlayerProfileScreenProps {
-  onPressTeams?: () => void;
-  onPressSettings?: () => void;
-  onPressReviews?: () => void;
-  onPressAchievements?: () => void;
-  onPressLogout?: () => void;
-}
-
-export function PlayerProfileScreen({
-  onPressTeams,
-  onPressSettings,
-  onPressReviews,
-  onPressAchievements,
-  onPressLogout,
-}: PlayerProfileScreenProps) {
+export function PlayerProfileScreen() {
   const router = useRouter();
+  const { logout } = useAuthStore();
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
   const {
     user,
     fullName,
     initials,
-    favoriteSports,
-    stats,
-    ratingValue,
     memberSinceLabel,
-    achievementsNewCount,
-    loading,
+    isLoading: isLoadingProfile,
+    error: profileError,
+    refetch: refetchProfile,
   } = usePlayerProfile();
 
-  // Handlers con navegación por defecto
-  const handlePressTeams = () => {
-    if (onPressTeams) {
-      onPressTeams();
-    } else {
-      router.push("/teams");
-    }
+  const {
+    data: subscription,
+    isLoading: isLoadingSubscription,
+    error: subscriptionError,
+    refetch: refetchSubscription,
+  } = usePlayerSubscription();
+
+  const isLoading = isLoadingProfile || isLoadingSubscription;
+  const hasError = profileError || subscriptionError;
+
+  // Refresh handler
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    await Promise.all([refetchProfile(), refetchSubscription()]);
+    setIsRefreshing(false);
+  }, [refetchProfile, refetchSubscription]);
+
+  // Navigation handlers
+  const handlePressEditProfile = () => {
+    router.push("/(app)/settings");
   };
 
   const handlePressSettings = () => {
-    if (onPressSettings) {
-      onPressSettings();
-    } else {
-      router.push("/(app)/settings");
-    }
+    router.push("/(app)/settings");
   };
 
-  const handlePressReviews = () => {
-    if (onPressReviews) {
-      onPressReviews();
-    } else {
-      // TODO: Implementar navegación a reviews
-      console.log("Navigate to reviews");
-    }
+  const handlePressSupport = () => {
+    router.push("/(app)/support");
   };
 
-  const handlePressAchievements = () => {
-    if (onPressAchievements) {
-      onPressAchievements();
-    } else {
-      // TODO: Implementar navegación a achievements
-      console.log("Navigate to achievements");
-    }
+  const handlePressPlan = () => {
+    router.push("/(app)/paywall");
   };
 
   const handlePressLogout = () => {
-    if (onPressLogout) {
-      onPressLogout();
-    } else {
-      router.push("/(app)/logout");
-    }
+    Alert.alert("Cerrar sesión", "¿Estás seguro que deseas cerrar sesión?", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Cerrar sesión",
+        style: "destructive",
+        onPress: async () => {
+          await logout();
+          router.replace("/(auth)/login");
+        },
+      },
+    ]);
   };
 
-  // TODO: Manejar loading state
-  if (loading) {
+  // Loading state
+  if (isLoading && !isRefreshing) {
     return (
-      <View style={styles.loadingContainer}>
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color={colors.brand.primary} />
         <Text style={styles.loadingText}>Cargando perfil...</Text>
       </View>
     );
   }
 
-  const location = user.phone
-    ? `${user.countryCode || ""} San José, Costa Rica`
-    : "San José, Costa Rica";
+  // Error state
+  if (hasError && !user) {
+    return (
+      <View style={styles.centerContainer}>
+        <AlertCircle size={48} color={colors.semantic.error.main} />
+        <Text style={styles.errorTitle}>Error al cargar perfil</Text>
+        <Text style={styles.errorMessage}>
+          {profileError?.message ||
+            subscriptionError?.message ||
+            "Ocurrió un error inesperado"}
+        </Text>
+        <Pressable style={styles.retryButton} onPress={handleRefresh}>
+          <RefreshCw size={20} color={colors.light.text.onPrimary} />
+          <Text style={styles.retryButtonText}>Reintentar</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const location = user?.countryCode
+    ? `${user.countryCode} Costa Rica`
+    : "Costa Rica";
 
   return (
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.scrollContent}
+      refreshControl={
+        <RefreshControl
+          refreshing={isRefreshing}
+          onRefresh={handleRefresh}
+          colors={[colors.brand.primary]}
+          tintColor={colors.brand.primary}
+        />
+      }
     >
       {/* Header Card */}
       <PlayerProfileHeaderCard
-        avatarUrl={user.profilePicture}
+        avatarUrl={user?.profilePicture}
         initials={initials}
         fullName={fullName}
         memberSince={memberSinceLabel}
-        rating={ratingValue}
+        rating={0}
       />
 
-      {/* Stats Row */}
-      <PlayerStatsRow
-        stats={stats}
-        icons={{
-          reservations: Calendar,
-          teams: Users,
-          matches: Target,
-        }}
-      />
-
-      {/* Mis Equipos Shortcut */}
-      <PlayerTeamsShortcutCard
-        teamsCount={stats.teams}
-        onPress={handlePressTeams}
-      />
+      {/* Botón Editar Perfil */}
+      <Pressable
+        style={styles.editProfileButton}
+        onPress={handlePressEditProfile}
+      >
+        <Edit3 size={18} color={colors.brand.primary} />
+        <Text style={styles.editProfileText}>Editar perfil</Text>
+      </Pressable>
 
       {/* Información de Contacto */}
       <PlayerContactInfoCard
-        email={user.email}
-        phone={user.phone}
+        email={user?.email || ""}
+        phone={user?.phone || null}
         location={location}
         icons={{
           email: Mail,
@@ -168,12 +183,34 @@ export function PlayerProfileScreen({
         }}
       />
 
-      {/* Deportes Favoritos */}
-      <PlayerFavoriteSportsCard sports={favoriteSports} />
+      {/* Plan y Suscripción */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Plan actual</Text>
+        <View style={styles.planCard}>
+          <View style={styles.planHeader}>
+            <CreditCard size={24} color={colors.brand.primary} />
+            <View style={styles.planInfo}>
+              <Text style={styles.planName}>
+                {subscription?.planName || "Plan Gratuito"}
+              </Text>
+              <Text style={styles.planDescription}>
+                {subscription?.hasAds ? "Con anuncios" : "Sin anuncios"}
+                {subscription?.maxTeams !== null &&
+                  ` • Máx. ${subscription?.maxTeams} equipos`}
+              </Text>
+            </View>
+          </View>
+          <Pressable style={styles.upgradePlanButton} onPress={handlePressPlan}>
+            <Text style={styles.upgradePlanText}>
+              {subscription?.isActive ? "Ver plan" : "Actualizar plan"}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
 
       {/* Acciones */}
-      <View style={styles.actionsSection}>
-        <Text style={styles.actionsTitle}>Acciones</Text>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Acciones</Text>
         <View style={styles.actionsCard}>
           <PlayerActionItem
             icon={Settings}
@@ -181,17 +218,9 @@ export function PlayerProfileScreen({
             onPress={handlePressSettings}
           />
           <PlayerActionItem
-            icon={Star}
-            label="Mis reseñas"
-            onPress={handlePressReviews}
-          />
-          <PlayerActionItem
-            icon={Trophy}
-            label="Logros"
-            badge={
-              achievementsNewCount > 0 ? `${achievementsNewCount}` : undefined
-            }
-            onPress={handlePressAchievements}
+            icon={HelpCircle}
+            label="Soporte"
+            onPress={handlePressSupport}
           />
           <PlayerActionItem
             icon={LogOut}
@@ -202,6 +231,7 @@ export function PlayerProfileScreen({
         </View>
       </View>
 
+      {/* Spacer bottom */}
       <View style={styles.bottomSpacer} />
     </ScrollView>
   );
@@ -215,30 +245,113 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: spacing[8],
   },
-  loadingContainer: {
+  centerContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.light.background.secondary,
+    padding: spacing[4],
+    gap: spacing[3],
   },
   loadingText: {
     fontSize: typography.fontSize.md,
     color: colors.light.text.secondary,
+    marginTop: spacing[3],
   },
-  actionsSection: {
+  errorTitle: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: "600",
+    color: colors.light.text.primary,
+  },
+  errorMessage: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+    textAlign: "center",
+    maxWidth: 280,
+  },
+  retryButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    backgroundColor: colors.brand.primary,
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[2],
+    borderRadius: spacing[2],
+    marginTop: spacing[2],
+  },
+  retryButtonText: {
+    color: colors.light.text.onPrimary,
+    fontSize: typography.fontSize.sm,
+    fontWeight: "600",
+  },
+  editProfileButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    backgroundColor: colors.light.background.primary,
+    marginHorizontal: spacing[3],
+    marginTop: spacing[3],
+    paddingVertical: spacing[3],
+    borderRadius: spacing[3],
+    borderWidth: 1,
+    borderColor: colors.brand.primary,
+  },
+  editProfileText: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: "600",
+    color: colors.brand.primary,
+  },
+  section: {
     marginHorizontal: spacing[3],
     marginTop: spacing[4],
   },
-  actionsTitle: {
+  sectionTitle: {
     fontSize: typography.fontSize.lg,
     fontWeight: "700",
     color: colors.light.text.primary,
     marginBottom: spacing[3],
     paddingHorizontal: spacing[1],
   },
+  planCard: {
+    backgroundColor: colors.light.background.primary,
+    borderRadius: spacing[3],
+    padding: spacing[4],
+    gap: spacing[4],
+  },
+  planHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[3],
+  },
+  planInfo: {
+    flex: 1,
+    gap: spacing[1],
+  },
+  planName: {
+    fontSize: typography.fontSize.md,
+    fontWeight: "600",
+    color: colors.light.text.primary,
+  },
+  planDescription: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+  },
+  upgradePlanButton: {
+    backgroundColor: colors.brand.primaryLight,
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[4],
+    borderRadius: spacing[2],
+    alignSelf: "flex-start",
+  },
+  upgradePlanText: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: "600",
+    color: colors.brand.primary,
+  },
   actionsCard: {
     backgroundColor: colors.light.background.primary,
-    borderRadius: spacing[6],
+    borderRadius: spacing[3],
     overflow: "hidden",
   },
   bottomSpacer: {

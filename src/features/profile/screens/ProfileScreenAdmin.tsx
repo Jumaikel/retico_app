@@ -22,11 +22,11 @@ import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/Button";
 import { useUpdateProfilePicture } from "../hooks/useUpdateProfilePicture";
 import { useActiveSubscription } from "../hooks/useActiveSubscription";
-import { AuthProvider } from "@/types/enums/UserRole";
+import { AuthProvider, YesNo } from "@/types/enums/UserRole";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
 import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
 import { CountryCode } from "react-native-country-picker-modal";
-import { YesNo } from "@/types/enums/UserRole";
+
 import { LoadingState } from "@/components/ui/LoadingState";
 
 const usersRepo = new UsersRepositoryImpl();
@@ -235,7 +235,9 @@ export default function ProfileScreenAdmin({
         if (limits.maxCourts === 0) {
           features.push("Canchas ilimitadas");
         } else {
-          features.push(`Hasta ${limits.maxCourts} ${limits.maxCourts === 1 ? "cancha" : "canchas"}`);
+          features.push(
+            `Hasta ${limits.maxCourts} ${limits.maxCourts === 1 ? "cancha" : "canchas"}`,
+          );
         }
       }
 
@@ -249,7 +251,9 @@ export default function ProfileScreenAdmin({
         if (limits.maxTeams === 0) {
           features.push("Equipos ilimitados");
         } else {
-          features.push(`Hasta ${limits.maxTeams} ${limits.maxTeams === 1 ? "equipo" : "equipos"}`);
+          features.push(
+            `Hasta ${limits.maxTeams} ${limits.maxTeams === 1 ? "equipo" : "equipos"}`,
+          );
         }
       }
     }

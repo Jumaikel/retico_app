@@ -345,7 +345,7 @@ export function SubscriptionCard({
 }: SubscriptionCardProps) {
   const formatEndDate = () => {
     if (!endDate) return "Indefinido";
-    
+
     const date = new Date(endDate);
     return date.toLocaleDateString("es-ES", {
       day: "2-digit",
@@ -358,7 +358,8 @@ export function SubscriptionCard({
   const getPlanTier = (): PlanTier => {
     const planLower = planName.toLowerCase();
     if (planLower.includes("premium")) return "premium";
-    if (planLower.includes("pro") || planLower.includes("sin anuncios")) return "pro";
+    if (planLower.includes("pro") || planLower.includes("sin anuncios"))
+      return "pro";
     return "basic";
   };
 

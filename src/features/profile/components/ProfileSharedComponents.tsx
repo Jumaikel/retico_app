@@ -4,7 +4,15 @@
  */
 
 import React from "react";
-import { View, Text, StyleSheet, Pressable, ViewProps, TextInput, TextInputProps } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  ViewProps,
+  TextInput,
+  TextInputProps,
+} from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { ChevronRight, LucideIcon } from "lucide-react-native";
@@ -94,7 +102,7 @@ export function InfoRowItem({
 }
 
 // EditableInfoRowItem Component (para edición con borde celeste)
-interface EditableInfoRowItemProps extends Omit<TextInputProps, 'style'> {
+interface EditableInfoRowItemProps extends Omit<TextInputProps, "style"> {
   icon?: React.ReactNode;
   label?: string;
   value: string;
