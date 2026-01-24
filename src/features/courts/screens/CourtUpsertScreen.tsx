@@ -30,6 +30,7 @@ import type { CourtImage } from "../types/courtDetail";
 import type { CourtSchedule } from "../types/courtSchedule";
 import type { CourtUpsertPayload } from "../utils/courtMappers";
 import { colors, spacing, typography } from "@/styles/theme";
+import { ScreenHeader } from "@/components/ui";
 
 interface CourtUpsertScreenProps {
   court?: Court;
@@ -78,18 +79,16 @@ export function CourtUpsertScreen({
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+    <View style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={Platform.OS === "ios" ? 60 : 0}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>
-            {isEditing ? "Editar Cancha" : "Nueva Cancha"}
-          </Text>
-        </View>
+        <ScreenHeader
+          title={isEditing ? "Editar Cancha" : "Nueva Cancha"}
+          onBack={onCancel}
+        />
 
         {/* Form Content */}
         <ScrollView
@@ -153,7 +152,7 @@ export function CourtUpsertScreen({
           </View>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 

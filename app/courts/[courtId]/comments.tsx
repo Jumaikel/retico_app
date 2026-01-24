@@ -15,15 +15,9 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  ArrowLeft,
-  User,
-  Star,
-  ChevronDown,
-  Filter,
-} from "lucide-react-native";
+import { User, Star, ChevronDown, Filter } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
-import { Card } from "@/components/ui/Card";
+import { Card, ScreenHeader } from "@/components/ui";
 import { useCourtDetail } from "@/features/courts/hooks/useCourtDetail";
 import type { CommentWithUser } from "@/features/courts/hooks/useCourtDetail";
 
@@ -278,39 +272,35 @@ export default function CourtCommentsScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
+      <View style={styles.container}>
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.brand.primary} />
           <Text style={styles.loadingText}>Cargando comentarios...</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (error || !court) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
+      <View style={styles.container}>
         <View style={styles.centerContainer}>
           <Text style={styles.errorText}>
             No se pudieron cargar los comentarios
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={handleBack} style={styles.backButton}>
-          <ArrowLeft size={24} color={colors.light.text.primary} />
-        </Pressable>
-        <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Comentarios</Text>
-          <Text style={styles.headerSubtitle}>{court.name}</Text>
-        </View>
-      </View>
+      <ScreenHeader
+        title="Comentarios"
+        subtitle={court.name}
+        onBack={handleBack}
+      />
 
       {/* Filter Bar */}
       <View style={styles.filterBar}>
@@ -409,7 +399,7 @@ export default function CourtCommentsScreen() {
         ListEmptyComponent={renderEmpty}
         showsVerticalScrollIndicator={false}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -417,29 +407,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light.background.primary,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  backButton: {
-    marginRight: spacing[3],
-  },
-  headerTitleContainer: {
-    flex: 1,
-  },
-  headerTitle: {
-    ...typography.variants.h3,
-    color: colors.light.text.primary,
-  },
-  headerSubtitle: {
-    fontSize: typography.fontSize.sm,
-    color: colors.light.text.secondary,
-    marginTop: spacing[1],
   },
   filterBar: {
     flexDirection: "row",

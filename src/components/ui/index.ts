@@ -15,6 +15,7 @@ export { SummaryStats } from "./SummaryStats";
 export { SegmentedTabs } from "./SegmentedTabs";
 export { PageHeader } from "./PageHeader";
 export { SectionHeader } from "./SectionHeader";
+export { ScreenHeader } from "./ScreenHeader";
 export { FixedBottomAction } from "./FixedBottomAction";
 
 // State Components

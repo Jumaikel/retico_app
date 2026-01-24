@@ -95,35 +95,35 @@ export default function CourtsEditScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
+      <View style={styles.container}>
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.brand.primary} />
           <Text style={styles.loadingText}>Cargando cancha...</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (error || !court) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
+      <View style={styles.container}>
         <View style={styles.centerContainer}>
           <Text style={styles.errorText}>
             {error || "No se pudo cargar la cancha"}
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (submitting) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
+      <View style={styles.container}>
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.brand.primary} />
           <Text style={styles.loadingText}>Guardando cambios...</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
