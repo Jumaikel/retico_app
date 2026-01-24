@@ -267,20 +267,21 @@ export function useCourtUpsertForm({
         return; // Usuario canceló
       }
 
-      // Generar courtId temporal si no existe
-      const courtId = court?.id?.toString() || `temp_${Date.now()}`;
-      // Número de imagen basado en las imágenes actuales + 1
       const imageNumber = state.images.length + 1;
 
-      // Subir la imagen a Supabase
-      const uploadedImage = await imagePickerService.uploadImage(
-        pickedImage,
-        courtId,
-        imageNumber,
-      );
-
-      // Agregar la imagen al estado
-      dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
+      // Si es edición (tiene courtId), subir directamente
+      if (court?.id) {
+        const uploadedImage = await imagePickerService.uploadImage(
+          pickedImage,
+          court.id.toString(),
+          imageNumber,
+        );
+        dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
+      } else {
+        // Si es creación, solo guardar el URI local (no subir aún)
+        console.log("📱 [FORM] Guardando imagen local para subir después:", pickedImage.uri);
+        dispatch({ type: "ADD_IMAGE", uri: pickedImage.uri });
+      }
     } catch (error: any) {
       console.error("Error picking image:", error);
       Alert.alert("Error", error.message || "No se pudo seleccionar la imagen");
@@ -301,20 +302,21 @@ export function useCourtUpsertForm({
         return; // Usuario canceló
       }
 
-      // Generar courtId temporal si no existe
-      const courtId = court?.id?.toString() || `temp_${Date.now()}`;
-      // Número de imagen basado en las imágenes actuales + 1
       const imageNumber = state.images.length + 1;
 
-      // Subir la imagen a Supabase
-      const uploadedImage = await imagePickerService.uploadImage(
-        photo,
-        courtId,
-        imageNumber,
-      );
-
-      // Agregar la imagen al estado
-      dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
+      // Si es edición (tiene courtId), subir directamente
+      if (court?.id) {
+        const uploadedImage = await imagePickerService.uploadImage(
+          photo,
+          court.id.toString(),
+          imageNumber,
+        );
+        dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
+      } else {
+        // Si es creación, solo guardar el URI local (no subir aún)
+        console.log("📱 [FORM] Guardando foto local para subir después:", photo.uri);
+        dispatch({ type: "ADD_IMAGE", uri: photo.uri });
+      }
     } catch (error: any) {
       console.error("Error taking photo:", error);
       Alert.alert("Error", error.message || "No se pudo tomar la foto");

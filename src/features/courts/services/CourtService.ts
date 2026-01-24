@@ -6,6 +6,7 @@
 import { CourtsRepositoryImpl } from "@/datasources/repositories/courts.repository.impl";
 import { CourtImagesRepositoryImpl } from "@/datasources/repositories/court_images.repository.impl";
 import { CourtSchedulesRepositoryImpl } from "@/datasources/repositories/court_schedules.repository.impl";
+import { getPublicCourtImageUrl } from "@/lib/supabase/storage";
 import type { Court } from "@/types/entities/court.entity";
 import type { CourtImage } from "@/types/entities/court_image.entity";
 import type { CourtSchedule } from "@/types/entities/court_schedule.entity";
@@ -33,14 +34,69 @@ export class CourtService {
       // 1. Crear la cancha
       const court = await this.courtsRepo.create(payload.court);
 
-      // 2. Crear las imágenes asociadas
+      // 2. Subir imágenes locales al storage con el courtId correcto
       let images: CourtImage[] = [];
       if (payload.images.length > 0) {
-        const imagesWithCourtId = payload.images.map((img) => ({
-          ...img,
-          courtId: court.id,
-        }));
-        images = await this.imagesRepo.bulkCreate(imagesWithCourtId);
+        const uploadedImages = await Promise.all(
+          payload.images.map(async (img, index) => {
+            const imageNumber = index + 1;
+            
+            // Verificar si la URL es local (file://, content://, etc.)
+            const isLocalFile = img.url.startsWith('file://') || 
+                               img.url.startsWith('content://') ||
+                               !img.url.startsWith('http');
+            
+            if (isLocalFile) {
+              try {
+                console.log(`📤 [COURT_SERVICE] Subiendo imagen local ${imageNumber}:`, img.url);
+                
+                // Convertir URI local a ArrayBuffer
+                const response = await fetch(img.url);
+                const blob = await response.blob();
+                const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+                  const reader = new FileReader();
+                  reader.onloadend = () => {
+                    if (reader.result instanceof ArrayBuffer) {
+                      resolve(reader.result);
+                    } else {
+                      reject(new Error("Failed to convert blob to ArrayBuffer"));
+                    }
+                  };
+                  reader.onerror = reject;
+                  reader.readAsArrayBuffer(blob);
+                });
+                
+                // Subir al storage
+                const path = `canchas/${court.id}/${court.id}_${imageNumber}.jpg`;
+                const { data, error } = await this.uploadToStorage(path, arrayBuffer);
+                
+                if (error) throw error;
+                
+                // Obtener URL pública
+                const finalUrl = getPublicCourtImageUrl(path);
+                
+                return {
+                  url: finalUrl,
+                  name: img.name || `${court.id}_${imageNumber}.jpg`,
+                  path: path,
+                  courtId: court.id,
+                };
+              } catch (error) {
+                console.error(`Error subiendo imagen local ${imageNumber}:`, error);
+                throw error;
+              }
+            }
+            
+            // Si ya es una URL remota, usar tal cual
+            return {
+              ...img,
+              courtId: court.id,
+            };
+          })
+        );
+        
+        // Crear registros en la BD con las URLs finales
+        images = await this.imagesRepo.bulkCreate(uploadedImages);
       }
 
       // 3. Crear los horarios asociados
@@ -58,6 +114,19 @@ export class CourtService {
       console.error("Error creating court:", error);
       throw new Error("No se pudo crear la cancha. Intente nuevamente.");
     }
+  }
+
+  /**
+   * Helper para subir archivo al storage
+   */
+  private async uploadToStorage(path: string, arrayBuffer: ArrayBuffer) {
+    const { supabase } = await import("@/lib/supabase/client");
+    return await supabase.storage
+      .from("canchas")
+      .upload(path, arrayBuffer, {
+        upsert: true,
+        contentType: "image/jpeg",
+      });
   }
 
   /**

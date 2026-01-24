@@ -1,4 +1,6 @@
 import { db } from "./supabase_db";
+import { supabase } from "@/lib/supabase/client";
+import { deleteAllCourtImages } from "@/lib/supabase/storage";
 
 import type { CourtImage } from "@/types/entities/court_image.entity";
 
@@ -85,14 +87,47 @@ export const CourtImagesDatasource = {
   },
 
   async delete(id: number): Promise<void> {
+    // Obtener la imagen antes de borrarla para extraer courtId e imageNumber
+    const { data: image, error: fetchError } = await db
+      .from("imagenes_cancha")
+      .select("*")
+      .eq("img_id", id)
+      .single();
+    
+    if (fetchError) throw fetchError;
+
+    // Eliminar de la base de datos
     const { error } = await db
       .from("imagenes_cancha")
       .delete()
       .eq("img_id", id);
     if (error) throw error;
+
+    // Eliminar del storage (si tiene path)
+    if (image && image.img_path) {
+      try {
+        const { error: storageError } = await supabase.storage
+          .from("canchas")
+          .remove([image.img_path]);
+        if (storageError) {
+          console.warn("⚠️ [COURT_IMAGES] Error eliminando del storage:", storageError);
+        }
+      } catch (err) {
+        console.warn("⚠️ [COURT_IMAGES] Error al intentar eliminar del storage:", err);
+      }
+    }
   },
 
   async deleteByCourtId(courtId: number): Promise<void> {
+    // Eliminar del storage primero
+    try {
+      await deleteAllCourtImages(courtId.toString());
+    } catch (storageError) {
+      console.warn("⚠️ [COURT_IMAGES] Error eliminando del storage:", storageError);
+      // Continuar aunque falle el storage
+    }
+
+    // Eliminar de la base de datos
     const { error } = await db
       .from("imagenes_cancha")
       .delete()

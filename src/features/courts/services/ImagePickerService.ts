@@ -120,6 +120,67 @@ export class ImagePickerService {
   }
 
   /**
+   * Subir imagen temporal a Supabase Storage
+   * @param image Imagen seleccionada
+   * @param tempId ID temporal único
+   * @param imageNumber Número de la imagen (1-6)
+   */
+  async uploadTempImage(
+    image: PickedImage,
+    tempId: string,
+    imageNumber: number,
+  ): Promise<UploadedImage> {
+    try {
+      console.log("📤 [IMAGE_PICKER] Iniciando upload temporal");
+      console.log("📤 [IMAGE_PICKER] Temp ID:", tempId);
+      console.log("📤 [IMAGE_PICKER] Número imagen:", imageNumber);
+
+      // Validar tamaño del archivo
+      if (image.fileSize && image.fileSize > this.MAX_FILE_SIZE) {
+        throw new Error("La imagen es muy grande. Máximo 5MB");
+      }
+
+      // Convertir URI a ArrayBuffer
+      const arrayBuffer = await this.uriToArrayBuffer(image.uri);
+
+      // Path temporal
+      const filePath = `temp/${tempId}_${imageNumber}.jpg`;
+      const fileName = `${tempId}_${imageNumber}.jpg`;
+
+      console.log("✅ [IMAGE_PICKER] Path temporal:", filePath);
+
+      // Subir a Supabase Storage
+      const { data, error } = await supabase.storage
+        .from(this.BUCKET_NAME)
+        .upload(filePath, arrayBuffer, {
+          upsert: true,
+          contentType: "image/jpeg",
+        });
+
+      if (error) {
+        console.error("❌ [IMAGE_PICKER] Upload error:", error);
+        throw error;
+      }
+
+      // Obtener URL pública
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from(this.BUCKET_NAME).getPublicUrl(data.path);
+
+      console.log("✅ [IMAGE_PICKER] Imagen temporal subida:", publicUrl);
+
+      return {
+        url: publicUrl,
+        name: fileName,
+        path: data.path,
+      };
+    } catch (error) {
+      console.error("❌ [IMAGE_PICKER] Error en upload temporal:", error);
+      throw error;
+    }
+  }
+
+  /**
    * Subir imagen a Supabase Storage
    * @param image Imagen seleccionada
    * @param courtId ID de la cancha

@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
-import { uploadAvatar, getPublicAvatarUrl } from "@/lib/supabase/storage";
+import { uploadAvatar, getPublicAvatarUrl, deleteAvatar } from "@/lib/supabase/storage";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
 import { useAuthStore } from "@/store/authStore";
 
@@ -84,6 +84,14 @@ export function useUpdateProfilePicture() {
       setError(null);
       setIsUploading(true);
       console.log("🗑️ [PROFILE] Eliminando foto de perfil...");
+
+      // Eliminar del storage
+      try {
+        await deleteAvatar(user.id.toString());
+      } catch (storageError) {
+        console.warn("⚠️ [PROFILE] Error al eliminar del storage (puede que no exista):", storageError);
+        // Continuar aunque falle el storage
+      }
 
       // Actualizar base de datos (poner null)
       await usersRepo.update(user.id, { profilePicture: null });
