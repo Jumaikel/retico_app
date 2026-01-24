@@ -3,7 +3,7 @@
  * Pantalla de detalle de una cancha con información completa y reserva
  */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   ScrollView,
@@ -85,6 +85,11 @@ export default function CourtDetailScreen() {
   });
   const [commentModalVisible, setCommentModalVisible] = useState(false);
   const [isEditingComment, setIsEditingComment] = useState(false);
+
+  // Limpiar horario seleccionado cuando cambia la fecha
+  useEffect(() => {
+    setSelectedTime("");
+  }, [selectedDate]);
 
   // Handlers
   const handleReserve = () => {
