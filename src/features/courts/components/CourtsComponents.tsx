@@ -5,14 +5,7 @@
 
 import React from "react";
 import { View, Text, StyleSheet, Image, Pressable } from "react-native";
-import {
-  Plus,
-  MapPin,
-  Edit,
-  Power,
-  Calendar,
-  Eye,
-} from "lucide-react-native";
+import { Plus, MapPin, Edit, Power, Calendar, Eye } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";

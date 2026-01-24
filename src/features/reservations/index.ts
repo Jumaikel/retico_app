@@ -34,6 +34,7 @@ export * from "./components/PlayerReservationComponents";
 // ============================================
 export * from "./hooks/useBookingsFilters";
 export * from "./hooks/useBookingDetail";
+export * from "./hooks/useAdminBookings";
 
 // ============================================
 // PLAYER HOOKS

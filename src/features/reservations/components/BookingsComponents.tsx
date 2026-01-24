@@ -145,6 +145,13 @@ interface BookingsFiltersPanelProps {
   setFilterStatus: (value: string) => void;
   filterSport: string;
   setFilterSport: (value: string) => void;
+  filterDate: string;
+  setFilterDate: (value: string) => void;
+  filterCourtId: string;
+  setFilterCourtId: (value: string) => void;
+  filterNeedsRival: string;
+  setFilterNeedsRival: (value: string) => void;
+  availableCourts: { id: number; name: string }[];
   hasActiveFilters: boolean;
   onClear: () => void;
 }
@@ -154,6 +161,13 @@ export function BookingsFiltersPanel({
   setFilterStatus,
   filterSport,
   setFilterSport,
+  filterDate,
+  setFilterDate,
+  filterCourtId,
+  setFilterCourtId,
+  filterNeedsRival,
+  setFilterNeedsRival,
+  availableCourts,
   hasActiveFilters,
   onClear,
 }: BookingsFiltersPanelProps) {
@@ -183,6 +197,80 @@ export function BookingsFiltersPanel({
             { label: "Fútbol", value: "Fútbol" },
             { label: "Baloncesto", value: "Baloncesto" },
             { label: "Tenis", value: "Tenis" },
+          ]}
+        />
+
+        <FilterSelect
+          label="Fecha"
+          value={filterDate}
+          onChange={setFilterDate}
+          items={[
+            { label: "Todas", value: "all" },
+            { label: "Hoy", value: "today" },
+            { label: "Esta semana", value: "week" },
+            { label: "Este mes", value: "month" },
+          ]}
+        />
+
+        {availableCourts.length > 0 && (
+          <View>
+            <Text style={styles.filterLabel}>Cancha</Text>
+            <View style={styles.filterOptions}>
+              <Pressable
+                onPress={() => setFilterCourtId("all")}
+                style={[
+                  styles.filterOption,
+                  filterCourtId === "all"
+                    ? styles.filterOptionActive
+                    : styles.filterOptionInactive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.filterOptionText,
+                    filterCourtId === "all"
+                      ? styles.filterOptionTextActive
+                      : styles.filterOptionTextInactive,
+                  ]}
+                >
+                  Todas
+                </Text>
+              </Pressable>
+              {availableCourts.map((court) => (
+                <Pressable
+                  key={court.id}
+                  onPress={() => setFilterCourtId(court.id.toString())}
+                  style={[
+                    styles.filterOption,
+                    filterCourtId === court.id.toString()
+                      ? styles.filterOptionActive
+                      : styles.filterOptionInactive,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.filterOptionText,
+                      filterCourtId === court.id.toString()
+                        ? styles.filterOptionTextActive
+                        : styles.filterOptionTextInactive,
+                    ]}
+                  >
+                    {court.name}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
+
+        <FilterSelect
+          label="Necesita rival"
+          value={filterNeedsRival}
+          onChange={setFilterNeedsRival}
+          items={[
+            { label: "Todos", value: "all" },
+            { label: "Sí", value: "yes" },
+            { label: "No", value: "no" },
           ]}
         />
 

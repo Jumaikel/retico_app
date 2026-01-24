@@ -4,10 +4,10 @@
  */
 
 import React, { useState } from "react";
-import { ScrollView, View, StyleSheet } from "react-native";
-import { colors, spacing } from "@/styles/theme";
+import { ScrollView, View, StyleSheet, Pressable, Text } from "react-native";
+import { Filter } from "lucide-react-native";
+import { colors, spacing, typography } from "@/styles/theme";
 import {
-  AdminBookingsHeader,
   BookingsStatsRow,
   BookingsFiltersPanel,
   BookingsList,
@@ -36,11 +36,18 @@ export default function AdminBookingsScreen({
     setFilterStatus,
     filterSport,
     setFilterSport,
+    filterDate,
+    setFilterDate,
+    filterCourtId,
+    setFilterCourtId,
+    filterNeedsRival,
+    setFilterNeedsRival,
     hasActiveFilters,
     filteredBookings,
     pendingCount,
     acceptedCount,
     completedCount,
+    availableCourts,
     clearFilters,
   } = useBookingsFilters(bookings);
 
@@ -51,6 +58,17 @@ export default function AdminBookingsScreen({
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.content}>
+          {/* Filter Toggle Button */}
+          <Pressable
+            onPress={() => setShowFilters(!showFilters)}
+            style={styles.filterButton}
+          >
+            <Filter size={20} color={colors.light.text.primary} />
+            <Text style={styles.filterButtonText}>
+              {showFilters ? "Ocultar filtros" : "Mostrar filtros"}
+            </Text>
+          </Pressable>
+
           {/* Stats */}
           <BookingsStatsRow
             pendingCount={pendingCount}
@@ -65,6 +83,13 @@ export default function AdminBookingsScreen({
               setFilterStatus={setFilterStatus}
               filterSport={filterSport}
               setFilterSport={setFilterSport}
+              filterDate={filterDate}
+              setFilterDate={setFilterDate}
+              filterCourtId={filterCourtId}
+              setFilterCourtId={setFilterCourtId}
+              filterNeedsRival={filterNeedsRival}
+              setFilterNeedsRival={setFilterNeedsRival}
+              availableCourts={availableCourts}
               hasActiveFilters={hasActiveFilters}
               onClear={clearFilters}
             />
@@ -99,5 +124,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     paddingTop: spacing[4],
     gap: spacing[4],
+  },
+  filterButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[4],
+    backgroundColor: colors.light.background.secondary,
+    borderRadius: spacing.radius.md,
+    borderWidth: 1,
+    borderColor: colors.light.border.medium,
+  },
+  filterButtonText: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.primary,
+    fontWeight: typography.fontWeight.semibold,
   },
 });
