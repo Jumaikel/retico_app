@@ -20,7 +20,7 @@ import {
 import { X, Star } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
-import type { YesNo } from "@/types/enums/UserRole";
+import { YesNo } from "@/types/enums/UserRole";
 
 interface CommentModalProps {
   visible: boolean;
@@ -75,7 +75,7 @@ export function CommentModal({
 
     onSubmit({
       text: text.trim(),
-      anonymous: anonymous ? "SI" : "NO",
+      anonymous: anonymous ? YesNo.YES : YesNo.NO,
       rating,
     });
   };

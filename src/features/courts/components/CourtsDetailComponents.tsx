@@ -404,7 +404,12 @@ export function AmenitiesGrid({ amenities }: AmenitiesGridProps) {
 // ====================================
 interface ReviewsPreviewProps {
   comments: CommentWithUser[];
-  ratings: Array<{ rating: number; courtId: number; userId?: number | null; date?: string | null }>;
+  ratings: Array<{
+    rating: number;
+    courtId: number;
+    userId?: number | null;
+    date?: string | null;
+  }>;
   onSeeAll: () => void;
 }
 
@@ -449,7 +454,12 @@ function getInitials(firstName?: string, lastName?: string | null): string {
  */
 function getRatingForComment(
   comment: CommentWithUser,
-  ratings: Array<{ rating: number; courtId: number; userId?: number | null; date?: string | null }>
+  ratings: Array<{
+    rating: number;
+    courtId: number;
+    userId?: number | null;
+    date?: string | null;
+  }>,
 ): number {
   if (!comment.userId || !comment.date) return 5;
 
@@ -459,7 +469,7 @@ function getRatingForComment(
     (r) =>
       r.userId === comment.userId &&
       r.date &&
-      new Date(r.date).toISOString().substring(0, 16) === commentDate
+      new Date(r.date).toISOString().substring(0, 16) === commentDate,
   );
 
   return userRating?.rating ?? 5;

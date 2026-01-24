@@ -15,13 +15,20 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ArrowLeft, User, Star, ChevronDown } from "lucide-react-native";
+import {
+  ArrowLeft,
+  User,
+  Star,
+  ChevronDown,
+  Filter,
+} from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { useCourtDetail } from "@/features/courts/hooks/useCourtDetail";
 import type { CommentWithUser } from "@/features/courts/hooks/useCourtDetail";
 
 type SortOrder = "recent" | "oldest";
+type RatingFilter = "all" | "5" | "4+" | "3+" | "2+" | "1+";
 
 /**
  * Calcula el tiempo relativo desde una fecha
@@ -64,7 +71,12 @@ function getInitials(firstName?: string, lastName?: string | null): string {
  */
 function getRatingForComment(
   comment: CommentWithUser,
-  ratings: Array<{ rating: number; courtId: number; userId?: number | null; date?: string | null }>
+  ratings: Array<{
+    rating: number;
+    courtId: number;
+    userId?: number | null;
+    date?: string | null;
+  }>,
 ): number {
   if (!comment.userId || !comment.date) return 5;
 
@@ -74,7 +86,7 @@ function getRatingForComment(
     (r) =>
       r.userId === comment.userId &&
       r.date &&
-      new Date(r.date).toISOString().substring(0, 16) === commentDate
+      new Date(r.date).toISOString().substring(0, 16) === commentDate,
   );
 
   return userRating?.rating ?? 5;
@@ -87,15 +99,41 @@ export default function CourtCommentsScreen() {
 
   // Estados
   const [sortOrder, setSortOrder] = useState<SortOrder>("recent");
+  const [ratingFilter, setRatingFilter] = useState<RatingFilter>("all");
   const [showSortMenu, setShowSortMenu] = useState(false);
+  const [showRatingMenu, setShowRatingMenu] = useState(false);
 
   // Cargar comentarios
   const { comments, court, ratings, loading, error } = useCourtDetail(id);
 
-  // Ordenar comentarios según la selección
-  const sortedComments = useMemo(() => {
-    const sorted = [...comments];
+  // Filtrar y ordenar comentarios según la selección
+  const filteredAndSortedComments = useMemo(() => {
+    // Primero filtrar por rating
+    let filtered = comments;
 
+    if (ratingFilter !== "all") {
+      filtered = comments.filter((comment) => {
+        const commentRating = getRatingForComment(comment, ratings);
+
+        switch (ratingFilter) {
+          case "5":
+            return commentRating === 5;
+          case "4+":
+            return commentRating >= 4;
+          case "3+":
+            return commentRating >= 3;
+          case "2+":
+            return commentRating >= 2;
+          case "1+":
+            return commentRating >= 1;
+          default:
+            return true;
+        }
+      });
+    }
+
+    // Luego ordenar por fecha
+    const sorted = [...filtered];
     sorted.sort((a, b) => {
       const dateA = a.date ? new Date(a.date).getTime() : 0;
       const dateB = b.date ? new Date(b.date).getTime() : 0;
@@ -104,7 +142,7 @@ export default function CourtCommentsScreen() {
     });
 
     return sorted;
-  }, [comments, sortOrder]);
+  }, [comments, ratings, sortOrder, ratingFilter]);
 
   const handleBack = () => {
     router.back();
@@ -112,11 +150,41 @@ export default function CourtCommentsScreen() {
 
   const toggleSortMenu = () => {
     setShowSortMenu((prev) => !prev);
+    setShowRatingMenu(false);
+  };
+
+  const toggleRatingMenu = () => {
+    setShowRatingMenu((prev) => !prev);
+    setShowSortMenu(false);
   };
 
   const handleSelectSort = (order: SortOrder) => {
     setSortOrder(order);
     setShowSortMenu(false);
+  };
+
+  const handleSelectRating = (filter: RatingFilter) => {
+    setRatingFilter(filter);
+    setShowRatingMenu(false);
+  };
+
+  const getRatingFilterLabel = (filter: RatingFilter): string => {
+    switch (filter) {
+      case "all":
+        return "Todas";
+      case "5":
+        return "5 estrellas";
+      case "4+":
+        return "4+ estrellas";
+      case "3+":
+        return "3+ estrellas";
+      case "2+":
+        return "2+ estrellas";
+      case "1+":
+        return "1+ estrellas";
+      default:
+        return "Todas";
+    }
   };
 
   const renderComment = ({ item }: { item: CommentWithUser }) => {
@@ -223,7 +291,9 @@ export default function CourtCommentsScreen() {
     return (
       <SafeAreaView style={styles.container} edges={["top"]}>
         <View style={styles.centerContainer}>
-          <Text style={styles.errorText}>No se pudieron cargar los comentarios</Text>
+          <Text style={styles.errorText}>
+            No se pudieron cargar los comentarios
+          </Text>
         </View>
       </SafeAreaView>
     );
@@ -245,30 +315,67 @@ export default function CourtCommentsScreen() {
       {/* Filter Bar */}
       <View style={styles.filterBar}>
         <Text style={styles.commentCount}>
-          {comments.length} {comments.length === 1 ? "comentario" : "comentarios"}
+          {filteredAndSortedComments.length} de {comments.length}{" "}
+          {comments.length === 1 ? "comentario" : "comentarios"}
         </Text>
-        <Pressable onPress={toggleSortMenu} style={styles.sortButton}>
-          <Text style={styles.sortButtonText}>
-            {sortOrder === "recent" ? "Más recientes" : "Más antiguos"}
-          </Text>
-          <ChevronDown size={16} color={colors.brand.primary} />
-        </Pressable>
+        <View style={styles.filterButtons}>
+          <Pressable onPress={toggleRatingMenu} style={styles.filterButton}>
+            <Filter size={14} color={colors.brand.primary} />
+            <Text style={styles.filterButtonText}>
+              {getRatingFilterLabel(ratingFilter)}
+            </Text>
+            <ChevronDown size={14} color={colors.brand.primary} />
+          </Pressable>
+          <Pressable onPress={toggleSortMenu} style={styles.filterButton}>
+            <Text style={styles.filterButtonText}>
+              {sortOrder === "recent" ? "Recientes" : "Antiguos"}
+            </Text>
+            <ChevronDown size={14} color={colors.brand.primary} />
+          </Pressable>
+        </View>
       </View>
+
+      {/* Rating Filter Menu */}
+      {showRatingMenu && (
+        <View style={styles.filterMenu}>
+          {(["all", "5", "4+", "3+", "2+", "1+"] as RatingFilter[]).map(
+            (filter) => (
+              <Pressable
+                key={filter}
+                onPress={() => handleSelectRating(filter)}
+                style={[
+                  styles.filterMenuItem,
+                  ratingFilter === filter && styles.filterMenuItemActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.filterMenuItemText,
+                    ratingFilter === filter && styles.filterMenuItemTextActive,
+                  ]}
+                >
+                  {getRatingFilterLabel(filter)}
+                </Text>
+              </Pressable>
+            ),
+          )}
+        </View>
+      )}
 
       {/* Sort Menu */}
       {showSortMenu && (
-        <View style={styles.sortMenu}>
+        <View style={styles.filterMenu}>
           <Pressable
             onPress={() => handleSelectSort("recent")}
             style={[
-              styles.sortMenuItem,
-              sortOrder === "recent" && styles.sortMenuItemActive,
+              styles.filterMenuItem,
+              sortOrder === "recent" && styles.filterMenuItemActive,
             ]}
           >
             <Text
               style={[
-                styles.sortMenuItemText,
-                sortOrder === "recent" && styles.sortMenuItemTextActive,
+                styles.filterMenuItemText,
+                sortOrder === "recent" && styles.filterMenuItemTextActive,
               ]}
             >
               Más recientes
@@ -277,14 +384,14 @@ export default function CourtCommentsScreen() {
           <Pressable
             onPress={() => handleSelectSort("oldest")}
             style={[
-              styles.sortMenuItem,
-              sortOrder === "oldest" && styles.sortMenuItemActive,
+              styles.filterMenuItem,
+              sortOrder === "oldest" && styles.filterMenuItemActive,
             ]}
           >
             <Text
               style={[
-                styles.sortMenuItemText,
-                sortOrder === "oldest" && styles.sortMenuItemTextActive,
+                styles.filterMenuItemText,
+                sortOrder === "oldest" && styles.filterMenuItemTextActive,
               ]}
             >
               Más antiguos
@@ -295,7 +402,7 @@ export default function CourtCommentsScreen() {
 
       {/* Comments List */}
       <FlatList
-        data={sortedComments}
+        data={filteredAndSortedComments}
         renderItem={renderComment}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.listContent}
@@ -346,6 +453,51 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semibold,
     color: colors.light.text.primary,
+  },
+  filterButtons: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  filterButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1],
+    paddingVertical: spacing[1],
+    paddingHorizontal: spacing[2],
+    borderRadius: 6,
+    backgroundColor: colors.light.background.primary,
+    borderWidth: 1,
+    borderColor: colors.light.border.light,
+  },
+  filterButtonText: {
+    fontSize: typography.fontSize.xs,
+    color: colors.brand.primary,
+    fontWeight: typography.fontWeight.medium,
+  },
+  filterMenu: {
+    backgroundColor: colors.light.background.primary,
+    marginHorizontal: spacing[4],
+    marginTop: spacing[2],
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.light.border.light,
+    overflow: "hidden",
+  },
+  filterMenuItem: {
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+  },
+  filterMenuItemActive: {
+    backgroundColor: colors.brand.primary + "10",
+  },
+  filterMenuItemText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.primary,
+  },
+  filterMenuItemTextActive: {
+    color: colors.brand.primary,
+    fontWeight: typography.fontWeight.semibold,
   },
   sortButton: {
     flexDirection: "row",

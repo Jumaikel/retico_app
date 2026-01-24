@@ -104,7 +104,7 @@ export default function CourtDetailScreen() {
 
   const handleSeeAllReviews = () => {
     if (id) {
-      router.push(`/courts/${id}-comments`);
+      router.push(`/courts/${id}/comments`);
     }
   };
 
