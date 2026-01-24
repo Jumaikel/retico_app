@@ -1,227 +1,199 @@
-***REMOVED*** Player Profile Module - Documentación
+***REMOVED*** Profile Module - Documentación
 
 ***REMOVED******REMOVED*** Descripción
 
-Módulo de perfil de jugador (PLAYER role) conectado al backend real (Supabase).
+Módulo de perfil de usuario (ADMIN y PLAYER roles) conectado al backend real (Supabase).
+Ambos roles comparten la misma UI base, con variaciones de color para distinguirlos:
+- **Admin**: Tarjeta de suscripción con degradado naranja
+- **Player**: Tarjeta de suscripción con degradado azul
 
 ***REMOVED******REMOVED*** Estructura de Archivos
 
 ```
 src/features/profile/
 ├── components/
-│   └── player/
-│       ├── index.ts
-│       ├── PlayerActionItem.tsx
-│       ├── PlayerContactInfoCard.tsx
-│       ├── PlayerFavoriteSportsCard.tsx
-│       ├── PlayerProfileHeaderCard.tsx
-│       ├── PlayerRating.tsx
-│       ├── PlayerStatsRow.tsx
-│       └── PlayerTeamsShortcutCard.tsx
+│   ├── AdminProfileComponents.tsx   ***REMOVED*** Componentes compartidos (IdentityCard, SubscriptionCard, etc.)
+│   └── ProfileSharedComponents.tsx  ***REMOVED*** Componentes base (ProfileSection, InfoRow, etc.)
 ├── hooks/
 │   ├── index.ts
-│   ├── useActiveSubscription.ts
-│   ├── usePlayerProfile.ts
-│   └── usePlayerSubscription.ts
+│   ├── useActiveSubscription.ts     ***REMOVED*** Hook para suscripción con React Query
+│   ├── usePlayerProfile.ts          ***REMOVED*** Hook específico para player
+│   └── useUpdateProfilePicture.ts   ***REMOVED*** Hook para cambiar foto de perfil
 ├── schemas/
 │   ├── index.ts
-│   └── profile.schema.ts
+│   └── profile.schema.ts            ***REMOVED*** Zod schemas
 ├── screens/
-│   └── PlayerProfileScreen.tsx
-└── services/
-    ├── index.ts
-    └── profile.service.ts
+│   ├── index.ts
+│   ├── PlayerProfileScreen.tsx      ***REMOVED*** Pantalla de perfil PLAYER
+│   └── ProfileScreenAdmin.tsx       ***REMOVED*** Pantalla de perfil ADMIN
+├── services/
+│   ├── index.ts
+│   └── profile.service.ts           ***REMOVED*** Servicio de perfil
+├── types/
+│   └── index.ts
+└── index.ts                         ***REMOVED*** Exports públicos del feature
+```
+
+***REMOVED******REMOVED*** Rutas (Expo Router)
+
+```
+app/(app)/profile/
+├── index.tsx          ***REMOVED*** Detecta rol y muestra Admin o Player profile
+├── admin_profile.tsx  ***REMOVED*** Ruta directa a Admin Profile
+└── player_profile.tsx ***REMOVED*** Ruta directa a Player Profile
 ```
 
 ***REMOVED******REMOVED*** Tablas de Base de Datos Utilizadas
 
 | Tabla | Campos Utilizados |
 |-------|-------------------|
-| `usuarios` | id, nombre, apellidos, email, telefono, foto_perfil, codigo_pais, rol, activo, fecha_creacion |
+| `usuarios` | id, nombre, apellidos, email, telefono, foto_perfil, codigo_pais, rol, activo, fecha_creacion, auth_provider |
 | `suscripciones` | id, usuario_id, plan_id, estado, fecha_inicio, fecha_fin |
-| `planes` | id, nombre, precio, duracion_dias, muestra_anuncios |
-| `plan_limites` | plan_id, limite_tipo, limite_valor |
+| `planes` | id, nombre, precio, duracion_dias |
+| `plan_limites` | plan_id, limite_tipo, limite_valor, muestra_anuncios, max_equipos, max_canchas |
 
 ***REMOVED******REMOVED*** Funcionalidades Implementadas
 
 ***REMOVED******REMOVED******REMOVED*** ✅ Implementado
 
-1. **Visualización de Perfil**
-   - Avatar con iniciales si no hay foto
+1. **Identity Card (compartido)**
+   - Avatar con foto o iniciales
    - Nombre completo
-   - Fecha de registro (miembro desde)
-   - Email y teléfono de contacto
-   - Ubicación basada en código de país
+   - Badge de rol (Admin/Jugador)
+   - Fecha de registro ("Miembro desde...")
+   - Botón de cambio de foto (solo usuarios locales)
 
-2. **Plan y Suscripción**
+2. **Subscription Card (compartido)**
    - Nombre del plan actual
-   - Indica si tiene anuncios o no
-   - Límite de equipos del plan
-   - Botón para ver/actualizar plan
+   - Badge de estado (Activo)
+   - Lista de características del plan
+   - Fecha de validez
+   - Botón "Gestionar suscripción"
+   - **Variante por rol**: Admin (naranja) / Player (azul)
 
-3. **Acciones**
-   - Botón "Editar perfil" → Configuración
-   - Configuración general
-   - Soporte/Ayuda
+3. **Información Personal (editable)**
+   - Nombre y apellido
+   - Email (solo lectura)
+   - Teléfono con selector de país
+   - Fecha de registro
+   - Botón editar/guardar/cancelar
+
+4. **Configuración**
+   - Notificaciones (placeholder)
+   - Privacidad (placeholder)
+   - Seguridad (placeholder)
+   - Ayuda y soporte (placeholder)
+
+5. **Acciones**
    - Cerrar sesión con confirmación
 
-4. **Estados de UI**
-   - Loading con spinner
-   - Error con botón de reintentar
-   - Pull-to-refresh
+6. **Estados de UI**
+   - Loading para suscripción
+   - Empty state si no hay usuario
+   - Manejo de errores en edición
 
-***REMOVED******REMOVED******REMOVED*** ❌ No Implementado (Falta Soporte de BD)
+***REMOVED******REMOVED*** Componentes Compartidos
 
-1. **Rating del Jugador**
-   - La tabla `calificaciones_jugador` existe pero no tiene la estructura esperada para rating promedio
-   - Se muestra rating 0 como placeholder
+***REMOVED******REMOVED******REMOVED*** SubscriptionCard
 
-2. **Estadísticas (Reservas, Equipos, Partidos)**
-   - No existen tablas de estadísticas agregadas en el SQL
-   - Se podría calcular con queries a `reservaciones` y `equipos` pero requiere definir la lógica
-
-3. **Deportes Favoritos**
-   - No existe tabla `usuario_deportes_favoritos` o similar
-   - La tabla `deportes` existe pero sin relación con preferencias de usuario
-
-4. **Logros/Achievements**
-   - No existe sistema de logros en la BD actual
-
-5. **Equipos del Usuario**
-   - La tabla `equipos_miembros` existe pero no fue integrada en esta iteración
-
-6. **Reseñas/Comentarios del Usuario**
-   - La tabla `calificaciones_jugador` y `comentarios` existen pero necesitan integración
-
-***REMOVED******REMOVED*** Schemas Zod
-
-***REMOVED******REMOVED******REMOVED*** UserProfileSchema
-```typescript
-{
-  id: z.string().uuid(),
-  nombre: z.string().nullable(),
-  apellidos: z.string().nullable(),
-  email: z.string().email(),
-  telefono: z.string().nullable(),
-  fotoPerfil: z.string().nullable(),
-  codigoPais: z.string().nullable(),
-  rol: z.enum(["ADMIN", "PLAYER"]).nullable(),
-  activo: z.boolean().nullable(),
-  fechaCreacion: z.string().nullable(),
-}
+```tsx
+<SubscriptionCard
+  planName="Premium"
+  price={9.99}
+  statusLabel="Activo"
+  features={["Sin anuncios", "Equipos ilimitados"]}
+  endDate="2025-12-31"
+  variant="player" // "admin" | "player"
+  onManagePlan={() => {}}
+/>
 ```
 
-***REMOVED******REMOVED******REMOVED*** UpdateProfilePayloadSchema
-```typescript
-{
-  nombre: z.string().min(2).max(100).optional(),
-  apellidos: z.string().min(2).max(100).optional(),
-  telefono: z.string().optional(),
-  codigoPais: z.string().optional(),
-}
-```
+| Prop | Tipo | Descripción |
+|------|------|-------------|
+| `planName` | string | Nombre del plan |
+| `price` | number | Precio del plan |
+| `statusLabel` | string | Estado ("Activo") |
+| `features` | string[] | Lista de características |
+| `endDate` | string \| null | Fecha de fin |
+| `variant` | "admin" \| "player" | Colores: naranja/azul |
+| `onManagePlan` | () => void | Callback del botón |
 
-***REMOVED******REMOVED******REMOVED*** SubscriptionViewModelSchema
-```typescript
-{
-  planName: z.string(),
-  hasAds: z.boolean(),
-  maxTeams: z.number().nullable(),
-  isActive: z.boolean(),
-}
-```
+***REMOVED******REMOVED******REMOVED*** AdminIdentityCard
 
-***REMOVED******REMOVED*** Servicios
-
-***REMOVED******REMOVED******REMOVED*** ProfileService
-
-```typescript
-class ProfileService {
-  // Obtiene el perfil del usuario autenticado
-  async getMyProfile(userId: string): Promise<UserProfile>
-  
-  // Actualiza el perfil del usuario
-  async updateMyProfile(userId: string, payload: UpdateProfilePayload): Promise<UserProfile>
-  
-  // Obtiene la suscripción activa del usuario con info del plan
-  async getMySubscription(userId: string): Promise<SubscriptionViewModel | null>
-}
+```tsx
+<AdminIdentityCard
+  initials="JD"
+  fullName="John Doe"
+  badgeLabel="Jugador"
+  memberSince="Miembro desde enero 2025"
+  profilePicture={url}
+  isLocalUser={true}
+  onChangePhoto={() => {}}
+/>
 ```
 
 ***REMOVED******REMOVED*** Hooks
 
+***REMOVED******REMOVED******REMOVED*** useActiveSubscription
+```typescript
+const { data, isLoading, error, refetch } = useActiveSubscription(userId);
+// data: { subscription, plan, limits }
+```
+
 ***REMOVED******REMOVED******REMOVED*** usePlayerProfile
 ```typescript
-function usePlayerProfile() {
-  return {
-    user: UserProfile | null,
-    fullName: string,
-    initials: string,
-    memberSinceLabel: string,
-    stats: { reservations: 0, teams: 0, matches: 0 },
-    rating: 0,
-    isLoading: boolean,
-    error: Error | null,
-    refetch: () => Promise<void>,
-  }
-}
+const { user, fullName, initials, memberSinceLabel, isLoading, error, refetch } = usePlayerProfile();
 ```
 
-***REMOVED******REMOVED******REMOVED*** usePlayerSubscription
+***REMOVED******REMOVED******REMOVED*** useUpdatePlayerProfile
 ```typescript
-function usePlayerSubscription() {
-  return {
-    data: SubscriptionViewModel | null,
-    isLoading: boolean,
-    error: Error | null,
-    refetch: () => Promise<void>,
-  }
-}
+const mutation = useUpdatePlayerProfile();
+mutation.mutate({ firstName: "New", lastName: "Name" });
 ```
 
-***REMOVED******REMOVED*** Navegación
+---
 
-| Acción | Ruta |
-|--------|------|
-| Editar perfil | `/(app)/settings` |
-| Configuración | `/(app)/settings` |
-| Soporte | `/(app)/support` |
-| Ver/Actualizar plan | `/(app)/paywall` |
-| Cerrar sesión | `/(auth)/login` (con logout) |
+***REMOVED******REMOVED*** 📋 Plan de lo que Falta (Next Steps)
 
-***REMOVED******REMOVED*** Query Keys (React Query)
+Las siguientes mejoras son posibles **sin cambios en la base de datos**:
 
-- `PLAYER_PROFILE_QUERY_KEY`: `['player-profile', userId]`
-- `PLAYER_SUBSCRIPTION_QUERY_KEY`: `['player-subscription', userId]`
+***REMOVED******REMOVED******REMOVED*** 1. Implementar pantallas de Configuración (Alta prioridad)
+   - **Notificaciones**: Ya existe tabla `notificaciones` - crear pantalla para gestionar preferencias
+   - **Seguridad**: Cambio de contraseña vía Supabase Auth
+   - **Ayuda y soporte**: Pantalla con FAQs y formulario de contacto
 
-***REMOVED******REMOVED*** Dependencias
+***REMOVED******REMOVED******REMOVED*** 2. Gestionar Suscripción / Paywall
+   - Navegar a `/(app)/paywall` desde el botón "Gestionar suscripción"
+   - Mostrar planes disponibles desde tabla `planes`
+   - Integrar con pasarela de pago
 
-- `@tanstack/react-query` - Manejo de estado del servidor
-- `zod` - Validación de schemas
-- `expo-router` - Navegación
-- `zustand` - Auth store
-- `lucide-react-native` - Iconos
+***REMOVED******REMOVED******REMOVED*** 3. Edición de Foto de Perfil (mejoras)
+   - Agregar crop/resize de imagen antes de subir
+   - Mostrar progreso de carga
+   - Validar tamaño máximo de archivo
 
-***REMOVED******REMOVED*** Próximos Pasos Sugeridos
+***REMOVED******REMOVED******REMOVED*** 4. Historial de Suscripciones
+   - Consultar tabla `suscripciones` con filtro por usuario
+   - Mostrar historial de pagos desde `pagos` (si existe)
 
-1. **Implementar edición de perfil**
-   - Crear modal o pantalla de edición
-   - Usar `profileService.updateMyProfile()`
-   - Agregar upload de foto de perfil
+***REMOVED******REMOVED******REMOVED*** 5. Estadísticas del Jugador
+   - **Reservaciones**: COUNT desde `reservaciones` WHERE usuario_id = ?
+   - **Equipos**: COUNT desde `equipos_miembros` WHERE usuario_id = ?
+   - No requiere nuevas tablas
 
-2. **Agregar estadísticas reales**
-   - Query a `reservaciones` para contar reservas del usuario
-   - Query a `equipos_miembros` para contar equipos
+***REMOVED******REMOVED******REMOVED*** 6. Cerrar Sesión en Todos los Dispositivos
+   - Usar Supabase Auth para invalidar todas las sesiones
 
-3. **Sistema de rating**
-   - Definir cómo se calcula el rating promedio
-   - Implementar query a `calificaciones_jugador`
+***REMOVED******REMOVED******REMOVED*** 7. Eliminar Cuenta
+   - Soft delete (cambiar `activo` a false en `usuarios`)
+   - Borrar datos sensibles
 
-4. **Equipos del usuario**
-   - Integrar listado de equipos con `equipos_miembros`
-   - Shortcut a "Mis Equipos"
+***REMOVED******REMOVED******REMOVED*** 8. Privacidad
+   - Control de visibilidad del perfil (requeriría campo `perfil_publico` en usuarios - cambio menor)
+
+---
 
 ***REMOVED******REMOVED*** Fecha de Implementación
 
-- **Fecha**: $(date)
-- **Versión**: 1.0.0
+- **Fecha**: Enero 2026
+- **Versión**: 2.0.0 (Refactor completo con UI consistente Admin/Player)

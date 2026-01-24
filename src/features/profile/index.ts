@@ -11,16 +11,16 @@ export { PlayerProfileScreen } from "./screens/PlayerProfileScreen";
 export * from "./components/ProfileSharedComponents";
 export * from "./components/AdminProfileComponents";
 
-// Components - Player
-export * from "./components/player";
-
 // Hooks
-export { usePlayerProfile } from "./hooks/usePlayerProfile";
-export { usePlayerSubscription } from "./hooks/usePlayerSubscription";
+export {
+  usePlayerProfile,
+  useUpdatePlayerProfile,
+} from "./hooks/usePlayerProfile";
 export { useActiveSubscription } from "./hooks/useActiveSubscription";
+export { useUpdateProfilePicture } from "./hooks/useUpdateProfilePicture";
 
 // Services
-export { profileService } from "./services";
+export { ProfileService } from "./services";
 
 // Schemas
 export * from "./schemas";

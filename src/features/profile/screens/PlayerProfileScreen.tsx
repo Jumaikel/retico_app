@@ -1,360 +1,480 @@
 /**
  * PlayerProfileScreen
- * Pantalla de perfil del jugador (PLAYER role)
- * Conectada a backend real (Supabase)
- *
- * Features:
- * - Header con avatar, nombre, fecha registro
- * - Información de contacto (email, teléfono)
- * - Plan y límites de suscripción
- * - Acciones: Editar perfil, Configuración, Soporte, Cerrar sesión
+ * Pantalla de perfil para usuarios jugadores (PLAYER role)
+ * Replica la misma UI del Admin Profile pero con colores azules
  */
 
-import React, { useState, useCallback } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  ActivityIndicator,
-  Pressable,
-  Alert,
-  RefreshControl,
-} from "react-native";
-import { useRouter } from "expo-router";
-import {
-  Settings,
-  LogOut,
-  Mail,
-  Phone,
-  MapPin,
-  Edit3,
-  HelpCircle,
-  CreditCard,
-  AlertCircle,
-  RefreshCw,
-} from "lucide-react-native";
+import React, { useState } from "react";
+import { ScrollView, View, Text, StyleSheet, Alert } from "react-native";
+import { Bell, Shield, Lock, HelpCircle } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
-import { useAuthStore } from "@/store/authStore";
-import { usePlayerProfile } from "../hooks/usePlayerProfile";
-import { usePlayerSubscription } from "../hooks/usePlayerSubscription";
 import {
-  PlayerProfileHeaderCard,
-  PlayerContactInfoCard,
-  PlayerActionItem,
-} from "../components/player";
+  AdminIdentityCard,
+  SettingsMenuSection,
+  DangerOutlineButton,
+  SubscriptionCard,
+} from "../components/AdminProfileComponents";
+import {
+  ProfileSection,
+  InfoRowItem,
+  EditableInfoRowItem,
+} from "../components/ProfileSharedComponents";
+import { useAuthStore } from "@/store/authStore";
+import { Button } from "@/components/ui/Button";
+import { useUpdateProfilePicture } from "../hooks/useUpdateProfilePicture";
+import { useActiveSubscription } from "../hooks/useActiveSubscription";
+import { AuthProvider, YesNo } from "@/types/enums/UserRole";
+import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
+import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
+import { CountryCode } from "react-native-country-picker-modal";
+import { LoadingState } from "@/components/ui/LoadingState";
 
-export function PlayerProfileScreen() {
-  const router = useRouter();
-  const { logout } = useAuthStore();
-  const [isRefreshing, setIsRefreshing] = useState(false);
+const usersRepo = new UsersRepositoryImpl();
 
-  const {
-    user,
-    fullName,
-    initials,
-    memberSinceLabel,
-    isLoading: isLoadingProfile,
-    error: profileError,
-    refetch: refetchProfile,
-  } = usePlayerProfile();
+interface PlayerProfileScreenProps {
+  onPressLogout?: () => void;
+}
 
-  const {
-    data: subscription,
-    isLoading: isLoadingSubscription,
-    error: subscriptionError,
-    refetch: refetchSubscription,
-  } = usePlayerSubscription();
+export function PlayerProfileScreen({
+  onPressLogout,
+}: PlayerProfileScreenProps) {
+  const { user, logout } = useAuthStore();
+  const { pickAndUploadImage, removeProfilePicture } =
+    useUpdateProfilePicture();
 
-  const isLoading = isLoadingProfile || isLoadingSubscription;
-  const hasError = profileError || subscriptionError;
+  // Hook para obtener suscripción activa
+  const { data: subscriptionData, isLoading: isLoadingSubscription } =
+    useActiveSubscription(user?.id);
 
-  // Refresh handler
-  const handleRefresh = useCallback(async () => {
-    setIsRefreshing(true);
-    await Promise.all([refetchProfile(), refetchSubscription()]);
-    setIsRefreshing(false);
-  }, [refetchProfile, refetchSubscription]);
+  // Estado para edición
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedFirstName, setEditedFirstName] = useState("");
+  const [editedLastName, setEditedLastName] = useState("");
+  const [editedPhone, setEditedPhone] = useState("");
+  const [phoneCode, setPhoneCode] = useState("506");
+  const [iso2, setIso2] = useState<CountryCode>("CR");
+  const [isSaving, setIsSaving] = useState(false);
 
-  // Navigation handlers
-  const handlePressEditProfile = () => {
-    router.push("/(app)/settings");
+  // Si no hay usuario logueado, mostrar mensaje
+  if (!user) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>No hay usuario logueado</Text>
+        </View>
+      </View>
+    );
+  }
+
+  // Obtener iniciales del nombre
+  const initials =
+    user.firstName
+      .split(" ")
+      .map((w) => w[0])
+      .join("") + (user.lastName ? user.lastName[0] : "");
+
+  const fullName = `${user.firstName}${user.lastName ? ` ${user.lastName}` : ""}`;
+
+  // Formatear fecha de registro
+  const memberSince = user.registeredAt
+    ? new Date(user.registeredAt).toLocaleDateString("es-ES", {
+        month: "long",
+        year: "numeric",
+      })
+    : "Reciente";
+
+  const settingsItems = [
+    { icon: Bell, label: "Notificaciones", onPress: () => {} },
+    { icon: Shield, label: "Privacidad", onPress: () => {} },
+    { icon: Lock, label: "Seguridad", onPress: () => {} },
+    { icon: HelpCircle, label: "Ayuda y soporte", onPress: () => {} },
+  ];
+
+  const handleChangeProfilePicture = async () => {
+    Alert.alert(
+      "Foto de perfil",
+      user.profilePicture ? "¿Qué deseas hacer?" : "Selecciona una foto",
+      [
+        {
+          text: "Cambiar foto",
+          onPress: async () => {
+            try {
+              const success = await pickAndUploadImage();
+              if (success) {
+                Alert.alert(
+                  "Éxito",
+                  "Foto de perfil actualizada correctamente",
+                );
+              }
+            } catch {
+              Alert.alert("Error", "No se pudo actualizar la foto de perfil");
+            }
+          },
+        },
+        ...(user.profilePicture
+          ? [
+              {
+                text: "Eliminar foto",
+                style: "destructive" as const,
+                onPress: async () => {
+                  try {
+                    const success = await removeProfilePicture();
+                    if (success) {
+                      Alert.alert("Éxito", "Foto de perfil eliminada");
+                    }
+                  } catch {
+                    Alert.alert(
+                      "Error",
+                      "No se pudo eliminar la foto de perfil",
+                    );
+                  }
+                },
+              },
+            ]
+          : []),
+        {
+          text: "Cancelar",
+          style: "cancel" as const,
+        },
+      ],
+    );
   };
 
-  const handlePressSettings = () => {
-    router.push("/(app)/settings");
+  const isLocalUser = user.authProvider === AuthProvider.LOCAL;
+
+  const handleEditPress = () => {
+    setEditedFirstName(user.firstName);
+    setEditedLastName(user.lastName || "");
+    setEditedPhone(user.phone || "");
+
+    if (user.countryCode) {
+      const code = user.countryCode.startsWith("+")
+        ? user.countryCode.substring(1)
+        : user.countryCode;
+      setPhoneCode(code);
+    }
+
+    setIsEditing(true);
   };
 
-  const handlePressSupport = () => {
-    router.push("/(app)/support");
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditedFirstName("");
+    setEditedLastName("");
+    setEditedPhone("");
+    setPhoneCode("506");
+    setIso2("CR");
   };
 
-  const handlePressPlan = () => {
-    router.push("/(app)/paywall");
+  const handleSaveEdit = async () => {
+    if (!editedFirstName.trim()) {
+      Alert.alert("Error", "El nombre es requerido");
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+
+      const phoneNumber = editedPhone.trim() || null;
+      const countryCodeValue = phoneNumber ? `+${phoneCode}` : null;
+
+      await usersRepo.update(user.id, {
+        firstName: editedFirstName.trim(),
+        lastName: editedLastName.trim() || null,
+        phone: phoneNumber,
+        countryCode: countryCodeValue,
+      });
+
+      const { setUser } = useAuthStore.getState();
+      setUser({
+        ...user,
+        firstName: editedFirstName.trim(),
+        lastName: editedLastName.trim() || null,
+        phone: phoneNumber,
+        countryCode: countryCodeValue,
+      });
+
+      setIsEditing(false);
+      Alert.alert("Éxito", "Información actualizada correctamente");
+    } catch {
+      Alert.alert("Error", "No se pudo actualizar la información");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handlePressLogout = () => {
+  const handleLogout = async () => {
     Alert.alert("Cerrar sesión", "¿Estás seguro que deseas cerrar sesión?", [
       { text: "Cancelar", style: "cancel" },
       {
         text: "Cerrar sesión",
         style: "destructive",
         onPress: async () => {
-          await logout();
-          router.replace("/(auth)/login");
+          if (onPressLogout) {
+            onPressLogout();
+          } else {
+            await logout();
+          }
         },
       },
     ]);
   };
 
-  // Loading state
-  if (isLoading && !isRefreshing) {
-    return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={colors.brand.primary} />
-        <Text style={styles.loadingText}>Cargando perfil...</Text>
-      </View>
-    );
-  }
+  // Helper para generar las características del plan
+  const getPlanFeatures = (): string[] => {
+    if (!subscriptionData) return [];
 
-  // Error state
-  if (hasError && !user) {
-    return (
-      <View style={styles.centerContainer}>
-        <AlertCircle size={48} color={colors.semantic.error.main} />
-        <Text style={styles.errorTitle}>Error al cargar perfil</Text>
-        <Text style={styles.errorMessage}>
-          {profileError?.message ||
-            subscriptionError?.message ||
-            "Ocurrió un error inesperado"}
-        </Text>
-        <Pressable style={styles.retryButton} onPress={handleRefresh}>
-          <RefreshCw size={20} color={colors.light.text.onPrimary} />
-          <Text style={styles.retryButtonText}>Reintentar</Text>
-        </Pressable>
-      </View>
-    );
-  }
+    const { limits } = subscriptionData;
+    const features: string[] = [];
 
-  const location = user?.countryCode
-    ? `${user.countryCode} Costa Rica`
-    : "Costa Rica";
+    if (limits) {
+      if (limits.showAds === YesNo.NO) {
+        features.push("Sin anuncios");
+      } else {
+        features.push("Con anuncios");
+      }
+
+      if (limits.maxTeams !== null && limits.maxTeams !== undefined) {
+        if (limits.maxTeams === 0) {
+          features.push("Equipos ilimitados");
+        } else {
+          features.push(
+            `Hasta ${limits.maxTeams} ${limits.maxTeams === 1 ? "equipo" : "equipos"}`,
+          );
+        }
+      }
+    }
+
+    return features;
+  };
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
-      refreshControl={
-        <RefreshControl
-          refreshing={isRefreshing}
-          onRefresh={handleRefresh}
-          colors={[colors.brand.primary]}
-          tintColor={colors.brand.primary}
-        />
-      }
-    >
-      {/* Header Card */}
-      <PlayerProfileHeaderCard
-        avatarUrl={user?.profilePicture}
-        initials={initials}
-        fullName={fullName}
-        memberSince={memberSinceLabel}
-        rating={0}
-      />
-
-      {/* Botón Editar Perfil */}
-      <Pressable
-        style={styles.editProfileButton}
-        onPress={handlePressEditProfile}
+    <View style={styles.container}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
       >
-        <Edit3 size={18} color={colors.brand.primary} />
-        <Text style={styles.editProfileText}>Editar perfil</Text>
-      </Pressable>
+        <AdminIdentityCard
+          initials={initials}
+          fullName={fullName}
+          badgeLabel="Jugador"
+          memberSince={`Miembro desde ${memberSince}`}
+          profilePicture={user.profilePicture}
+          isLocalUser={isLocalUser}
+          onChangePhoto={handleChangeProfilePicture}
+        />
 
-      {/* Información de Contacto */}
-      <PlayerContactInfoCard
-        email={user?.email || ""}
-        phone={user?.phone || null}
-        location={location}
-        icons={{
-          email: Mail,
-          phone: Phone,
-          location: MapPin,
-        }}
-      />
+        {/* Tarjeta de Suscripción - Variante Player (azul) */}
+        {isLoadingSubscription ? (
+          <View style={styles.subscriptionLoadingContainer}>
+            <LoadingState message="Cargando suscripción..." />
+          </View>
+        ) : subscriptionData ? (
+          <SubscriptionCard
+            planName={subscriptionData.plan.name}
+            price={subscriptionData.plan.price}
+            statusLabel="Activo"
+            features={getPlanFeatures()}
+            endDate={subscriptionData.subscription.endDate}
+            variant="player"
+            onManagePlan={() => {
+              Alert.alert(
+                "Administrar Plan",
+                "Esta funcionalidad estará disponible próximamente",
+              );
+            }}
+          />
+        ) : null}
 
-      {/* Plan y Suscripción */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Plan actual</Text>
-        <View style={styles.planCard}>
-          <View style={styles.planHeader}>
-            <CreditCard size={24} color={colors.brand.primary} />
-            <View style={styles.planInfo}>
-              <Text style={styles.planName}>
-                {subscription?.planName || "Plan Gratuito"}
-              </Text>
-              <Text style={styles.planDescription}>
-                {subscription?.hasAds ? "Con anuncios" : "Sin anuncios"}
-                {subscription?.maxTeams !== null &&
-                  ` • Máx. ${subscription?.maxTeams} equipos`}
+        <ProfileSection title="Información personal" style={styles.section}>
+          <View style={styles.infoContainer}>
+            {isEditing ? (
+              <>
+                <EditableInfoRowItem
+                  label="Nombre *"
+                  value={editedFirstName}
+                  onChangeText={setEditedFirstName}
+                  placeholder="Ingresa tu nombre"
+                />
+
+                <EditableInfoRowItem
+                  label="Apellido"
+                  value={editedLastName}
+                  onChangeText={setEditedLastName}
+                  placeholder="Ingresa tu apellido"
+                />
+
+                <PhoneInputWithCountry
+                  value={editedPhone}
+                  onChangeText={setEditedPhone}
+                  defaultCountry={iso2}
+                  defaultCallingCode={phoneCode}
+                  onChangeCallingCode={setPhoneCode}
+                  onChangeCountryCode={setIso2}
+                />
+
+                <InfoRowItem label="Email" value={user.email} />
+                {user.registeredAt && (
+                  <InfoRowItem
+                    label="Fecha de registro"
+                    value={new Date(user.registeredAt).toLocaleDateString(
+                      "es-ES",
+                      {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      },
+                    )}
+                  />
+                )}
+
+                <View style={styles.editButtonsContainer}>
+                  <Button
+                    variant="outline"
+                    onPress={handleCancelEdit}
+                    disabled={isSaving}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    variant="primary"
+                    onPress={handleSaveEdit}
+                    disabled={isSaving}
+                  >
+                    {isSaving ? "Guardando..." : "Guardar"}
+                  </Button>
+                </View>
+              </>
+            ) : (
+              <>
+                <InfoRowItem label="Nombre" value={user.firstName} />
+                {user.lastName && (
+                  <InfoRowItem label="Apellido" value={user.lastName} />
+                )}
+                <InfoRowItem label="Email" value={user.email} />
+                {user.phone && (
+                  <InfoRowItem
+                    label="Teléfono"
+                    value={`${user.countryCode || ""} ${user.phone}`.trim()}
+                  />
+                )}
+                {user.registeredAt && (
+                  <InfoRowItem
+                    label="Fecha de registro"
+                    value={new Date(user.registeredAt).toLocaleDateString(
+                      "es-ES",
+                      {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      },
+                    )}
+                  />
+                )}
+                <View style={styles.editButtonContainer}>
+                  <DangerOutlineButton
+                    label="Editar información"
+                    onPress={handleEditPress}
+                  />
+                </View>
+              </>
+            )}
+          </View>
+        </ProfileSection>
+
+        {user.profilePicture && !isLocalUser && (
+          <ProfileSection
+            title="Foto de perfil (solo lectura)"
+            style={styles.section}
+          >
+            <View style={styles.infoContainer}>
+              <InfoRowItem label="URL" value={user.profilePicture} />
+              <Text style={styles.readOnlyNote}>
+                La foto de perfil de cuentas {user.authProvider} no se puede
+                cambiar desde aquí
               </Text>
             </View>
-          </View>
-          <Pressable style={styles.upgradePlanButton} onPress={handlePressPlan}>
-            <Text style={styles.upgradePlanText}>
-              {subscription?.isActive ? "Ver plan" : "Actualizar plan"}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+          </ProfileSection>
+        )}
 
-      {/* Acciones */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Acciones</Text>
-        <View style={styles.actionsCard}>
-          <PlayerActionItem
-            icon={Settings}
-            label="Configuración"
-            onPress={handlePressSettings}
-          />
-          <PlayerActionItem
-            icon={HelpCircle}
-            label="Soporte"
-            onPress={handlePressSupport}
-          />
-          <PlayerActionItem
-            icon={LogOut}
-            label="Cerrar sesión"
-            onPress={handlePressLogout}
-            isDangerous
-          />
-        </View>
-      </View>
+        <SettingsMenuSection
+          title="Configuración"
+          items={settingsItems}
+          style={styles.section}
+        />
 
-      {/* Spacer bottom */}
-      <View style={styles.bottomSpacer} />
-    </ScrollView>
+        <View style={styles.logoutContainer}>
+          <DangerOutlineButton label="Cerrar sesión" onPress={handleLogout} />
+        </View>
+
+        <View style={styles.versionContainer}>
+          <Text style={styles.versionText}>ReTico Player v1.0.0</Text>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.light.background.secondary,
+    backgroundColor: colors.light.background.primary,
+  },
+  scrollView: {
+    flex: 1,
   },
   scrollContent: {
     paddingBottom: spacing[8],
   },
-  centerContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.light.background.secondary,
-    padding: spacing[4],
+  section: {
+    marginTop: spacing[4],
+  },
+  infoContainer: {
     gap: spacing[3],
-  },
-  loadingText: {
-    fontSize: typography.fontSize.md,
-    color: colors.light.text.secondary,
-    marginTop: spacing[3],
-  },
-  errorTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: "600",
-    color: colors.light.text.primary,
-  },
-  errorMessage: {
-    fontSize: typography.fontSize.sm,
-    color: colors.light.text.secondary,
-    textAlign: "center",
-    maxWidth: 280,
-  },
-  retryButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[2],
-    backgroundColor: colors.brand.primary,
     paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2],
-    borderRadius: spacing[2],
+    paddingVertical: spacing[4],
+  },
+  editButtonContainer: {
     marginTop: spacing[2],
   },
-  retryButtonText: {
-    color: colors.light.text.onPrimary,
-    fontSize: typography.fontSize.sm,
-    fontWeight: "600",
-  },
-  editProfileButton: {
-    flexDirection: "row",
-    alignItems: "center",
+  emptyContainer: {
+    flex: 1,
     justifyContent: "center",
-    gap: spacing[2],
-    backgroundColor: colors.light.background.primary,
+    alignItems: "center",
+    paddingHorizontal: spacing[6],
+  },
+  emptyText: {
+    ...typography.variants.body,
+    color: colors.light.text.secondary,
+    textAlign: "center",
+  },
+  subscriptionLoadingContainer: {
     marginHorizontal: spacing[3],
     marginTop: spacing[3],
-    paddingVertical: spacing[3],
-    borderRadius: spacing[3],
-    borderWidth: 1,
-    borderColor: colors.brand.primary,
+    paddingVertical: spacing[8],
   },
-  editProfileText: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: "600",
-    color: colors.brand.primary,
+  readOnlyNote: {
+    ...typography.variants.caption,
+    color: colors.light.text.tertiary,
+    fontStyle: "italic",
+    marginTop: spacing[2],
   },
-  section: {
+  logoutContainer: {
     marginHorizontal: spacing[3],
     marginTop: spacing[4],
   },
-  sectionTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: "700",
-    color: colors.light.text.primary,
-    marginBottom: spacing[3],
-    paddingHorizontal: spacing[1],
-  },
-  planCard: {
-    backgroundColor: colors.light.background.primary,
-    borderRadius: spacing[3],
-    padding: spacing[4],
-    gap: spacing[4],
-  },
-  planHeader: {
-    flexDirection: "row",
+  versionContainer: {
     alignItems: "center",
-    gap: spacing[3],
+    marginTop: spacing[6],
   },
-  planInfo: {
-    flex: 1,
-    gap: spacing[1],
+  versionText: {
+    ...typography.variants.caption,
+    color: colors.light.text.tertiary,
   },
-  planName: {
-    fontSize: typography.fontSize.md,
-    fontWeight: "600",
-    color: colors.light.text.primary,
-  },
-  planDescription: {
-    fontSize: typography.fontSize.sm,
-    color: colors.light.text.secondary,
-  },
-  upgradePlanButton: {
-    backgroundColor: colors.brand.primaryLight,
-    paddingVertical: spacing[2],
-    paddingHorizontal: spacing[4],
-    borderRadius: spacing[2],
-    alignSelf: "flex-start",
-  },
-  upgradePlanText: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: "600",
-    color: colors.brand.primary,
-  },
-  actionsCard: {
-    backgroundColor: colors.light.background.primary,
-    borderRadius: spacing[3],
-    overflow: "hidden",
-  },
-  bottomSpacer: {
-    height: spacing[8],
+  editButtonsContainer: {
+    flexDirection: "row",
+    gap: spacing[5],
+    justifyContent: "flex-end",
   },
 });

@@ -2,6 +2,6 @@
  * Profile Hooks Exports
  */
 
-export { usePlayerProfile } from "./usePlayerProfile";
-export { usePlayerSubscription } from "./usePlayerSubscription";
+export { usePlayerProfile, useUpdatePlayerProfile } from "./usePlayerProfile";
 export { useActiveSubscription } from "./useActiveSubscription";
+export { useUpdateProfilePicture } from "./useUpdateProfilePicture";

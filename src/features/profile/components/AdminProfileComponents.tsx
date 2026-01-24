@@ -13,7 +13,6 @@ import {
   Image,
   TouchableOpacity,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   Settings,
@@ -32,7 +31,6 @@ import {
   ProfileMenuItem,
   BadgeTag,
 } from "./ProfileSharedComponents";
-import { YesNo } from "@/types/enums/UserRole";
 
 // AdminProfileHeaderBar Component
 interface AdminProfileHeaderBarProps {
@@ -322,6 +320,8 @@ export function DangerOutlineButton({
 }
 
 // SubscriptionCard Component
+export type SubscriptionCardVariant = "admin" | "player";
+
 interface SubscriptionCardProps {
   planName: string;
   price: number;
@@ -329,10 +329,25 @@ interface SubscriptionCardProps {
   features: string[];
   endDate?: string | null;
   onManagePlan?: () => void;
+  variant?: SubscriptionCardVariant;
   style?: ViewProps["style"];
 }
 
 type PlanTier = "premium" | "pro" | "basic";
+
+// Colores para admin (naranja) y player (azul)
+const VARIANT_COLORS = {
+  admin: {
+    premium: { gradient: ["***REMOVED***f97316", "***REMOVED***ea580c"], badge: "***REMOVED***f97316" },
+    pro: { gradient: ["***REMOVED***94a3b8", "***REMOVED***64748b"], badge: "***REMOVED***64748b" },
+    basic: { gradient: ["***REMOVED***64748b", "***REMOVED***475569"], badge: "***REMOVED***475569" },
+  },
+  player: {
+    premium: { gradient: ["***REMOVED***59a5d8", "***REMOVED***386fa4"], badge: "***REMOVED***386fa4" },
+    pro: { gradient: ["***REMOVED***84d2f6", "***REMOVED***59a5d8"], badge: "***REMOVED***59a5d8" },
+    basic: { gradient: ["***REMOVED***64748b", "***REMOVED***475569"], badge: "***REMOVED***475569" },
+  },
+} as const;
 
 export function SubscriptionCard({
   planName,
@@ -341,6 +356,7 @@ export function SubscriptionCard({
   features,
   endDate,
   onManagePlan,
+  variant = "admin",
   style,
 }: SubscriptionCardProps) {
   const formatEndDate = () => {
@@ -365,31 +381,10 @@ export function SubscriptionCard({
 
   const planTier = getPlanTier();
 
-  // Colores según el tier
-  const getGradientColors = (): [string, string] => {
-    switch (planTier) {
-      case "premium":
-        return ["***REMOVED***f97316", "***REMOVED***ea580c"]; // Naranja
-      case "pro":
-        return ["***REMOVED***94a3b8", "***REMOVED***64748b"]; // Plateado
-      default:
-        return ["***REMOVED***64748b", "***REMOVED***475569"]; // Gris azulado
-    }
-  };
-
-  const getBadgeColor = (): string => {
-    switch (planTier) {
-      case "premium":
-        return "***REMOVED***f97316";
-      case "pro":
-        return "***REMOVED***64748b";
-      default:
-        return "***REMOVED***475569";
-    }
-  };
-
-  const gradientColors = getGradientColors();
-  const badgeColor = getBadgeColor();
+  // Obtener colores según variant y tier
+  const variantColors = VARIANT_COLORS[variant][planTier];
+  const gradientColors = variantColors.gradient as [string, string];
+  const badgeColor = variantColors.badge;
 
   return (
     <Card style={[styles.subscriptionCard, style]}>

@@ -40,20 +40,13 @@ export default function ProfileScreenAdmin({
   onPressLogout,
   onPressMyReservations,
 }: ProfileScreenAdminProps) {
-  const { user, authUser } = useAuthStore();
-  const {
-    pickAndUploadImage,
-    removeProfilePicture,
-    isUploading,
-    error: uploadError,
-  } = useUpdateProfilePicture();
+  const { user } = useAuthStore();
+  const { pickAndUploadImage, removeProfilePicture } =
+    useUpdateProfilePicture();
 
   // Hook para obtener suscripción activa
-  const {
-    data: subscriptionData,
-    isLoading: isLoadingSubscription,
-    error: subscriptionError,
-  } = useActiveSubscription(user?.id);
+  const { data: subscriptionData, isLoading: isLoadingSubscription } =
+    useActiveSubscription(user?.id);
 
   // Estado para edición
   const [isEditing, setIsEditing] = useState(false);
@@ -116,7 +109,7 @@ export default function ProfileScreenAdmin({
                 );
               }
               // Si es false, significa que se canceló la selección (no mostrar nada)
-            } catch (err) {
+            } catch {
               Alert.alert("Error", "No se pudo actualizar la foto de perfil");
             }
           },
@@ -132,7 +125,7 @@ export default function ProfileScreenAdmin({
                     if (success) {
                       Alert.alert("Éxito", "Foto de perfil eliminada");
                     }
-                  } catch (err) {
+                  } catch {
                     Alert.alert(
                       "Error",
                       "No se pudo eliminar la foto de perfil",
