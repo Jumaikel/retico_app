@@ -4,12 +4,12 @@
  * Replica la misma UI del Admin Profile pero con colores azules
  */
 
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { ScrollView, View, Text, StyleSheet, Alert } from "react-native";
+import { useRouter } from "expo-router";
 import { Bell, Shield, Lock, HelpCircle } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
-  AdminIdentityCard,
   SettingsMenuSection,
   DangerOutlineButton,
   SubscriptionCard,
@@ -19,9 +19,9 @@ import {
   InfoRowItem,
   EditableInfoRowItem,
 } from "../components/ProfileSharedComponents";
+import { ProfilePhoto } from "../components/ProfilePhoto";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/Button";
-import { useUpdateProfilePicture } from "../hooks/useUpdateProfilePicture";
 import { useActiveSubscription } from "../hooks/useActiveSubscription";
 import { AuthProvider, YesNo } from "@/types/enums/UserRole";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
@@ -38,9 +38,8 @@ interface PlayerProfileScreenProps {
 export function PlayerProfileScreen({
   onPressLogout,
 }: PlayerProfileScreenProps) {
-  const { user, logout } = useAuthStore();
-  const { pickAndUploadImage, removeProfilePicture } =
-    useUpdateProfilePicture();
+  const router = useRouter();
+  const { user, logout, setUser } = useAuthStore();
 
   // Hook para obtener suscripción activa
   const { data: subscriptionData, isLoading: isLoadingSubscription } =
@@ -55,6 +54,16 @@ export function PlayerProfileScreen({
   const [iso2, setIso2] = useState<CountryCode>("CR");
   const [isSaving, setIsSaving] = useState(false);
 
+  // Callback cuando se actualiza la foto de perfil
+  const handlePhotoUpdated = useCallback(
+    (newUrl: string | null) => {
+      if (user) {
+        setUser({ ...user, profilePicture: newUrl });
+      }
+    },
+    [user, setUser],
+  );
+
   // Si no hay usuario logueado, mostrar mensaje
   if (!user) {
     return (
@@ -65,13 +74,6 @@ export function PlayerProfileScreen({
       </View>
     );
   }
-
-  // Obtener iniciales del nombre
-  const initials =
-    user.firstName
-      .split(" ")
-      .map((w) => w[0])
-      .join("") + (user.lastName ? user.lastName[0] : "");
 
   const fullName = `${user.firstName}${user.lastName ? ` ${user.lastName}` : ""}`;
 
@@ -87,58 +89,12 @@ export function PlayerProfileScreen({
     { icon: Bell, label: "Notificaciones", onPress: () => {} },
     { icon: Shield, label: "Privacidad", onPress: () => {} },
     { icon: Lock, label: "Seguridad", onPress: () => {} },
-    { icon: HelpCircle, label: "Ayuda y soporte", onPress: () => {} },
+    {
+      icon: HelpCircle,
+      label: "Ayuda y soporte",
+      onPress: () => router.push("/(app)/support"),
+    },
   ];
-
-  const handleChangeProfilePicture = async () => {
-    Alert.alert(
-      "Foto de perfil",
-      user.profilePicture ? "¿Qué deseas hacer?" : "Selecciona una foto",
-      [
-        {
-          text: "Cambiar foto",
-          onPress: async () => {
-            try {
-              const success = await pickAndUploadImage();
-              if (success) {
-                Alert.alert(
-                  "Éxito",
-                  "Foto de perfil actualizada correctamente",
-                );
-              }
-            } catch {
-              Alert.alert("Error", "No se pudo actualizar la foto de perfil");
-            }
-          },
-        },
-        ...(user.profilePicture
-          ? [
-              {
-                text: "Eliminar foto",
-                style: "destructive" as const,
-                onPress: async () => {
-                  try {
-                    const success = await removeProfilePicture();
-                    if (success) {
-                      Alert.alert("Éxito", "Foto de perfil eliminada");
-                    }
-                  } catch {
-                    Alert.alert(
-                      "Error",
-                      "No se pudo eliminar la foto de perfil",
-                    );
-                  }
-                },
-              },
-            ]
-          : []),
-        {
-          text: "Cancelar",
-          style: "cancel" as const,
-        },
-      ],
-    );
-  };
 
   const isLocalUser = user.authProvider === AuthProvider.LOCAL;
 
@@ -255,15 +211,21 @@ export function PlayerProfileScreen({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <AdminIdentityCard
-          initials={initials}
-          fullName={fullName}
-          badgeLabel="Jugador"
-          memberSince={`Miembro desde ${memberSince}`}
-          profilePicture={user.profilePicture}
-          isLocalUser={isLocalUser}
-          onChangePhoto={handleChangeProfilePicture}
-        />
+        {/* Profile Photo Section */}
+        <View style={styles.photoSection}>
+          <ProfilePhoto
+            avatarUrl={user.profilePicture}
+            displayName={fullName}
+            variant="player"
+            editable={isLocalUser}
+            onUpdated={handlePhotoUpdated}
+          />
+          <Text style={styles.userName}>{fullName}</Text>
+          <View style={styles.badgeContainer}>
+            <Text style={styles.badgeText}>Jugador</Text>
+          </View>
+          <Text style={styles.memberSince}>Miembro desde {memberSince}</Text>
+        </View>
 
         {/* Tarjeta de Suscripción - Variante Player (azul) */}
         {isLoadingSubscription ? (
@@ -384,18 +346,10 @@ export function PlayerProfileScreen({
         </ProfileSection>
 
         {user.profilePicture && !isLocalUser && (
-          <ProfileSection
-            title="Foto de perfil (solo lectura)"
-            style={styles.section}
-          >
-            <View style={styles.infoContainer}>
-              <InfoRowItem label="URL" value={user.profilePicture} />
-              <Text style={styles.readOnlyNote}>
-                La foto de perfil de cuentas {user.authProvider} no se puede
-                cambiar desde aquí
-              </Text>
-            </View>
-          </ProfileSection>
+          <Text style={styles.oauthNote}>
+            La foto de perfil de cuentas {user.authProvider} se sincroniza
+            automáticamente.
+          </Text>
         )}
 
         <SettingsMenuSection
@@ -427,6 +381,45 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: spacing[8],
   },
+  // Photo section
+  photoSection: {
+    alignItems: "center",
+    paddingVertical: spacing[6],
+    paddingHorizontal: spacing[4],
+    backgroundColor: colors.light.surface.primary,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.light.border.light,
+  },
+  userName: {
+    ...typography.variants.h2,
+    color: colors.light.text.primary,
+    marginTop: spacing[3],
+  },
+  badgeContainer: {
+    backgroundColor: colors.brand.primaryLight,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1],
+    borderRadius: spacing.radius.full,
+    marginTop: spacing[2],
+  },
+  badgeText: {
+    ...typography.variants.caption,
+    color: colors.brand.primary,
+    fontWeight: "600",
+  },
+  memberSince: {
+    ...typography.variants.caption,
+    color: colors.light.text.tertiary,
+    marginTop: spacing[2],
+  },
+  oauthNote: {
+    ...typography.variants.caption,
+    color: colors.light.text.tertiary,
+    fontStyle: "italic",
+    textAlign: "center",
+    marginHorizontal: spacing[4],
+    marginTop: spacing[2],
+  },
   section: {
     marginTop: spacing[4],
   },
@@ -453,12 +446,6 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing[3],
     marginTop: spacing[3],
     paddingVertical: spacing[8],
-  },
-  readOnlyNote: {
-    ...typography.variants.caption,
-    color: colors.light.text.tertiary,
-    fontStyle: "italic",
-    marginTop: spacing[2],
   },
   logoutContainer: {
     marginHorizontal: spacing[3],
