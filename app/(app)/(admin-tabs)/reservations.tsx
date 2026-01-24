@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Header } from "@/components/layout/Header";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import AdminBookingsScreen from "@/features/reservations/screens/AdminBookingsScreen";
 import { useAdminBookings } from "@/features/reservations/hooks/useAdminBookings";
 import { LoadingState } from "@/components/ui/LoadingState";
@@ -10,6 +10,11 @@ import { Booking } from "@/features/reservations/types";
 
 export default function AdminReservationsScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{
+    courtId?: string;
+    date?: string;
+    time?: string;
+  }>();
   const { bookings, loading, error, acceptBooking, rejectBooking } =
     useAdminBookings();
 
@@ -64,6 +69,9 @@ export default function AdminReservationsScreen() {
         onOpenBooking={handleOpenBooking}
         onAccept={handleAccept}
         onReject={handleReject}
+        initialCourtId={params.courtId}
+        initialDate={params.date}
+        initialTime={params.time}
       />
     </>
   );

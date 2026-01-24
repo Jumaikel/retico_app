@@ -21,6 +21,9 @@ interface AdminBookingsScreenProps {
   onOpenBooking?: (booking: Booking) => void;
   onAccept?: (id: string) => void;
   onReject?: (id: string) => void;
+  initialCourtId?: string;
+  initialDate?: string;
+  initialTime?: string;
 }
 
 export default function AdminBookingsScreen({
@@ -28,6 +31,9 @@ export default function AdminBookingsScreen({
   onOpenBooking,
   onAccept,
   onReject,
+  initialCourtId,
+  initialDate,
+  initialTime,
 }: AdminBookingsScreenProps) {
   const [showFilters, setShowFilters] = useState(false);
 
@@ -50,6 +56,29 @@ export default function AdminBookingsScreen({
     availableCourts,
     clearFilters,
   } = useBookingsFilters(bookings);
+
+  // Aplicar filtros iniciales desde parámetros de navegación
+  React.useEffect(() => {
+    if (initialCourtId) {
+      setFilterCourtId(initialCourtId);
+      setShowFilters(true);
+    }
+    if (initialDate) {
+      // Determinar el filtro de fecha apropiado
+      const bookingDate = new Date(initialDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      bookingDate.setHours(0, 0, 0, 0);
+
+      if (bookingDate.getTime() === today.getTime()) {
+        setFilterDate("today");
+      } else {
+        // Si no es hoy, dejar "all" para que se vean todas las fechas
+        setFilterDate("all");
+      }
+      setShowFilters(true);
+    }
+  }, [initialCourtId, initialDate, setFilterCourtId, setFilterDate]);
 
   return (
     <View style={styles.container}>
