@@ -12,6 +12,8 @@ import {
   Alert,
   ActivityIndicator,
   Pressable,
+  Share,
+  Platform,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -30,6 +32,7 @@ import {
 } from "../components/CourtsDetailComponents";
 import { CommentModal, type CommentFormData } from "../components/CommentModal";
 import { useCourtDetail } from "../hooks/useCourtDetail";
+import { useCourtFavorite } from "../hooks/useCourtFavorite";
 import { useAuthStore } from "@/store/authStore";
 import { toISODate } from "../utils/date";
 
@@ -59,6 +62,12 @@ export default function CourtDetailScreen() {
 
   // Calcular conteo de ratings
   const ratingCount = ratings.length;
+
+  // Hook de favoritos
+  const { isFavorite, likesCount, toggleFavorite } = useCourtFavorite(
+    currentUser?.id,
+    id,
+  );
 
   // State
   const [selectedDate, setSelectedDate] = useState(() => toISODate(new Date()));
@@ -92,14 +101,38 @@ export default function CourtDetailScreen() {
     );
   };
 
-  const handleShare = () => {
-    console.log("Compartir cancha:", id);
-    // TODO: Implementar lógica de compartir
+  const handleShare = async () => {
+    if (!court) return;
+
+    try {
+      const rating = ratingAverage || 0;
+      const message = `🏟️ ${court.name}\n\n📍 ${court.address}\n💰 ₡${court.pricePerHour.toLocaleString()} por hora\n⭐ ${rating.toFixed(1)} (${ratingCount} reseñas)\n\n¡Reserva ahora!`;
+
+      await Share.share(
+        {
+          message,
+          title: `Cancha: ${court.name}`,
+          ...(Platform.OS === "ios" && { url: undefined }),
+        },
+        {
+          dialogTitle: "Compartir cancha",
+        },
+      );
+    } catch (error) {
+      console.error("Error al compartir:", error);
+    }
   };
 
-  const handleToggleFavorite = () => {
-    console.log("Toggle favorito:", id);
-    // TODO: Implementar lógica de favoritos
+  const handleToggleFavorite = async () => {
+    if (!currentUser) {
+      Alert.alert(
+        "Inicia sesión",
+        "Debes iniciar sesión para agregar favoritos",
+      );
+      return;
+    }
+
+    await toggleFavorite();
   };
 
   const handleSeeAllReviews = () => {
@@ -195,6 +228,7 @@ export default function CourtDetailScreen() {
       >
         <CourtImageCarousel
           images={images}
+          isFavorite={isFavorite}
           onShare={handleShare}
           onToggleFavorite={handleToggleFavorite}
         />
@@ -207,6 +241,22 @@ export default function CourtDetailScreen() {
             ratingCount={ratingCount}
             showNeedsRivalBadge={false}
           />
+
+          {/* Descripción */}
+          {court.description && (
+            <View style={styles.descriptionContainer}>
+              <Text style={styles.descriptionText}>{court.description}</Text>
+            </View>
+          )}
+
+          {/* Likes Count */}
+          <View style={styles.likesContainer}>
+            <Text style={styles.likesEmoji}>❤️</Text>
+            <Text style={styles.likesText}>
+              {likesCount} {likesCount === 1 ? "persona" : "personas"} les gusta
+              esta cancha
+            </Text>
+          </View>
 
           <CourtPriceCard pricePerHour={court.pricePerHour} />
 
@@ -292,6 +342,32 @@ const styles = StyleSheet.create({
   contentContainer: {
     padding: spacing[4],
     gap: spacing[4],
+  },
+
+  // Description
+  descriptionContainer: {
+    paddingVertical: spacing[3],
+  },
+  descriptionText: {
+    fontSize: typography.fontSize.base,
+    lineHeight: 24,
+    color: colors.light.text.secondary,
+  },
+
+  // Likes
+  likesContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    paddingVertical: spacing[2],
+  },
+  likesEmoji: {
+    fontSize: 20,
+  },
+  likesText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+    fontWeight: "500",
   },
 
   // Center Container (Loading/Error)

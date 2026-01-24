@@ -14,25 +14,15 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
-  ScrollView,
 } from "react-native";
-import {
-  Heart,
-  Share2,
-  MapPin,
-  Calendar,
-  Clock,
-  Star,
-  User,
-} from "lucide-react-native";
+import { Heart, Share2, MapPin, Clock, Star, User } from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { DatePickerField } from "@/components/ui/DatePickerField";
-import type { CourtImage, TimeSlot, Amenity } from "../types/courtDetail";
+import type { CourtImage, Amenity } from "../types/courtDetail";
 import type { CourtSchedule } from "@/types/entities/court_schedule.entity";
 import type { CommentWithUser } from "../hooks/useCourtDetail";
-import { addDays, toISODate, weekdayShort } from "../utils/date";
 
 const { width } = Dimensions.get("window");
 
@@ -40,11 +30,13 @@ const { width } = Dimensions.get("window");
 // CourtHeaderActions Component
 // ====================================
 interface CourtHeaderActionsProps {
+  isFavorite: boolean;
   onShare: () => void;
   onToggleFavorite: () => void;
 }
 
 export function CourtHeaderActions({
+  isFavorite,
   onShare,
   onToggleFavorite,
 }: CourtHeaderActionsProps) {
@@ -54,7 +46,13 @@ export function CourtHeaderActions({
         <Share2 size={20} color={colors.light.text.primary} />
       </Pressable>
       <Pressable onPress={onToggleFavorite} style={styles.headerActionButton}>
-        <Heart size={20} color={colors.light.text.primary} />
+        <Heart
+          size={20}
+          color={
+            isFavorite ? colors.semantic.error.main : colors.light.text.primary
+          }
+          fill={isFavorite ? colors.semantic.error.main : "transparent"}
+        />
       </Pressable>
     </View>
   );
@@ -65,12 +63,14 @@ export function CourtHeaderActions({
 // ====================================
 interface CourtImageCarouselProps {
   images: CourtImage[];
+  isFavorite: boolean;
   onShare: () => void;
   onToggleFavorite: () => void;
 }
 
 export function CourtImageCarousel({
   images,
+  isFavorite,
   onShare,
   onToggleFavorite,
 }: CourtImageCarouselProps) {
@@ -104,6 +104,7 @@ export function CourtImageCarousel({
       />
 
       <CourtHeaderActions
+        isFavorite={isFavorite}
         onShare={onShare}
         onToggleFavorite={onToggleFavorite}
       />
@@ -431,12 +432,12 @@ export function AmenitiesGrid({ amenities }: AmenitiesGridProps) {
 // ====================================
 interface ReviewsPreviewProps {
   comments: CommentWithUser[];
-  ratings: Array<{
+  ratings: {
     rating: number;
     courtId: number;
     userId?: number | null;
     date?: string | null;
-  }>;
+  }[];
   onSeeAll: () => void;
 }
 
@@ -481,12 +482,12 @@ function getInitials(firstName?: string, lastName?: string | null): string {
  */
 function getRatingForComment(
   comment: CommentWithUser,
-  ratings: Array<{
+  ratings: {
     rating: number;
     courtId: number;
     userId?: number | null;
     date?: string | null;
-  }>,
+  }[],
 ): number {
   if (!comment.userId || !comment.date) return 5;
 
