@@ -23,6 +23,8 @@ export { BookingConfirmationScreen } from "./screens/BookingConfirmationScreen";
 // ============================================
 export * from "./components/BookingsComponents";
 export * from "./components/ReservationDetailComponents";
+export * from "./components/ReservationFullDetailComponents";
+export * from "./components/ChallengeDisplayCard";
 
 // ============================================
 // PLAYER COMPONENTS
@@ -36,6 +38,7 @@ export * from "./hooks/useBookingsFilters";
 export * from "./hooks/useBookingDetail";
 export * from "./hooks/useAdminBookings";
 export * from "./hooks/useCalendarBookings";
+export * from "./hooks/useReservationFullDetail";
 
 // ============================================
 // PLAYER HOOKS
