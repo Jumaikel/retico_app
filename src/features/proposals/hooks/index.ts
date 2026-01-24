@@ -9,6 +9,7 @@ export { useProposalDetailQuery } from "./useProposalDetailQuery";
 export { useProposalParticipantsQuery } from "./useProposalParticipantsQuery";
 export { useProposalMutations } from "./useProposalMutations";
 export { useCreateProposalMutation } from "./useCreateProposalMutation";
+export { useLocation } from "./useLocation";
 
 // Legacy hooks (mock-powered) - kept for reference, will be removed
 export { useProposals } from "./useProposals";

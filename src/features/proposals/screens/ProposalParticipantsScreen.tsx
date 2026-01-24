@@ -2,7 +2,7 @@
  * ProposalParticipantsScreen
  * Pantalla de gestión de participantes de una propuesta
  *
- * Actualizado para usar useProposalParticipantsQuery y useProposalMutations
+ * PR2: Añadido integración con chat (navigación usando applicationId)
  */
 
 import React, { useCallback } from "react";
@@ -14,7 +14,7 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
-import { useLocalSearchParams, Stack } from "expo-router";
+import { useLocalSearchParams, Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProposalParticipantsQuery } from "../hooks/useProposalParticipantsQuery";
 import { useProposalMutations } from "../hooks/useProposalMutations";
@@ -30,6 +30,7 @@ import { useAuthStore } from "@/store/authStore";
 
 export function ProposalParticipantsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const currentUserId = useAuthStore((state) => state.user?.id);
 
@@ -101,6 +102,18 @@ export function ProposalParticipantsScreen() {
     [rejectApplication],
   );
 
+  /**
+   * Navigate to chat with participant
+   * Uses applicationId as the chat identifier
+   * PR2: Integración con módulo de mensajes
+   */
+  const handleContact = useCallback(
+    (applicationId: number) => {
+      router.push(`/(app)/(player-tabs)/messages/${applicationId}`);
+    },
+    [router],
+  );
+
   if (isLoading) {
     return (
       <View style={styles.container}>
@@ -156,7 +169,7 @@ export function ProposalParticipantsScreen() {
                 participant={participant}
                 showActions={isOrganizer}
                 isOrganizer={isOrganizer}
-                onContact={() => {}}
+                onContact={() => handleContact(participant.applicationId)}
               />
             ))
           ) : (
@@ -185,6 +198,7 @@ export function ProposalParticipantsScreen() {
                 isOrganizer={isOrganizer}
                 onAccept={() => handleAccept(participant.applicationId)}
                 onReject={() => handleReject(participant.applicationId)}
+                onContact={() => handleContact(participant.applicationId)}
               />
             ))
           ) : (

@@ -2,13 +2,15 @@
  * ProposalsScreen
  * Pantalla principal de lista de propuestas
  *
- * Actualizado para usar useProposalsList con datos reales de Supabase
+ * PR2: Añadido filtro de distancia con geolocalización
+ * Añadido infinite scroll (paginación)
  */
 
-import React, { useCallback } from "react";
-import { View, StyleSheet, FlatList, RefreshControl } from "react-native";
+import React, { useCallback, useEffect } from "react";
+import { View, StyleSheet, FlatList, RefreshControl, ActivityIndicator } from "react-native";
 import { useRouter, Stack } from "expo-router";
 import { useProposalsList } from "../hooks/useProposalsList";
+import { useLocation } from "../hooks/useLocation";
 import { ProposalCard, FilterChips, FAB } from "../components";
 import { EmptyState, LoadingState } from "@/components/ui";
 import type { ProposalListItemVM } from "../utils/proposalMappers";
@@ -19,15 +21,37 @@ export function ProposalsScreen() {
   const router = useRouter();
   const currentUserId = useAuthStore((state) => state.user?.id);
 
+  // Location hook for geo filtering
+  const {
+    location,
+    permissionStatus,
+    isLoading: locationLoading,
+    requestLocation,
+    isAvailable: locationAvailable,
+  } = useLocation();
+
   const {
     proposals,
     sports,
     filters,
     isLoading,
+    isRefetching,
+    isFetchingNextPage,
+    hasNextPage,
     setStatusFilter,
     setSportFilter,
+    setDistanceFilter,
+    setUserLocation,
     refetch,
+    fetchNextPage,
   } = useProposalsList({ currentUserId });
+
+  // Update user location when it changes
+  useEffect(() => {
+    if (location) {
+      setUserLocation(location);
+    }
+  }, [location, setUserLocation]);
 
   const handleProposalPress = useCallback(
     (proposal: ProposalListItemVM) => {
@@ -39,6 +63,16 @@ export function ProposalsScreen() {
   const handleCreatePress = useCallback(() => {
     router.push("/(app)/(player-tabs)/proposals/new");
   }, [router]);
+
+  const handleLocationRequest = useCallback(async () => {
+    await requestLocation();
+  }, [requestLocation]);
+
+  const handleEndReached = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const renderItem = useCallback(
     ({ item }: { item: ProposalListItemVM }) => (
@@ -68,12 +102,38 @@ export function ProposalsScreen() {
       <FilterChips
         selectedStatus={filters.status}
         selectedSport={filters.sport}
+        selectedDistance={filters.distance}
         sports={sports}
         onStatusChange={setStatusFilter}
         onSportChange={setSportFilter}
+        onDistanceChange={setDistanceFilter}
+        onLocationRequest={handleLocationRequest}
+        locationAvailable={locationAvailable && permissionStatus === "granted"}
+        locationLoading={locationLoading}
+        showDistanceFilter={locationAvailable}
       />
     ),
-    [filters, sports, setStatusFilter, setSportFilter],
+    [
+      filters,
+      sports,
+      setStatusFilter,
+      setSportFilter,
+      setDistanceFilter,
+      handleLocationRequest,
+      locationAvailable,
+      permissionStatus,
+      locationLoading,
+    ],
+  );
+
+  const ListFooterComponent = useCallback(
+    () =>
+      isFetchingNextPage ? (
+        <View style={styles.footerLoader}>
+          <ActivityIndicator size="small" color={colors.brand.primary} />
+        </View>
+      ) : null,
+    [isFetchingNextPage],
   );
 
   return (
@@ -97,14 +157,17 @@ export function ProposalsScreen() {
             keyExtractor={keyExtractor}
             ListHeaderComponent={ListHeaderComponent}
             ListEmptyComponent={ListEmptyComponent}
+            ListFooterComponent={ListFooterComponent}
             contentContainerStyle={[
               styles.listContent,
               proposals.length === 0 && styles.listEmpty,
             ]}
             showsVerticalScrollIndicator={false}
+            onEndReached={handleEndReached}
+            onEndReachedThreshold={0.3}
             refreshControl={
               <RefreshControl
-                refreshing={isLoading}
+                refreshing={isRefetching && !isFetchingNextPage}
                 onRefresh={refetch}
                 colors={[colors.brand.primary]}
                 tintColor={colors.brand.primary}
@@ -130,5 +193,9 @@ const styles = StyleSheet.create({
   },
   listEmpty: {
     flex: 1,
+  },
+  footerLoader: {
+    paddingVertical: spacing[4],
+    alignItems: "center",
   },
 });

@@ -3,6 +3,7 @@
  * Chips de filtro para la pantalla de propuestas
  *
  * Actualizado para usar tipos compatibles con el hook useProposalsList
+ * PR2: Añadido filtro de distancia con geolocalización
  */
 
 import React from "react";
@@ -12,10 +13,13 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import type { Sport } from "@/types/entities/sport.entity";
+import type { DistanceFilterValue } from "../utils/geo";
+import { DISTANCE_FILTER_OPTIONS } from "../utils/geo";
 
 // Tipos de filtros
 export type ProposalStatusFilter = "all" | "open" | "my_proposals" | "applied";
@@ -37,18 +41,39 @@ const statusOptions: StatusChipOption[] = [
 interface FilterChipsProps {
   selectedStatus: ProposalStatusFilter;
   selectedSport: SportFilter;
+  selectedDistance?: DistanceFilterValue;
   sports: Sport[];
   onStatusChange: (status: ProposalStatusFilter) => void;
   onSportChange: (sport: SportFilter) => void;
+  onDistanceChange?: (distance: DistanceFilterValue) => void;
+  onLocationRequest?: () => void;
+  locationAvailable?: boolean;
+  locationLoading?: boolean;
+  showDistanceFilter?: boolean;
 }
 
 export function FilterChips({
   selectedStatus,
   selectedSport,
+  selectedDistance = null,
   sports,
   onStatusChange,
   onSportChange,
+  onDistanceChange,
+  onLocationRequest,
+  locationAvailable = false,
+  locationLoading = false,
+  showDistanceFilter = true,
 }: FilterChipsProps) {
+  const handleDistancePress = (distance: DistanceFilterValue) => {
+    if (!locationAvailable && distance !== null) {
+      // Request location first
+      onLocationRequest?.();
+      return;
+    }
+    onDistanceChange?.(distance);
+  };
+
   return (
     <View style={styles.container}>
       {/* Status Chips */}
@@ -126,6 +151,74 @@ export function FilterChips({
           );
         })}
       </ScrollView>
+
+      {/* Distance Filter Chips */}
+      {showDistanceFilter && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {/* Location toggle */}
+          <TouchableOpacity
+            style={[
+              styles.chipLocation,
+              selectedDistance !== null && styles.chipLocationActive,
+            ]}
+            onPress={() => handleDistancePress(selectedDistance !== null ? null : 10)}
+            activeOpacity={0.7}
+            disabled={locationLoading}
+          >
+            {locationLoading ? (
+              <ActivityIndicator size="small" color={colors.brand.primary} />
+            ) : (
+              <Ionicons
+                name={locationAvailable ? "location" : "location-outline"}
+                size={16}
+                color={
+                  selectedDistance !== null
+                    ? "***REMOVED***ffffff"
+                    : colors.light.text.secondary
+                }
+              />
+            )}
+            <Text
+              style={[
+                styles.chipText,
+                selectedDistance !== null && styles.chipTextSelected,
+              ]}
+            >
+              Cerca de mí
+            </Text>
+          </TouchableOpacity>
+
+          {/* Distance options */}
+          {selectedDistance !== null &&
+            DISTANCE_FILTER_OPTIONS.map((option) => {
+              const isSelected = selectedDistance === option.value;
+              return (
+                <TouchableOpacity
+                  key={option.value}
+                  style={[
+                    styles.chipSmall,
+                    isSelected && styles.chipDistanceSelected,
+                  ]}
+                  onPress={() => handleDistancePress(option.value)}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[
+                      styles.chipSmallText,
+                      isSelected && styles.chipDistanceTextSelected,
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -179,6 +272,28 @@ const styles = StyleSheet.create({
   },
   chipSmallTextSelected: {
     color: colors.brand.dark,
+    fontWeight: "600",
+  },
+  // Distance filter specific styles
+  chipLocation: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1.5],
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
+    backgroundColor: colors.light.background.primary,
+    borderRadius: spacing.radius.full,
+    borderWidth: 1,
+    borderColor: colors.brand.primary,
+  },
+  chipLocationActive: {
+    backgroundColor: colors.brand.primary,
+  },
+  chipDistanceSelected: {
+    backgroundColor: colors.brand.primary,
+  },
+  chipDistanceTextSelected: {
+    color: "***REMOVED***ffffff",
     fontWeight: "600",
   },
 });

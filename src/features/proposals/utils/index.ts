@@ -4,3 +4,4 @@
 
 export * from "./proposalMappers";
 export * from "./proposalRules";
+export * from "./geo";

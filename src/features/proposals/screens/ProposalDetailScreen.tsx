@@ -50,6 +50,7 @@ export function ProposalDetailScreen() {
 
   const {
     proposal,
+    userApplication,
     isLoading,
     error,
     isOrganizer,
@@ -112,9 +113,20 @@ export function ProposalDetailScreen() {
     router.push(`/(app)/(player-tabs)/proposals/${proposalId}/participants`);
   }, [router, proposalId]);
 
+  /**
+   * Navigate to chat with organizer
+   * Uses applicationId if user has applied, otherwise just opens messages
+   * PR2: Integración con módulo de mensajes
+   */
   const handleContactOrganizer = useCallback(() => {
-    router.push("/(app)/(player-tabs)/messages");
-  }, [router]);
+    // If user has applied, navigate directly to chat with applicationId
+    if (userApplication?.id) {
+      router.push(`/(app)/(player-tabs)/messages/${userApplication.id}`);
+    } else {
+      // If not applied yet, just go to messages list
+      router.push("/(app)/(player-tabs)/messages");
+    }
+  }, [router, userApplication]);
 
   if (isLoading || !proposal) {
     return (

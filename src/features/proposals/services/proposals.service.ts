@@ -41,6 +41,15 @@ import {
 
 import type { CreateProposalInput, ProposalFilters } from "../schemas";
 
+import {
+  notifyApplicationAccepted,
+  notifyApplicationRejected,
+  notifyApplicationCancelled,
+  notifyNewApplication,
+} from "./notifications.service";
+
+import { type Coordinates, filterByDistance, addDistanceToItems } from "../utils/geo";
+
 // ============================================
 // Types
 // ============================================
@@ -48,6 +57,9 @@ import type { CreateProposalInput, ProposalFilters } from "../schemas";
 export interface ProposalsListResult {
   proposals: ProposalListItemVM[];
   total: number;
+  page?: number;
+  pageSize?: number;
+  hasMore?: boolean;
 }
 
 export interface ProposalDetailResult {
@@ -60,18 +72,33 @@ export interface CreateProposalResult {
   reservationId: number;
 }
 
+export interface PaginationParams {
+  page?: number;
+  pageSize?: number;
+}
+
+export interface GeoFilterParams {
+  userLocation?: Coordinates;
+  radiusKm?: number;
+}
+
 // ============================================
 // Service
 // ============================================
 
 export const ProposalsService = {
   /**
-   * Get list of proposals with filters
+   * Get list of proposals with filters, pagination, and geo filtering
    */
   async getList(
     filters: ProposalFilters,
     currentUserId?: number,
+    pagination?: PaginationParams,
+    geoFilter?: GeoFilterParams,
   ): Promise<ProposalsListResult> {
+    const page = pagination?.page ?? 1;
+    const pageSize = pagination?.pageSize ?? 20;
+
     // 1. Get challenges based on filter
     let challenges: Challenge[];
 
@@ -183,29 +210,55 @@ export const ProposalsService = {
       }
     }
 
-    // 8. Map to list items
-    const proposals: ProposalListItemVM[] = filteredChallenges.map((challenge) => {
-      const reservation = reservationsByChallenge.get(challenge.id)!;
-      const court = courtsMap.get(reservation.courtId)!;
-      const sport = sportsMap.get(court.sportId)!;
-      const organizer = organizersMap.get(reservation.bookerId)!;
-      const confirmedCount = confirmedCountMap.get(challenge.id) || 0;
+    // 8. Map to list items (include court coordinates for geo filtering)
+    let proposals: (ProposalListItemVM & { courtLat?: number; courtLng?: number })[] = 
+      filteredChallenges.map((challenge) => {
+        const reservation = reservationsByChallenge.get(challenge.id)!;
+        const court = courtsMap.get(reservation.courtId)!;
+        const sport = sportsMap.get(court.sportId)!;
+        const organizer = organizersMap.get(reservation.bookerId)!;
+        const confirmedCount = confirmedCountMap.get(challenge.id) || 0;
 
-      return mapToProposalListItem({
-        challenge,
-        reservation,
-        court: { name: court.name, address: court.address },
-        sport: { name: sport.name },
-        organizer: {
-          firstName: organizer.firstName,
-          lastName: organizer.lastName || undefined,
-          profilePicture: organizer.profilePicture || undefined,
-        },
-        confirmedCount,
+        return {
+          ...mapToProposalListItem({
+            challenge,
+            reservation,
+            court: { name: court.name, address: court.address },
+            sport: { name: sport.name },
+            organizer: {
+              firstName: organizer.firstName,
+              lastName: organizer.lastName || undefined,
+              profilePicture: organizer.profilePicture || undefined,
+            },
+            confirmedCount,
+          }),
+          courtLat: court.latitude,
+          courtLng: court.longitude,
+        };
       });
-    });
 
-    // Sort by date (nearest first), then by expired status (non-expired first)
+    // 9. Apply geo filter if provided
+    if (geoFilter?.userLocation && geoFilter?.radiusKm) {
+      const withCoords = proposals.filter(
+        (p) => p.courtLat !== undefined && p.courtLng !== undefined,
+      );
+      const withDistance = addDistanceToItems(
+        withCoords.map((p) => ({
+          ...p,
+          latitude: p.courtLat!,
+          longitude: p.courtLng!,
+        })),
+        geoFilter.userLocation,
+      );
+      proposals = withDistance
+        .filter((p) => p.distance <= geoFilter.radiusKm!)
+        .map(({ latitude, longitude, distance, ...rest }) => ({
+          ...rest,
+          distance,
+        })) as typeof proposals;
+    }
+
+    // 10. Sort by date (nearest first), then by expired status (non-expired first)
     proposals.sort((a, b) => {
       // Non-expired first
       if (a.isExpired !== b.isExpired) {
@@ -215,7 +268,25 @@ export const ProposalsService = {
       return new Date(a.date).getTime() - new Date(b.date).getTime();
     });
 
-    return { proposals, total: proposals.length };
+    // 11. Apply pagination
+    const total = proposals.length;
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    const paginatedProposals = proposals.slice(startIndex, endIndex);
+    const hasMore = endIndex < total;
+
+    // Remove internal coords before returning
+    const cleanProposals: ProposalListItemVM[] = paginatedProposals.map(
+      ({ courtLat, courtLng, ...rest }) => rest as ProposalListItemVM,
+    );
+
+    return { 
+      proposals: cleanProposals, 
+      total, 
+      page, 
+      pageSize, 
+      hasMore,
+    };
   },
 
   /**
@@ -276,38 +347,77 @@ export const ProposalsService = {
   },
 
   /**
-   * Create a new proposal (challenge + reservation)
+   * Create a new proposal (challenge + reservation) with rollback on failure
+   * 
+   * Atomicity strategy: If any step fails, we attempt to rollback previous steps.
+   * Note: For true atomicity, consider using a Supabase RPC function with a transaction.
    */
   async create(
     input: CreateProposalInput,
     currentUserId: number,
   ): Promise<CreateProposalResult> {
-    // 1. Create the challenge first
-    const challenge = await ChallengesDatasource.create({
-      status: ChallengeStatus.OPEN,
-      maxPlayers: input.maxPlayers,
-      confirmedPlayers: 0,
-      expiresAt: input.expiresAt,
-      message: input.message || "",
-    });
+    let challenge: Challenge | null = null;
+    let reservation: Reservation | null = null;
 
-    // 2. Create the linked reservation
-    const reservation = await ReservationsDatasource.create({
-      date: input.date,
-      startTime: input.startTime,
-      endTime: input.endTime,
-      status: ReservationStatus.PENDING,
-      pricePerHour: input.pricePerHour,
-      needsOpponent: YesNo.YES,
-      bookerId: currentUserId,
-      courtId: input.courtId,
-      challengeId: challenge.id,
-    });
+    try {
+      // 1. Create the challenge first
+      challenge = await ChallengesDatasource.create({
+        status: ChallengeStatus.OPEN,
+        maxPlayers: input.maxPlayers,
+        confirmedPlayers: 0,
+        expiresAt: input.expiresAt,
+        message: input.message || "",
+      });
 
-    return {
-      challengeId: challenge.id,
-      reservationId: reservation.id,
-    };
+      // 2. Create the linked reservation
+      try {
+        reservation = await ReservationsDatasource.create({
+          date: input.date,
+          startTime: input.startTime,
+          endTime: input.endTime,
+          status: ReservationStatus.PENDING,
+          pricePerHour: input.pricePerHour,
+          needsOpponent: YesNo.YES,
+          bookerId: currentUserId,
+          courtId: input.courtId,
+          challengeId: challenge.id,
+        });
+      } catch (reservationError) {
+        // Rollback: delete the challenge we just created
+        console.error("[ProposalsService.create] Reservation failed, rolling back challenge:", reservationError);
+        await this.safeDelete("challenge", challenge.id);
+        throw new Error("Error al crear la reserva. Por favor intenta de nuevo.");
+      }
+
+      return {
+        challengeId: challenge.id,
+        reservationId: reservation.id,
+      };
+    } catch (error) {
+      // If we get here and have partial state, try to clean up
+      if (challenge && !reservation) {
+        await this.safeDelete("challenge", challenge.id);
+      }
+      throw error;
+    }
+  },
+
+  /**
+   * Safe delete helper - attempts deletion and logs errors without throwing
+   */
+  async safeDelete(entity: "challenge" | "reservation", id: number): Promise<void> {
+    try {
+      if (entity === "challenge") {
+        await ChallengesDatasource.delete(id);
+        console.log(`[ProposalsService] Rolled back challenge ${id}`);
+      } else if (entity === "reservation") {
+        await ReservationsDatasource.delete(id);
+        console.log(`[ProposalsService] Rolled back reservation ${id}`);
+      }
+    } catch (deleteError) {
+      // Log but don't throw - we're already in error recovery
+      console.error(`[ProposalsService] Failed to rollback ${entity} ${id}:`, deleteError);
+    }
   },
 
   /**
@@ -362,6 +472,22 @@ export const ProposalsService = {
       challengeId,
     });
 
+    // 7. Notify the organizer about the new application
+    try {
+      const applicant = await UsersDatasource.getById(currentUserId);
+      const court = await CourtsDatasource.getById(reservation.courtId);
+      await notifyNewApplication({
+        organizerUserId: reservation.bookerId,
+        applicationId: application.id,
+        challengeId,
+        applicantName: `${applicant.firstName} ${applicant.lastName || ""}`.trim(),
+        courtName: court.name,
+      });
+    } catch (notifyError) {
+      // Don't fail the application if notification fails
+      console.error("[ProposalsService.apply] Notification failed:", notifyError);
+    }
+
     return application;
   },
 
@@ -391,10 +517,31 @@ export const ProposalsService = {
     }
 
     // Update to cancelled
-    return MatchApplicationsDatasource.updateStatus(
+    const updatedApplication = await MatchApplicationsDatasource.updateStatus(
       application.id,
       MatchStatus.CANCELLED,
     );
+
+    // Notify the organizer about the cancellation
+    try {
+      const allReservations = await ReservationsDatasource.getAll();
+      const reservation = allReservations.find((r) => r.challengeId === challengeId);
+      if (reservation) {
+        const applicant = await UsersDatasource.getById(currentUserId);
+        const court = await CourtsDatasource.getById(reservation.courtId);
+        await notifyApplicationCancelled({
+          organizerUserId: reservation.bookerId,
+          applicationId: application.id,
+          challengeId,
+          applicantName: `${applicant.firstName} ${applicant.lastName || ""}`.trim(),
+          courtName: court.name,
+        });
+      }
+    } catch (notifyError) {
+      console.error("[ProposalsService.cancelApplication] Notification failed:", notifyError);
+    }
+
+    return updatedApplication;
   },
 
   /**
@@ -451,6 +598,21 @@ export const ProposalsService = {
       await ChallengesDatasource.update(challenge.id, { status: ChallengeStatus.FULL });
     }
 
+    // 8. Notify the applicant
+    try {
+      const organizer = await UsersDatasource.getById(currentUserId);
+      const court = await CourtsDatasource.getById(reservation.courtId);
+      await notifyApplicationAccepted({
+        applicantUserId: application.userId,
+        applicationId: application.id,
+        challengeId: application.challengeId,
+        organizerName: `${organizer.firstName} ${organizer.lastName || ""}`.trim(),
+        courtName: court.name,
+      });
+    } catch (notifyError) {
+      console.error("[ProposalsService.acceptApplication] Notification failed:", notifyError);
+    }
+
     return { application: updatedApplication, challengeStatus: newStatus };
   },
 
@@ -479,10 +641,27 @@ export const ProposalsService = {
     }
 
     // 3. Reject
-    return MatchApplicationsDatasource.updateStatus(
+    const updatedApplication = await MatchApplicationsDatasource.updateStatus(
       applicationId,
       MatchStatus.REJECTED,
     );
+
+    // 4. Notify the applicant
+    try {
+      const organizer = await UsersDatasource.getById(currentUserId);
+      const court = await CourtsDatasource.getById(reservation.courtId);
+      await notifyApplicationRejected({
+        applicantUserId: application.userId,
+        applicationId: application.id,
+        challengeId: application.challengeId,
+        organizerName: `${organizer.firstName} ${organizer.lastName || ""}`.trim(),
+        courtName: court.name,
+      });
+    } catch (notifyError) {
+      console.error("[ProposalsService.rejectApplication] Notification failed:", notifyError);
+    }
+
+    return updatedApplication;
   },
 
   /**
