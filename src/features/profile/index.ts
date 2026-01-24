@@ -11,6 +11,10 @@ export { PlayerProfileScreen } from "./screens/PlayerProfileScreen";
 export * from "./components/ProfileSharedComponents";
 export * from "./components/AdminProfileComponents";
 
+// Components - ProfilePhoto (new unified component)
+export { ProfilePhoto } from "./components/ProfilePhoto";
+export type { ProfilePhotoProps } from "./components/ProfilePhoto/ProfilePhoto";
+
 // Hooks
 export {
   usePlayerProfile,
@@ -18,6 +22,7 @@ export {
 } from "./hooks/usePlayerProfile";
 export { useActiveSubscription } from "./hooks/useActiveSubscription";
 export { useUpdateProfilePicture } from "./hooks/useUpdateProfilePicture";
+export { useProfilePhotoUpload } from "./components/ProfilePhoto/hooks/useProfilePhotoUpload";
 
 // Services
 export { ProfileService } from "./services";
