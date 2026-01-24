@@ -214,12 +214,14 @@ export async function uploadCourtImage(
 /**
  * Obtiene la URL pública de una imagen de cancha
  * @param path Path del archivo en storage
- * @returns URL pública
+ * @returns URL pública con cache-busting parameter
  */
 export function getPublicCourtImageUrl(path: string) {
   const { data } = supabase.storage.from("canchas").getPublicUrl(path);
-  console.log("🔗 [STORAGE] URL pública de cancha generada:", data.publicUrl);
-  return data.publicUrl;
+  // Agregar timestamp para evitar cache
+  const urlWithTimestamp = `${data.publicUrl}?t=${Date.now()}`;
+  console.log("🔗 [STORAGE] URL pública de cancha generada:", urlWithTimestamp);
+  return urlWithTimestamp;
 }
 
 /**

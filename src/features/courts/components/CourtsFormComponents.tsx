@@ -242,6 +242,7 @@ interface CourtImagesCardProps {
   onAddImage: () => void;
   onTakePhoto: () => void;
   onRemoveImage: (index: number) => void;
+  onChangeImage?: (index: number) => void;
   canAddImages: boolean;
   uploadingImage: boolean;
 }
@@ -251,6 +252,7 @@ export function CourtImagesCard({
   onAddImage,
   onTakePhoto,
   onRemoveImage,
+  onChangeImage,
   canAddImages,
   uploadingImage,
 }: CourtImagesCardProps) {
@@ -266,12 +268,22 @@ export function CourtImagesCard({
         {images.map((img, index) => (
           <View key={index} style={styles.imageWrapper}>
             <Image source={{ uri: img.uri }} style={styles.imagePreview} />
-            <Pressable
-              style={styles.removeImageButton}
-              onPress={() => onRemoveImage(index)}
-            >
-              <X size={16} color={colors.light.background.primary} />
-            </Pressable>
+            <View style={styles.imageButtonsContainer}>
+              {onChangeImage && (
+                <Pressable
+                  style={styles.changeImageButton}
+                  onPress={() => onChangeImage(index)}
+                >
+                  <ImagePlus size={14} color={colors.light.background.primary} />
+                </Pressable>
+              )}
+              <Pressable
+                style={styles.removeImageButton}
+                onPress={() => onRemoveImage(index)}
+              >
+                <X size={14} color={colors.light.background.primary} />
+              </Pressable>
+            </View>
           </View>
         ))}
 
@@ -515,10 +527,22 @@ const styles = StyleSheet.create({
     height: "100%",
     borderRadius: 8,
   },
-  removeImageButton: {
+  imageButtonsContainer: {
     position: "absolute",
     top: 4,
     right: 4,
+    flexDirection: "row",
+    gap: 4,
+  },
+  changeImageButton: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: colors.brand.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  removeImageButton: {
     width: 24,
     height: 24,
     borderRadius: 12,

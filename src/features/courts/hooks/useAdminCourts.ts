@@ -45,9 +45,13 @@ export function useAdminCourts() {
         data.map(async (court) => {
           try {
             const images = await courtImagesRepo.getByCourtId(court.id);
+            // Agregar timestamp a la URL para evitar cache
+            const firstImageUrl = images.length > 0 
+              ? `${images[0].url.split('?')[0]}?t=${Date.now()}`
+              : null;
             return {
               ...court,
-              firstImageUrl: images.length > 0 ? images[0].url : null,
+              firstImageUrl,
               sportName: sportsMap.get(court.sportId) || null,
             };
           } catch (err) {

@@ -167,10 +167,13 @@ export class ImagePickerService {
         data: { publicUrl },
       } = supabase.storage.from(this.BUCKET_NAME).getPublicUrl(data.path);
 
-      console.log("✅ [IMAGE_PICKER] Imagen temporal subida:", publicUrl);
+      // Agregar timestamp para evitar cache
+      const urlWithTimestamp = `${publicUrl}?t=${Date.now()}`;
+
+      console.log("✅ [IMAGE_PICKER] Imagen temporal subida:", urlWithTimestamp);
 
       return {
-        url: publicUrl,
+        url: urlWithTimestamp,
         name: fileName,
         path: data.path,
       };
@@ -251,10 +254,13 @@ export class ImagePickerService {
         data: { publicUrl },
       } = supabase.storage.from(this.BUCKET_NAME).getPublicUrl(data.path);
 
-      console.log("✅ [IMAGE_PICKER] URL pública obtenida:", publicUrl);
+      // Agregar timestamp para evitar cache
+      const urlWithTimestamp = `${publicUrl}?t=${Date.now()}`;
+
+      console.log("✅ [IMAGE_PICKER] URL pública obtenida:", urlWithTimestamp);
 
       return {
-        url: publicUrl,
+        url: urlWithTimestamp,
         name: fileName,
         path: data.path,
       };

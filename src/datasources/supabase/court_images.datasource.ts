@@ -12,9 +12,12 @@ type CourtImagesRow = {
 };
 
 function mapRowToCourtImage(row: CourtImagesRow): CourtImage {
+  // Agregar timestamp para evitar caché
+  const urlWithTimestamp = `${row.img_url.split('?')[0]}?t=${Date.now()}`;
+  
   return {
     id: row.img_id,
-    url: row.img_url,
+    url: urlWithTimestamp,
     name: row.img_nombre ?? null,
     courtId: row.img_cancha,
   };

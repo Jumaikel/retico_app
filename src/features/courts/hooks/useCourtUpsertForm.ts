@@ -72,6 +72,7 @@ type Action =
   | { type: "RESET_ERRORS" }
   | { type: "ADD_IMAGE"; uri: string }
   | { type: "REMOVE_IMAGE"; index: number }
+  | { type: "REPLACE_IMAGE"; index: number; uri: string }
   | { type: "ADD_SCHEDULE" }
   | {
       type: "UPDATE_SCHEDULE";
@@ -139,6 +140,13 @@ function formReducer(
       return {
         ...state,
         images: state.images.filter((_, i) => i !== action.index),
+      };
+    case "REPLACE_IMAGE":
+      return {
+        ...state,
+        images: state.images.map((img, i) =>
+          i === action.index ? { uri: action.uri, id: img.id } : img,
+        ),
       };
     case "ADD_SCHEDULE":
       return {
@@ -329,6 +337,48 @@ export function useCourtUpsertForm({
     dispatch({ type: "REMOVE_IMAGE", index });
   }, []);
 
+  /**
+   * Cambiar una imagen existente
+   */
+  const changeImage = useCallback(
+    async (index: number) => {
+      try {
+        setUploadingImage(true);
+        const pickedImage = await imagePickerService.pickFromGallery();
+
+        if (!pickedImage) {
+          return; // Usuario canceló
+        }
+
+        const imageNumber = index + 1;
+
+        // Si es edición (tiene courtId), subir directamente
+        if (court?.id) {
+          const uploadedImage = await imagePickerService.uploadImage(
+            pickedImage,
+            court.id.toString(),
+            imageNumber,
+          );
+          // Reemplazar la imagen en el índice específico
+          dispatch({ type: "REPLACE_IMAGE", index, uri: uploadedImage.url });
+        } else {
+          // Si es creación, solo guardar el URI local
+          console.log(
+            "📱 [FORM] Reemplazando imagen local:",
+            pickedImage.uri,
+          );
+          dispatch({ type: "REPLACE_IMAGE", index, uri: pickedImage.uri });
+        }
+      } catch (error: any) {
+        console.error("Error changing image:", error);
+        Alert.alert("Error", error.message || "No se pudo cambiar la imagen");
+      } finally {
+        setUploadingImage(false);
+      }
+    },
+    [court?.id],
+  );
+
   const addSchedule = useCallback(() => {
     dispatch({ type: "ADD_SCHEDULE" });
   }, []);
@@ -493,6 +543,7 @@ export function useCourtUpsertForm({
     pickImageFromGallery,
     takePhotoWithCamera,
     removeImage,
+    changeImage,
     addSchedule,
     updateSchedule,
     removeSchedule,

@@ -56,6 +56,7 @@ export function CourtUpsertScreen({
     pickImageFromGallery,
     takePhotoWithCamera,
     removeImage,
+    changeImage,
     addSchedule,
     updateSchedule,
     removeSchedule,
@@ -120,6 +121,7 @@ export function CourtUpsertScreen({
             onAddImage={pickImageFromGallery}
             onTakePhoto={takePhotoWithCamera}
             onRemoveImage={removeImage}
+            onChangeImage={changeImage}
             canAddImages={canAddImages}
             uploadingImage={uploadingImage}
           />
