@@ -15,7 +15,9 @@ interface UseProposalMutationsOptions {
   onError?: (error: Error) => void;
 }
 
-export function useProposalMutations(options: UseProposalMutationsOptions = {}) {
+export function useProposalMutations(
+  options: UseProposalMutationsOptions = {},
+) {
   const { currentUserId, challengeId, onSuccess, onError } = options;
   const queryClient = useQueryClient();
 

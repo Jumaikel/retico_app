@@ -3,13 +3,15 @@
 Última revisión: 2026-01-23
 
 ***REMOVED******REMOVED*** Resumen ejecutivo ✨
+
 - Estado actual: El módulo de mensajes fue migrado de mocks a datos reales. Tiene Realtime, validación de profanidad, envío y lectura de mensajes, y hooks/screen/components actualizados.
 - Objetivo: dejar el módulo 100% funcional y alineado con la lógica de negocio (participantes: postulante, reservador/organizador y cualquier usuario que haya enviado mensajes), robusto, sin dependencias frágiles con nombres de constraints y con buena calidad de código.
 
 ---
 
 ***REMOVED******REMOVED*** Qué hace el módulo (visión general) 📚
-- *Unidad de conversación*: una `postulación` (`reto_postulaciones`) por reto = 1 chat.
+
+- _Unidad de conversación_: una `postulación` (`reto_postulaciones`) por reto = 1 chat.
 - Mensajes almacenados en `reto_postulacion_mensajes` con campos: `rpm_id`, `rpm_mensaje`, `rpm_fecha`, `rpm_leido`, `rpm_postulacion`, `rpm_usuario`.
 - Participantes esperados por negocio:
   - Autor de la postulación (`rtp_usuario`).
@@ -23,6 +25,7 @@
 ---
 
 ***REMOVED******REMOVED*** Hallazgos principales (qué está mal / pendiente) ⚠️
+
 1. **Dependencia a nombres de FK en selects anidados** (riesgo):
    - Código antiguo usaba `usuarios!reto_postulaciones_rtp_usuario_fkey(...)` y `retos!reto_postulaciones_rtp_reto_fkey(...)`. Es frágil porque el nombre de la constraint en la BD puede diferir. Ya se corrigió: ahora el servicio evita esos selects y hace consultas explícitas.
 2. **Detección de participantes incompleta (arreglado parcialmente)**:
@@ -51,7 +54,9 @@
 ---
 
 ***REMOVED******REMOVED*** Lista de mejoras y refactorizaciones (priorizadas) 🛠️
+
 Prioridad alta (hacer cuanto antes)
+
 1. (A) Añadir tests end‑to‑end y unitarios para:
    - `MessagesService.getChatsForUser` (casos: postulante, reservador, remitente distinto).
    - `canAccessChat` (incluye remitente con mensajes).
@@ -63,19 +68,14 @@ Prioridad alta (hacer cuanto antes)
 3. (A) Implementar cursor-based pagination real para `getChatMessages` y el hook `useChat.loadMore`.
 4. (A) Estandarizar manejo de errores y tipos retornados por servicios (crear `ServiceResult<T>` o lanzar errores tipados).
 
-Prioridad media
-5. (B) Crear `MessagesDatasource` que encapsule consultas complejas y las pruebe (reduce duplicación y centraliza SQL).
-6. (B) Mejorar `profanityFilter` (tests, extensible list, posibilidad de modo `censor` vs `block`).
-7. (B) Reemplazar hardcodes (colores, strings) por tokens del theme/i18n.
-8. (B) Auditar y mejorar suscripciones Realtime: canalización, filtros, reconexión.
+Prioridad media 5. (B) Crear `MessagesDatasource` que encapsule consultas complejas y las pruebe (reduce duplicación y centraliza SQL). 6. (B) Mejorar `profanityFilter` (tests, extensible list, posibilidad de modo `censor` vs `block`). 7. (B) Reemplazar hardcodes (colores, strings) por tokens del theme/i18n. 8. (B) Auditar y mejorar suscripciones Realtime: canalización, filtros, reconexión.
 
-Prioridad baja
-9. (C) Añadir analytics events para envío/recepción de mensajes y errores bloqueados por profanidad.
-10. (C) Considerar paginación inversa (lazy load al inicio del chat) para conversaciones muy largas.
+Prioridad baja 9. (C) Añadir analytics events para envío/recepción de mensajes y errores bloqueados por profanidad. 10. (C) Considerar paginación inversa (lazy load al inicio del chat) para conversaciones muy largas.
 
 ---
 
 ***REMOVED******REMOVED*** Código exacto a cambiar / sugerencias concretas 🔧
+
 - Extraer funciones en `src/features/messages/services/helpers.ts`:
   - `fetchReservasForRetoIds(retoIds: number[])`
   - `fetchLastMessagesForApplications(applicationIds: number[])`
@@ -87,6 +87,7 @@ Prioridad baja
 ---
 
 ***REMOVED******REMOVED*** Testing & QA ✅
+
 - Crear tests unitarios con Jest/React Testing Library para hooks y utils.
 - Crear integration tests (mock DB responses) o tests e2e (detox/playwright) para:
   - Envío de mensaje bloqueado por profanidad.
@@ -97,12 +98,14 @@ Prioridad baja
 ---
 
 ***REMOVED******REMOVED*** Documentación usuario vs desarrollador 📄
+
 - Archivo de documentación descriptiva: `docs/MESSAGES_MODULE.md` (este mismo). Debe incluir: propósito, dependencias, endpoints/tables usadas, comportamiento esperado y casos de prueba manuales.
 - Añadir ejemplos de queries útiles para debug en `docs/REPRODUCE_MESSAGES.md` (opcional): cómo insertar mensajes de prueba, cómo verificar counts, etc.
 
 ---
 
 ***REMOVED******REMOVED*** Checklist de aceptación (cuando se cierre la tarea) ✅
+
 - [ ] Tests unitarios para `MessagesService` cubiertos y pasados
 - [ ] Tests para `useChats` y `useChat` que simulan Realtime
 - [ ] Paginación implementada y `loadMore` funcional
@@ -115,6 +118,7 @@ Prioridad baja
 ---
 
 ***REMOVED******REMOVED*** Plan de trabajo propuesto (estimación rápida)
+
 - Fase 1 (1–2 días): añadir tests básicos (unit + integration), extraer helpers, mejorar error handling.
 - Fase 2 (1–2 días): implementar paginación cursor-based, ampliar tests e2e y validar Realtime.
 - Fase 3 (1 día): limpieza final (refactors, eliminar duplicación, sustituir hardcodes), Docs y PR.

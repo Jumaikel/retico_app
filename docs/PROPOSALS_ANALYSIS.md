@@ -74,6 +74,7 @@ reservas (
 ***REMOVED******REMOVED******REMOVED*** 1. ProposalsScreen (Lista)
 
 **Implementado:**
+
 - ✅ Lista de propuestas con filtros de estado (all, open, my_proposals, applied)
 - ✅ Filtro por deporte
 - ✅ Tarjetas con información básica (fecha, hora, ubicación, organizador)
@@ -86,6 +87,7 @@ reservas (
 ***REMOVED******REMOVED******REMOVED*** 2. ProposalDetailScreen (Detalle)
 
 **Implementado:**
+
 - ✅ Header con gradiente y detalles del partido
 - ✅ Información del organizador
 - ✅ Mapa de ubicación
@@ -99,6 +101,7 @@ reservas (
 ***REMOVED******REMOVED******REMOVED*** 3. ProposalParticipantsScreen (Gestión)
 
 **Implementado:**
+
 - ✅ Lista de participantes confirmados
 - ✅ Lista de participantes pendientes
 - ✅ Aceptar/Rechazar postulaciones (organizador)
@@ -110,6 +113,7 @@ reservas (
 ***REMOVED******REMOVED******REMOVED*** 4. CreateProposalScreen (Crear)
 
 **Implementado:**
+
 - ✅ Formulario de creación
 - ✅ Selección de deporte
 - ✅ Fecha y hora
@@ -128,46 +132,50 @@ reservas (
 ***REMOVED******REMOVED*** 🚨 Funcionalidades Pendientes por Pantalla
 
 ***REMOVED******REMOVED******REMOVED*** ProposalsScreen
-| Funcionalidad | Estado | Prioridad | Respaldo BD |
-|---------------|--------|-----------|-------------|
-| Integración Supabase (queries reales) | ⏳ Pendiente | 🔴 Alta | ✅ Sí (`retos` + `reservas`) |
-| Paginación/Infinite scroll | ⏳ Pendiente | 🟡 Media | ✅ Sí |
-| Filtro por fecha específica | ⏳ Pendiente | 🟡 Media | ✅ Sí |
-| Pull-to-refresh funcional | ⚠️ Mock | 🟢 Baja | ✅ Sí |
-| Manejo de retos expirados (`rto_expira_en`) | ❌ No implementado | 🔴 Alta | ✅ Sí |
-| Indicador visual de retos próximos a expirar | ❌ No implementado | 🟡 Media | ✅ Sí |
+
+| Funcionalidad                                | Estado             | Prioridad | Respaldo BD                  |
+| -------------------------------------------- | ------------------ | --------- | ---------------------------- |
+| Integración Supabase (queries reales)        | ⏳ Pendiente       | 🔴 Alta   | ✅ Sí (`retos` + `reservas`) |
+| Paginación/Infinite scroll                   | ⏳ Pendiente       | 🟡 Media  | ✅ Sí                        |
+| Filtro por fecha específica                  | ⏳ Pendiente       | 🟡 Media  | ✅ Sí                        |
+| Pull-to-refresh funcional                    | ⚠️ Mock            | 🟢 Baja   | ✅ Sí                        |
+| Manejo de retos expirados (`rto_expira_en`)  | ❌ No implementado | 🔴 Alta   | ✅ Sí                        |
+| Indicador visual de retos próximos a expirar | ❌ No implementado | 🟡 Media  | ✅ Sí                        |
 
 ***REMOVED******REMOVED******REMOVED*** ProposalDetailScreen
-| Funcionalidad | Estado | Prioridad | Respaldo BD |
-|---------------|--------|-----------|-------------|
-| Integración Supabase (queries reales) | ⏳ Pendiente | 🔴 Alta | ✅ Sí |
-| Chat con organizador | ❌ No implementado | 🔴 Alta | ✅ Sí (`reto_postulacion_mensajes`) |
-| Cancelar postulación | ⚠️ Implementado parcial | 🟡 Media | ✅ Sí |
-| Actualización en tiempo real (estado reto) | ❌ No implementado | 🟡 Media | ✅ Sí (Supabase Realtime) |
-| Ver historial de cambios de estado | ❌ No implementado | 🟢 Baja | ❌ No (falta tabla) |
-| Compartir propuesta | ❌ No implementado | 🟢 Baja | N/A |
-| Reportar propuesta | ❌ No implementado | 🟡 Media | ❌ No (falta tabla) |
+
+| Funcionalidad                              | Estado                  | Prioridad | Respaldo BD                         |
+| ------------------------------------------ | ----------------------- | --------- | ----------------------------------- |
+| Integración Supabase (queries reales)      | ⏳ Pendiente            | 🔴 Alta   | ✅ Sí                               |
+| Chat con organizador                       | ❌ No implementado      | 🔴 Alta   | ✅ Sí (`reto_postulacion_mensajes`) |
+| Cancelar postulación                       | ⚠️ Implementado parcial | 🟡 Media  | ✅ Sí                               |
+| Actualización en tiempo real (estado reto) | ❌ No implementado      | 🟡 Media  | ✅ Sí (Supabase Realtime)           |
+| Ver historial de cambios de estado         | ❌ No implementado      | 🟢 Baja   | ❌ No (falta tabla)                 |
+| Compartir propuesta                        | ❌ No implementado      | 🟢 Baja   | N/A                                 |
+| Reportar propuesta                         | ❌ No implementado      | 🟡 Media  | ❌ No (falta tabla)                 |
 
 ***REMOVED******REMOVED******REMOVED*** ProposalParticipantsScreen
-| Funcionalidad | Estado | Prioridad | Respaldo BD |
-|---------------|--------|-----------|-------------|
-| Integración Supabase (queries reales) | ⏳ Pendiente | 🔴 Alta | ✅ Sí |
-| Chat individual con participante | ❌ No implementado | 🔴 Alta | ✅ Sí (`reto_postulacion_mensajes`) |
-| Ver perfil completo del participante | ❌ No implementado | 🟡 Media | ✅ Sí (`usuarios`) |
-| Notificaciones al aceptar/rechazar | ❌ No implementado | 🔴 Alta | ✅ Sí (`notificaciones`) |
-| Historial de decisiones (quién aceptó/rechazó cuándo) | ❌ No implementado | 🟢 Baja | ❌ No (falta columna timestamp) |
-| Límite de cupos (validar `rto_max_jugadores`) | ⚠️ UI muestra, no valida | 🔴 Alta | ✅ Sí |
+
+| Funcionalidad                                         | Estado                   | Prioridad | Respaldo BD                         |
+| ----------------------------------------------------- | ------------------------ | --------- | ----------------------------------- |
+| Integración Supabase (queries reales)                 | ⏳ Pendiente             | 🔴 Alta   | ✅ Sí                               |
+| Chat individual con participante                      | ❌ No implementado       | 🔴 Alta   | ✅ Sí (`reto_postulacion_mensajes`) |
+| Ver perfil completo del participante                  | ❌ No implementado       | 🟡 Media  | ✅ Sí (`usuarios`)                  |
+| Notificaciones al aceptar/rechazar                    | ❌ No implementado       | 🔴 Alta   | ✅ Sí (`notificaciones`)            |
+| Historial de decisiones (quién aceptó/rechazó cuándo) | ❌ No implementado       | 🟢 Baja   | ❌ No (falta columna timestamp)     |
+| Límite de cupos (validar `rto_max_jugadores`)         | ⚠️ UI muestra, no valida | 🔴 Alta   | ✅ Sí                               |
 
 ***REMOVED******REMOVED******REMOVED*** CreateProposalScreen
-| Funcionalidad | Estado | Prioridad | Respaldo BD |
-|---------------|--------|-----------|-------------|
-| Integración Supabase (insert real) | ⏳ Pendiente | 🔴 Alta | ✅ Sí (`retos` + `reservas`) |
-| Validación de disponibilidad de cancha | ❌ No implementado | 🔴 Alta | ✅ Sí (`reservas` existentes) |
-| Cálculo automático de precio total | ❌ No implementado | 🟡 Media | ✅ Sí (`canchas.cnc_precio_hora`) |
-| Selección desde reservas existentes | ❌ No implementado | 🟡 Media | ✅ Sí (`reservas.rsv_necesita_rival`) |
-| Fecha de expiración del reto | ❌ No implementado | 🔴 Alta | ✅ Sí (`rto_expira_en`) |
-| Configurar límite de jugadores | ⚠️ Implementado UI | 🔴 Alta | ✅ Sí (`rto_max_jugadores`) |
-| Guardar como borrador | ❌ No implementado | 🟢 Baja | ❌ No (falta tabla) |
+
+| Funcionalidad                          | Estado             | Prioridad | Respaldo BD                           |
+| -------------------------------------- | ------------------ | --------- | ------------------------------------- |
+| Integración Supabase (insert real)     | ⏳ Pendiente       | 🔴 Alta   | ✅ Sí (`retos` + `reservas`)          |
+| Validación de disponibilidad de cancha | ❌ No implementado | 🔴 Alta   | ✅ Sí (`reservas` existentes)         |
+| Cálculo automático de precio total     | ❌ No implementado | 🟡 Media  | ✅ Sí (`canchas.cnc_precio_hora`)     |
+| Selección desde reservas existentes    | ❌ No implementado | 🟡 Media  | ✅ Sí (`reservas.rsv_necesita_rival`) |
+| Fecha de expiración del reto           | ❌ No implementado | 🔴 Alta   | ✅ Sí (`rto_expira_en`)               |
+| Configurar límite de jugadores         | ⚠️ Implementado UI | 🔴 Alta   | ✅ Sí (`rto_max_jugadores`)           |
+| Guardar como borrador                  | ❌ No implementado | 🟢 Baja   | ❌ No (falta tabla)                   |
 
 ---
 
@@ -182,6 +190,7 @@ skillLevel: SkillLevel; // "beginner" | "intermediate" | "advanced" | "expert"
 **Problema:** No existe columna `nivel_habilidad` o similar en ninguna tabla.
 
 **Decisión:**
+
 - 🗑️ **ELIMINAR** de la UI si no se planea agregar a BD
 - 🔄 **AGREGAR** columna `rto_nivel_habilidad` si se quiere mantener
 - 🎯 **ALTERNATIVA:** Mover a tabla `usuarios` como perfil del jugador
@@ -197,6 +206,7 @@ format: string; // "Singles", "Dobles", "2v2", etc.
 **Problema:** No existe columna `formato` en `retos` ni `reservas`.
 
 **Decisión:**
+
 - 🗑️ **ELIMINAR** si no es esencial
 - 🔄 **AGREGAR** columna `rto_formato` si se quiere mantener
 - 🎯 **ALTERNATIVA:** Inferir desde `rto_max_jugadores` (2=singles, 4=dobles, etc.)
@@ -212,6 +222,7 @@ description?: string;
 **Problema:** Existe `rto_mensaje` en `retos`, pero **no está siendo usado** en CreateProposalScreen.
 
 **Decisión:**
+
 - ✅ **MANTENER** - Mapear `description` → `rto_mensaje`
 - 🔄 **CORREGIR** formulario para incluir este campo
 
@@ -229,6 +240,7 @@ interface ProposalOrganizer {
 **Problema:** No existen columnas `rating` o `partidos_jugados` en tabla `usuarios`.
 
 **Decisión:**
+
 - 🗑️ **ELIMINAR** si no se planea agregar
 - 🔄 **AGREGAR** tabla `estadisticas_jugador` con estas métricas
 - 🎯 **ALTERNATIVA:** Calcular dinámicamente desde `calificaciones_jugador`
@@ -253,6 +265,7 @@ CREATE TABLE reto_postulacion_mensajes (
 ```
 
 **Implementación requerida:**
+
 - [ ] Pantalla de chat entre organizador y postulante
 - [ ] Indicador de mensajes no leídos
 - [ ] Envío/recepción de mensajes
@@ -268,22 +281,26 @@ CREATE TABLE reto_postulacion_mensajes (
 **Columna:** `retos.rto_estado`
 
 Estados en BD:
+
 - `OPEN` - Aceptando postulaciones
 - `FULL` - Cupos llenos
 - `CONFIRMED` - Partido confirmado
 - `CANCELLED` - Cancelado
 
 **Implementación actual:**
+
 ```typescript
 type ProposalStatus = "open" | "closed" | "confirmed" | "cancelled";
 ```
 
 **Problemas:**
+
 - ❌ No hay transición automática `OPEN` → `FULL` al llenar cupos
 - ❌ No hay UI para marcar como `CONFIRMED`
 - ❌ No hay validación al cancelar (`CANCELLED`)
 
 **Tareas:**
+
 - [ ] Lógica automática: `OPEN` → `FULL` cuando `jugadores_confirmados >= max_jugadores`
 - [ ] Botón "Confirmar partido" (organizador)
 - [ ] Botón "Cancelar partido" (organizador)
@@ -298,6 +315,7 @@ type ProposalStatus = "open" | "closed" | "confirmed" | "cancelled";
 **Columna:** `retos.rto_expira_en` (timestamp)
 
 **Implementación requerida:**
+
 - [ ] Campo en CreateProposalScreen para configurar expiración
 - [ ] Cálculo automático (ej: 48h antes del partido)
 - [ ] Job/cronjob para marcar retos expirados como `CANCELLED`
@@ -315,6 +333,7 @@ type ProposalStatus = "open" | "closed" | "confirmed" | "cancelled";
 **Problema:** El módulo no muestra la relación 1:1 entre reserva y reto.
 
 **Implementación requerida:**
+
 - [ ] Crear reto al crear reserva con `necesita_rival = 'SI'`
 - [ ] Mostrar detalles de reserva en ProposalDetailScreen
 - [ ] Validar que solo reservas con `rsv_necesita_rival = 'SI'` tengan reto
@@ -331,6 +350,7 @@ type ProposalStatus = "open" | "closed" | "confirmed" | "cancelled";
 **Implementación actual:** Hook `cancelApplication` existe pero no persiste.
 
 **Tareas:**
+
 - [ ] Endpoint/mutation de Supabase para actualizar estado
 - [ ] UI en ProposalDetailScreen (si ya postulado)
 - [ ] Notificación al organizador
@@ -344,6 +364,7 @@ type ProposalStatus = "open" | "closed" | "confirmed" | "cancelled";
 **Tabla:** `notificaciones`
 
 Eventos que deberían generar notificación:
+
 - Nueva postulación a mi reto
 - Postulación aceptada/rechazada
 - Reto confirmado
@@ -352,6 +373,7 @@ Eventos que deberían generar notificación:
 - Reto próximo a expirar
 
 **Implementación requerida:**
+
 - [ ] Service para crear notificaciones
 - [ ] Hook `useNotifications` para consultar
 - [ ] Badge de notificaciones no leídas
@@ -407,6 +429,7 @@ Si se decide **NO agregar** estas columnas a BD:
 ```
 
 **Archivos a modificar:**
+
 - `proposals.mock.ts` - Eliminar tipos
 - `ProposalCard.tsx` - Remover visualización
 - `CreateProposalScreen.tsx` - Eliminar campos de formulario
@@ -481,6 +504,7 @@ CREATE TABLE estadisticas_jugador (
 ***REMOVED******REMOVED*** Changelog
 
 **Enero 2025:**
+
 - ✅ Análisis inicial del módulo vs BD
 - ✅ Identificación de funcionalidades faltantes
 - ✅ Priorización de tareas pendientes

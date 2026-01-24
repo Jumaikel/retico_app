@@ -7,11 +7,13 @@ Se ha implementado una nueva tarjeta de suscripción en el perfil del administra
 ***REMOVED******REMOVED*** Componentes Creados
 
 ***REMOVED******REMOVED******REMOVED*** 1. `SubscriptionCard` Component
+
 **Ubicación:** `src/features/profile/components/AdminProfileComponents.tsx`
 
 Componente visual que muestra la información de la suscripción del usuario con un diseño similar a la imagen de referencia.
 
 **Props:**
+
 - `planName`: Nombre del plan (ej: "Premium", "Inicial", "Gratis")
 - `price`: Precio del plan (para determinar si es premium)
 - `statusLabel`: Estado de la suscripción (ej: "Activo")
@@ -20,6 +22,7 @@ Componente visual que muestra la información de la suscripción del usuario con
 - `onManagePlan`: Callback para administrar el plan
 
 **Características visuales:**
+
 - Gradiente naranja para planes premium (precio > 0)
 - Gradiente gris para planes gratuitos
 - Icono de corona para planes premium
@@ -28,11 +31,13 @@ Componente visual que muestra la información de la suscripción del usuario con
 - Botón para administrar plan
 
 ***REMOVED******REMOVED******REMOVED*** 2. `useActiveSubscription` Hook
+
 **Ubicación:** `src/features/profile/hooks/useActiveSubscription.ts`
 
 Hook personalizado que obtiene y gestiona la suscripción activa del usuario.
 
 **Funcionalidad:**
+
 - Obtiene la suscripción activa del usuario por userId
 - Carga los datos del plan asociado
 - Obtiene los límites del plan
@@ -40,6 +45,7 @@ Hook personalizado que obtiene y gestiona la suscripción activa del usuario.
 - Proporciona función `refetch` para recargar datos
 
 **Retorna:**
+
 ```typescript
 {
   data: {
@@ -56,6 +62,7 @@ Hook personalizado que obtiene y gestiona la suscripción activa del usuario.
 ***REMOVED******REMOVED*** Integración en ProfileScreenAdmin
 
 ***REMOVED******REMOVED******REMOVED*** Importaciones añadidas:
+
 ```typescript
 import { SubscriptionCard } from "../components/AdminProfileComponents";
 import { useActiveSubscription } from "../hooks/useActiveSubscription";
@@ -64,6 +71,7 @@ import { LoadingState } from "@/components/ui/LoadingState";
 ```
 
 ***REMOVED******REMOVED******REMOVED*** Uso del hook:
+
 ```typescript
 const {
   data: subscriptionData,
@@ -73,7 +81,9 @@ const {
 ```
 
 ***REMOVED******REMOVED******REMOVED*** Función helper `getPlanFeatures()`:
+
 Genera dinámicamente las características del plan basándose en:
+
 - Límite de canchas (ilimitadas o cantidad específica)
 - Anuncios (mostrados u ocultos)
 - Límite de equipos (ilimitados o cantidad específica)
@@ -82,6 +92,7 @@ Genera dinámicamente las características del plan basándose en:
 ***REMOVED******REMOVED*** Planes Definidos
 
 ***REMOVED******REMOVED******REMOVED*** Para PLAYER (userTypeId: 1)
+
 1. **Plan Gratis**
    - Precio: $0
    - Con anuncios
@@ -93,6 +104,7 @@ Genera dinámicamente las características del plan basándose en:
    - Características mejoradas
 
 ***REMOVED******REMOVED******REMOVED*** Para ADMIN (userTypeId: 2)
+
 1. **Plan Inicial**
    - Precio: $10
    - Límite: 2 canchas
@@ -120,20 +132,24 @@ Genera dinámicamente las características del plan basándose en:
 ***REMOVED******REMOVED*** Manejo de Estados
 
 ***REMOVED******REMOVED******REMOVED*** Estado de Carga
+
 - Muestra un `LoadingState` mientras se obtienen los datos
 - Indicador visual: "Cargando suscripción..."
 
 ***REMOVED******REMOVED******REMOVED*** Sin Suscripción Activa
+
 - La tarjeta no se muestra si no hay datos
 - No se genera error, simplemente se oculta
 
 ***REMOVED******REMOVED******REMOVED*** Con Suscripción Activa
+
 - Se muestra la tarjeta completa con todos los datos
 - Fecha de finalización formateada o "Indefinido"
 
 ***REMOVED******REMOVED*** Formato de Fecha
 
 La fecha de finalización se formatea usando:
+
 ```typescript
 date.toLocaleDateString("es-ES", {
   day: "2-digit",
@@ -149,6 +165,7 @@ Si `endDate` es `null`, se muestra: "Indefinido"
 ***REMOVED******REMOVED*** Estilos
 
 Los estilos siguen el design system de la aplicación:
+
 - Colores del tema `colors`
 - Espaciado del tema `spacing`
 - Tipografía del tema `typography`

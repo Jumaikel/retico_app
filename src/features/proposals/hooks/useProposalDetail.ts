@@ -79,6 +79,7 @@ export function useProposalDetail(
 
       return true;
     } catch (err) {
+      console.error(err);
       setError("Error al enviar postulación");
       return false;
     } finally {
@@ -108,6 +109,7 @@ export function useProposalDetail(
 
       return true;
     } catch (err) {
+      console.error(err);
       setError("Error al cancelar postulación");
       return false;
     } finally {
@@ -123,6 +125,7 @@ export function useProposalDetail(
       const found = mockProposals.find((p) => p.id === proposalId);
       setProposal(found || null);
     } catch (err) {
+      console.error(err);
       setError("Error al cargar la propuesta");
     } finally {
       setIsLoading(false);

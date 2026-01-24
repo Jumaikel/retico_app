@@ -88,10 +88,10 @@ Componente reutilizable para mostrar y editar la foto de perfil.
 
 ```typescript
 interface ProfilePhotoProps {
-  avatarUrl?: string | null;     // URL de la foto actual
-  displayName: string;           // Nombre para iniciales
-  variant?: "player" | "admin";  // Estilo visual
-  editable?: boolean;            // Mostrar botón de edición
+  avatarUrl?: string | null; // URL de la foto actual
+  displayName: string; // Nombre para iniciales
+  variant?: "player" | "admin"; // Estilo visual
+  editable?: boolean; // Mostrar botón de edición
   onUpdated?: (newUrl: string | null) => void; // Callback al actualizar
 }
 ```
@@ -107,15 +107,15 @@ import { ProfilePhoto } from "@/features/profile";
   variant="player"
   editable={isLocalUser}
   onUpdated={handlePhotoUpdated}
-/>
+/>;
 ```
 
 ***REMOVED******REMOVED******REMOVED******REMOVED*** Variantes
 
-| Variante | Avatar Size | Badge Color | Uso |
-|----------|-------------|-------------|-----|
-| `player` | 100px | Verde primario | Perfil jugador |
-| `admin` | 120px | Azul primario | Perfil administrador |
+| Variante | Avatar Size | Badge Color    | Uso                  |
+| -------- | ----------- | -------------- | -------------------- |
+| `player` | 100px       | Verde primario | Perfil jugador       |
+| `admin`  | 120px       | Azul primario  | Perfil administrador |
 
 ***REMOVED******REMOVED******REMOVED******REMOVED*** Flujo interno
 
@@ -209,17 +209,12 @@ Hook interno del componente ProfilePhoto que maneja:
 - Actualización en BD
 
 ```typescript
-const { 
-  isUploading, 
-  error, 
-  pickFromGallery, 
-  takePhoto, 
-  deletePhoto 
-} = useProfilePhotoUpload({
-  userId: user.id,
-  currentPhotoUrl: avatarUrl,
-  onSuccess: (url) => onUpdated?.(url),
-});
+const { isUploading, error, pickFromGallery, takePhoto, deletePhoto } =
+  useProfilePhotoUpload({
+    userId: user.id,
+    currentPhotoUrl: avatarUrl,
+    onSuccess: (url) => onUpdated?.(url),
+  });
 ```
 
 ***REMOVED******REMOVED******REMOVED*** useUpdateProfilePicture (Legacy)
@@ -241,11 +236,7 @@ const { data: subscriptionData, isLoading } = useActiveSubscription(userId);
 Hook para obtener y actualizar el perfil de un jugador.
 
 ```typescript
-const { 
-  profile, 
-  isLoading, 
-  updateProfile 
-} = usePlayerProfile(userId);
+const { profile, isLoading, updateProfile } = usePlayerProfile(userId);
 ```
 
 ---
@@ -293,15 +284,15 @@ Los usuarios OAuth **no pueden cambiar su foto de perfil** desde la app porque e
   avatarUrl={user.profilePicture}
   displayName={fullName}
   variant="player"
-  editable={false}  // ← OAuth users
+  editable={false} // ← OAuth users
   onUpdated={handlePhotoUpdated}
-/>
+/>;
 
-{!isLocalUser && (
-  <Text style={styles.oauthNote}>
-    Conectado con {user.authProvider}
-  </Text>
-)}
+{
+  !isLocalUser && (
+    <Text style={styles.oauthNote}>Conectado con {user.authProvider}</Text>
+  );
+}
 ```
 
 ---
@@ -361,7 +352,7 @@ El componente usa `expo-image-manipulator` para:
 const processedImage = await ImageManipulator.manipulateAsync(
   uri,
   [{ resize: { width: 500, height: 500 } }],
-  { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG }
+  { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG },
 );
 ```
 
@@ -375,11 +366,11 @@ Policy: Authenticated users can upload to their own folder
 
 ***REMOVED******REMOVED******REMOVED*** Restricciones
 
-| Provider | Editar foto | Razón |
-|----------|-------------|-------|
-| LOCAL | ✅ Sí | Controlamos la imagen |
-| GOOGLE | ❌ No | Foto vinculada a cuenta Google |
-| APPLE | ❌ No | Foto vinculada a cuenta Apple |
+| Provider | Editar foto | Razón                          |
+| -------- | ----------- | ------------------------------ |
+| LOCAL    | ✅ Sí       | Controlamos la imagen          |
+| GOOGLE   | ❌ No       | Foto vinculada a cuenta Google |
+| APPLE    | ❌ No       | Foto vinculada a cuenta Apple  |
 
 ---
 

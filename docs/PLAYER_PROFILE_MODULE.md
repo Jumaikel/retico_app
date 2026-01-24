@@ -4,6 +4,7 @@
 
 Módulo de perfil de usuario (ADMIN y PLAYER roles) conectado al backend real (Supabase).
 Ambos roles comparten la misma UI base, con variaciones de color para distinguirlos:
+
 - **Admin**: Tarjeta de suscripción con degradado naranja
 - **Player**: Tarjeta de suscripción con degradado azul
 
@@ -45,12 +46,12 @@ app/(app)/profile/
 
 ***REMOVED******REMOVED*** Tablas de Base de Datos Utilizadas
 
-| Tabla | Campos Utilizados |
-|-------|-------------------|
-| `usuarios` | id, nombre, apellidos, email, telefono, foto_perfil, codigo_pais, rol, activo, fecha_creacion, auth_provider |
-| `suscripciones` | id, usuario_id, plan_id, estado, fecha_inicio, fecha_fin |
-| `planes` | id, nombre, precio, duracion_dias |
-| `plan_limites` | plan_id, limite_tipo, limite_valor, muestra_anuncios, max_equipos, max_canchas |
+| Tabla           | Campos Utilizados                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| `usuarios`      | id, nombre, apellidos, email, telefono, foto_perfil, codigo_pais, rol, activo, fecha_creacion, auth_provider |
+| `suscripciones` | id, usuario_id, plan_id, estado, fecha_inicio, fecha_fin                                                     |
+| `planes`        | id, nombre, precio, duracion_dias                                                                            |
+| `plan_limites`  | plan_id, limite_tipo, limite_valor, muestra_anuncios, max_equipos, max_canchas                               |
 
 ***REMOVED******REMOVED*** Funcionalidades Implementadas
 
@@ -108,15 +109,15 @@ app/(app)/profile/
 />
 ```
 
-| Prop | Tipo | Descripción |
-|------|------|-------------|
-| `planName` | string | Nombre del plan |
-| `price` | number | Precio del plan |
-| `statusLabel` | string | Estado ("Activo") |
-| `features` | string[] | Lista de características |
-| `endDate` | string \| null | Fecha de fin |
-| `variant` | "admin" \| "player" | Colores: naranja/azul |
-| `onManagePlan` | () => void | Callback del botón |
+| Prop           | Tipo                | Descripción              |
+| -------------- | ------------------- | ------------------------ |
+| `planName`     | string              | Nombre del plan          |
+| `price`        | number              | Precio del plan          |
+| `statusLabel`  | string              | Estado ("Activo")        |
+| `features`     | string[]            | Lista de características |
+| `endDate`      | string \| null      | Fecha de fin             |
+| `variant`      | "admin" \| "player" | Colores: naranja/azul    |
+| `onManagePlan` | () => void          | Callback del botón       |
 
 ***REMOVED******REMOVED******REMOVED*** AdminIdentityCard
 
@@ -135,17 +136,28 @@ app/(app)/profile/
 ***REMOVED******REMOVED*** Hooks
 
 ***REMOVED******REMOVED******REMOVED*** useActiveSubscription
+
 ```typescript
 const { data, isLoading, error, refetch } = useActiveSubscription(userId);
 // data: { subscription, plan, limits }
 ```
 
 ***REMOVED******REMOVED******REMOVED*** usePlayerProfile
+
 ```typescript
-const { user, fullName, initials, memberSinceLabel, isLoading, error, refetch } = usePlayerProfile();
+const {
+  user,
+  fullName,
+  initials,
+  memberSinceLabel,
+  isLoading,
+  error,
+  refetch,
+} = usePlayerProfile();
 ```
 
 ***REMOVED******REMOVED******REMOVED*** useUpdatePlayerProfile
+
 ```typescript
 const mutation = useUpdatePlayerProfile();
 mutation.mutate({ firstName: "New", lastName: "Name" });
@@ -158,38 +170,46 @@ mutation.mutate({ firstName: "New", lastName: "Name" });
 Las siguientes mejoras son posibles **sin cambios en la base de datos**:
 
 ***REMOVED******REMOVED******REMOVED*** 1. Implementar pantallas de Configuración (Alta prioridad)
-   - **Notificaciones**: Ya existe tabla `notificaciones` - crear pantalla para gestionar preferencias
-   - **Seguridad**: Cambio de contraseña vía Supabase Auth
-   - **Ayuda y soporte**: Pantalla con FAQs y formulario de contacto
+
+- **Notificaciones**: Ya existe tabla `notificaciones` - crear pantalla para gestionar preferencias
+- **Seguridad**: Cambio de contraseña vía Supabase Auth
+- **Ayuda y soporte**: Pantalla con FAQs y formulario de contacto
 
 ***REMOVED******REMOVED******REMOVED*** 2. Gestionar Suscripción / Paywall
-   - Navegar a `/(app)/paywall` desde el botón "Gestionar suscripción"
-   - Mostrar planes disponibles desde tabla `planes`
-   - Integrar con pasarela de pago
+
+- Navegar a `/(app)/paywall` desde el botón "Gestionar suscripción"
+- Mostrar planes disponibles desde tabla `planes`
+- Integrar con pasarela de pago
 
 ***REMOVED******REMOVED******REMOVED*** 3. Edición de Foto de Perfil (mejoras)
-   - Agregar crop/resize de imagen antes de subir
-   - Mostrar progreso de carga
-   - Validar tamaño máximo de archivo
+
+- Agregar crop/resize de imagen antes de subir
+- Mostrar progreso de carga
+- Validar tamaño máximo de archivo
 
 ***REMOVED******REMOVED******REMOVED*** 4. Historial de Suscripciones
-   - Consultar tabla `suscripciones` con filtro por usuario
-   - Mostrar historial de pagos desde `pagos` (si existe)
+
+- Consultar tabla `suscripciones` con filtro por usuario
+- Mostrar historial de pagos desde `pagos` (si existe)
 
 ***REMOVED******REMOVED******REMOVED*** 5. Estadísticas del Jugador
-   - **Reservaciones**: COUNT desde `reservaciones` WHERE usuario_id = ?
-   - **Equipos**: COUNT desde `equipos_miembros` WHERE usuario_id = ?
-   - No requiere nuevas tablas
+
+- **Reservaciones**: COUNT desde `reservaciones` WHERE usuario_id = ?
+- **Equipos**: COUNT desde `equipos_miembros` WHERE usuario_id = ?
+- No requiere nuevas tablas
 
 ***REMOVED******REMOVED******REMOVED*** 6. Cerrar Sesión en Todos los Dispositivos
-   - Usar Supabase Auth para invalidar todas las sesiones
+
+- Usar Supabase Auth para invalidar todas las sesiones
 
 ***REMOVED******REMOVED******REMOVED*** 7. Eliminar Cuenta
-   - Soft delete (cambiar `activo` a false en `usuarios`)
-   - Borrar datos sensibles
+
+- Soft delete (cambiar `activo` a false en `usuarios`)
+- Borrar datos sensibles
 
 ***REMOVED******REMOVED******REMOVED*** 8. Privacidad
-   - Control de visibilidad del perfil (requeriría campo `perfil_publico` en usuarios - cambio menor)
+
+- Control de visibilidad del perfil (requeriría campo `perfil_publico` en usuarios - cambio menor)
 
 ---
 

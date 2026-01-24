@@ -4,7 +4,8 @@
  */
 
 import { useReducer, useCallback, useMemo } from "react";
-import type { Court, CourtStatus } from "../types";
+import type { Court } from "../types";
+import { CourtStatus } from "@/types";
 import type { CourtImage } from "../types/courtDetail";
 import type { CourtSchedule } from "../types/courtSchedule";
 import {
@@ -161,7 +162,7 @@ function buildInitialState(
       active: true,
       visibleOnMap: true,
       blockReservations: false,
-      status: "ACTIVA",
+      status: CourtStatus.ACTIVE,
       images: [],
       schedules: [],
       errors: {},
@@ -181,7 +182,7 @@ function buildInitialState(
     active: fromYesNo(court.active),
     visibleOnMap: fromYesNo(court.visibleOnMap),
     blockReservations: fromYesNo(court.blockReservations),
-    status: court.status || "ACTIVA",
+    status: court.status || CourtStatus.ACTIVE,
     images: (images || []).map((img) => ({
       uri: img.url,
       id: img.id.toString(),

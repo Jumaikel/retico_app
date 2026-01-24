@@ -48,7 +48,8 @@ export default function ForgotPasswordScreen() {
         setIsSent(true);
         setIsLoading(false);
       }, 1000);
-    } catch (err) {
+    } catch (error) {
+      console.error(error);
       setError("Error al enviar el correo");
       setIsLoading(false);
     }

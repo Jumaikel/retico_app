@@ -4,33 +4,8 @@
  */
 
 import { Tabs } from "expo-router";
-import {
-  Home,
-  MapPin,
-  MessageSquare,
-  Users,
-  BookCheck,
-} from "lucide-react-native";
+import { MapPin, MessageSquare, Users, BookCheck } from "lucide-react-native";
 import { colors, spacing } from "@/styles/theme";
-
-function TabIcon({
-  focused,
-  children,
-}: {
-  focused: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      style={{
-        transform: focused ? "translateY(-4px)" : "translateY(0)",
-        transition: "transform 0.2s ease",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
 
 export default function PlayerTabsLayout() {
   return (
@@ -62,9 +37,9 @@ export default function PlayerTabsLayout() {
       <Tabs.Screen
         name="home"
         options={{
-          title: "Explorar",
+          title: "Canchas",
           tabBarIcon: ({ color, size, focused }) => (
-            <Home
+            <MapPin
               size={size - 2}
               color={color}
               strokeWidth={focused ? 2.5 : 2}
@@ -78,7 +53,7 @@ export default function PlayerTabsLayout() {
         options={{
           title: "Propuestas",
           tabBarIcon: ({ color, size, focused }) => (
-            <MapPin
+            <Users
               size={size - 2}
               color={color}
               strokeWidth={focused ? 2.5 : 2}

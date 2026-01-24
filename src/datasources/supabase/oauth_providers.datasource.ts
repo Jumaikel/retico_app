@@ -14,17 +14,6 @@ function mapRowToOAuthProvider(row: OAuthProvidersRow): OAuthProvider {
   };
 }
 
-function mapOAuthProviderToRow(
-  provider: Partial<OAuthProvider>,
-): Partial<OAuthProvidersRow> {
-  const row: Partial<OAuthProvidersRow> = {};
-
-  if (provider.id !== undefined) row.oap_id = provider.id;
-  if (provider.name !== undefined) row.oap_nombre = provider.name;
-
-  return row;
-}
-
 export const OAuthProvidersDatasource = {
   async getAll(): Promise<OAuthProvider[]> {
     const { data, error } = await db.from("oauth_proveedores").select("*");

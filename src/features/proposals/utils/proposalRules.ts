@@ -22,7 +22,10 @@ export function isExpired(expiresAt: string): boolean {
 /**
  * Check if challenge is expiring soon (within X hours)
  */
-export function isExpiringSoon(expiresAt: string, hoursThreshold = 24): boolean {
+export function isExpiringSoon(
+  expiresAt: string,
+  hoursThreshold = 24,
+): boolean {
   const expiresDate = new Date(expiresAt);
   const now = new Date();
   const hoursLeft = (expiresDate.getTime() - now.getTime()) / (1000 * 60 * 60);
@@ -134,8 +137,13 @@ export function canUserApply(params: {
   existingApplication: MatchApplication | null;
   confirmedCount: number;
 }): { canApply: boolean; reason?: string } {
-  const { challenge, userId, organizerId, existingApplication, confirmedCount } =
-    params;
+  const {
+    challenge,
+    userId,
+    organizerId,
+    existingApplication,
+    confirmedCount,
+  } = params;
 
   // Cannot apply to own challenge
   if (userId === organizerId) {
@@ -242,7 +250,10 @@ export function canUpdateChallengeStatus(params: {
 
   // Only organizer can update
   if (userId !== organizerId) {
-    return { canUpdate: false, reason: "Solo el organizador puede modificar el reto" };
+    return {
+      canUpdate: false,
+      reason: "Solo el organizador puede modificar el reto",
+    };
   }
 
   // Validate transition

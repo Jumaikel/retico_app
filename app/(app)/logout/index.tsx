@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { View, ActivityIndicator, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuthStore } from "@/store/authStore";
-import { colors, spacing } from "@/styles/theme";
+import { colors } from "@/styles/theme";
 
 export default function LogoutScreen() {
   const router = useRouter();
@@ -20,7 +20,7 @@ export default function LogoutScreen() {
     };
 
     handleLogout();
-  }, []);
+  }, [logout, router]);
 
   return (
     <View style={styles.container}>

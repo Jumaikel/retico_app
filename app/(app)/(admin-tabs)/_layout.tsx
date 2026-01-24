@@ -4,7 +4,7 @@
  */
 
 import { Tabs } from "expo-router";
-import { LayoutGrid, MapPin, Bell, BarChart3, User } from "lucide-react-native";
+import { LayoutGrid, MapPin, Bell, BarChart3 } from "lucide-react-native";
 import { colors, spacing } from "@/styles/theme";
 
 export default function AdminTabsLayout() {

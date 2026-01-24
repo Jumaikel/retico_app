@@ -57,26 +57,33 @@ export function isWithinRadius(
 /**
  * Filter items by distance from a center point
  */
-export function filterByDistance<T extends { latitude: number; longitude: number }>(
-  items: T[],
-  center: Coordinates,
-  radiusKm: number,
-): T[] {
+export function filterByDistance<
+  T extends { latitude: number; longitude: number },
+>(items: T[], center: Coordinates, radiusKm: number): T[] {
   return items.filter((item) =>
-    isWithinRadius(center, { latitude: item.latitude, longitude: item.longitude }, radiusKm),
+    isWithinRadius(
+      center,
+      { latitude: item.latitude, longitude: item.longitude },
+      radiusKm,
+    ),
   );
 }
 
 /**
  * Sort items by distance from a center point (nearest first)
  */
-export function sortByDistance<T extends { latitude: number; longitude: number }>(
-  items: T[],
-  center: Coordinates,
-): T[] {
+export function sortByDistance<
+  T extends { latitude: number; longitude: number },
+>(items: T[], center: Coordinates): T[] {
   return [...items].sort((a, b) => {
-    const distA = calculateDistance(center, { latitude: a.latitude, longitude: a.longitude });
-    const distB = calculateDistance(center, { latitude: b.latitude, longitude: b.longitude });
+    const distA = calculateDistance(center, {
+      latitude: a.latitude,
+      longitude: a.longitude,
+    });
+    const distB = calculateDistance(center, {
+      latitude: b.latitude,
+      longitude: b.longitude,
+    });
     return distA - distB;
   });
 }
@@ -84,13 +91,15 @@ export function sortByDistance<T extends { latitude: number; longitude: number }
 /**
  * Add distance property to items
  */
-export function addDistanceToItems<T extends { latitude: number; longitude: number }>(
-  items: T[],
-  center: Coordinates,
-): (T & { distance: number })[] {
+export function addDistanceToItems<
+  T extends { latitude: number; longitude: number },
+>(items: T[], center: Coordinates): (T & { distance: number })[] {
   return items.map((item) => ({
     ...item,
-    distance: calculateDistance(center, { latitude: item.latitude, longitude: item.longitude }),
+    distance: calculateDistance(center, {
+      latitude: item.latitude,
+      longitude: item.longitude,
+    }),
   }));
 }
 
@@ -104,4 +113,6 @@ export const DISTANCE_FILTER_OPTIONS = [
   { label: "50 km", value: 50 },
 ] as const;
 
-export type DistanceFilterValue = (typeof DISTANCE_FILTER_OPTIONS)[number]["value"] | null;
+export type DistanceFilterValue =
+  | (typeof DISTANCE_FILTER_OPTIONS)[number]["value"]
+  | null;

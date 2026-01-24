@@ -6,17 +6,18 @@
 import type { Court } from "../types";
 import type { CourtImage } from "../types/courtDetail";
 import type { CourtSchedule } from "../types/courtSchedule";
-import type { YesNo } from "../types";
+import { YesNo } from "@/types";
 
 /**
  * Convierte booleano a tipo YesNo
  */
-export const toYesNo = (value: boolean): YesNo => (value ? "SI" : "NO");
+export const toYesNo = (value: boolean): YesNo =>
+  value ? YesNo.YES : YesNo.NO;
 
 /**
  * Convierte tipo YesNo a booleano
  */
-export const fromYesNo = (value?: YesNo | null): boolean => value === "SI";
+export const fromYesNo = (value?: YesNo | null): boolean => value === YesNo.YES;
 
 /**
  * Parsea string a número, retorna null si es inválido
@@ -33,8 +34,6 @@ export const parseNumber = (value: string): number | null => {
 export type CourtUpsertPayload = {
   court: Omit<Court, "id" | "reputation"> &
     Partial<Pick<Court, "id" | "reputation">>;
-  images: Array<Omit<CourtImage, "id"> & Partial<Pick<CourtImage, "id">>>;
-  schedules: Array<
-    Omit<CourtSchedule, "id"> & Partial<Pick<CourtSchedule, "id">>
-  >;
+  images: (Omit<CourtImage, "id"> & Partial<Pick<CourtImage, "id">>)[];
+  schedules: (Omit<CourtSchedule, "id"> & Partial<Pick<CourtSchedule, "id">>)[];
 };

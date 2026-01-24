@@ -163,7 +163,7 @@ export function mapToProposalVM(params: {
   court: Court;
   sport: Sport;
   organizer: User;
-  applications: Array<{ application: MatchApplication; user: User }>;
+  applications: { application: MatchApplication; user: User }[];
 }): ProposalVM {
   const { challenge, reservation, court, sport, organizer, applications } =
     params;

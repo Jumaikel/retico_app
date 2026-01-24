@@ -3,12 +3,18 @@
  * Vista de calendario por día con horarios
  */
 
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { colors, spacing, typography } from '@/styles/theme';
-import type { BookingEvent } from '@/types/entities/booking';
+import React from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+} from "react-native";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { colors, spacing, typography } from "@/styles/theme";
+import type { BookingEvent } from "@/types/entities/booking";
 
 interface DayViewProps {
   date: Date;
@@ -17,25 +23,39 @@ interface DayViewProps {
 }
 
 const HOURS = [
-  '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
-  '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00',
-  '20:00', '21:00', '22:00'
+  "06:00",
+  "07:00",
+  "08:00",
+  "09:00",
+  "10:00",
+  "11:00",
+  "12:00",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+  "18:00",
+  "19:00",
+  "20:00",
+  "21:00",
+  "22:00",
 ];
 
 export function DayView({ date, bookings, onBookingPress }: DayViewProps) {
   const getBookingsForHour = (hour: string) => {
-    return bookings.filter(b => b.startTime === hour);
+    return bookings.filter((b) => b.startTime === hour);
   };
 
   const getStatusColors = (status: string) => {
     switch (status) {
-      case 'confirmed':
+      case "confirmed":
         return {
           bg: colors.semantic.success.bg,
           border: colors.semantic.success.main,
           text: colors.semantic.success.dark,
         };
-      case 'pending':
+      case "pending":
         return {
           bg: colors.semantic.warning.bg,
           border: colors.semantic.warning.main,
@@ -52,12 +72,18 @@ export function DayView({ date, bookings, onBookingPress }: DayViewProps) {
 
   const getStatusLabel = (status: string) => {
     switch (status) {
-      case 'confirmed': return 'Confirmada';
-      case 'pending': return 'Pendiente';
-      case 'cancelled': return 'Cancelada';
-      case 'completed': return 'Completada';
-      case 'no-show': return 'Inasistencia';
-      default: return status;
+      case "confirmed":
+        return "Confirmada";
+      case "pending":
+        return "Pendiente";
+      case "cancelled":
+        return "Cancelada";
+      case "completed":
+        return "Completada";
+      case "no-show":
+        return "Inasistencia";
+      default:
+        return status;
     }
   };
 
@@ -67,7 +93,7 @@ export function DayView({ date, bookings, onBookingPress }: DayViewProps) {
         {HOURS.map((hour) => {
           const hourBookings = getBookingsForHour(hour);
           const hourIndex = HOURS.indexOf(hour);
-          const nextHour = HOURS[hourIndex + 1] || '23:00';
+          const nextHour = HOURS[hourIndex + 1] || "23:00";
 
           return (
             <Card key={hour} style={styles.timeSlot}>
@@ -99,20 +125,26 @@ export function DayView({ date, bookings, onBookingPress }: DayViewProps) {
                         >
                           <View style={styles.bookingHeader}>
                             <View style={styles.bookingInfo}>
-                              <Text style={styles.bookingCourtName} numberOfLines={1}>
+                              <Text
+                                style={styles.bookingCourtName}
+                                numberOfLines={1}
+                              >
                                 {booking.courtName}
                               </Text>
-                              <Text style={styles.bookingUserName} numberOfLines={1}>
+                              <Text
+                                style={styles.bookingUserName}
+                                numberOfLines={1}
+                              >
                                 {booking.userName}
                               </Text>
                             </View>
                             <Badge
                               variant={
-                                booking.status === 'confirmed'
-                                  ? 'success'
-                                  : booking.status === 'pending'
-                                  ? 'warning'
-                                  : 'error'
+                                booking.status === "confirmed"
+                                  ? "success"
+                                  : booking.status === "pending"
+                                    ? "warning"
+                                    : "error"
                               }
                             >
                               {getStatusLabel(booking.status)}
@@ -120,7 +152,9 @@ export function DayView({ date, bookings, onBookingPress }: DayViewProps) {
                           </View>
                           {booking.needsRival && (
                             <View style={styles.rivalBadge}>
-                              <Text style={styles.rivalText}>👥 Busca rival</Text>
+                              <Text style={styles.rivalText}>
+                                👥 Busca rival
+                              </Text>
                             </View>
                           )}
                         </TouchableOpacity>
@@ -148,7 +182,7 @@ const styles = StyleSheet.create({
     padding: spacing[4],
   },
   timeSlotContent: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing[3],
   },
   timeColumn: {
@@ -170,9 +204,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.light.border.light,
     borderRadius: 12,
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderStyle: "dashed",
+    alignItems: "center",
+    justifyContent: "center",
   },
   emptyText: {
     ...typography.variants.bodySmall,
@@ -188,9 +222,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   bookingHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     gap: spacing[2],
   },
   bookingInfo: {

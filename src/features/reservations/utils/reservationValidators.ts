@@ -29,9 +29,10 @@ export function validateTimeRange(
 /**
  * Valida que la fecha no esté en el pasado
  */
-export function validateDateNotInPast(
-  dateISO: string,
-): { valid: boolean; error?: string } {
+export function validateDateNotInPast(dateISO: string): {
+  valid: boolean;
+  error?: string;
+} {
   if (isDateInPast(dateISO)) {
     return {
       valid: false,
@@ -70,9 +71,7 @@ export function validateDateRange(
  * Verifica si una reserva puede ser editada
  * Solo PENDIENTE y ACEPTADA pueden editarse
  */
-export function canEditReservation(
-  status: string | null | undefined,
-): boolean {
+export function canEditReservation(status: string | null | undefined): boolean {
   return status === "PENDIENTE" || status === "ACEPTADA";
 }
 

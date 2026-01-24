@@ -14,7 +14,7 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
-import { useLocalSearchParams, Stack, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProposalParticipantsQuery } from "../hooks/useProposalParticipantsQuery";
 import { useProposalMutations } from "../hooks/useProposalMutations";
@@ -50,18 +50,14 @@ export function ProposalParticipantsScreen() {
     currentUserId,
   });
 
-  const {
-    acceptApplication,
-    rejectApplication,
-    isAccepting,
-    isRejecting,
-  } = useProposalMutations({
-    currentUserId,
-    challengeId: proposalId,
-    onSuccess: () => {
-      refetch();
-    },
-  });
+  const { acceptApplication, rejectApplication, isAccepting, isRejecting } =
+    useProposalMutations({
+      currentUserId,
+      challengeId: proposalId,
+      onSuccess: () => {
+        refetch();
+      },
+    });
 
   const handleAccept = useCallback(
     async (applicationId: number) => {
@@ -132,16 +128,6 @@ export function ProposalParticipantsScreen() {
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          headerTitle: "Participantes",
-          headerBackTitle: "Volver",
-          headerStyle: { backgroundColor: colors.light.background.primary },
-          headerTintColor: colors.light.text.primary,
-        }}
-      />
-
       <ScrollView
         style={styles.container}
         contentContainerStyle={[

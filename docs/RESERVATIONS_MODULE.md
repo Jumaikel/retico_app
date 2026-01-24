@@ -14,6 +14,7 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
 ***REMOVED******REMOVED*** Checklist de Implementación
 
 ***REMOVED******REMOVED******REMOVED*** 1. Schemas de Validación (Zod)
+
 - [x] `src/features/reservations/schemas/reservation.schema.ts`
   - ReservationSchema - Validación de entidad
   - CreateReservationPayloadSchema - Payload para crear reservación
@@ -22,6 +23,7 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
   - Helper functions: `validateReservation()`, `validateReservationList()`
 
 ***REMOVED******REMOVED******REMOVED*** 2. Capa de Servicios
+
 - [x] `src/features/reservations/services/reservations.service.ts`
   - `getMyReservations(bookerId)` - Lista reservaciones del usuario
   - `getReservationById(id)` - Detalle de una reservación
@@ -33,12 +35,14 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
   - Cache interno para courts y sports
 
 ***REMOVED******REMOVED******REMOVED*** 3. Store de Estado UI (Zustand)
+
 - [x] `src/features/reservations/store/reservationFiltersStore.ts`
   - Estado: activeTab, selectedStatuses, dateFrom, dateTo, searchQuery
   - Acciones: setActiveTab, toggleStatus, setDateRange, resetFilters
   - Selectores: selectActiveTab, selectFilters, selectHasActiveFilters
 
 ***REMOVED******REMOVED******REMOVED*** 4. Hooks de React Query
+
 - [x] `src/features/reservations/hooks/useReservations.ts`
   - `useMyReservations()` - Lista con filtrado client-side
   - `useReservationDetail(id)` - Detalle con cache
@@ -50,12 +54,12 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
   - Query keys estructuradas para invalidación granular
 
 ***REMOVED******REMOVED******REMOVED*** 5. Pantallas Actualizadas
+
 - [x] `PlayerReservationsScreen.tsx`
   - Conectada a useMyReservations (React Query)
   - Filtros con Zustand store
   - Pull-to-refresh implementado
   - Error handling con retry
-  
 - [x] `PlayerReservationDetailScreen.tsx`
   - Conectada a useReservationDetail
   - Cancelación con useCancelReservation
@@ -63,6 +67,7 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
   - Optimistic update y rollback
 
 ***REMOVED******REMOVED******REMOVED*** 6. Rutas de Expo Router
+
 - [x] `app/(app)/(player-tabs)/reservations.tsx` - Tab de reservaciones
 - [x] `app/(app)/reservations/[id].tsx` - Detalle de reservación
 - [x] `app/new-reservation/` - Flujo de nueva reservación
@@ -71,6 +76,7 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
   - `confirm.tsx` - Paso 3: Confirmación
 
 ***REMOVED******REMOVED******REMOVED*** 7. Calidad de Código
+
 - [x] TypeScript: Sin errores en módulo de reservations
 - [x] ESLint: Solo 1 warning en archivo legacy (no del módulo)
 - [x] Prettier: Archivos formateados
@@ -161,14 +167,14 @@ src/features/reservations/
 
 ***REMOVED******REMOVED*** Mapeo de Estados
 
-| Backend (DB)   | UI Display      | Color/Badge     |
-|----------------|-----------------|-----------------|
-| PENDIENTE      | ⏳ Pendiente    | warning (amber) |
-| ACEPTADA       | ✅ Confirmada   | success (green) |
-| PAGADA         | ✅ Confirmada   | success (green) |
-| CANCELADA      | ❌ Cancelada    | neutral (gray)  |
-| RECHAZADA      | ❌ Cancelada    | neutral (gray)  |
-| (fecha pasada) | 🏁 Completada   | info (blue)     |
+| Backend (DB)   | UI Display    | Color/Badge     |
+| -------------- | ------------- | --------------- |
+| PENDIENTE      | ⏳ Pendiente  | warning (amber) |
+| ACEPTADA       | ✅ Confirmada | success (green) |
+| PAGADA         | ✅ Confirmada | success (green) |
+| CANCELADA      | ❌ Cancelada  | neutral (gray)  |
+| RECHAZADA      | ❌ Cancelada  | neutral (gray)  |
+| (fecha pasada) | 🏁 Completada | info (blue)     |
 
 ---
 
@@ -176,15 +182,20 @@ src/features/reservations/
 
 ```typescript
 reservationKeys = {
-  all: ['reservations'],
-  lists: () => ['reservations', 'list'],
-  list: (bookerId) => ['reservations', 'list', bookerId],
-  details: () => ['reservations', 'detail'],
-  detail: (id) => ['reservations', 'detail', id],
-  needingOpponent: () => ['reservations', 'needingOpponent'],
-  availableCourts: (sportId, date) => ['reservations', 'availableCourts', sportId, date],
-  sports: () => ['reservations', 'sports'],
-}
+  all: ["reservations"],
+  lists: () => ["reservations", "list"],
+  list: (bookerId) => ["reservations", "list", bookerId],
+  details: () => ["reservations", "detail"],
+  detail: (id) => ["reservations", "detail", id],
+  needingOpponent: () => ["reservations", "needingOpponent"],
+  availableCourts: (sportId, date) => [
+    "reservations",
+    "availableCourts",
+    sportId,
+    date,
+  ],
+  sports: () => ["reservations", "sports"],
+};
 ```
 
 ---
@@ -193,8 +204,8 @@ reservationKeys = {
 
 ```typescript
 interface ReservationFiltersState {
-  activeTab: 'upcoming' | 'history';
-  selectedStatuses: ('confirmed' | 'pending' | 'completed' | 'cancelled')[];
+  activeTab: "upcoming" | "history";
+  selectedStatuses: ("confirmed" | "pending" | "completed" | "cancelled")[];
   dateFrom: string | null;
   dateTo: string | null;
   searchQuery: string;
@@ -209,18 +220,17 @@ interface ReservationFiltersState {
 ***REMOVED******REMOVED******REMOVED*** Listar mis reservaciones
 
 ```tsx
-import { useMyReservations, useReservationFiltersStore } from '@/features/reservations';
+import {
+  useMyReservations,
+  useReservationFiltersStore,
+} from "@/features/reservations";
 
 function MyComponent() {
   const { reservations, isLoading, error, refetch } = useMyReservations();
   const setActiveTab = useReservationFiltersStore((s) => s.setActiveTab);
-  
+
   return (
-    <FlatList
-      data={reservations}
-      refreshing={isLoading}
-      onRefresh={refetch}
-    />
+    <FlatList data={reservations} refreshing={isLoading} onRefresh={refetch} />
   );
 }
 ```
@@ -228,14 +238,14 @@ function MyComponent() {
 ***REMOVED******REMOVED******REMOVED*** Ver detalle de reservación
 
 ```tsx
-import { useReservationDetail } from '@/features/reservations';
+import { useReservationDetail } from "@/features/reservations";
 
 function DetailComponent({ id }) {
   const { data: reservation, isLoading, error } = useReservationDetail(id);
-  
+
   if (isLoading) return <Loading />;
   if (error) return <Error />;
-  
+
   return <ReservationDetail data={reservation} />;
 }
 ```
@@ -243,23 +253,20 @@ function DetailComponent({ id }) {
 ***REMOVED******REMOVED******REMOVED*** Cancelar reservación
 
 ```tsx
-import { useCancelReservation } from '@/features/reservations';
+import { useCancelReservation } from "@/features/reservations";
 
 function CancelButton({ id }) {
   const cancelMutation = useCancelReservation();
-  
+
   const handleCancel = async () => {
     const success = await cancelMutation.mutateAsync(id);
     if (success) {
-      Alert.alert('Reserva cancelada');
+      Alert.alert("Reserva cancelada");
     }
   };
-  
+
   return (
-    <Button 
-      onPress={handleCancel}
-      disabled={cancelMutation.isPending}
-    >
+    <Button onPress={handleCancel} disabled={cancelMutation.isPending}>
       Cancelar
     </Button>
   );

@@ -46,11 +46,12 @@ import {
   logout,
   getCurrentUser,
   hasActiveSession,
-  AuthError
+  AuthError,
 } from "@/features/auth/services";
 ```
 
 ***REMOVED******REMOVED******REMOVED******REMOVED*** `registerUser(data: RegisterData)`
+
 Registra un nuevo usuario LOCAL con contraseña encriptada.
 
 ```typescript
@@ -59,18 +60,19 @@ const result = await registerUser({
   lastName: "Pérez",
   email: "juan@example.com",
   password: "securepass123",
-  roleId: 1
+  roleId: 1,
 });
 ```
 
 ***REMOVED******REMOVED******REMOVED******REMOVED*** `loginUser(data: LoginData)`
+
 Inicia sesión validando que el usuario sea LOCAL.
 
 ```typescript
 try {
   const result = await loginUser({
     email: "juan@example.com",
-    password: "securepass123"
+    password: "securepass123",
   });
 } catch (error) {
   if (error instanceof AuthError) {
@@ -104,12 +106,14 @@ Los siguientes componentes están en `src/components/ui/` y son reutilizables:
 ***REMOVED******REMOVED*** 🚀 Pantallas
 
 ***REMOVED******REMOVED******REMOVED*** LoginScreen
+
 - Login y registro en una sola pantalla
 - Tabs segmentados para alternar
 - Validación de campos
 - Botones temporales para desarrollo (player/admin)
 
 ***REMOVED******REMOVED******REMOVED*** ForgotPasswordScreen
+
 - Recuperación de contraseña
 - Estado de éxito con confirmación visual
 - Opción de reenvío
@@ -117,6 +121,7 @@ Los siguientes componentes están en `src/components/ui/` y son reutilizables:
 ***REMOVED******REMOVED*** 📋 Rutas
 
 Las rutas están en `app/(auth)/`:
+
 - `/login` - Login y registro
 - `/recover` - Recuperar contraseña
 - `/register` - (redirige a login con tab activo)
@@ -144,12 +149,12 @@ Las rutas están en `app/(auth)/`:
 
 ```typescript
 // Navegar al login
-router.push('/(auth)/login');
+router.push("/(auth)/login");
 
 // Navegar a recuperación
-router.push('/(auth)/recover');
+router.push("/(auth)/recover");
 
 // Usar componentes
-import { Input, GradientButton } from '@/components/ui';
-import { AuthCard, AuthHeader } from '@/features/auth/components';
+import { Input, GradientButton } from "@/components/ui";
+import { AuthCard, AuthHeader } from "@/features/auth/components";
 ```

@@ -3,12 +3,12 @@
  * Filtros para el calendario (cancha, estado, etc.)
  */
 
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { colors, spacing, typography } from '@/styles/theme';
-import type { Court } from '@/types/entities/booking';
+import React, { useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { colors, spacing, typography } from "@/styles/theme";
+import type { Court } from "@/types/entities/booking";
 
 interface CalendarFiltersProps {
   courts: Court[];
@@ -16,7 +16,11 @@ interface CalendarFiltersProps {
   onCourtChange: (courtId: number | null) => void;
 }
 
-export function CalendarFilters({ courts, selectedCourt, onCourtChange }: CalendarFiltersProps) {
+export function CalendarFilters({
+  courts,
+  selectedCourt,
+  onCourtChange,
+}: CalendarFiltersProps) {
   const [showFilters, setShowFilters] = useState(false);
 
   return (
@@ -25,7 +29,7 @@ export function CalendarFilters({ courts, selectedCourt, onCourtChange }: Calend
         <Text style={styles.title}>🔍 Filtros</Text>
         <TouchableOpacity onPress={() => setShowFilters(!showFilters)}>
           <Text style={styles.toggleText}>
-            {showFilters ? 'Ocultar' : 'Mostrar'}
+            {showFilters ? "Ocultar" : "Mostrar"}
           </Text>
         </TouchableOpacity>
       </View>
@@ -50,7 +54,7 @@ export function CalendarFilters({ courts, selectedCourt, onCourtChange }: Calend
                 Todas las canchas
               </Text>
             </TouchableOpacity>
-            
+
             {courts.map((court) => (
               <TouchableOpacity
                 key={court.id}
@@ -72,10 +76,7 @@ export function CalendarFilters({ courts, selectedCourt, onCourtChange }: Calend
             ))}
           </View>
 
-          <Button
-            variant="outline"
-            onPress={() => onCourtChange(null)}
-          >
+          <Button variant="outline" onPress={() => onCourtChange(null)}>
             Limpiar filtros
           </Button>
         </View>
@@ -89,9 +90,9 @@ const styles = StyleSheet.create({
     padding: spacing[4],
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: spacing[3],
   },
   title: {
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
   toggleText: {
     ...typography.variants.labelSmall,
     color: colors.brand.primary,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   content: {
     gap: spacing[3],
@@ -132,6 +133,6 @@ const styles = StyleSheet.create({
   },
   selectedOptionText: {
     color: colors.brand.primaryDark,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });

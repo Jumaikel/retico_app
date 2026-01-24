@@ -14,15 +14,6 @@ function mapRowToUserType(row: UserTypesRow): UserType {
   };
 }
 
-function mapUserTypeToRow(userType: Partial<UserType>): Partial<UserTypesRow> {
-  const row: Partial<UserTypesRow> = {};
-
-  if (userType.id !== undefined) row.tpu_id = userType.id;
-  if (userType.name !== undefined) row.tpu_nombre = userType.name;
-
-  return row;
-}
-
 export const UserTypesDatasource = {
   async getAll(): Promise<UserType[]> {
     const { data, error } = await db.from("tipos_usuario").select("*");

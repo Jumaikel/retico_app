@@ -7,6 +7,7 @@ Aplicación móvil de reserva de canchas deportivas.
 📖 **[Ver Guía de Estándares y Arquitectura](./docs/ESTANDARES.md)**
 
 Documento único que contiene:
+
 - Arquitectura completa del proyecto
 - Sistema de navegación con Expo Router
 - Sistema de diseño (colores, tipografía, espaciado)
@@ -93,6 +94,7 @@ eas build --platform ios
 ***REMOVED******REMOVED*** Licencia
 
 Privado - Todos los derechos reservados
+
 - **[Gestión de Imágenes](./docs/06_IMAGENES.md)** - Supabase Storage
 - **[Comandos Útiles](./docs/COMANDOS.md)** - Referencia rápida
 
@@ -141,6 +143,7 @@ retico_app/
 ***REMOVED******REMOVED*** 🎯 Features Principales
 
 ***REMOVED******REMOVED******REMOVED*** ✅ Para Jugadores
+
 - 🔍 Buscar canchas por ubicación
 - 📅 Reservar canchas por fecha/hora
 - 👥 Crear y gestionar equipos
@@ -149,6 +152,7 @@ retico_app/
 - 💬 Chat con postulantes
 
 ***REMOVED******REMOVED******REMOVED*** ✅ Para Administradores de Canchas
+
 - 🏟️ Publicar y gestionar canchas
 - 📸 Galería de imágenes
 - ⏰ Configurar horarios disponibles
@@ -157,6 +161,7 @@ retico_app/
 - 📊 Ver estadísticas
 
 ***REMOVED******REMOVED******REMOVED*** ✅ Para Todos
+
 - 🌓 Dark Mode
 - 🔐 Auth con Email + OAuth (Google, Facebook)
 - 📱 Responsive (iOS, Android, Web)
@@ -266,6 +271,7 @@ Privado y confidencial.
 ***REMOVED******REMOVED*** 📞 Soporte
 
 Para dudas técnicas:
+
 - Revisa la [documentación](./docs/README.md)
 - Consulta los [comandos útiles](./docs/COMANDOS.md)
 - Verifica las [políticas RLS en Supabase](https://supabase.com/dashboard)

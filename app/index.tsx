@@ -25,7 +25,7 @@ export default function Index() {
         router.replace("/(app)/(player-tabs)/home");
       }
     }, 100);
-  }, [isAuthenticated]);
+  }, [isAuthenticated, router]);
 
   return (
     <View style={styles.container}>

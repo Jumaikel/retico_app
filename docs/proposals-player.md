@@ -90,13 +90,13 @@ interface ProposalsFilters {
 
 ```typescript
 const {
-  filteredProposals,  // Lista filtrada de propuestas
-  sports,             // Lista de deportes
-  filters,            // Filtros actuales
+  filteredProposals, // Lista filtrada de propuestas
+  sports, // Lista de deportes
+  filters, // Filtros actuales
   isLoading,
-  setStatusFilter,    // Cambiar filtro de estado
-  setSportFilter,     // Cambiar filtro de deporte
-  refreshProposals,   // Refrescar lista
+  setStatusFilter, // Cambiar filtro de estado
+  setSportFilter, // Cambiar filtro de deporte
+  refreshProposals, // Refrescar lista
 } = useProposals(currentUserId);
 ```
 
@@ -104,13 +104,13 @@ const {
 
 ```typescript
 const {
-  proposal,           // Propuesta actual
+  proposal, // Propuesta actual
   isLoading,
-  isApplying,         // Estado de postulación
-  hasApplied,         // Ya se postuló
-  isOrganizer,        // Es el organizador
-  applyToProposal,    // Postularse
-  cancelApplication,  // Cancelar postulación
+  isApplying, // Estado de postulación
+  hasApplied, // Ya se postuló
+  isOrganizer, // Es el organizador
+  applyToProposal, // Postularse
+  cancelApplication, // Cancelar postulación
 } = useProposalDetail(proposalId, currentUserId);
 ```
 
@@ -121,9 +121,9 @@ const {
   confirmedParticipants,
   pendingParticipants,
   isProcessing,
-  acceptParticipant,  // Aceptar postulación
-  rejectParticipant,  // Rechazar postulación
-  removeParticipant,  // Remover participante
+  acceptParticipant, // Aceptar postulación
+  rejectParticipant, // Rechazar postulación
+  removeParticipant, // Remover participante
 } = useProposalParticipants(proposalId);
 ```
 
@@ -131,13 +131,13 @@ const {
 
 ```typescript
 const {
-  form,              // Formulario actual
-  sports,            // Deportes disponibles
+  form, // Formulario actual
+  sports, // Deportes disponibles
   isSubmitting,
-  isValid,           // Validación del form
-  updateField,       // Actualizar campo
-  submitProposal,    // Enviar propuesta
-  resetForm,         // Limpiar formulario
+  isValid, // Validación del form
+  updateField, // Actualizar campo
+  submitProposal, // Enviar propuesta
+  resetForm, // Limpiar formulario
 } = useCreateProposal();
 ```
 
@@ -146,6 +146,7 @@ const {
 ***REMOVED******REMOVED******REMOVED*** ProposalCard
 
 Tarjeta de propuesta para la lista. Muestra:
+
 - Deporte y estado (badges)
 - Fecha y hora
 - Ubicación
@@ -156,12 +157,14 @@ Tarjeta de propuesta para la lista. Muestra:
 ***REMOVED******REMOVED******REMOVED*** FilterChips
 
 Sistema de filtros con dos filas:
+
 1. Filtros de estado (Todos, Abiertos, Mis propuestas, Postulados)
 2. Filtros de deporte (chips horizontales)
 
 ***REMOVED******REMOVED******REMOVED*** ProposalDetailHeader
 
 Header con gradiente (`LinearGradient`) mostrando:
+
 - Deporte y estado
 - Fecha completa y horario
 - Info del partido (formato, nivel, lugares)
@@ -170,6 +173,7 @@ Header con gradiente (`LinearGradient`) mostrando:
 ***REMOVED******REMOVED******REMOVED*** ParticipantRow
 
 Fila de participante con:
+
 - Avatar
 - Nombre y stats (rating, partidos)
 - Estado o acciones (aceptar/rechazar para organizador)
@@ -177,6 +181,7 @@ Fila de participante con:
 ***REMOVED******REMOVED******REMOVED*** SuccessModal
 
 Modal animado de confirmación con:
+
 - Ícono de check
 - Título y mensaje
 - Botón de acción
@@ -184,6 +189,7 @@ Modal animado de confirmación con:
 ***REMOVED******REMOVED******REMOVED*** FAB
 
 Botón flotante para crear propuestas:
+
 - Posición absoluta bottom-right
 - Sombra elevada
 - Ícono de +
@@ -200,6 +206,7 @@ Botón flotante para crear propuestas:
 ***REMOVED******REMOVED*** Estilos
 
 Todos los componentes usan:
+
 - `StyleSheet.create()` (NO NativeWind)
 - Tokens del theme (`colors`, `spacing`, `typography`, `shadows`)
 - Color primario: `colors.brand.primary` (***REMOVED***59a5d8)
@@ -213,8 +220,9 @@ Los hooks están preparados para conectar con Supabase:
 ```typescript
 // En producción, reemplazar los mocks con:
 const { data, error } = await supabase
-  .from('reservations')
-  .select(`
+  .from("reservations")
+  .select(
+    `
     *,
     court:courts(*),
     booker:users(*),
@@ -222,9 +230,10 @@ const { data, error } = await supabase
       *,
       user:users(*)
     )
-  `)
-  .eq('needs_opponent', 'SI')
-  .order('date', { ascending: true });
+  `,
+  )
+  .eq("needs_opponent", "SI")
+  .order("date", { ascending: true });
 ```
 
 ***REMOVED******REMOVED*** Entidades Relacionadas
@@ -237,17 +246,17 @@ const { data, error } = await supabase
 
 ***REMOVED******REMOVED*** Estados de Propuesta
 
-| Estado | Descripción | Badge |
-|--------|-------------|-------|
-| open | Aceptando postulaciones | success (verde) |
-| closed | Cupos llenos, sin confirmar | neutral (gris) |
-| confirmed | Partido confirmado | info (azul) |
-| cancelled | Cancelado | error (rojo) |
+| Estado    | Descripción                 | Badge           |
+| --------- | --------------------------- | --------------- |
+| open      | Aceptando postulaciones     | success (verde) |
+| closed    | Cupos llenos, sin confirmar | neutral (gris)  |
+| confirmed | Partido confirmado          | info (azul)     |
+| cancelled | Cancelado                   | error (rojo)    |
 
 ***REMOVED******REMOVED*** Estados de Postulación
 
-| Estado | Descripción | Acción del Organizador |
-|--------|-------------|------------------------|
-| pending | Esperando respuesta | Aceptar / Rechazar |
-| accepted | Confirmado para el partido | Contactar / Remover |
-| rejected | Rechazado | - |
+| Estado   | Descripción                | Acción del Organizador |
+| -------- | -------------------------- | ---------------------- |
+| pending  | Esperando respuesta        | Aceptar / Rechazar     |
+| accepted | Confirmado para el partido | Contactar / Remover    |
+| rejected | Rechazado                  | -                      |

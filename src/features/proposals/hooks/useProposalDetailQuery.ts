@@ -41,13 +41,7 @@ export function useProposalDetailQuery(
 ): UseProposalDetailQueryReturn {
   const { challengeId, currentUserId, enabled = true } = options;
 
-  const {
-    data,
-    isLoading,
-    isRefetching,
-    error,
-    refetch,
-  } = useQuery({
+  const { data, isLoading, isRefetching, error, refetch } = useQuery({
     queryKey: ["proposals", "detail", challengeId, currentUserId],
     queryFn: () => {
       if (!challengeId) throw new Error("Challenge ID required");

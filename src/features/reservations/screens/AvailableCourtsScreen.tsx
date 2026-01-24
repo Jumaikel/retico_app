@@ -14,8 +14,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { ArrowLeft, MapPin, Star } from "lucide-react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { MapPin, Star } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -53,26 +52,18 @@ export function AvailableCourtsScreen() {
 
   if (isLoadingCourts) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={colors.brand.primary} />
           <Text style={styles.loaderText}>Buscando canchas disponibles...</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (availableCourts.length === 0) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.backButton}>
-            <ArrowLeft size={24} color={colors.light.text.primary} />
-          </Pressable>
-          <Text style={styles.headerTitle}>Canchas Disponibles</Text>
-          <View style={styles.headerSpacer} />
-        </View>
-
+      <View style={styles.container}>
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyTitle}>
             No se encontraron canchas disponibles
@@ -82,23 +73,12 @@ export function AvailableCourtsScreen() {
           </Text>
           <Button onPress={() => router.back()}>Modificar Filtros</Button>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <ArrowLeft size={24} color={colors.light.text.primary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>
-          {selectedCourtId ? "Selecciona Horario" : "Canchas Disponibles"}
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
-
+    <View style={styles.container}>
       {/* Progress */}
       <ProgressSteps currentStep={2} totalSteps={3} />
 
@@ -217,36 +197,14 @@ export function AvailableCourtsScreen() {
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
     backgroundColor: colors.light.background.secondary,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    backgroundColor: colors.light.background.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  backButton: {
-    padding: spacing[2],
-    marginLeft: -spacing[2],
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: "700",
-    color: colors.light.text.primary,
-  },
-  headerSpacer: {
-    width: 40,
   },
   scrollView: {
     flex: 1,

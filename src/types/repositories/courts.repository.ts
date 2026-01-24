@@ -1,5 +1,4 @@
 import type { Court } from "@/types/entities/court.entity";
-import { CourtStatus } from "@/types/enums/CourtStatus";
 
 export interface CourtsRepository {
   getAll(): Promise<Court[]>;

@@ -32,6 +32,25 @@ export async function uploadAvatar(userId: string, fileUri: string) {
     console.log("📤 [STORAGE] Subiendo avatar para usuario:", userId);
     console.log("📤 [STORAGE] URI:", fileUri);
 
+    // Verificar sesión activa
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session) {
+      throw new Error(
+        "No hay sesión activa. Debes iniciar sesión para subir avatares.",
+      );
+    }
+
+    // Verificar que el userId coincida con el usuario autenticado
+    if (session.user.id !== userId) {
+      throw new Error(
+        "No puedes subir avatares para otros usuarios. Solo puedes modificar tu propio avatar.",
+      );
+    }
+
+    console.log("✅ [STORAGE] Sesión verificada:", session.user.id);
+
     // Convertir URI a ArrayBuffer
     const arrayBuffer = await uriToArrayBuffer(fileUri);
     console.log(
@@ -51,6 +70,14 @@ export async function uploadAvatar(userId: string, fileUri: string) {
 
     if (error) {
       console.error("❌ [STORAGE] Error en upload:", error);
+
+      // Mensajes de error más claros
+      if (error.message?.includes("row-level security")) {
+        throw new Error(
+          "Error de permisos: El bucket 'avatars' necesita políticas RLS configuradas. Ver docs/SUPABASE_STORAGE_POLICIES.md",
+        );
+      }
+
       throw error;
     }
 

@@ -7,7 +7,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { ProposalsService } from "../services";
 import type { ProposalParticipantVM } from "../utils/proposalMappers";
-import { MatchStatus } from "@/types/enums/ProposalStatus";
 
 interface UseProposalParticipantsQueryOptions {
   challengeId: number | undefined;
@@ -32,12 +31,7 @@ export function useProposalParticipantsQuery(
 ): UseProposalParticipantsQueryReturn {
   const { challengeId, currentUserId, enabled = true } = options;
 
-  const {
-    data,
-    isLoading,
-    error,
-    refetch,
-  } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["proposals", "detail", challengeId, currentUserId],
     queryFn: () => {
       if (!challengeId) throw new Error("Challenge ID required");

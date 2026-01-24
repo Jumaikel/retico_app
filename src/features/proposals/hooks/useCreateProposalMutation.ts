@@ -10,8 +10,6 @@ import {
   CreateProposalSchema,
   type CreateProposalInput,
 } from "../schemas/proposal.schema";
-import type { Court } from "@/types/entities/court.entity";
-import type { Sport } from "@/types/entities/sport.entity";
 
 interface UseCreateProposalMutationOptions {
   currentUserId?: number;

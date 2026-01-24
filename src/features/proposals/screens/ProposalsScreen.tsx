@@ -7,8 +7,14 @@
  */
 
 import React, { useCallback, useEffect } from "react";
-import { View, StyleSheet, FlatList, RefreshControl, ActivityIndicator } from "react-native";
-import { useRouter, Stack } from "expo-router";
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  RefreshControl,
+  ActivityIndicator,
+} from "react-native";
+import { useRouter } from "expo-router";
 import { useProposalsList } from "../hooks/useProposalsList";
 import { useLocation } from "../hooks/useLocation";
 import { ProposalCard, FilterChips, FAB } from "../components";
@@ -138,15 +144,6 @@ export function ProposalsScreen() {
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          headerTitle: "Propuestas",
-          headerStyle: { backgroundColor: colors.light.background.primary },
-          headerTintColor: colors.light.text.primary,
-        }}
-      />
-
       <View style={styles.container}>
         {isLoading && proposals.length === 0 ? (
           <LoadingState />

@@ -15,7 +15,7 @@ import {
   TouchableOpacity,
   Alert,
 } from "react-native";
-import { useLocalSearchParams, useRouter, Stack } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProposalDetailQuery } from "../hooks/useProposalDetailQuery";
@@ -33,11 +33,9 @@ import {
   LoadingState,
   EmptyState,
   FixedBottomAction,
-  Badge,
 } from "@/components/ui";
 import { colors, spacing, typography } from "@/styles/theme";
 import { useAuthStore } from "@/store/authStore";
-import { ChallengeStatus } from "@/types/enums";
 
 export function ProposalDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -66,18 +64,14 @@ export function ProposalDetailScreen() {
     currentUserId,
   });
 
-  const {
-    apply,
-    cancelApplication,
-    isApplying,
-    isCancelling,
-  } = useProposalMutations({
-    currentUserId,
-    challengeId: proposalId,
-    onSuccess: () => {
-      refetch();
-    },
-  });
+  const { apply, cancelApplication, isApplying, isCancelling } =
+    useProposalMutations({
+      currentUserId,
+      challengeId: proposalId,
+      onSuccess: () => {
+        refetch();
+      },
+    });
 
   const handleApply = useCallback(async () => {
     if (!proposalId) return;
@@ -229,11 +223,7 @@ export function ProposalDetailScreen() {
     }
 
     return (
-      <Button
-        onPress={handleApply}
-        loading={isApplying}
-        disabled={!canApply}
-      >
+      <Button onPress={handleApply} loading={isApplying} disabled={!canApply}>
         Postularme
       </Button>
     );
@@ -241,16 +231,6 @@ export function ProposalDetailScreen() {
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          headerTitle: "Detalle",
-          headerBackTitle: "Volver",
-          headerStyle: { backgroundColor: colors.light.background.primary },
-          headerTintColor: colors.light.text.primary,
-        }}
-      />
-
       <View style={styles.container}>
         <ScrollView
           style={styles.scrollView}
@@ -263,7 +243,11 @@ export function ProposalDetailScreen() {
           {/* Expiration warning banner */}
           {isExpired && (
             <View style={styles.expirationBanner}>
-              <Ionicons name="warning" size={20} color={colors.semantic.error.dark} />
+              <Ionicons
+                name="warning"
+                size={20}
+                color={colors.semantic.error.dark}
+              />
               <Text style={styles.expirationBannerText}>
                 Esta propuesta ha expirado
               </Text>
@@ -322,9 +306,7 @@ export function ProposalDetailScreen() {
           </ProposalSection>
         </ScrollView>
 
-        <FixedBottomAction>
-          {renderActionButton()}
-        </FixedBottomAction>
+        <FixedBottomAction>{renderActionButton()}</FixedBottomAction>
       </View>
 
       <SuccessModal

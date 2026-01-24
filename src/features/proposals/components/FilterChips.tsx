@@ -165,7 +165,9 @@ export function FilterChips({
               styles.chipLocation,
               selectedDistance !== null && styles.chipLocationActive,
             ]}
-            onPress={() => handleDistancePress(selectedDistance !== null ? null : 10)}
+            onPress={() =>
+              handleDistancePress(selectedDistance !== null ? null : 10)
+            }
             activeOpacity={0.7}
             disabled={locationLoading}
           >

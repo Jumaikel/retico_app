@@ -9,19 +9,11 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Pressable,
   ActivityIndicator,
   Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  MapPin,
-  CreditCard,
-} from "lucide-react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Calendar, Clock, MapPin, CreditCard } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -42,7 +34,7 @@ export function BookingConfirmationScreen() {
 
   if (!bookingSummary) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>
             No hay información de reserva disponible
@@ -51,7 +43,7 @@ export function BookingConfirmationScreen() {
             Volver a Inicio
           </Button>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -98,16 +90,7 @@ export function BookingConfirmationScreen() {
   }).format(bookingSummary.totalPrice);
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <ArrowLeft size={24} color={colors.light.text.primary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Confirmar Reserva</Text>
-        <View style={styles.headerSpacer} />
-      </View>
-
+    <View style={styles.container}>
       {/* Progress */}
       <ProgressSteps currentStep={3} totalSteps={3} />
 
@@ -220,36 +203,14 @@ export function BookingConfirmationScreen() {
           </Button>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
     backgroundColor: colors.light.background.secondary,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    backgroundColor: colors.light.background.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  backButton: {
-    padding: spacing[2],
-    marginLeft: -spacing[2],
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: "700",
-    color: colors.light.text.primary,
-  },
-  headerSpacer: {
-    width: 40,
   },
   scrollView: {
     flex: 1,

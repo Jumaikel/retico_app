@@ -14,8 +14,11 @@ import type {
   ProposalStatusFilter,
   SportFilter,
 } from "../components/FilterChips";
-import type { Coordinates } from "../utils/geo";
-import { DISTANCE_FILTER_OPTIONS, type DistanceFilterValue } from "../utils/geo";
+import {
+  DISTANCE_FILTER_OPTIONS,
+  type Coordinates,
+  type DistanceFilterValue,
+} from "../utils/geo";
 
 interface UseProposalsListOptions {
   currentUserId?: number;
@@ -53,10 +56,10 @@ export function useProposalsList(
   const { currentUserId, enabled = true, pageSize = 20 } = options;
 
   // Local filter state
-  const [statusFilter, setStatusFilter] =
-    useState<ProposalStatusFilter>("all");
+  const [statusFilter, setStatusFilter] = useState<ProposalStatusFilter>("all");
   const [sportFilter, setSportFilter] = useState<SportFilter>("all");
-  const [distanceFilter, setDistanceFilter] = useState<DistanceFilterValue>(null);
+  const [distanceFilter, setDistanceFilter] =
+    useState<DistanceFilterValue>(null);
   const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
 
   // Memoize the filters for the query
@@ -88,15 +91,21 @@ export function useProposalsList(
     fetchNextPage,
     hasNextPage,
   } = useInfiniteQuery({
-    queryKey: ["proposals", "list", queryFilters, currentUserId, geoFilter, pageSize],
-    queryFn: async ({ pageParam = 1 }) => {
-      return ProposalsService.getList(
-        queryFilters, 
-        currentUserId, 
+    queryKey: [
+      "proposals",
+      "list",
+      queryFilters,
+      currentUserId,
+      geoFilter,
+      pageSize,
+    ],
+    queryFn: async ({ pageParam = 1 }) =>
+      ProposalsService.getList(
+        queryFilters,
+        currentUserId,
         { page: pageParam, pageSize },
         geoFilter,
-      );
-    },
+      ),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.hasMore) {
@@ -138,9 +147,12 @@ export function useProposalsList(
     setSportFilter(sport);
   }, []);
 
-  const handleDistanceFilterChange = useCallback((distance: DistanceFilterValue) => {
-    setDistanceFilter(distance);
-  }, []);
+  const handleDistanceFilterChange = useCallback(
+    (distance: DistanceFilterValue) => {
+      setDistanceFilter(distance);
+    },
+    [],
+  );
 
   const handleSetUserLocation = useCallback((location: Coordinates | null) => {
     setUserLocation(location);

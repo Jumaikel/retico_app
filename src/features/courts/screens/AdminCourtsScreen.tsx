@@ -6,7 +6,6 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { View, FlatList, Pressable, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
   CreateCourtCTA,

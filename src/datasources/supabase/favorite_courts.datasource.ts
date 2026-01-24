@@ -14,17 +14,6 @@ function mapRowToFavoriteCourt(row: FavoriteCourtsRow): FavoriteCourt {
   };
 }
 
-function mapFavoriteCourtToRow(
-  favorite: Partial<FavoriteCourt>,
-): Partial<FavoriteCourtsRow> {
-  const row: Partial<FavoriteCourtsRow> = {};
-
-  if (favorite.userId !== undefined) row.cfv_usuario = favorite.userId;
-  if (favorite.courtId !== undefined) row.cfv_cancha = favorite.courtId;
-
-  return row;
-}
-
 export const FavoriteCourtsDatasource = {
   async getAll(): Promise<FavoriteCourt[]> {
     const { data, error } = await db.from("canchas_favoritas").select("*");

@@ -226,6 +226,7 @@ export async function getCurrentUser(): Promise<AuthResult | null> {
       user,
     };
   } catch (error) {
+    console.error(error);
     return null;
   }
 }
@@ -234,6 +235,7 @@ export async function hasActiveSession(): Promise<boolean> {
   try {
     return await authRepo.hasSession();
   } catch (error) {
+    console.error(error);
     return false;
   }
 }

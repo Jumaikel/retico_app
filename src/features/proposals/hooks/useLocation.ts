@@ -1,10 +1,10 @@
 /**
  * useLocation Hook
  * Handles location permissions and current position
- * 
+ *
  * NOTE: Requires expo-location to be installed:
  * npx expo install expo-location
- * 
+ *
  * This hook uses graceful degradation - if expo-location is not installed,
  * all geo features will be disabled but won't crash the app.
  */
@@ -30,10 +30,16 @@ try {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   Location = require("expo-location") as LocationModule;
 } catch {
-  console.warn("[useLocation] expo-location not installed. Geo features disabled.");
+  console.warn(
+    "[useLocation] expo-location not installed. Geo features disabled.",
+  );
 }
 
-export type LocationPermissionStatus = "granted" | "denied" | "undetermined" | "unavailable";
+export type LocationPermissionStatus =
+  | "granted"
+  | "denied"
+  | "undetermined"
+  | "unavailable";
 
 interface UseLocationReturn {
   /** Current user location (null if not available) */
@@ -54,8 +60,10 @@ interface UseLocationReturn {
 
 export function useLocation(): UseLocationReturn {
   const [location, setLocation] = useState<Coordinates | null>(null);
-  const [permissionStatus, setPermissionStatus] = 
-    useState<LocationPermissionStatus>(Location ? "undetermined" : "unavailable");
+  const [permissionStatus, setPermissionStatus] =
+    useState<LocationPermissionStatus>(
+      Location ? "undetermined" : "unavailable",
+    );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,7 +82,7 @@ export function useLocation(): UseLocationReturn {
     try {
       // Request foreground permissions
       const { status } = await Location.requestForegroundPermissionsAsync();
-      
+
       if (status !== "granted") {
         setPermissionStatus("denied");
         setError("Permiso de ubicación denegado");
@@ -94,7 +102,9 @@ export function useLocation(): UseLocationReturn {
         longitude: position.coords.longitude,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al obtener ubicación");
+      setError(
+        err instanceof Error ? err.message : "Error al obtener ubicación",
+      );
       console.error("[useLocation] Error:", err);
     } finally {
       setIsLoading(false);
@@ -119,7 +129,9 @@ export function useLocation(): UseLocationReturn {
         longitude: position.coords.longitude,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al actualizar ubicación");
+      setError(
+        err instanceof Error ? err.message : "Error al actualizar ubicación",
+      );
       console.error("[useLocation] Refresh error:", err);
     } finally {
       setIsLoading(false);
@@ -130,15 +142,17 @@ export function useLocation(): UseLocationReturn {
   useEffect(() => {
     if (!Location) return;
 
-    Location.getForegroundPermissionsAsync().then(({ status }: { status: string }) => {
-      if (status === "granted") {
-        setPermissionStatus("granted");
-        // Automatically get location if already permitted
-        refreshLocation();
-      } else if (status === "denied") {
-        setPermissionStatus("denied");
-      }
-    });
+    Location.getForegroundPermissionsAsync().then(
+      ({ status }: { status: string }) => {
+        if (status === "granted") {
+          setPermissionStatus("granted");
+          // Automatically get location if already permitted
+          refreshLocation();
+        } else if (status === "denied") {
+          setPermissionStatus("denied");
+        }
+      },
+    );
   }, [refreshLocation]);
 
   return {

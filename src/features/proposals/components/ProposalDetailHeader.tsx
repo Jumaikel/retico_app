@@ -13,7 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Badge } from "@/components/ui/Badge";
 import { spacing, typography, gradients } from "@/styles/theme";
 import type { ProposalVM } from "../utils/proposalMappers";
-import { ChallengeStatus } from "@/types/enums";
+import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
 import { inferFormatFromMaxPlayers } from "../utils/proposalRules";
 
 interface ProposalDetailHeaderProps {

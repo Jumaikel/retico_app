@@ -4,10 +4,9 @@
  */
 
 import React, { useState } from "react";
-import { ScrollView, View, StyleSheet } from "react-native";
+import { ScrollView, View, StyleSheet, Pressable, Text } from "react-native";
 import { colors, spacing } from "@/styles/theme";
 import {
-  AdminBookingsHeader,
   BookingsStatsRow,
   BookingsFiltersPanel,
   BookingsList,
@@ -51,6 +50,15 @@ export default function AdminBookingsScreen({
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.content}>
+          {/* Toggle Filters */}
+          <View style={{ alignItems: "flex-end" }}>
+            <Pressable onPress={() => setShowFilters((s) => !s)}>
+              <Text style={{ color: colors.brand.primary, fontWeight: "600" }}>
+                {showFilters ? "Ocultar filtros" : "Mostrar filtros"}
+              </Text>
+            </Pressable>
+          </View>
+
           {/* Stats */}
           <BookingsStatsRow
             pendingCount={pendingCount}

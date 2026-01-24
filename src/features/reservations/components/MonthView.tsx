@@ -3,11 +3,17 @@
  * Vista de calendario por mes con días
  */
 
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { Card } from '@/components/ui/Card';
-import { colors, spacing, typography } from '@/styles/theme';
-import type { BookingEvent } from '@/types/entities/booking';
+import React from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+} from "react-native";
+import { Card } from "@/components/ui/Card";
+import { colors, spacing, typography } from "@/styles/theme";
+import type { BookingEvent } from "@/types/entities/booking";
 
 interface MonthViewProps {
   selectedDate: Date;
@@ -15,9 +21,13 @@ interface MonthViewProps {
   onDayPress: (date: Date) => void;
 }
 
-const DAYS_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const DAYS_SHORT = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
-export function MonthView({ selectedDate, bookings, onDayPress }: MonthViewProps) {
+export function MonthView({
+  selectedDate,
+  bookings,
+  onDayPress,
+}: MonthViewProps) {
   const getDaysInMonth = () => {
     const year = selectedDate.getFullYear();
     const month = selectedDate.getMonth();
@@ -37,16 +47,20 @@ export function MonthView({ selectedDate, bookings, onDayPress }: MonthViewProps
   };
 
   const getBookingsForDate = (date: Date) => {
-    const dateStr = date.toISOString().split('T')[0];
-    return bookings.filter(b => b.date === dateStr);
+    const dateStr = date.toISOString().split("T")[0];
+    return bookings.filter((b) => b.date === dateStr);
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'confirmed': return colors.semantic.success.main;
-      case 'pending': return colors.semantic.warning.main;
-      case 'cancelled': return colors.semantic.error.main;
-      default: return colors.light.border.medium;
+      case "confirmed":
+        return colors.semantic.success.main;
+      case "pending":
+        return colors.semantic.warning.main;
+      case "cancelled":
+        return colors.semantic.error.main;
+      default:
+        return colors.light.border.medium;
     }
   };
 
@@ -90,7 +104,9 @@ export function MonthView({ selectedDate, bookings, onDayPress }: MonthViewProps
           <View key={weekIndex} style={styles.weekRow}>
             {week.map((date, dayIndex) => {
               if (!date) {
-                return <View key={`empty-${dayIndex}`} style={styles.dayCell} />;
+                return (
+                  <View key={`empty-${dayIndex}`} style={styles.dayCell} />
+                );
               }
 
               const dayBookings = getBookingsForDate(date);
@@ -128,7 +144,9 @@ export function MonthView({ selectedDate, bookings, onDayPress }: MonthViewProps
                         />
                       ))}
                       {dayBookings.length > 3 && (
-                        <Text style={styles.moreText}>+{dayBookings.length - 3}</Text>
+                        <Text style={styles.moreText}>
+                          +{dayBookings.length - 3}
+                        </Text>
                       )}
                     </View>
                   )}
@@ -147,27 +165,27 @@ const styles = StyleSheet.create({
     padding: spacing[4],
   },
   headerRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: spacing[2],
   },
   headerCell: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
   },
   headerText: {
     ...typography.variants.caption,
     color: colors.light.text.secondary,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   weekRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: spacing[2],
   },
   dayCell: {
     flex: 1,
     aspectRatio: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   dayButton: {
     borderWidth: 2,
@@ -189,12 +207,12 @@ const styles = StyleSheet.create({
   },
   highlightedDayText: {
     color: colors.brand.primaryDark,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   dotsContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 2,
     marginTop: spacing[1],
   },
@@ -205,7 +223,7 @@ const styles = StyleSheet.create({
   },
   moreText: {
     fontSize: 8,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.light.text.secondary,
     marginLeft: 2,
   },

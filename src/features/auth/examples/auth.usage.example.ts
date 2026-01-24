@@ -1,6 +1,6 @@
 /**
  * Ejemplo de uso del servicio de autenticación
- * 
+ *
  * Este archivo muestra cómo usar las funciones de autenticación en componentes
  */
 
@@ -33,7 +33,7 @@ export async function handleRegister() {
     const result = await registerUser(data);
     console.log("Usuario registrado:", result.user);
     console.log("Auth User:", result.authUser);
-    
+
     // Redirigir a home o dashboard
     // router.push("/home");
   } catch (error) {
@@ -65,11 +65,11 @@ export async function handleLogin() {
   try {
     const result = await loginUser(data);
     console.log("Login exitoso:", result.user);
-    
+
     // Guardar en store
     // authStore.setUser(result.user);
     // authStore.setAuthUser(result.authUser);
-    
+
     // Redirigir según rol
     // if (result.user.roleId === 1) router.push("/home");
     // else router.push("/dashboard");
@@ -103,7 +103,7 @@ export async function handleGoogleLogin() {
   try {
     const result = await loginWithGoogle();
     console.log("Login con Google exitoso:", result.user);
-    
+
     // Guardar en store y redirigir
     // authStore.setUser(result.user);
   } catch (error) {

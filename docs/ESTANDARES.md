@@ -116,16 +116,16 @@ retico_app/
 
 ```typescript
 app/index.tsx decide:
-  
-  if (isFirstTime) 
+
+  if (isFirstTime)
     → /(onboarding)/first-splash
-  
+
   else if (!authenticated)
     → /(app)/(player-tabs)/home (como guest)
-  
+
   else if (isAdmin)
     → /(app)/(admin-tabs)/dashboard
-  
+
   else
     → /(app)/(player-tabs)/home
 ```
@@ -133,15 +133,18 @@ app/index.tsx decide:
 ***REMOVED******REMOVED******REMOVED******REMOVED*** Grupos de Rutas
 
 **Onboarding** - Solo primera vez
+
 - `(onboarding)/first-splash.tsx`
 
 **Auth** - Autenticación
+
 - `(auth)/login.tsx`
 - `(auth)/register.tsx`
 - `(auth)/recover.tsx`
 - `(auth)/reset-password.tsx`
 
 **Player Tabs** - Jugadores y Guests
+
 - `(player-tabs)/home.tsx` - Explorar canchas
 - `(player-tabs)/proposals.tsx` - Propuestas
 - `(player-tabs)/messages.tsx` - Mensajes
@@ -149,6 +152,7 @@ app/index.tsx decide:
 - `(player-tabs)/teams.tsx` - Equipos
 
 **Admin Tabs** - Administradores
+
 - `(admin-tabs)/dashboard.tsx` - Panel
 - `(admin-tabs)/courts.tsx` - Gestión de canchas
 - `(admin-tabs)/reservations.tsx` - Gestión de reservas
@@ -156,6 +160,7 @@ app/index.tsx decide:
 - `(admin-tabs)/profile.tsx` - Perfil
 
 **Stacks Compartidos**
+
 - `courts/[courtId].tsx` - Detalle
 - `courts/[courtId]-reserve.tsx` - Reservar
 - `proposals/create.tsx`
@@ -168,6 +173,7 @@ app/index.tsx decide:
 ***REMOVED******REMOVED******REMOVED*** Convenciones de Navegación
 
 ***REMOVED******REMOVED******REMOVED******REMOVED*** Naming
+
 - **Tabs**: Nombres descriptivos en singular (`home.tsx`, `proposals.tsx`)
 - **Dynamic Routes**: Parámetros con corchetes (`[courtId].tsx`)
 - **Actions**: Sufijo con guión (`[courtId]-reserve.tsx`)
@@ -199,15 +205,15 @@ export default function PlayerTabsLayout() {
 ***REMOVED******REMOVED******REMOVED******REMOVED*** Navegación Programática
 
 ```typescript
-import { useRouter } from 'expo-router';
+import { useRouter } from "expo-router";
 
 const router = useRouter();
 
 // Navegar
-router.push('/courts/123');
+router.push("/courts/123");
 
 // Reemplazar (sin volver)
-router.replace('/(app)/(player-tabs)/home');
+router.replace("/(app)/(player-tabs)/home");
 
 // Volver
 router.back();
@@ -216,7 +222,7 @@ router.back();
 ***REMOVED******REMOVED******REMOVED******REMOVED*** Parámetros
 
 ```typescript
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from "expo-router";
 
 export default function CourtDetailScreen() {
   const { courtId } = useLocalSearchParams();
@@ -234,7 +240,7 @@ const router = useRouter();
 
 useEffect(() => {
   if (!user || !isAdmin(user)) {
-    router.replace('/(app)/(player-tabs)/home');
+    router.replace("/(app)/(player-tabs)/home");
   }
 }, [user]);
 ```
@@ -250,51 +256,51 @@ useEffect(() => {
 
 export const colors = {
   brand: {
-    primary: '***REMOVED***59a5d8',      // Azul océano principal
-    secondary: '***REMOVED***447ba1',
-    light: '***REMOVED***7fc3ec',
-    dark: '***REMOVED***2c5f7c',
+    primary: "***REMOVED***59a5d8", // Azul océano principal
+    secondary: "***REMOVED***447ba1",
+    light: "***REMOVED***7fc3ec",
+    dark: "***REMOVED***2c5f7c",
   },
-  
+
   light: {
     background: {
-      primary: '***REMOVED***ffffff',
-      secondary: '***REMOVED***f8fafc',
+      primary: "***REMOVED***ffffff",
+      secondary: "***REMOVED***f8fafc",
     },
     surface: {
-      primary: '***REMOVED***ffffff',
-      secondary: '***REMOVED***f1f5f9',
+      primary: "***REMOVED***ffffff",
+      secondary: "***REMOVED***f1f5f9",
     },
     text: {
-      primary: '***REMOVED***0f172a',
-      secondary: '***REMOVED***475569',
-      tertiary: '***REMOVED***94a3b8',
-      disabled: '***REMOVED***cbd5e1',
+      primary: "***REMOVED***0f172a",
+      secondary: "***REMOVED***475569",
+      tertiary: "***REMOVED***94a3b8",
+      disabled: "***REMOVED***cbd5e1",
     },
     border: {
-      light: '***REMOVED***e2e8f0',
-      medium: '***REMOVED***cbd5e1',
-      dark: '***REMOVED***94a3b8',
+      light: "***REMOVED***e2e8f0",
+      medium: "***REMOVED***cbd5e1",
+      dark: "***REMOVED***94a3b8",
     },
   },
-  
+
   dark: {
     // Similar structure
   },
-  
+
   semantic: {
-    success: '***REMOVED***10b981',
-    error: '***REMOVED***ef4444',
-    warning: '***REMOVED***f59e0b',
-    info: '***REMOVED***3b82f6',
+    success: "***REMOVED***10b981",
+    error: "***REMOVED***ef4444",
+    warning: "***REMOVED***f59e0b",
+    info: "***REMOVED***3b82f6",
   },
-  
+
   sport: {
-    football: '***REMOVED***10b981',
-    basketball: '***REMOVED***f97316',
-    tennis: '***REMOVED***eab308',
-    volleyball: '***REMOVED***8b5cf6',
-    paddle: '***REMOVED***ec4899',
+    football: "***REMOVED***10b981",
+    basketball: "***REMOVED***f97316",
+    tennis: "***REMOVED***eab308",
+    volleyball: "***REMOVED***8b5cf6",
+    paddle: "***REMOVED***ec4899",
   },
 };
 ```
@@ -312,47 +318,47 @@ export const typography = {
     base: 15,
     lg: 17,
     xl: 20,
-    '2xl': 24,
-    '3xl': 30,
-    '4xl': 36,
-    '5xl': 48,
+    "2xl": 24,
+    "3xl": 30,
+    "4xl": 36,
+    "5xl": 48,
   },
-  
+
   // Variantes predefinidas
   variants: {
     h1: {
       fontSize: 30,
-      fontWeight: '700',
+      fontWeight: "700",
       lineHeight: 38,
     },
     h2: {
       fontSize: 24,
-      fontWeight: '700',
+      fontWeight: "700",
       lineHeight: 32,
     },
     h3: {
       fontSize: 20,
-      fontWeight: '600',
+      fontWeight: "600",
       lineHeight: 28,
     },
     body: {
       fontSize: 15,
-      fontWeight: '400',
+      fontWeight: "400",
       lineHeight: 24,
     },
     label: {
       fontSize: 13,
-      fontWeight: '500',
+      fontWeight: "500",
       lineHeight: 18,
     },
     caption: {
       fontSize: 11,
-      fontWeight: '400',
+      fontWeight: "400",
       lineHeight: 16,
     },
     button: {
       fontSize: 15,
-      fontWeight: '600',
+      fontWeight: "600",
       lineHeight: 20,
     },
   },
@@ -379,7 +385,7 @@ export const spacing = {
   16: 64,
   20: 80,
   24: 96,
-  
+
   // Tokens semánticos
   screen: {
     horizontal: 16,
@@ -392,7 +398,7 @@ export const spacing = {
   section: {
     gap: 24,
   },
-  
+
   // Border radius
   radius: {
     none: 0,
@@ -413,28 +419,28 @@ export const spacing = {
 
 export const shadows = {
   none: {
-    shadowColor: '***REMOVED***000',
+    shadowColor: "***REMOVED***000",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0,
     shadowRadius: 0,
     elevation: 0,
   },
   xs: {
-    shadowColor: '***REMOVED***000',
+    shadowColor: "***REMOVED***000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
     elevation: 1,
   },
   sm: {
-    shadowColor: '***REMOVED***000',
+    shadowColor: "***REMOVED***000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 2,
   },
   md: {
-    shadowColor: '***REMOVED***000',
+    shadowColor: "***REMOVED***000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
     shadowRadius: 6,
@@ -447,8 +453,8 @@ export const shadows = {
 ***REMOVED******REMOVED******REMOVED*** Uso del Sistema de Diseño
 
 ```typescript
-import { StyleSheet } from 'react-native';
-import { colors, spacing, typography, shadows } from '@/styles/theme';
+import { StyleSheet } from "react-native";
+import { colors, spacing, typography, shadows } from "@/styles/theme";
 
 const styles = StyleSheet.create({
   container: {
@@ -479,14 +485,14 @@ Crear stores con esta estructura:
 
 ```typescript
 // src/store/exampleStore.ts
-import { create } from 'zustand';
+import { create } from "zustand";
 
 interface ExampleState {
   // Estado
   data: DataType | null;
   isLoading: boolean;
   error: string | null;
-  
+
   // Actions
   setData: (data: DataType) => void;
   setLoading: (isLoading: boolean) => void;
@@ -499,7 +505,7 @@ export const useExampleStore = create<ExampleState>((set) => ({
   data: null,
   isLoading: false,
   error: null,
-  
+
   // Implementación de actions
   setData: (data) => set({ data, error: null }),
   setLoading: (isLoading) => set({ isLoading }),
@@ -511,11 +517,11 @@ export const useExampleStore = create<ExampleState>((set) => ({
 ***REMOVED******REMOVED******REMOVED*** Uso en Componentes
 
 ```typescript
-import { useExampleStore } from '@/store/exampleStore';
+import { useExampleStore } from "@/store/exampleStore";
 
 export default function Component() {
   const { data, isLoading, setData } = useExampleStore();
-  
+
   // Usar estado y actions
 }
 ```
@@ -524,12 +530,12 @@ export default function Component() {
 
 ```typescript
 // src/features/courts/hooks/useCourts.ts
-import { useQuery } from '@tanstack/react-query';
-import { courtsService } from '../services/courts.service';
+import { useQuery } from "@tanstack/react-query";
+import { courtsService } from "../services/courts.service";
 
 export function useCourts() {
   return useQuery({
-    queryKey: ['courts'],
+    queryKey: ["courts"],
     queryFn: () => courtsService.getAll(),
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
@@ -539,7 +545,7 @@ export function useCourtMutation() {
   return useMutation({
     mutationFn: (data: CreateCourtDto) => courtsService.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['courts'] });
+      queryClient.invalidateQueries({ queryKey: ["courts"] });
     },
   });
 }
@@ -553,7 +559,7 @@ export function useCourtMutation() {
 
 ```typescript
 // src/features/auth/services/auth.service.ts
-import { supabase } from '@/lib/supabase/client';
+import { supabase } from "@/lib/supabase/client";
 
 export const authService = {
   async login(email: string, password: string) {
@@ -564,7 +570,7 @@ export const authService = {
     if (error) throw error;
     return data;
   },
-  
+
   async register(email: string, password: string, metadata: any) {
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -574,12 +580,12 @@ export const authService = {
     if (error) throw error;
     return data;
   },
-  
+
   async logout() {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
   },
-  
+
   async getCurrentUser() {
     const { data } = await supabase.auth.getUser();
     return data.user;
@@ -591,22 +597,22 @@ export const authService = {
 
 ```typescript
 // src/features/auth/hooks/useAuth.ts
-import { useAuthStore } from '@/store/authStore';
-import { authService } from '../services/auth.service';
+import { useAuthStore } from "@/store/authStore";
+import { authService } from "../services/auth.service";
 
 export function useAuth() {
   const { setUser, logout: logoutStore } = useAuthStore();
-  
+
   const login = async (email: string, password: string) => {
     const { user } = await authService.login(email, password);
     setUser(user);
   };
-  
+
   const logout = async () => {
     await authService.logout();
     logoutStore();
   };
-  
+
   return { login, logout };
 }
 ```
@@ -617,10 +623,10 @@ export function useAuth() {
 // src/utils/permissions.ts
 
 export enum UserRole {
-  GUEST = 'GUEST',
-  PLAYER = 'PLAYER',
-  ADMIN = 'ADMIN',
-  SUPER_ADMIN = 'SUPER_ADMIN',
+  GUEST = "GUEST",
+  PLAYER = "PLAYER",
+  ADMIN = "ADMIN",
+  SUPER_ADMIN = "SUPER_ADMIN",
 }
 
 export const PERMISSIONS = {
@@ -643,60 +649,57 @@ export function hasPermission(userRole: UserRole, permission: string) {
 
 ```typescript
 // src/features/courts/services/courts.service.ts
-import { supabase } from '@/lib/supabase/client';
-import type { Court } from '@/types/entities/court.entity';
+import { supabase } from "@/lib/supabase/client";
+import type { Court } from "@/types/entities/court.entity";
 
 export const courtsService = {
   async getAll(): Promise<Court[]> {
     const { data, error } = await supabase
-      .from('courts')
-      .select('*')
-      .order('created_at', { ascending: false });
-    
+      .from("courts")
+      .select("*")
+      .order("created_at", { ascending: false });
+
     if (error) throw error;
     return data;
   },
-  
+
   async getById(id: string): Promise<Court> {
     const { data, error } = await supabase
-      .from('courts')
-      .select('*')
-      .eq('id', id)
+      .from("courts")
+      .select("*")
+      .eq("id", id)
       .single();
-    
+
     if (error) throw error;
     return data;
   },
-  
+
   async create(court: Partial<Court>): Promise<Court> {
     const { data, error } = await supabase
-      .from('courts')
+      .from("courts")
       .insert(court)
       .select()
       .single();
-    
+
     if (error) throw error;
     return data;
   },
-  
+
   async update(id: string, updates: Partial<Court>): Promise<Court> {
     const { data, error } = await supabase
-      .from('courts')
+      .from("courts")
       .update(updates)
-      .eq('id', id)
+      .eq("id", id)
       .select()
       .single();
-    
+
     if (error) throw error;
     return data;
   },
-  
+
   async delete(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('courts')
-      .delete()
-      .eq('id', id);
-    
+    const { error } = await supabase.from("courts").delete().eq("id", id);
+
     if (error) throw error;
   },
 };
@@ -706,8 +709,8 @@ export const courtsService = {
 
 ```typescript
 // src/lib/supabase/client.ts
-import { createClient } from '@supabase/supabase-js';
-import Constants from 'expo-constants';
+import { createClient } from "@supabase/supabase-js";
+import Constants from "expo-constants";
 
 const supabaseUrl = Constants.expoConfig?.extra?.supabaseUrl;
 const supabaseAnonKey = Constants.expoConfig?.extra?.supabaseAnonKey;
@@ -726,7 +729,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 
 ```typescript
 // src/lib/react-query/queryClient.ts
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient } from "@tanstack/react-query";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -762,13 +765,13 @@ interface ButtonProps {
   disabled?: boolean;
 }
 
-export function Button({ 
-  label, 
-  onPress, 
+export function Button({
+  label,
+  onPress,
   variant = 'primary',
   size = 'md',
   isLoading = false,
-  disabled = false 
+  disabled = false
 }: ButtonProps) {
   return (
     <TouchableOpacity
@@ -842,9 +845,9 @@ interface UserProps {
 
 // Usar enums para valores fijos
 enum CourtStatus {
-  ACTIVE = 'ACTIVE',
-  INACTIVE = 'INACTIVE',
-  MAINTENANCE = 'MAINTENANCE',
+  ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
+  MAINTENANCE = "MAINTENANCE",
 }
 
 // Usar tipos genéricos cuando sea apropiado
@@ -857,6 +860,7 @@ function parseEntity<T>(data: unknown): T {
 ***REMOVED******REMOVED******REMOVED*** Naming Conventions
 
 **Archivos**
+
 - Componentes: `PascalCase.tsx` → `UserProfile.tsx`
 - Hooks: `camelCase.ts` → `useAuth.ts`
 - Servicios: `camelCase.service.ts` → `courts.service.ts`
@@ -864,31 +868,33 @@ function parseEntity<T>(data: unknown): T {
 - Stores: `camelCase.ts` → `authStore.ts`
 
 **Variables y Funciones**
+
 - Variables: `camelCase` → `const userId = '123'`
 - Funciones: `camelCase` → `function getUserById()`
 - Componentes: `PascalCase` → `function UserCard()`
 - Constantes: `UPPER_SNAKE_CASE` → `const MAX_RETRIES = 3`
 
 **Booleans**
+
 - Prefijo `is`, `has`, `should` → `isLoading`, `hasPermission`, `shouldRedirect`
 
 ***REMOVED******REMOVED******REMOVED*** Imports
 
 ```typescript
 // 1. React y React Native primero
-import { useState, useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { useState, useEffect } from "react";
+import { View, Text, StyleSheet } from "react-native";
 
 // 2. Librerías externas
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from "@tanstack/react-query";
 
 // 3. Imports internos con path aliases
-import { colors, spacing } from '@/styles/theme';
-import { useAuthStore } from '@/store/authStore';
-import { Button } from '@/components/ui/Button';
+import { colors, spacing } from "@/styles/theme";
+import { useAuthStore } from "@/store/authStore";
+import { Button } from "@/components/ui/Button";
 
 // 4. Imports de tipos al final
-import type { User } from '@/types/entities/user.entity';
+import type { User } from "@/types/entities/user.entity";
 ```
 
 ***REMOVED******REMOVED******REMOVED*** Componentes
@@ -939,12 +945,12 @@ const styles = StyleSheet.create({
 ```typescript
 // src/features/courts/hooks/useCourt.ts
 
-import { useQuery } from '@tanstack/react-query';
-import { courtsService } from '../services/courts.service';
+import { useQuery } from "@tanstack/react-query";
+import { courtsService } from "../services/courts.service";
 
 export function useCourt(courtId: string) {
   return useQuery({
-    queryKey: ['court', courtId],
+    queryKey: ["court", courtId],
     queryFn: () => courtsService.getById(courtId),
     enabled: !!courtId,
   });
@@ -957,11 +963,11 @@ export function useCourt(courtId: string) {
 // Servicios: throw errors
 async function getUser(id: string) {
   const { data, error } = await supabase
-    .from('users')
-    .select('*')
-    .eq('id', id)
+    .from("users")
+    .select("*")
+    .eq("id", id)
     .single();
-  
+
   if (error) throw error;
   return data;
 }
@@ -971,7 +977,7 @@ async function handleSubmit() {
   try {
     setLoading(true);
     await createUser(formData);
-    router.push('/success');
+    router.push("/success");
   } catch (error) {
     setError(error.message);
   } finally {
@@ -1009,15 +1015,19 @@ export interface Court {
 ***REMOVED******REMOVED******REMOVED*** Convenciones de BD
 
 **Nombres de Tablas**: `snake_case` plural
+
 - `users`, `courts`, `reservations`, `team_members`
 
 **Nombres de Columnas**: `snake_case`
+
 - `user_id`, `created_at`, `is_active`
 
 **Foreign Keys**: `{table}_id`
+
 - `user_id`, `court_id`, `sport_id`
 
 **Timestamps**: Siempre incluir
+
 - `created_at TIMESTAMP DEFAULT NOW()`
 - `updated_at TIMESTAMP DEFAULT NOW()`
 
@@ -1047,16 +1057,16 @@ USING (auth.uid() = owner_id);
 ```typescript
 // src/features/courts/services/__tests__/courts.service.test.ts
 
-import { courtsService } from '../courts.service';
-import { supabase } from '@/lib/supabase/client';
+import { courtsService } from "../courts.service";
+import { supabase } from "@/lib/supabase/client";
 
-jest.mock('@/lib/supabase/client');
+jest.mock("@/lib/supabase/client");
 
-describe('CourtsService', () => {
-  describe('getAll', () => {
-    it('should return all courts', async () => {
-      const mockCourts = [{ id: '1', name: 'Court 1' }];
-      
+describe("CourtsService", () => {
+  describe("getAll", () => {
+    it("should return all courts", async () => {
+      const mockCourts = [{ id: "1", name: "Court 1" }];
+
       (supabase.from as jest.Mock).mockReturnValue({
         select: jest.fn().mockReturnValue({
           order: jest.fn().mockResolvedValue({
@@ -1065,7 +1075,7 @@ describe('CourtsService', () => {
           }),
         }),
       });
-      
+
       const result = await courtsService.getAll();
       expect(result).toEqual(mockCourts);
     });
@@ -1088,13 +1098,13 @@ describe('Button', () => {
     );
     expect(getByText('Click me')).toBeTruthy();
   });
-  
+
   it('should call onPress when pressed', () => {
     const onPress = jest.fn();
     const { getByText } = render(
       <Button label="Click me" onPress={onPress} />
     );
-    
+
     fireEvent.press(getByText('Click me'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
@@ -1144,7 +1154,7 @@ EXPO_PUBLIC_API_URL=https://api.example.com
 
 ```typescript
 // Uso en código
-import Constants from 'expo-constants';
+import Constants from "expo-constants";
 
 const supabaseUrl = Constants.expoConfig?.extra?.supabaseUrl;
 ```

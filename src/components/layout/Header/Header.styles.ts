@@ -33,6 +33,15 @@ export const styles = StyleSheet.create({
     width: 40,
     height: 40,
   },
+  backButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  leftSpacer: {
+    width: 40,
+  },
   titleContainer: {
     flex: 1,
     alignItems: "center",
@@ -76,5 +85,8 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
     textTransform: "uppercase",
+  },
+  rightSpacer: {
+    width: 40,
   },
 });

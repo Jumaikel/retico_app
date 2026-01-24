@@ -20,7 +20,6 @@ export type ProposalNotificationType =
 interface NotifyApplicationStatusParams {
   userId: number; // User to notify
   applicationId: number;
-  challengeId: number;
   type: ProposalNotificationType;
   organizerName?: string;
   courtName?: string;
@@ -33,8 +32,14 @@ interface NotifyApplicationStatusParams {
 export async function notifyApplicationStatusChanged(
   params: NotifyApplicationStatusParams,
 ): Promise<Notification> {
-  const { userId, applicationId, challengeId, type, organizerName, courtName, applicantName } =
-    params;
+  const {
+    userId,
+    applicationId,
+    type,
+    organizerName,
+    courtName,
+    applicantName,
+  } = params;
 
   const { title, body } = getNotificationContent(type, {
     organizerName,
@@ -108,14 +113,12 @@ function getNotificationContent(
 export async function notifyApplicationAccepted(params: {
   applicantUserId: number;
   applicationId: number;
-  challengeId: number;
   organizerName: string;
   courtName?: string;
 }): Promise<Notification> {
   return notifyApplicationStatusChanged({
     userId: params.applicantUserId,
     applicationId: params.applicationId,
-    challengeId: params.challengeId,
     type: NOTIFICATION_TYPES.APPLICATION_ACCEPTED,
     organizerName: params.organizerName,
     courtName: params.courtName,
@@ -128,14 +131,12 @@ export async function notifyApplicationAccepted(params: {
 export async function notifyApplicationRejected(params: {
   applicantUserId: number;
   applicationId: number;
-  challengeId: number;
   organizerName: string;
   courtName?: string;
 }): Promise<Notification> {
   return notifyApplicationStatusChanged({
     userId: params.applicantUserId,
     applicationId: params.applicationId,
-    challengeId: params.challengeId,
     type: NOTIFICATION_TYPES.APPLICATION_REJECTED,
     organizerName: params.organizerName,
     courtName: params.courtName,
@@ -148,14 +149,12 @@ export async function notifyApplicationRejected(params: {
 export async function notifyNewApplication(params: {
   organizerUserId: number;
   applicationId: number;
-  challengeId: number;
   applicantName: string;
   courtName?: string;
 }): Promise<Notification> {
   return notifyApplicationStatusChanged({
     userId: params.organizerUserId,
     applicationId: params.applicationId,
-    challengeId: params.challengeId,
     type: NOTIFICATION_TYPES.NEW_APPLICATION,
     applicantName: params.applicantName,
     courtName: params.courtName,
@@ -168,14 +167,12 @@ export async function notifyNewApplication(params: {
 export async function notifyApplicationCancelled(params: {
   organizerUserId: number;
   applicationId: number;
-  challengeId: number;
   applicantName: string;
   courtName?: string;
 }): Promise<Notification> {
   return notifyApplicationStatusChanged({
     userId: params.organizerUserId,
     applicationId: params.applicationId,
-    challengeId: params.challengeId,
     type: NOTIFICATION_TYPES.APPLICATION_CANCELLED,
     applicantName: params.applicantName,
     courtName: params.courtName,

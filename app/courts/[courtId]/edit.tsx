@@ -8,6 +8,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { Text, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CourtUpsertScreen } from "@/features/courts/screens/CourtUpsertScreen";
+import { YesNo } from "@/types";
 import {
   mockCourtById,
   mockCourtImagesByCourtId,
@@ -25,7 +26,7 @@ const mockSchedulesByCourtId: Record<number, CourtSchedule[]> = {
       dayOfWeek: 1,
       startTime: "08:00:00",
       endTime: "20:00:00",
-      active: "SI",
+      active: YesNo.YES,
     },
     {
       id: 2,
@@ -33,7 +34,7 @@ const mockSchedulesByCourtId: Record<number, CourtSchedule[]> = {
       dayOfWeek: 6,
       startTime: "09:00:00",
       endTime: "18:00:00",
-      active: "SI",
+      active: YesNo.YES,
     },
   ],
   2: [
@@ -43,7 +44,7 @@ const mockSchedulesByCourtId: Record<number, CourtSchedule[]> = {
       dayOfWeek: 2,
       startTime: "07:00:00",
       endTime: "22:00:00",
-      active: "SI",
+      active: YesNo.YES,
     },
   ],
   3: [
@@ -53,7 +54,7 @@ const mockSchedulesByCourtId: Record<number, CourtSchedule[]> = {
       dayOfWeek: 3,
       startTime: "06:00:00",
       endTime: "21:00:00",
-      active: "SI",
+      active: YesNo.YES,
     },
   ],
 };

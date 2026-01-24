@@ -3,11 +3,17 @@
  * Vista de calendario por semana con grid de horarios
  */
 
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { Card } from '@/components/ui/Card';
-import { colors, spacing, typography } from '@/styles/theme';
-import type { BookingEvent } from '@/types/entities/booking';
+import React from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+} from "react-native";
+import { Card } from "@/components/ui/Card";
+import { colors, spacing, typography } from "@/styles/theme";
+import type { BookingEvent } from "@/types/entities/booking";
 
 interface WeekViewProps {
   weekDates: Date[];
@@ -15,32 +21,50 @@ interface WeekViewProps {
   onBookingPress: (booking: BookingEvent) => void;
 }
 
-const DAYS_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const DAYS_SHORT = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const HOURS = [
-  '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
-  '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00',
-  '20:00', '21:00', '22:00'
+  "06:00",
+  "07:00",
+  "08:00",
+  "09:00",
+  "10:00",
+  "11:00",
+  "12:00",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+  "18:00",
+  "19:00",
+  "20:00",
+  "21:00",
+  "22:00",
 ];
 
-export function WeekView({ weekDates, bookings, onBookingPress }: WeekViewProps) {
+export function WeekView({
+  weekDates,
+  bookings,
+  onBookingPress,
+}: WeekViewProps) {
   const getBookingsForDate = (date: Date) => {
-    const dateStr = date.toISOString().split('T')[0];
-    return bookings.filter(b => b.date === dateStr);
+    const dateStr = date.toISOString().split("T")[0];
+    return bookings.filter((b) => b.date === dateStr);
   };
 
   const getBookingForDateAndTime = (date: Date, hour: string) => {
     const dayBookings = getBookingsForDate(date);
-    return dayBookings.find(b => b.startTime === hour);
+    return dayBookings.find((b) => b.startTime === hour);
   };
 
   const getStatusColors = (status: string) => {
     switch (status) {
-      case 'confirmed':
+      case "confirmed":
         return {
           bg: colors.semantic.success.bg,
           border: colors.semantic.success.main,
         };
-      case 'pending':
+      case "pending":
         return {
           bg: colors.semantic.warning.bg,
           border: colors.semantic.warning.main,
@@ -62,7 +86,9 @@ export function WeekView({ weekDates, bookings, onBookingPress }: WeekViewProps)
             <View style={styles.timeHeaderCell} />
             {weekDates.map((date, index) => (
               <View key={index} style={styles.dayHeaderCell}>
-                <Text style={styles.dayHeaderText}>{DAYS_SHORT[date.getDay()]}</Text>
+                <Text style={styles.dayHeaderText}>
+                  {DAYS_SHORT[date.getDay()]}
+                </Text>
                 <Text style={styles.dateHeaderText}>{date.getDate()}</Text>
               </View>
             ))}
@@ -84,16 +110,24 @@ export function WeekView({ weekDates, bookings, onBookingPress }: WeekViewProps)
                           style={[
                             styles.bookingSlot,
                             {
-                              backgroundColor: getStatusColors(booking.status).bg,
-                              borderColor: getStatusColors(booking.status).border,
+                              backgroundColor: getStatusColors(booking.status)
+                                .bg,
+                              borderColor: getStatusColors(booking.status)
+                                .border,
                             },
                           ]}
                           onPress={() => onBookingPress(booking)}
                         >
-                          <Text style={styles.bookingCourtName} numberOfLines={1}>
+                          <Text
+                            style={styles.bookingCourtName}
+                            numberOfLines={1}
+                          >
                             {booking.courtName}
                           </Text>
-                          <Text style={styles.bookingUserName} numberOfLines={1}>
+                          <Text
+                            style={styles.bookingUserName}
+                            numberOfLines={1}
+                          >
                             {booking.userName}
                           </Text>
                         </TouchableOpacity>
@@ -117,7 +151,7 @@ const styles = StyleSheet.create({
     padding: spacing[4],
   },
   headerRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: spacing[2],
   },
   timeHeaderCell: {
@@ -125,30 +159,30 @@ const styles = StyleSheet.create({
   },
   dayHeaderCell: {
     width: 120,
-    alignItems: 'center',
+    alignItems: "center",
     marginLeft: spacing[2],
   },
   dayHeaderText: {
     ...typography.variants.labelSmall,
     color: colors.light.text.primary,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   dateHeaderText: {
     ...typography.variants.caption,
     color: colors.light.text.secondary,
   },
   timeRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: spacing[1],
   },
   timeCell: {
     width: 64,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   timeText: {
     ...typography.variants.caption,
     color: colors.light.text.secondary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   slotCell: {
     width: 120,
@@ -160,7 +194,7 @@ const styles = StyleSheet.create({
     padding: spacing[2],
     borderRadius: 8,
     borderWidth: 2,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   emptySlot: {
     flex: 1,
@@ -168,12 +202,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.light.border.light,
-    borderStyle: 'dashed',
+    borderStyle: "dashed",
   },
   bookingCourtName: {
     ...typography.variants.caption,
     color: colors.light.text.primary,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   bookingUserName: {
     fontSize: 9,

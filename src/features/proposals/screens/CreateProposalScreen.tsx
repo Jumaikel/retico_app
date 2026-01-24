@@ -19,7 +19,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { useRouter, Stack } from "expo-router";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCreateProposalMutation } from "../hooks/useCreateProposalMutation";
@@ -66,18 +66,6 @@ export function CreateProposalScreen() {
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          headerTitle: "Nueva Propuesta",
-          headerBackTitle: "Cancelar",
-          headerStyle: {
-            backgroundColor: colors.light.background.primary,
-          },
-          headerTintColor: colors.light.text.primary,
-        }}
-      />
-
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}

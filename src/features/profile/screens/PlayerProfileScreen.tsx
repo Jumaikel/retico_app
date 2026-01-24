@@ -170,6 +170,7 @@ export function PlayerProfileScreen({
             onPressLogout();
           } else {
             await logout();
+            router.replace("/(auth)/login");
           }
         },
       },

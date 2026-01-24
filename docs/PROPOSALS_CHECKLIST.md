@@ -16,6 +16,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 ***REMOVED******REMOVED*** ✅ PR1 - Tareas Completadas (Base Supabase)
 
 ***REMOVED******REMOVED******REMOVED*** 1. Reemplazar mocks con integración Supabase
+
 - [x] Creado `ProposalsService` centralizado (`src/features/proposals/services/proposals.service.ts`)
 - [x] Integración con datasources existentes:
   - `ChallengesDatasource`
@@ -27,6 +28,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 - [x] Eliminadas llamadas directas a Supabase desde pantallas
 
 ***REMOVED******REMOVED******REMOVED*** 2. Manejo de expiración (`rto_expira_en`)
+
 - [x] Función `isExpired(expiresAt)` en `proposalRules.ts`
 - [x] Función `isExpiringSoon(expiresAt, thresholdHours)` en `proposalMappers.ts`
 - [x] Función `calculateDefaultExpiration(date, time)` - 24h antes del partido
@@ -37,17 +39,20 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 - [x] Indicadores visuales en `ProposalCard` (badges "Expirado" y "Expira pronto")
 
 ***REMOVED******REMOVED******REMOVED*** 3. Transiciones de estado OPEN → FULL
+
 - [x] Función `shouldTransitionToFull(maxPlayers, confirmedCount)` en `proposalRules.ts`
-- [x] Función `getStatusAfterAccept(currentStatus, maxPlayers, newConfirmedCount)` 
+- [x] Función `getStatusAfterAccept(currentStatus, maxPlayers, newConfirmedCount)`
 - [x] Actualización automática en `acceptApplication()` del service
 - [x] Validación de cupos antes de aceptar en `canAcceptApplication()`
 
 ***REMOVED******REMOVED******REMOVED*** 4. Validación de cupos al aceptar postulaciones
+
 - [x] Verificación de cupos disponibles en `canAcceptApplication()`
 - [x] Función `calculateAvailableSlots(maxPlayers, confirmedCount)`
 - [x] Error descriptivo cuando no hay cupos: "No hay cupos disponibles"
 
 ***REMOVED******REMOVED******REMOVED*** 5. Integridad Reservation ↔ Challenge (1:1)
+
 - [x] Creación atómica en `ProposalsService.create()`:
   1. Crear reserva con datos del formulario
   2. Crear challenge con `rto_reserva_id`
@@ -55,6 +60,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 - [x] Validación de reserva existente en `getDetail()`
 
 ***REMOVED******REMOVED******REMOVED*** 6. Limpieza de campos UI sin soporte en BD
+
 - [x] Eliminado `skillLevel` de formularios y componentes
 - [x] Eliminado `format` de formularios (inferido de `maxPlayers`)
 - [x] `description` mapeado a `rto_mensaje` (mensaje del challenge)
@@ -67,12 +73,14 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 ***REMOVED******REMOVED******REMOVED*** A. Robustez
 
 ***REMOVED******REMOVED******REMOVED******REMOVED*** A.1 Atomicidad y Rollback en `create()`
+
 - [x] `ProposalsService.create()` envuelto en try/catch
 - [x] Rollback automático: si falla la reserva, elimina el challenge creado
 - [x] Función `safeDelete()` para rollback sin excepciones
 - [x] Logging de errores de rollback
 
 ***REMOVED******REMOVED******REMOVED******REMOVED*** A.2 Paginación en `getList()`
+
 - [x] Añadidos parámetros `page` y `pageSize` a `ProposalsService.getList()`
 - [x] Interface `PaginationParams` con valores por defecto
 - [x] Respuesta incluye `page`, `pageSize`, `total`, `hasMore`
@@ -83,6 +91,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 ***REMOVED******REMOVED******REMOVED*** B. Integraciones
 
 ***REMOVED******REMOVED******REMOVED******REMOVED*** B.1 Push Notifications (Estado de Postulación)
+
 - [x] Creado `src/features/proposals/services/notifications.service.ts`
 - [x] `notifyApplicationAccepted()` - notifica al postulante cuando es aceptado
 - [x] `notifyApplicationRejected()` - notifica al postulante cuando es rechazado
@@ -92,6 +101,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 - [x] Integración en mutations: `apply()`, `cancelApplication()`, `acceptApplication()`, `rejectApplication()`
 
 ***REMOVED******REMOVED******REMOVED******REMOVED*** B.2 Filtro por Geolocalización
+
 - [x] Creado `src/features/proposals/utils/geo.ts`:
   - `calculateDistance()` - Fórmula de Haversine
   - `filterByDistance()` - Filtra items por radio
@@ -114,6 +124,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 - [x] `ProposalsScreen` integrado con `useLocation`
 
 ***REMOVED******REMOVED******REMOVED******REMOVED*** B.3 Integración con Chat
+
 - [x] Navegación a chat usa `applicationId` (rtp_id) como `chatId`
 - [x] `ProposalDetailScreen`:
   - `handleContactOrganizer()` navega a `/messages/${userApplication.id}`
@@ -127,26 +138,26 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 
 ***REMOVED******REMOVED*** 📁 Archivos Creados en PR2
 
-| Archivo | Propósito |
-|---------|-----------|
-| `src/features/proposals/utils/geo.ts` | Utilidades de geolocalización (Haversine, filtros) |
-| `src/features/proposals/hooks/useLocation.ts` | Hook para expo-location con graceful degradation |
-| `src/features/proposals/services/notifications.service.ts` | Notificaciones para cambios de estado |
+| Archivo                                                    | Propósito                                          |
+| ---------------------------------------------------------- | -------------------------------------------------- |
+| `src/features/proposals/utils/geo.ts`                      | Utilidades de geolocalización (Haversine, filtros) |
+| `src/features/proposals/hooks/useLocation.ts`              | Hook para expo-location con graceful degradation   |
+| `src/features/proposals/services/notifications.service.ts` | Notificaciones para cambios de estado              |
 
 ---
 
 ***REMOVED******REMOVED*** 📁 Archivos Modificados en PR2
 
-| Archivo | Cambios |
-|---------|---------|
-| `proposals.service.ts` | Atomicidad, paginación, geo filter, notificaciones |
-| `useProposalsList.ts` | useInfiniteQuery, distanceFilter, userLocation |
-| `FilterChips.tsx` | Chips de distancia, location toggle |
-| `ProposalsScreen.tsx` | Infinite scroll, useLocation, distance filter UI |
-| `ProposalDetailScreen.tsx` | Chat navigation con applicationId |
-| `ProposalParticipantsScreen.tsx` | Chat navigation para participantes |
-| `hooks/index.ts` | Export useLocation |
-| `utils/index.ts` | Export geo utilities |
+| Archivo                          | Cambios                                            |
+| -------------------------------- | -------------------------------------------------- |
+| `proposals.service.ts`           | Atomicidad, paginación, geo filter, notificaciones |
+| `useProposalsList.ts`            | useInfiniteQuery, distanceFilter, userLocation     |
+| `FilterChips.tsx`                | Chips de distancia, location toggle                |
+| `ProposalsScreen.tsx`            | Infinite scroll, useLocation, distance filter UI   |
+| `ProposalDetailScreen.tsx`       | Chat navigation con applicationId                  |
+| `ProposalParticipantsScreen.tsx` | Chat navigation para participantes                 |
+| `hooks/index.ts`                 | Export useLocation                                 |
+| `utils/index.ts`                 | Export geo utilities                               |
 
 ---
 
@@ -243,6 +254,7 @@ UpdateApplicationStatusSchema {
 ***REMOVED******REMOVED*** 🔧 ViewModels
 
 ***REMOVED******REMOVED******REMOVED*** ProposalListItemVM
+
 - `id`, `status`, `maxPlayers`, `playersConfirmed`, `playersNeeded`
 - `expiresAt`, `isExpired`, `isExpiringSoon`
 - `date`, `startTime`, `endTime`
@@ -250,6 +262,7 @@ UpdateApplicationStatusSchema {
 - `organizerName`, `organizerAvatar`
 
 ***REMOVED******REMOVED******REMOVED*** ProposalVM (detalle completo)
+
 - Todos los campos de ListItemVM más:
 - `reservationId`, `description`, `createdAt`, `pricePerHour`
 - `location: ProposalLocationVM`
@@ -258,6 +271,7 @@ UpdateApplicationStatusSchema {
 - `confirmedParticipants`, `pendingParticipants`
 
 ***REMOVED******REMOVED******REMOVED*** ProposalParticipantVM
+
 - `id`, `applicationId`, `firstName`, `lastName`
 - `profilePicture`, `phone`
 - `applicationStatus`, `appliedAt`
@@ -266,17 +280,17 @@ UpdateApplicationStatusSchema {
 
 ***REMOVED******REMOVED*** ✨ Reglas de Negocio (`proposalRules.ts`)
 
-| Función | Propósito |
-|---------|-----------|
-| `isExpired(expiresAt)` | Verifica si una propuesta expiró |
+| Función                            | Propósito                              |
+| ---------------------------------- | -------------------------------------- |
+| `isExpired(expiresAt)`             | Verifica si una propuesta expiró       |
 | `isExpiringSoon(expiresAt, hours)` | Verifica si expira pronto (default 4h) |
-| `canUserApply(...)` | Verifica si usuario puede postularse |
-| `canAcceptApplication(...)` | Verifica si organizador puede aceptar |
-| `shouldTransitionToFull(...)` | Determina si pasar a estado FULL |
-| `getStatusAfterAccept(...)` | Calcula nuevo status tras aceptar |
-| `canUpdateChallengeStatus(...)` | Valida transición de estados |
-| `calculateAvailableSlots(...)` | Calcula cupos disponibles |
-| `calculateDefaultExpiration(...)` | Expira 24h antes del partido |
+| `canUserApply(...)`                | Verifica si usuario puede postularse   |
+| `canAcceptApplication(...)`        | Verifica si organizador puede aceptar  |
+| `shouldTransitionToFull(...)`      | Determina si pasar a estado FULL       |
+| `getStatusAfterAccept(...)`        | Calcula nuevo status tras aceptar      |
+| `canUpdateChallengeStatus(...)`    | Valida transición de estados           |
+| `calculateAvailableSlots(...)`     | Calcula cupos disponibles              |
+| `calculateDefaultExpiration(...)`  | Expira 24h antes del partido           |
 
 ---
 

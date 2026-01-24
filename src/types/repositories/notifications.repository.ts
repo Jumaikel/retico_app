@@ -6,7 +6,10 @@ export interface NotificationsRepository {
   getByUserId(userId: number): Promise<Notification[]>;
   getUnreadByUserId(userId: number): Promise<Notification[]>;
   create(notification: Omit<Notification, "id">): Promise<Notification>;
-  update(id: number, notification: Partial<Notification>): Promise<Notification>;
+  update(
+    id: number,
+    notification: Partial<Notification>,
+  ): Promise<Notification>;
   markAsRead(id: number): Promise<Notification>;
   markAllAsReadByUserId(userId: number): Promise<void>;
   delete(id: number): Promise<void>;

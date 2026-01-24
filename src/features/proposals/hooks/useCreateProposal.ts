@@ -100,12 +100,13 @@ export function useCreateProposal(): UseCreateProposalReturn {
 
       return true;
     } catch (err) {
+      console.error(err);
       setError("Error al crear la propuesta. Intenta de nuevo.");
       return false;
     } finally {
       setIsSubmitting(false);
     }
-  }, [form, isValid]);
+  }, [isValid]);
 
   const resetForm = useCallback(() => {
     setForm(initialForm);

@@ -9,12 +9,10 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Pressable,
   ActivityIndicator,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { ArrowLeft, DollarSign, MapPin, Users } from "lucide-react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { DollarSign, MapPin, Users } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -67,16 +65,7 @@ export function NewReservationFiltersScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <ArrowLeft size={24} color={colors.light.text.primary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Nueva Reserva</Text>
-        <View style={styles.headerSpacer} />
-      </View>
-
+    <View style={styles.container}>
       {/* Progress */}
       <ProgressSteps currentStep={1} totalSteps={3} />
 
@@ -176,36 +165,14 @@ export function NewReservationFiltersScreen() {
           </Button>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
     backgroundColor: colors.light.background.primary,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    backgroundColor: colors.light.background.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  backButton: {
-    padding: spacing[2],
-    marginLeft: -spacing[2],
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: "700",
-    color: colors.light.text.primary,
-  },
-  headerSpacer: {
-    width: 40,
   },
   scrollView: {
     flex: 1,

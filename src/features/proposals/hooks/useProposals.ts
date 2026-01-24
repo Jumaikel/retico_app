@@ -98,6 +98,7 @@ export function useProposals(currentUserId: number = 1): UseProposalsReturn {
       await new Promise((resolve) => setTimeout(resolve, 1000));
       // En producción, aquí se llamaría a Supabase
     } catch (err) {
+      console.error(err);
       setError("Error al cargar propuestas");
     } finally {
       setIsLoading(false);

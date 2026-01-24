@@ -3,8 +3,7 @@
  * Panel de administración con calendario de reservas
  */
 
-import { View, StyleSheet, Alert } from "react-native";
-import { colors } from "@/styles/theme";
+import { Alert } from "react-native";
 import { Header } from "@/components/layout/Header";
 import { CalendarView } from "@/features/reservations/components/CalendarView";
 import {

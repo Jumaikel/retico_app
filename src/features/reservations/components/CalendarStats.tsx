@@ -3,11 +3,11 @@
  * Muestra estadísticas resumidas de las reservas
  */
 
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { Card } from '@/components/ui/Card';
-import { colors, spacing, typography } from '@/styles/theme';
-import type { CalendarStats } from '@/types/entities/booking';
+import React from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { Card } from "@/components/ui/Card";
+import { colors, spacing, typography } from "@/styles/theme";
+import type { CalendarStats } from "@/types/entities/booking";
 
 interface CalendarStatsProps {
   stats: CalendarStats;
@@ -20,14 +20,20 @@ export function CalendarStatsView({ stats }: CalendarStatsProps) {
         <Text style={[styles.statValue, styles.totalValue]}>{stats.total}</Text>
         <Text style={[styles.statLabel, styles.totalLabel]}>Total</Text>
       </Card>
-      
+
       <Card style={[styles.statCard, styles.confirmedCard]}>
-        <Text style={[styles.statValue, styles.confirmedValue]}>{stats.confirmed}</Text>
-        <Text style={[styles.statLabel, styles.confirmedLabel]}>Confirmadas</Text>
+        <Text style={[styles.statValue, styles.confirmedValue]}>
+          {stats.confirmed}
+        </Text>
+        <Text style={[styles.statLabel, styles.confirmedLabel]}>
+          Confirmadas
+        </Text>
       </Card>
-      
+
       <Card style={[styles.statCard, styles.pendingCard]}>
-        <Text style={[styles.statValue, styles.pendingValue]}>{stats.pending}</Text>
+        <Text style={[styles.statValue, styles.pendingValue]}>
+          {stats.pending}
+        </Text>
         <Text style={[styles.statLabel, styles.pendingLabel]}>Pendientes</Text>
       </Card>
     </View>
@@ -36,13 +42,13 @@ export function CalendarStatsView({ stats }: CalendarStatsProps) {
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing[3],
   },
   statCard: {
     flex: 1,
     padding: spacing[3],
-    alignItems: 'center',
+    alignItems: "center",
     borderWidth: 2,
   },
   totalCard: {
@@ -59,7 +65,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     ...typography.variants.h2,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   totalValue: {
     color: colors.semantic.info.dark,

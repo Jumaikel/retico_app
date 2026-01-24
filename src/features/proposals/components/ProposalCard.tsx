@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { colors, spacing, typography } from "@/styles/theme";
 import type { ProposalListItemVM } from "../utils/proposalMappers";
-import { ChallengeStatus } from "@/types/enums";
+import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
 
 interface ProposalCardProps {
   proposal: ProposalListItemVM;
@@ -70,7 +70,9 @@ export function ProposalCard({ proposal, onPress }: ProposalCardProps) {
             <Ionicons
               name="tennisball-outline"
               size={16}
-              color={isExpired ? colors.light.text.tertiary : colors.brand.primary}
+              color={
+                isExpired ? colors.light.text.tertiary : colors.brand.primary
+              }
             />
             <Text style={[styles.sportText, isExpired && styles.textExpired]}>
               {proposal.sportName}
@@ -87,7 +89,10 @@ export function ProposalCard({ proposal, onPress }: ProposalCardProps) {
                 Por vencer
               </Badge>
             )}
-            <Badge variant={isExpired ? "neutral" : statusVariants[proposal.status]} size="sm">
+            <Badge
+              variant={isExpired ? "neutral" : statusVariants[proposal.status]}
+              size="sm"
+            >
               {statusLabels[proposal.status]}
             </Badge>
           </View>
@@ -101,7 +106,11 @@ export function ProposalCard({ proposal, onPress }: ProposalCardProps) {
               <Ionicons
                 name="calendar-outline"
                 size={18}
-                color={isExpired ? colors.light.text.tertiary : colors.light.text.secondary}
+                color={
+                  isExpired
+                    ? colors.light.text.tertiary
+                    : colors.light.text.secondary
+                }
               />
             </View>
             <View style={styles.rowContent}>
@@ -121,7 +130,11 @@ export function ProposalCard({ proposal, onPress }: ProposalCardProps) {
               <Ionicons
                 name="location-outline"
                 size={18}
-                color={isExpired ? colors.light.text.tertiary : colors.light.text.secondary}
+                color={
+                  isExpired
+                    ? colors.light.text.tertiary
+                    : colors.light.text.secondary
+                }
               />
             </View>
             <View style={styles.rowContent}>
@@ -132,7 +145,10 @@ export function ProposalCard({ proposal, onPress }: ProposalCardProps) {
                 {proposal.courtName}
               </Text>
               <Text
-                style={[styles.locationAddress, isExpired && styles.textExpired]}
+                style={[
+                  styles.locationAddress,
+                  isExpired && styles.textExpired,
+                ]}
                 numberOfLines={1}
               >
                 {proposal.courtAddress}
@@ -146,9 +162,13 @@ export function ProposalCard({ proposal, onPress }: ProposalCardProps) {
               <Ionicons
                 name="people-outline"
                 size={14}
-                color={isExpired ? colors.light.text.tertiary : colors.brand.primary}
+                color={
+                  isExpired ? colors.light.text.tertiary : colors.brand.primary
+                }
               />
-              <Text style={[styles.detailText, isExpired && styles.textExpired]}>
+              <Text
+                style={[styles.detailText, isExpired && styles.textExpired]}
+              >
                 {proposal.playersConfirmed}/{proposal.maxPlayers} jugadores
               </Text>
             </View>

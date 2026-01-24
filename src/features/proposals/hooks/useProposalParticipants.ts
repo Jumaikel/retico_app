@@ -64,6 +64,7 @@ export function useProposalParticipants(
 
         return true;
       } catch (err) {
+        console.error(err);
         setError("Error al aceptar participante");
         return false;
       } finally {
@@ -86,6 +87,7 @@ export function useProposalParticipants(
 
         return true;
       } catch (err) {
+        console.error(err);
         setError("Error al rechazar participante");
         return false;
       } finally {
@@ -108,6 +110,7 @@ export function useProposalParticipants(
 
         return true;
       } catch (err) {
+        console.error(err);
         setError("Error al remover participante");
         return false;
       } finally {
@@ -128,6 +131,7 @@ export function useProposalParticipants(
         setPendingParticipants(proposal.pendingParticipants);
       }
     } catch (err) {
+      console.error(err);
       setError("Error al cargar participantes");
     } finally {
       setIsLoading(false);

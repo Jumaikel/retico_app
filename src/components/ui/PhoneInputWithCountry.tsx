@@ -40,7 +40,12 @@ export function PhoneInputWithCountry({
   useEffect(() => {
     onChangeCallingCode(defaultCallingCode);
     onChangeCountryCode?.(defaultCountry);
-  }, []);
+  }, [
+    defaultCallingCode,
+    defaultCountry,
+    onChangeCallingCode,
+    onChangeCountryCode,
+  ]);
   useEffect(() => {
     setCountryCode(defaultCountry);
   }, [defaultCountry]);

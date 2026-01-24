@@ -9,7 +9,7 @@
 import React from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, spacing, typography, shadows } from "@/styles/theme";
+import { colors, spacing, typography } from "@/styles/theme";
 import type { ProposalOrganizerVM } from "../utils/proposalMappers";
 
 interface OrganizerCardProps {

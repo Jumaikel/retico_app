@@ -17,7 +17,7 @@ import {
 import DateTimePicker, {
   DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
-import { Calendar, X } from "lucide-react-native";
+import { Calendar } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 
 interface DatePickerFieldProps {

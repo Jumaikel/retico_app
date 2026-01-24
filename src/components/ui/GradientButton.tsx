@@ -12,7 +12,7 @@ import {
   PressableProps,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { colors, spacing, typography, gradients } from "@/styles/theme";
+import { spacing, typography, gradients } from "@/styles/theme";
 
 interface GradientButtonProps extends PressableProps {
   children: React.ReactNode;
