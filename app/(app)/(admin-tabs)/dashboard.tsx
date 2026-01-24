@@ -3,6 +3,7 @@
  * Panel de administración con calendario de reservas
  */
 
+import React from "react";
 import { useRouter } from "expo-router";
 import { Header } from "@/components/layout/Header";
 import { CalendarView } from "@/features/reservations/components/CalendarView";
@@ -14,7 +15,14 @@ import type { BookingEvent } from "@/types/entities/booking";
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { bookings, courts, loading, error } = useCalendarBookings();
+  const { bookings, courts, loading, error, refresh } = useCalendarBookings();
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
+  };
 
   const handleBookingPress = (booking: BookingEvent) => {
     // Navegar al tab de reservas con filtros aplicados
@@ -56,6 +64,8 @@ export default function DashboardScreen() {
         bookings={bookings}
         courts={courts}
         onBookingPress={handleBookingPress}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
       />
     </>
   );

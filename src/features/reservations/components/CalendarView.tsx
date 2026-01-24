@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useMemo } from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
+import { View, StyleSheet, ScrollView, RefreshControl } from "react-native";
 import { colors, spacing } from "@/styles/theme";
 import type {
   BookingEvent,
@@ -26,12 +26,16 @@ interface CalendarViewProps {
   bookings: BookingEvent[];
   courts: Court[];
   onBookingPress: (booking: BookingEvent) => void;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }
 
 export function CalendarView({
   bookings,
   courts,
   onBookingPress,
+  refreshing = false,
+  onRefresh,
 }: CalendarViewProps) {
   const [viewMode, setViewMode] = useState<CalendarViewMode>("week");
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -108,6 +112,16 @@ export function CalendarView({
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={[colors.brand.primary]}
+              tintColor={colors.brand.primary}
+            />
+          ) : undefined
+        }
       >
         {/* Estadísticas */}
         <CalendarStatsView stats={stats} />

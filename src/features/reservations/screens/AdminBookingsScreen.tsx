@@ -4,7 +4,14 @@
  */
 
 import React, { useState } from "react";
-import { ScrollView, View, StyleSheet, Pressable, Text } from "react-native";
+import {
+  ScrollView,
+  View,
+  StyleSheet,
+  Pressable,
+  Text,
+  RefreshControl,
+} from "react-native";
 import { Filter } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
@@ -24,6 +31,8 @@ interface AdminBookingsScreenProps {
   initialCourtId?: string;
   initialDate?: string;
   initialTime?: string;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }
 
 export default function AdminBookingsScreen({
@@ -34,6 +43,8 @@ export default function AdminBookingsScreen({
   initialCourtId,
   initialDate,
   initialTime,
+  refreshing = false,
+  onRefresh,
 }: AdminBookingsScreenProps) {
   const [showFilters, setShowFilters] = useState(false);
 
@@ -85,6 +96,16 @@ export default function AdminBookingsScreen({
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={[colors.brand.primary]}
+              tintColor={colors.brand.primary}
+            />
+          ) : undefined
+        }
       >
         <View style={styles.content}>
           {/* Filter Toggle Button */}

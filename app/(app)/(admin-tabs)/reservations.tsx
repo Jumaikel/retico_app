@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Header } from "@/components/layout/Header";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import AdminBookingsScreen from "@/features/reservations/screens/AdminBookingsScreen";
@@ -15,8 +15,15 @@ export default function AdminReservationsScreen() {
     date?: string;
     time?: string;
   }>();
-  const { bookings, loading, error, acceptBooking, rejectBooking } =
+  const { bookings, loading, error, acceptBooking, rejectBooking, refresh } =
     useAdminBookings();
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
+  };
 
   const handleOpenBooking = (booking: Booking) => {
     router.push(`/reservations/${booking.id}`);
@@ -72,6 +79,8 @@ export default function AdminReservationsScreen() {
         initialCourtId={params.courtId}
         initialDate={params.date}
         initialTime={params.time}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
       />
     </>
   );
