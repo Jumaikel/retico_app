@@ -116,49 +116,7 @@ export function useAdminCourts() {
     [courts, loadCourts],
   );
 
-  /**
-   * Eliminar una cancha
-   */
-  const deleteCourt = useCallback(
-    async (courtId: number) => {
-      Alert.alert(
-        "Confirmar eliminación",
-        "¿Estás seguro de que deseas eliminar esta cancha? Esta acción no se puede deshacer.",
-        [
-          {
-            text: "Cancelar",
-            style: "cancel",
-          },
-          {
-            text: "Eliminar",
-            style: "destructive",
-            onPress: async () => {
-              try {
-                // Optimistic update
-                setCourts((prev) => prev.filter((c) => c.id !== courtId));
 
-                // Delete from backend
-                await courtsRepo.delete(courtId);
-
-                Alert.alert("Éxito", "Cancha eliminada correctamente");
-              } catch (err) {
-                console.error("Error deleting court:", err);
-
-                // Revert optimistic update
-                await loadCourts();
-
-                Alert.alert(
-                  "Error",
-                  "No se pudo eliminar la cancha. Por favor intenta de nuevo.",
-                );
-              }
-            },
-          },
-        ],
-      );
-    },
-    [loadCourts],
-  );
 
   /**
    * Calcular estadísticas
@@ -181,6 +139,5 @@ export function useAdminCourts() {
     stats,
     refetch: loadCourts,
     toggleCourtStatus,
-    deleteCourt,
   };
 }

@@ -3,7 +3,7 @@
  * Pantalla de gestión de canchas para administradores
  */
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback } from "react";
 import {
   View,
   FlatList,
@@ -24,10 +24,9 @@ import type { Court } from "../types";
 
 export default function AdminCourtsScreen() {
   const router = useRouter();
-  const [selectedCourtId, setSelectedCourtId] = useState<number | null>(null);
 
   // Cargar canchas del administrador
-  const { courts, loading, stats, toggleCourtStatus, deleteCourt, refetch } =
+  const { courts, loading, stats, toggleCourtStatus, refetch } =
     useAdminCourts();
 
   // Recargar canchas cuando la pantalla se enfoca
@@ -38,12 +37,6 @@ export default function AdminCourtsScreen() {
   );
 
   // Handlers
-  const openOptions = useCallback((courtId: number) => {
-    setSelectedCourtId((prev) => (prev === courtId ? null : courtId));
-  }, []);
-
-  const closeOptions = useCallback(() => setSelectedCourtId(null), []);
-
   const goToNew = useCallback(() => {
     router.push("/courts/create");
   }, [router]);
@@ -62,36 +55,28 @@ export default function AdminCourtsScreen() {
     [router],
   );
 
-  const handleSchedule = useCallback((courtId: number) => {
-    console.log("TODO: Navigate to schedule route for court:", courtId);
-    // TODO: Implementar ruta de horarios
-  }, []);
+  const handleSchedule = useCallback(
+    (courtId: number) => {
+      router.push(`/courts/${courtId}/schedules`);
+    },
+    [router],
+  );
 
   const renderItem = useCallback(
     ({ item }: { item: Court }) => (
       <CourtCard
         court={item}
-        isOptionsOpen={selectedCourtId === item.id}
+        isOptionsOpen={false}
         onPress={() => goToDetail(item.id)}
         onPressEdit={() => goToEdit(item.id)}
         onToggleStatus={() => toggleCourtStatus(item.id)}
-        onPressOptions={() => openOptions(item.id)}
+        onPressOptions={() => {}}
         onPressSchedule={() => handleSchedule(item.id)}
         onPressDetails={() => goToDetail(item.id)}
-        onPressDelete={() => deleteCourt(item.id)}
-        onRequestCloseOptions={closeOptions}
+        onRequestCloseOptions={() => {}}
       />
     ),
-    [
-      closeOptions,
-      deleteCourt,
-      goToDetail,
-      goToEdit,
-      handleSchedule,
-      openOptions,
-      selectedCourtId,
-      toggleCourtStatus,
-    ],
+    [goToDetail, goToEdit, handleSchedule, toggleCourtStatus],
   );
 
   const renderHeader = useCallback(
@@ -142,11 +127,6 @@ export default function AdminCourtsScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Overlay for closing options menu */}
-      {selectedCourtId !== null && (
-        <Pressable style={styles.overlay} onPress={closeOptions} />
-      )}
-
       <FlatList
         style={styles.list}
         contentContainerStyle={styles.listContent}
@@ -168,14 +148,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light.background.primary,
-  },
-  overlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 10,
   },
   list: {
     flex: 1,
