@@ -7,7 +7,6 @@ import React, { useState } from "react";
 import { View, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import {
-  ReportsHeader,
   KpiCard,
   WeeklyOccupancyCard,
   TopTimesCard,
