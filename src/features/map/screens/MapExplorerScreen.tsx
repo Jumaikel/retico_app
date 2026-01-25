@@ -1,0 +1,108 @@
+/**
+ * MapExplorerScreen
+ * Pantalla principal del explorador de canchas con mapa y lista
+ */
+
+import React, { useMemo } from "react";
+import { View, StyleSheet } from "react-native";
+import { useRouter } from "expo-router";
+import { colors, spacing } from "@/styles/theme";
+import { Header } from "@/components/layout/Header";
+import { ViewToggle } from "../components/ViewToggle";
+import { SportFilters } from "../components/SportFilters";
+import { MapTab } from "../components/MapTab";
+import { ListTab } from "../components/ListTab";
+import { useMapExplorer } from "../hooks/useMapExplorer";
+import { useUserLocation } from "../hooks/useUserLocation";
+
+export function MapExplorerScreen() {
+  const router = useRouter();
+
+  const { location: userLocation, isLoading: isLoadingLocation } =
+    useUserLocation();
+
+  const {
+    viewMode,
+    courts,
+    courtMarkers,
+    sports,
+    selectedSport,
+    isLoading,
+    toggleViewMode,
+    selectSport,
+    clearFilters,
+  } = useMapExplorer(userLocation);
+
+  const handleCourtPress = (courtId: string) => {
+    router.push(`/courts/${courtId}`);
+  };
+
+  // Región inicial del mapa basada en la ubicación del usuario o San José como fallback
+  const initialRegion = useMemo(() => {
+    if (userLocation) {
+      return {
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+        latitudeDelta: 0.15,
+        longitudeDelta: 0.15,
+      };
+    }
+    // Fallback: San José, Costa Rica
+    return {
+      latitude: 9.9281,
+      longitude: -84.0907,
+      latitudeDelta: 0.15,
+      longitudeDelta: 0.15,
+    };
+  }, [userLocation]);
+
+  return (
+    <View style={styles.container}>
+      <Header title="Explorar Canchas" context="player" />
+
+      <ViewToggle
+        viewMode={viewMode}
+        onToggle={(mode) => {
+          if (mode !== viewMode) {
+            toggleViewMode();
+          }
+        }}
+      />
+
+      <SportFilters
+        sports={sports}
+        selectedSport={selectedSport}
+        onSelectSport={selectSport}
+        onClearFilters={clearFilters}
+      />
+
+      <View style={styles.content}>
+        {viewMode === "map" ? (
+          <MapTab
+            markers={courtMarkers}
+            initialRegion={initialRegion}
+            userLocation={userLocation}
+            isLoading={isLoading || isLoadingLocation}
+            onMarkerPress={handleCourtPress}
+          />
+        ) : (
+          <ListTab
+            courts={courts}
+            isLoading={isLoading}
+            onCourtPress={handleCourtPress}
+          />
+        )}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.light.background.primary,
+  },
+  content: {
+    flex: 1,
+  },
+});

@@ -6,6 +6,7 @@
 import { CourtsDatasource } from "@/datasources/supabase/courts.datasource";
 import { SportsDatasource } from "@/datasources/supabase/sports.datasource";
 import { ReservationsDatasource } from "@/datasources/supabase/reservations.datasource";
+import { CourtImagesRepositoryImpl } from "@/datasources/repositories/court_images.repository.impl";
 import type { Court } from "@/types/entities/court.entity";
 import type { Sport } from "@/types/entities/sport.entity";
 
@@ -25,6 +26,7 @@ export interface CourtSearchParams {
 export interface CourtWithDistance extends Court {
   distance?: number; // km
   sportName?: string;
+  firstImageUrl?: string | null;
 }
 
 export interface CourtAvailability {
@@ -106,6 +108,9 @@ export const CourtsService = {
     const sports = await SportsDatasource.getAll();
     const sportsMap = new Map(sports.map((s) => [s.id, s.name]));
 
+    // Repositorio de imágenes
+    const courtImagesRepo = new CourtImagesRepositoryImpl();
+
     // Filter and transform
     let results: CourtWithDistance[] = courts
       .filter((court) => {
@@ -144,7 +149,24 @@ export const CourtsService = {
                 court.longitude,
               )
             : undefined,
+        firstImageUrl: undefined, // Se cargará después
       }));
+
+    // Cargar primera imagen para cada cancha
+    results = await Promise.all(
+      results.map(async (court) => {
+        try {
+          const images = await courtImagesRepo.getByCourtId(court.id);
+          const firstImageUrl = images.length > 0 
+            ? `${images[0].url.split('?')[0]}?t=${Date.now()}`
+            : null;
+          return { ...court, firstImageUrl };
+        } catch (err) {
+          console.error(`Error loading image for court ${court.id}:`, err);
+          return { ...court, firstImageUrl: null };
+        }
+      })
+    );
 
     // Filter by radius if location provided
     if (params.radiusKm && params.userLat && params.userLng) {
