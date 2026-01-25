@@ -172,6 +172,9 @@ export function mapToChallengeFeedItem(
     organizerId: organizer.id || reservation.bookerId,
     organizerName: `${organizer.firstName} ${organizer.lastName || ""}`.trim(),
     organizerAvatar: organizer.profilePicture || null,
+    description: challenge.message || null,
+    hasApplied: false, // Se actualiza en el servicio si corresponde
+    userApplicationStatus: null,
   };
 }
 

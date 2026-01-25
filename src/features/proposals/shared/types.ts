@@ -100,8 +100,15 @@ export interface ChallengeFeedItemVM {
   organizerName: string;
   organizerAvatar: string | null;
 
+  // Message/Description from rto_mensaje
+  description: string | null;
+
   // Optional: distance if geo filter is active
   distance?: number;
+
+  // User context - if user has applied to this challenge
+  hasApplied?: boolean;
+  userApplicationStatus?: string | null;
 }
 
 /**

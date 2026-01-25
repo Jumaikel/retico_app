@@ -273,6 +273,19 @@ export function ApplyModal({
               )}
             </View>
 
+            {/* Recordatorio importante */}
+            <View style={styles.reminderBox}>
+              <Ionicons
+                name="information-circle"
+                size={20}
+                color={colors.brand.primary}
+              />
+              <Text style={styles.reminderText}>
+                Recuerda decirle al coordinador cuántos jugadores traes y
+                coordinar los detalles del encuentro.
+              </Text>
+            </View>
+
             {/* Actions */}
             <View style={styles.actions}>
               <View style={styles.actionButton}>
@@ -410,6 +423,23 @@ const styles = StyleSheet.create({
     color: colors.semantic.error.main,
     textAlign: "center",
     marginTop: spacing[2],
+  },
+  reminderBox: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    backgroundColor: colors.brand.primaryLight,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[3],
+    borderRadius: spacing[2],
+    marginBottom: spacing[4],
+    gap: spacing[2],
+    borderLeftWidth: 3,
+    borderLeftColor: colors.brand.primary,
+  },
+  reminderText: {
+    ...typography.variants.bodySmall,
+    color: colors.brand.primaryDark,
+    flex: 1,
   },
   actions: {
     flexDirection: "row",
