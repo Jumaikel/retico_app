@@ -111,9 +111,9 @@ export function RetosScreen() {
     setShowApplyModal(true);
   }, []);
 
-  // Crear nuevo reto
+  // Crear nuevo reserva
   const handleCreatePress = useCallback(() => {
-    router.push("/(app)/(player-tabs)/proposals/new");
+    router.push("/(app)/reservations/select-court");
   }, [router]);
 
   // Solicitar ubicación

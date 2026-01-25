@@ -13,7 +13,6 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { ArrowLeft, Clock, MapPin, Calendar } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
@@ -149,7 +148,7 @@ export function SelectTimeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <Pressable onPress={handleBack} style={styles.backButton}>
@@ -230,7 +229,7 @@ export function SelectTimeScreen() {
           <Button onPress={handleContinue}>Continuar</Button>
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 

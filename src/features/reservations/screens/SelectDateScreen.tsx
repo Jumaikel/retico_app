@@ -6,7 +6,6 @@
 import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, Pressable, Platform } from "react-native";
 import { useRouter } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ArrowLeft,
   Calendar,
@@ -60,23 +59,15 @@ export function SelectDateScreen() {
   const prevStep = useCreateReservationStore((s) => s.prevStep);
 
   // Local state for calendar
-  const today = React.useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }, []);
-
+  const today = new Date();
   const [displayDate, setDisplayDate] = useState(
     selectedDate ? new Date(selectedDate + "T12:00:00") : today,
   );
 
   // Min date is today, max is 30 days from now
   const minDate = today;
-  const maxDate = React.useMemo(() => {
-    const d = new Date(today);
-    d.setDate(d.getDate() + 30);
-    return d;
-  }, [today]);
+  const maxDate = new Date();
+  maxDate.setDate(today.getDate() + 30);
 
   // Handlers
   const handleDateChange = useCallback(
@@ -118,16 +109,7 @@ export function SelectDateScreen() {
   }, [prevStep, router]);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={handleBack} style={styles.backButton}>
-          <ArrowLeft size={24} color={colors.light.text.primary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Seleccionar Fecha</Text>
-        <View style={{ width: 40 }} />
-      </View>
-
+    <View style={styles.container}>
       {/* Progress indicator */}
       <View style={styles.progressContainer}>
         <View style={styles.progressBar}>
@@ -190,7 +172,7 @@ export function SelectDateScreen() {
           Continuar
         </Button>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
