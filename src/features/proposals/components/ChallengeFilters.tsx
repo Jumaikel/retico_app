@@ -3,10 +3,12 @@
  * Chips de filtro para el feed de retos
  *
  * Filtros disponibles:
- * - Estado: Todos, Abiertos, Mis retos, Postulados
  * - Deporte
  * - Distancia (requiere ubicación)
  * - Canchas favoritas (si existe)
+ *
+ * NOTA: Los filtros de estado (Todos, Abiertos, Mis retos, Postulados)
+ * se manejan ahora con SegmentedTabs en RetosScreen
  */
 
 import React from "react";
@@ -21,32 +23,17 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import type { Sport } from "@/types/entities/sport.entity";
-import type { ChallengeStatusFilter, SportFilterValue } from "../shared/types";
+import type { SportFilterValue } from "../shared/types";
 import {
   DISTANCE_FILTER_OPTIONS,
   type DistanceFilterValue,
 } from "../utils/geo";
 
-interface StatusChipOption {
-  value: ChallengeStatusFilter;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-}
-
-const statusOptions: StatusChipOption[] = [
-  { value: "all", label: "Todos", icon: "grid-outline" },
-  { value: "open", label: "Abiertos", icon: "lock-open-outline" },
-  { value: "my_challenges", label: "Mis retos", icon: "person-outline" },
-  { value: "applied", label: "Postulados", icon: "hand-left-outline" },
-];
-
 interface ChallengeFiltersProps {
-  selectedStatus: ChallengeStatusFilter;
   selectedSport: SportFilterValue;
   selectedDistance?: DistanceFilterValue;
   favoritesOnly?: boolean;
   sports: Sport[];
-  onStatusChange: (status: ChallengeStatusFilter) => void;
   onSportChange: (sport: SportFilterValue) => void;
   onDistanceChange?: (distance: DistanceFilterValue) => void;
   onFavoritesChange?: (enabled: boolean) => void;
@@ -58,12 +45,10 @@ interface ChallengeFiltersProps {
 }
 
 export function ChallengeFilters({
-  selectedStatus,
   selectedSport,
   selectedDistance = null,
   favoritesOnly = false,
   sports,
-  onStatusChange,
   onSportChange,
   onDistanceChange,
   onFavoritesChange,
@@ -83,43 +68,6 @@ export function ChallengeFilters({
 
   return (
     <View style={styles.container}>
-      {/* Status Chips */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chipRow}
-      >
-        {statusOptions.map((option) => (
-          <TouchableOpacity
-            key={option.value}
-            style={[
-              styles.chip,
-              selectedStatus === option.value && styles.chipSelected,
-            ]}
-            onPress={() => onStatusChange(option.value)}
-            activeOpacity={0.7}
-          >
-            <Ionicons
-              name={option.icon}
-              size={16}
-              color={
-                selectedStatus === option.value
-                  ? colors.light.surface.primary
-                  : colors.light.text.secondary
-              }
-            />
-            <Text
-              style={[
-                styles.chipText,
-                selectedStatus === option.value && styles.chipTextSelected,
-              ]}
-            >
-              {option.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-
       {/* Sport Filter */}
       <ScrollView
         horizontal
@@ -285,29 +233,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     gap: spacing[2],
     marginBottom: spacing[2],
-  },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[1],
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    borderRadius: 20,
-    backgroundColor: colors.light.background.secondary,
-    borderWidth: 1,
-    borderColor: colors.light.border.light,
-  },
-  chipSelected: {
-    backgroundColor: colors.brand.primary,
-    borderColor: colors.brand.primary,
-  },
-  chipText: {
-    ...typography.variants.bodySmall,
-    color: colors.light.text.secondary,
-    fontWeight: "500",
-  },
-  chipTextSelected: {
-    color: colors.light.surface.primary,
   },
   chipSmall: {
     paddingHorizontal: spacing[3],

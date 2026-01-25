@@ -910,6 +910,8 @@ Constante con opciones de filtro de distancia:
 ***REMOVED******REMOVED*** 📝 MEJORAS PENDIENTES (LISTA DEL USUARIO)
 
 > **Actualizado:** 24 de enero de 2026 - Implementaciones completadas ✅
+> 
+> **Última actualización UI:** 25 de enero de 2026 - Rediseño de tabs y colores ✅
 
 ***REMOVED******REMOVED******REMOVED*** 🎨 1. Mejora de Filtros
 
@@ -919,8 +921,8 @@ Constante con opciones de filtro de distancia:
 
 - [x] **Rediseñar ChallengeFilters con theme/styles** ✅
   - Ya usa `colors`, `spacing`, `typography` de theme
-  - Chips horizontales con scroll
-  - Sombras aplicadas al contenedor
+  - Chips horizontales con scroll para: deporte, distancia, favoritas
+  - **Actualización:** Removidos chips de estado (ahora están en SegmentedTabs)
 
 - [ ] **Implementar filtro de cercanía mejorado** (Futuro)
   - Slider visual para distancia (en lugar de chips)
@@ -947,22 +949,27 @@ Constante con opciones de filtro de distancia:
 
 **Tareas:**
 
-- [x] **Implementar sistema de filtros de estado** ✅
-  - ChallengeFilters incluye: "Todos" / "Abiertos" / "Mis retos" / "Postulados"
-  - Chips horizontales funcionando como tabs
-  - Nota: Se mantuvo diseño de chips en lugar de SegmentedTabs por mejor UX horizontal
+- [x] **Implementar SegmentedTabs para navegación principal** ✅ (Actualizado 25-ene-2026)
+  - Componente `SegmentedTabs` de `@/components/ui`
+  - 3 tabs principales: "Retos" | "Mis Retos" | "Postulados"
+  - Removidos chips de estado de ChallengeFilters (ahora en tabs)
+  - Filtro "Abiertos" eliminado por solicitud del usuario
 
-- [x] **Tab 1: "Todos los Retos"** ✅
+- [x] **Tab 1: "Retos"** ✅
   - Muestra: Todos los retos disponibles (estado OPEN, no expirados)
   - Filtros: Deporte, distancia, favoritas
+  - No incluye retos propios ni donde ya se postuló
 
-- [x] **Tab 2: "Mis Retos"** ✅
-  - Filtro "Mis retos" funcional
+- [x] **Tab 2: "Mis Retos" con sub-tabs** ✅ (Actualizado 25-ene-2026)
   - Muestra: Retos donde el usuario es organizador
+  - **Sub-tabs implementados:**
+    - "Activos (X)" - Retos aún no expirados
+    - "Vencidos (X)" - Retos ya expirados
+  - Contadores dinámicos en cada sub-tab
 
 - [x] **Tab 3: "Postulados"** ✅
-  - Filtro "Postulados" funcional
   - Muestra: Retos donde el usuario se ha postulado
+  - Incluye todos los estados de postulación
 
 ---
 
@@ -1000,6 +1007,14 @@ Constante con opciones de filtro de distancia:
   - Distancia mostrada como texto secundario bajo ubicación
   - Mensaje/descripción con estilo quote (borde lateral)
   - Sombras añadidas al card
+
+- [x] **Actualizar colores de ChallengeCard** ✅ (Actualizado 25-ene-2026)
+  - Contenedor fecha/hora: Cambiado de celeste a gris neutro (`colors.light.background.tertiary`)
+  - Texto fecha: Color neutro (`colors.light.text.primary`)
+  - Texto hora: Color secundario (`colors.light.text.secondary`)
+  - CTAs: Todos los botones ahora usan estilo primario (fondo teal, texto blanco)
+    - "Ver postulaciones" → Botón teal con texto blanco
+    - "Ver detalles" → Botón teal con texto blanco
 
 ---
 
@@ -1133,10 +1148,15 @@ Constante con opciones de filtro de distancia:
   - Agregar mensaje: "Actualizando retos..."
   - Animación custom
 
-- [ ] **Empty states contextuales**
-  - "No hay retos cerca" → Sugerir aumentar radio de búsqueda
-  - "No tienes favoritas" → Botón "Agregar Favoritas"
-  - "No hay retos del deporte X" → Sugerir otros deportes
+- [x] **Empty states contextuales** ✅ (Parcialmente implementado 25-ene-2026)
+  - ChallengeEmptyState ahora acepta `customMessage` prop
+  - Mensajes personalizados por tab:
+    - "Retos": Mensaje estándar con sugerencia de aumentar radio
+    - "Mis Retos - Activos": "No tienes retos activos. ¡Crea uno para encontrar rivales!"
+    - "Mis Retos - Vencidos": "No tienes retos vencidos"
+    - "Postulados": "No te has postulado a ningún reto aún"
+  - [ ] "No hay retos cerca" → Sugerir aumentar radio de búsqueda (Pendiente)
+  - [ ] "No tienes favoritas" → Botón "Agregar Favoritas" (Pendiente)
 
 ---
 

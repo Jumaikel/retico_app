@@ -86,21 +86,16 @@ export function ChallengeCard({
     if (isCurrentUserOrganizer) {
       return (
         <TouchableOpacity
-          style={[styles.ctaButton, styles.ctaOwner]}
+          style={[styles.ctaButton, styles.ctaPrimary]}
           onPress={onPress}
           activeOpacity={0.7}
         >
           <Ionicons
             name="people-outline"
             size={16}
-            color={colors.brand.primary}
+            color={colors.light.surface.primary}
           />
-          <Text style={styles.ctaTextOwner}>Ver postulaciones</Text>
-          <Ionicons
-            name="chevron-forward"
-            size={16}
-            color={colors.brand.primary}
-          />
+          <Text style={styles.ctaTextPrimary}>Ver postulaciones</Text>
         </TouchableOpacity>
       );
     }
@@ -148,14 +143,18 @@ export function ChallengeCard({
     }
 
     return (
-      <View style={[styles.ctaButton, styles.ctaDefault]}>
-        <Text style={styles.ctaTextOwner}>Ver detalles</Text>
+      <TouchableOpacity
+        style={[styles.ctaButton, styles.ctaPrimary]}
+        onPress={onPress}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.ctaTextPrimary}>Ver detalles</Text>
         <Ionicons
           name="chevron-forward"
           size={16}
-          color={colors.brand.primary}
+          color={colors.light.surface.primary}
         />
-      </View>
+      </TouchableOpacity>
     );
   };
 
@@ -365,11 +364,11 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
-  // Date & Time - Mejorado
+  // Date & Time - Con fondo neutro
   dateTimeContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.brand.primaryLight,
+    backgroundColor: colors.light.background.tertiary,
     paddingHorizontal: spacing[3],
     paddingVertical: spacing[2],
     borderRadius: spacing[2],
@@ -382,12 +381,11 @@ const styles = StyleSheet.create({
   dateText: {
     ...typography.variants.body,
     fontWeight: "700",
-    color: colors.brand.primary,
+    color: colors.light.text.primary,
   },
   timeText: {
     ...typography.variants.bodySmall,
-    color: colors.brand.primary,
-    opacity: 0.8,
+    color: colors.light.text.secondary,
   },
 
   // Location

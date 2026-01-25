@@ -13,12 +13,14 @@ interface ChallengeEmptyStateProps {
   hasFilters?: boolean;
   onCreatePress?: () => void;
   onResetFilters?: () => void;
+  customMessage?: string;
 }
 
 export function ChallengeEmptyState({
   hasFilters = false,
   onCreatePress,
   onResetFilters,
+  customMessage,
 }: ChallengeEmptyStateProps) {
   if (hasFilters) {
     return (
@@ -32,8 +34,8 @@ export function ChallengeEmptyState({
         </View>
         <Text style={styles.title}>No hay resultados</Text>
         <Text style={styles.message}>
-          No se encontraron retos con los filtros seleccionados. Intenta
-          modificar los filtros o buscar en otra zona.
+          {customMessage ||
+            "No se encontraron retos con los filtros seleccionados. Intenta modificar los filtros o buscar en otra zona."}
         </Text>
         {onResetFilters && (
           <View style={styles.buttonContainer}>
@@ -55,10 +57,10 @@ export function ChallengeEmptyState({
           color={colors.light.text.tertiary}
         />
       </View>
-      <Text style={styles.title}>No hay retos disponibles</Text>
+      <Text style={styles.title}>Sin retos</Text>
       <Text style={styles.message}>
-        No hay retos activos en este momento. Crea una reserva con
-        &quot;Necesita rival&quot; para publicar un reto y encontrar oponentes.
+        {customMessage ||
+          'No hay retos activos en este momento. Crea una reserva con "Necesita rival" para publicar un reto y encontrar oponentes.'}
       </Text>
       {onCreatePress && (
         <View style={styles.buttonContainer}>

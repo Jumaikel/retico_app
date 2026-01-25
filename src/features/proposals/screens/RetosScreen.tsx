@@ -1,21 +1,22 @@
 /**
  * RetosScreen
- * Pantalla principal del Feed de Retos
+ * Pantalla principal del Feed de Retos con SegmentedTabs
  *
- * Un RETO se crea cuando una reserva tiene rsv_necesita_rival = 'SI'
- * El usuario puede:
- * - Ver retos disponibles cerca
- * - Filtrar por estado, deporte, distancia, favoritas
- * - Postularse a un reto (especificando cantidad de jugadores)
+ * Tabs:
+ * - Retos: Feed general de retos disponibles (excluye los propios)
+ * - Mis Retos: Retos creados por el usuario (con subdivisión activos/vencidos)
+ * - Postulados: Retos donde el usuario se ha postulado
  */
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useMemo } from "react";
 import {
   View,
+  Text,
   StyleSheet,
   FlatList,
   RefreshControl,
   ActivityIndicator,
+  Pressable,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useChallengesFeed } from "../hooks/useChallengesFeed";
@@ -27,14 +28,35 @@ import { ChallengeFilters } from "../components/ChallengeFilters";
 import { ChallengeEmptyState } from "../components/ChallengeEmptyState";
 import { ApplyModal } from "../components/ApplyModal";
 import { FAB, SuccessModal } from "../components";
-import { LoadingState } from "@/components/ui";
-import type { ChallengeFeedItemVM } from "../shared/types";
-import { colors, spacing } from "@/styles/theme";
+import { LoadingState, SegmentedTabs } from "@/components/ui";
+import type {
+  ChallengeFeedItemVM,
+  ChallengeStatusFilter,
+} from "../shared/types";
+import { colors, spacing, typography } from "@/styles/theme";
 import { useAuthStore } from "@/store/authStore";
+
+// Tipo para los tabs principales
+type MainTabValue = "retos" | "mis_retos" | "postulados";
+
+// Tipo para los sub-tabs de "Mis Retos"
+type MyRetosSubTab = "activos" | "vencidos";
+
+// Configuración de tabs principales
+const MAIN_TABS: { value: MainTabValue; label: string }[] = [
+  { value: "retos", label: "Retos" },
+  { value: "mis_retos", label: "Mis Retos" },
+  { value: "postulados", label: "Postulados" },
+];
 
 export function RetosScreen() {
   const router = useRouter();
   const currentUserId = useAuthStore((state) => state.user?.id);
+
+  // Estado para tab principal
+  const [activeTab, setActiveTab] = useState<MainTabValue>("retos");
+  // Estado para sub-tab de "Mis Retos"
+  const [myRetosSubTab, setMyRetosSubTab] = useState<MyRetosSubTab>("activos");
 
   // Estado para modal de postulación
   const [selectedChallengeId, setSelectedChallengeId] = useState<number | null>(
@@ -51,6 +73,20 @@ export function RetosScreen() {
     requestLocation,
     isAvailable: locationAvailable,
   } = useLocation();
+
+  // Mapear tab activo a filtro de estado del hook
+  const statusFilterForTab = useMemo((): ChallengeStatusFilter => {
+    switch (activeTab) {
+      case "retos":
+        return "all"; // Todos los retos disponibles
+      case "mis_retos":
+        return "my_challenges";
+      case "postulados":
+        return "applied";
+      default:
+        return "all";
+    }
+  }, [activeTab]);
 
   // Hook principal del feed
   const {
@@ -70,6 +106,23 @@ export function RetosScreen() {
     refetch,
     fetchNextPage,
   } = useChallengesFeed({ currentUserId });
+
+  // Actualizar filtro de estado cuando cambia el tab
+  useEffect(() => {
+    setStatusFilter(statusFilterForTab);
+  }, [statusFilterForTab, setStatusFilter]);
+
+  // Filtrar challenges según el sub-tab de "Mis Retos"
+  const filteredChallenges = useMemo(() => {
+    if (activeTab !== "mis_retos") {
+      return challenges;
+    }
+    // Filtrar por activos o vencidos
+    if (myRetosSubTab === "activos") {
+      return challenges.filter((c) => !c.isExpired);
+    }
+    return challenges.filter((c) => c.isExpired);
+  }, [challenges, activeTab, myRetosSubTab]);
 
   // Hook de detalle para el modal (solo cuando hay selección)
   const { challenge: selectedChallenge, isLoading: isLoadingDetail } =
@@ -147,9 +200,8 @@ export function RetosScreen() {
     setSelectedChallengeId(null);
   }, []);
 
-  // Determinar si hay filtros activos
+  // Determinar si hay filtros activos (sin contar status ya que está en tabs)
   const hasActiveFilters =
-    filters.status !== "all" ||
     filters.sport !== "all" ||
     filters.distance !== null ||
     filters.favoritesOnly;
@@ -161,11 +213,11 @@ export function RetosScreen() {
         challenge={item}
         onPress={() => handleChallengePress(item)}
         onApplyPress={() => handleApplyPress(item)}
-        showApplyButton
+        showApplyButton={activeTab === "retos"}
         isCurrentUserOrganizer={item.organizerId === currentUserId}
       />
     ),
-    [handleChallengePress, handleApplyPress, currentUserId],
+    [handleChallengePress, handleApplyPress, currentUserId, activeTab],
   );
 
   const keyExtractor = useCallback(
@@ -173,26 +225,47 @@ export function RetosScreen() {
     [],
   );
 
+  // Empty state message según el tab
+  const getEmptyMessage = useCallback(() => {
+    switch (activeTab) {
+      case "retos":
+        return hasActiveFilters
+          ? "No hay retos con los filtros seleccionados"
+          : "No hay retos disponibles cerca de ti";
+      case "mis_retos":
+        return myRetosSubTab === "activos"
+          ? "No tienes retos activos"
+          : "No tienes retos vencidos";
+      case "postulados":
+        return "No te has postulado a ningún reto";
+      default:
+        return "No hay retos disponibles";
+    }
+  }, [activeTab, hasActiveFilters, myRetosSubTab]);
+
   const ListEmptyComponent = useCallback(
     () => (
       <ChallengeEmptyState
         hasFilters={hasActiveFilters}
         onCreatePress={handleCreatePress}
         onResetFilters={hasActiveFilters ? resetFilters : undefined}
+        customMessage={getEmptyMessage()}
       />
     ),
-    [hasActiveFilters, handleCreatePress, resetFilters],
+    [hasActiveFilters, handleCreatePress, resetFilters, getEmptyMessage],
   );
 
-  const ListHeaderComponent = useCallback(
-    () => (
+  // Header con filtros (solo en tab "Retos")
+  const ListHeaderComponent = useCallback(() => {
+    if (activeTab !== "retos") {
+      return null;
+    }
+    return (
       <ChallengeFilters
-        selectedStatus={filters.status}
         selectedSport={filters.sport}
         selectedDistance={filters.distance}
         favoritesOnly={filters.favoritesOnly}
         sports={sports}
-        onStatusChange={setStatusFilter}
         onSportChange={setSportFilter}
         onDistanceChange={setDistanceFilter}
         onFavoritesChange={setFavoritesFilter}
@@ -200,22 +273,21 @@ export function RetosScreen() {
         locationAvailable={locationAvailable && permissionStatus === "granted"}
         locationLoading={locationLoading}
         showDistanceFilter={locationAvailable}
-        showFavoritesFilter // Siempre mostrar, el servicio logea si no hay favoritas
+        showFavoritesFilter
       />
-    ),
-    [
-      filters,
-      sports,
-      setStatusFilter,
-      setSportFilter,
-      setDistanceFilter,
-      setFavoritesFilter,
-      handleLocationRequest,
-      locationAvailable,
-      permissionStatus,
-      locationLoading,
-    ],
-  );
+    );
+  }, [
+    activeTab,
+    filters,
+    sports,
+    setSportFilter,
+    setDistanceFilter,
+    setFavoritesFilter,
+    handleLocationRequest,
+    locationAvailable,
+    permissionStatus,
+    locationLoading,
+  ]);
 
   const ListFooterComponent = useCallback(
     () =>
@@ -227,14 +299,74 @@ export function RetosScreen() {
     [isFetchingNextPage],
   );
 
+  // Contar retos activos y vencidos para mostrar en sub-tabs
+  const activeCount = useMemo(
+    () => challenges.filter((c) => !c.isExpired).length,
+    [challenges],
+  );
+  const expiredCount = useMemo(
+    () => challenges.filter((c) => c.isExpired).length,
+    [challenges],
+  );
+
   return (
     <>
       <View style={styles.container}>
+        {/* Tabs principales */}
+        <View style={styles.tabsContainer}>
+          <SegmentedTabs
+            tabs={MAIN_TABS}
+            value={activeTab}
+            onChange={setActiveTab}
+          />
+        </View>
+
+        {/* Sub-tabs para "Mis Retos" */}
+        {activeTab === "mis_retos" && (
+          <View style={styles.subTabsContainer}>
+            <View style={styles.subTabsRow}>
+              <Pressable
+                style={[
+                  styles.subTabButton,
+                  myRetosSubTab === "activos" && styles.subTabButtonActive,
+                ]}
+                onPress={() => setMyRetosSubTab("activos")}
+              >
+                <Text
+                  style={[
+                    styles.subTabText,
+                    myRetosSubTab === "activos" && styles.subTabTextActive,
+                  ]}
+                >
+                  Activos ({activeCount})
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[
+                  styles.subTabButton,
+                  myRetosSubTab === "vencidos" && styles.subTabButtonActive,
+                ]}
+                onPress={() => setMyRetosSubTab("vencidos")}
+              >
+                <Text
+                  style={[
+                    styles.subTabText,
+                    myRetosSubTab === "vencidos" && styles.subTabTextActive,
+                  ]}
+                >
+                  Vencidos ({expiredCount})
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+
+        {/* Feed de retos */}
         {isLoading && challenges.length === 0 ? (
           <LoadingState />
         ) : (
           <FlatList
-            data={challenges}
+            data={filteredChallenges}
             renderItem={renderItem}
             keyExtractor={keyExtractor}
             ListHeaderComponent={ListHeaderComponent}
@@ -242,7 +374,7 @@ export function RetosScreen() {
             ListFooterComponent={ListFooterComponent}
             contentContainerStyle={[
               styles.listContent,
-              challenges.length === 0 && styles.listEmpty,
+              filteredChallenges.length === 0 && styles.listEmpty,
             ]}
             showsVerticalScrollIndicator={false}
             onEndReached={handleEndReached}
@@ -285,6 +417,45 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light.background.secondary,
+  },
+  tabsContainer: {
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    backgroundColor: colors.light.surface.primary,
+  },
+  subTabsContainer: {
+    backgroundColor: colors.light.surface.primary,
+    paddingHorizontal: spacing[4],
+    paddingBottom: spacing[3],
+    borderBottomWidth: 1,
+    borderBottomColor: colors.light.border.light,
+  },
+  subTabsRow: {
+    flexDirection: "row",
+    gap: spacing[2],
+  },
+  subTabButton: {
+    flex: 1,
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[3],
+    borderRadius: spacing[2],
+    backgroundColor: colors.light.background.tertiary,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+  subTabButtonActive: {
+    backgroundColor: colors.brand.primary,
+    borderColor: colors.brand.primary,
+  },
+  subTabText: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.secondary,
+    fontWeight: "500",
+  },
+  subTabTextActive: {
+    color: colors.light.surface.primary,
+    fontWeight: "600",
   },
   listContent: {
     paddingTop: spacing[2],
