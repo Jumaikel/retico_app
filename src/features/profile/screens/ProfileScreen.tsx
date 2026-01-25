@@ -247,7 +247,7 @@ export default function ProfileScreen({
       }
 
       // Equipos
-      if (limits.maxTeams !== null && limits.maxTeams !== undefined) {
+      /*if (limits.maxTeams !== null && limits.maxTeams !== undefined) {
         if (limits.maxTeams === 0) {
           features.push("Equipos ilimitados");
         } else {
@@ -255,7 +255,7 @@ export default function ProfileScreen({
             `Hasta ${limits.maxTeams} ${limits.maxTeams === 1 ? "equipo" : "equipos"}`,
           );
         }
-      }
+      }*/
     }
 
     // Características generales según precio
@@ -299,7 +299,7 @@ export default function ProfileScreen({
           <SubscriptionCard
             planName={subscriptionData.plan.name}
             price={subscriptionData.plan.price}
-            statusLabel="Activo"
+            statusLabel={subscriptionData.subscription.status}
             features={getPlanFeatures()}
             endDate={subscriptionData.subscription.endDate}
             onManagePlan={() => {
@@ -308,6 +308,7 @@ export default function ProfileScreen({
                 "Esta funcionalidad estará disponible próximamente",
               );
             }}
+            variant={user.roleId === 2 ? "admin" : "player"}
           />
         ) : null}
 
