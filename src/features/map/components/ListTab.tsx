@@ -12,6 +12,7 @@ import {
   Text,
   Image,
   Pressable,
+  RefreshControl,
 } from "react-native";
 import { MapPin } from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
@@ -23,6 +24,8 @@ interface ListTabProps {
   courts: CourtWithDistance[];
   isLoading: boolean;
   onCourtPress?: (courtId: string) => void;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }
 
 interface CourtListCardProps {
@@ -95,7 +98,7 @@ function CourtListCard({ court, onPress }: CourtListCardProps) {
   );
 }
 
-export function ListTab({ courts, isLoading, onCourtPress }: ListTabProps) {
+export function ListTab({ courts, isLoading, onCourtPress, refreshing = false, onRefresh }: ListTabProps) {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
@@ -126,6 +129,14 @@ export function ListTab({ courts, isLoading, onCourtPress }: ListTabProps) {
       )}
       contentContainerStyle={styles.listContent}
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          colors={[colors.brand.primary]}
+          tintColor={colors.brand.primary}
+        />
+      }
     />
   );
 }

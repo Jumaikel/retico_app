@@ -3,7 +3,7 @@
  * Pantalla principal del explorador de canchas con mapa y lista
  */
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { colors, spacing } from "@/styles/theme";
@@ -31,7 +31,16 @@ export function MapExplorerScreen() {
     toggleViewMode,
     selectSport,
     clearFilters,
+    refetch,
   } = useMapExplorer(userLocation);
+
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
+  };
 
   const handleCourtPress = (courtId: string) => {
     router.push(`/courts/${courtId}`);
@@ -90,6 +99,8 @@ export function MapExplorerScreen() {
             courts={courts}
             isLoading={isLoading}
             onCourtPress={handleCourtPress}
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
           />
         )}
       </View>
