@@ -15,6 +15,9 @@ import {
   NativeSyntheticEvent,
   Pressable,
   TextInput,
+  Modal,
+  TouchableOpacity,
+  ScrollView,
 } from "react-native";
 import {
   Heart,
@@ -28,6 +31,7 @@ import {
   Users,
   Calendar,
   MessageCircle,
+  X,
 } from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
@@ -88,8 +92,12 @@ export function CourtImageCarousel({
   onToggleFavorite,
 }: CourtImageCarouselProps) {
   const [index, setIndex] = useState(0);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalIndex, setModalIndex] = useState(0);
   const listRef = useRef<FlatList<CourtImage>>(null);
+  const modalListRef = useRef<FlatList<CourtImage>>(null);
 
+  const hasImages = images.length > 0;
   const dots = useMemo(() => images.slice(0, 5), [images]);
 
   const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -97,43 +105,146 @@ export function CourtImageCarousel({
     setIndex(newIndex);
   };
 
-  return (
-    <View style={styles.carouselContainer}>
-      <FlatList
-        ref={listRef}
-        data={images}
-        keyExtractor={(it) => String(it.id)}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={onScrollEnd}
-        renderItem={({ item }) => (
-          <Image
-            source={{ uri: item.url }}
-            style={styles.carouselImage}
-            resizeMode="cover"
-          />
-        )}
-      />
+  const onModalScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const newIndex = Math.round(e.nativeEvent.contentOffset.x / width);
+    setModalIndex(newIndex);
+  };
 
-      <CourtHeaderActions
-        isFavorite={isFavorite}
-        onShare={onShare}
-        onToggleFavorite={onToggleFavorite}
-      />
+  const openModal = (imageIndex: number) => {
+    setModalIndex(imageIndex);
+    setModalVisible(true);
+  };
 
-      <View style={styles.dotsContainer}>
-        {dots.map((_, i) => (
-          <View
-            key={i}
-            style={[
-              styles.dot,
-              i === index ? styles.dotActive : styles.dotInactive,
-            ]}
-          />
-        ))}
+  if (!hasImages) {
+    return (
+      <View style={styles.carouselContainer}>
+        <View style={styles.noImageContainer}>
+          <Text style={styles.noImageEmoji}>📷</Text>
+          <Text style={styles.noImageText}>Sin imágenes disponibles</Text>
+        </View>
+
+        <CourtHeaderActions
+          isFavorite={isFavorite}
+          onShare={onShare}
+          onToggleFavorite={onToggleFavorite}
+        />
       </View>
-    </View>
+    );
+  }
+
+  return (
+    <>
+      <View style={styles.carouselContainer}>
+        <FlatList
+          ref={listRef}
+          data={images}
+          keyExtractor={(it) => String(it.id)}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={onScrollEnd}
+          renderItem={({ item, index: itemIndex }) => (
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => openModal(itemIndex)}
+            >
+              <Image
+                source={{ uri: item.url }}
+                style={styles.carouselImage}
+                resizeMode="cover"
+              />
+            </TouchableOpacity>
+          )}
+        />
+
+        <CourtHeaderActions
+          isFavorite={isFavorite}
+          onShare={onShare}
+          onToggleFavorite={onToggleFavorite}
+        />
+
+        <View style={styles.dotsContainer}>
+          {dots.map((_, i) => (
+            <View
+              key={i}
+              style={[
+                styles.dot,
+                i === index ? styles.dotActive : styles.dotInactive,
+              ]}
+            />
+          ))}
+        </View>
+      </View>
+
+      {/* Modal de galería */}
+      <Modal
+        visible={modalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalContainer}>
+          <TouchableOpacity
+            style={styles.modalCloseButton}
+            onPress={() => setModalVisible(false)}
+          >
+            <X size={28} color={colors.light.background.primary} />
+          </TouchableOpacity>
+
+          <FlatList
+            ref={modalListRef}
+            data={images}
+            keyExtractor={(it) => String(it.id)}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={onModalScrollEnd}
+            initialScrollIndex={modalIndex}
+            getItemLayout={(data, index) => ({
+              length: width,
+              offset: width * index,
+              index,
+            })}
+            renderItem={({ item }) => (
+              <View style={styles.modalImageContainer}>
+                <ScrollView
+                  maximumZoomScale={3}
+                  minimumZoomScale={1}
+                  showsVerticalScrollIndicator={false}
+                  showsHorizontalScrollIndicator={false}
+                >
+                  <Image
+                    source={{ uri: item.url }}
+                    style={styles.modalImage}
+                    resizeMode="contain"
+                  />
+                </ScrollView>
+              </View>
+            )}
+          />
+
+          <View style={styles.modalDotsContainer}>
+            {images.map((_, i) => (
+              <View
+                key={i}
+                style={[
+                  styles.modalDot,
+                  i === modalIndex
+                    ? styles.modalDotActive
+                    : styles.modalDotInactive,
+                ]}
+              />
+            ))}
+          </View>
+
+          <View style={styles.modalCounter}>
+            <Text style={styles.modalCounterText}>
+              {modalIndex + 1} / {images.length}
+            </Text>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 }
 
@@ -1138,6 +1249,24 @@ const styles = StyleSheet.create({
     width,
     height: 256,
   },
+  noImageContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.light.background.primary,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.light.border.light,
+  },
+  noImageEmoji: {
+    fontSize: 48,
+    marginBottom: spacing[2],
+    opacity: 0.5,
+  },
+  noImageText: {
+    fontSize: typography.fontSize.base,
+    color: colors.light.text.tertiary,
+    fontWeight: "500",
+  },
   dotsContainer: {
     position: "absolute",
     bottom: spacing[4],
@@ -1157,6 +1286,70 @@ const styles = StyleSheet.create({
   },
   dotInactive: {
     backgroundColor: "rgba(255, 255, 255, 0.5)",
+  },
+
+  // Modal de galería
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.95)",
+  },
+  modalCloseButton: {
+    position: "absolute",
+    top: spacing[6],
+    right: spacing[4],
+    zIndex: 100,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalImageContainer: {
+    width,
+    height: Dimensions.get("window").height,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalImage: {
+    width,
+    height: Dimensions.get("window").height,
+  },
+  modalDotsContainer: {
+    position: "absolute",
+    bottom: spacing[8],
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: spacing[2],
+  },
+  modalDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  modalDotActive: {
+    backgroundColor: colors.light.background.primary,
+  },
+  modalDotInactive: {
+    backgroundColor: "rgba(255, 255, 255, 0.4)",
+  },
+  modalCounter: {
+    position: "absolute",
+    bottom: spacing[4],
+    left: 0,
+    right: 0,
+    alignItems: "center",
+  },
+  modalCounterText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.background.primary,
+    fontWeight: "600",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1],
+    borderRadius: 12,
   },
 
   // Court Info

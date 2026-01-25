@@ -31,12 +31,15 @@ export function MapTab({
 
   const centerOnUserLocation = () => {
     if (userLocation && mapRef.current) {
-      mapRef.current.animateToRegion({
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
-        latitudeDelta: 0.05,
-        longitudeDelta: 0.05,
-      }, 500);
+      mapRef.current.animateToRegion(
+        {
+          latitude: userLocation.latitude,
+          longitude: userLocation.longitude,
+          latitudeDelta: 0.05,
+          longitudeDelta: 0.05,
+        },
+        500,
+      );
     }
   };
 
@@ -50,7 +53,11 @@ export function MapTab({
 
   return (
     <View style={styles.container}>
-      <MapView ref={mapRef} style={StyleSheet.absoluteFill} initialRegion={initialRegion}>
+      <MapView
+        ref={mapRef}
+        style={StyleSheet.absoluteFill}
+        initialRegion={initialRegion}
+      >
         {/* Ubicación del usuario */}
         {userLocation && (
           <>
@@ -60,9 +67,9 @@ export function MapTab({
                 latitude: userLocation.latitude,
                 longitude: userLocation.longitude,
               }}
-              radius={500} // 500 metros
-              fillColor="rgba(239, 68, 68, 0.1)"
-              strokeColor="rgba(239, 68, 68, 0.3)"
+              radius={10000} // 500 metros
+              fillColor="rgba(96, 165, 250, 0.1)"
+              strokeColor="rgba(96, 165, 250, 0.3)"
               strokeWidth={1}
             />
             {/* Punto rojo central para marcar posición exacta */}
@@ -72,7 +79,7 @@ export function MapTab({
                 longitude: userLocation.longitude,
               }}
               radius={15} // Punto pequeño de 15 metros
-              fillColor={colors.semantic.error.main}
+              fillColor={colors.brand.primary}
               strokeColor="white"
               strokeWidth={3}
             />
@@ -92,7 +99,7 @@ export function MapTab({
                 ? colors.brand.primary
                 : colors.light.text.tertiary
             }
-            onPress={() => onMarkerPress?.(marker.id)}
+            onPress={() => onMarkerPress?.(marker.id.toString())}
           >
             <Callout>
               <View style={styles.calloutContainer}>
@@ -119,10 +126,7 @@ export function MapTab({
 
       {/* Botón para centrar en ubicación del usuario */}
       {userLocation && (
-        <Pressable
-          style={styles.locationButton}
-          onPress={centerOnUserLocation}
-        >
+        <Pressable style={styles.locationButton} onPress={centerOnUserLocation}>
           <Navigation size={24} color={colors.brand.primary} />
         </Pressable>
       )}

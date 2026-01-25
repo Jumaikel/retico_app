@@ -13,7 +13,12 @@ export function useMapExplorer(userLocation: UserLocation | null) {
   const [selectedSport, setSelectedSport] = useState<string | null>(null);
 
   // Obtener todas las canchas activas con ubicación del usuario
-  const { data: courts = [], isLoading, error, refetch } = useSearchCourts({
+  const {
+    data: courts = [],
+    isLoading,
+    error,
+    refetch,
+  } = useSearchCourts({
     userLat: userLocation?.latitude,
     userLng: userLocation?.longitude,
   });
@@ -46,12 +51,12 @@ export function useMapExplorer(userLocation: UserLocation | null) {
         const distanceDiff = a.distance - b.distance;
         if (distanceDiff !== 0) return distanceDiff;
       }
-      
+
       // Si la distancia es igual o no está disponible, ordenar por reputación
       const repA = a.reputation ?? 0;
       const repB = b.reputation ?? 0;
       if (repA !== repB) return repB - repA; // Mayor reputación primero
-      
+
       // Si todo es igual, ordenar alfabéticamente
       return a.name.localeCompare(b.name);
     });

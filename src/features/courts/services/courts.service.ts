@@ -157,15 +157,16 @@ export const CourtsService = {
       results.map(async (court) => {
         try {
           const images = await courtImagesRepo.getByCourtId(court.id);
-          const firstImageUrl = images.length > 0 
-            ? `${images[0].url.split('?')[0]}?t=${Date.now()}`
-            : null;
+          const firstImageUrl =
+            images.length > 0
+              ? `${images[0].url.split("?")[0]}?t=${Date.now()}`
+              : null;
           return { ...court, firstImageUrl };
         } catch (err) {
           console.error(`Error loading image for court ${court.id}:`, err);
           return { ...court, firstImageUrl: null };
         }
-      })
+      }),
     );
 
     // Filter by radius if location provided

@@ -46,8 +46,8 @@ function CourtListCard({ court, onPress }: CourtListCardProps) {
                 resizeMode="cover"
               />
             ) : (
-              <View style={styles.placeholderImage}>
-                <Text style={styles.placeholderText}>Sin imagen</Text>
+              <View style={styles.noImageContainer}>
+                <Text style={styles.noImageText}>Sin imagen</Text>
               </View>
             )}
             <View
@@ -176,17 +176,19 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  placeholderImage: {
+  noImageContainer: {
     width: "100%",
     height: "100%",
-    backgroundColor: colors.light.background.tertiary,
+    backgroundColor: colors.light.background.primary,
+    borderWidth: 1,
+    borderColor: colors.light.border.light,
     alignItems: "center",
     justifyContent: "center",
   },
-  placeholderText: {
+  noImageText: {
     fontSize: typography.fontSize.xs,
     color: colors.light.text.tertiary,
-    fontWeight: "500",
+    fontWeight: "400",
   },
   statusDot: {
     position: "absolute",
