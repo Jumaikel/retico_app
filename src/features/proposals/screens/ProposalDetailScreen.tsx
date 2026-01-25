@@ -27,6 +27,8 @@ import {
   LocationCard,
   ParticipantRow,
   SuccessModal,
+  PlayerProgressBar,
+  EditPlayersModal,
 } from "../components";
 import {
   Button,
@@ -43,6 +45,8 @@ export function ProposalDetailScreen() {
   const insets = useSafeAreaInsets();
   const currentUserId = useAuthStore((state) => state.user?.id);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showEditPlayersModal, setShowEditPlayersModal] = useState(false);
+  const [showConfirmSuccessModal, setShowConfirmSuccessModal] = useState(false);
 
   const proposalId = parseInt(id || "0", 10);
 
@@ -64,7 +68,7 @@ export function ProposalDetailScreen() {
     currentUserId,
   });
 
-  const { apply, cancelApplication, isApplying, isCancelling } =
+  const { apply, cancelApplication, isApplying, isCancelling, updatePlayers, isUpdatingPlayers, confirmChallengeWithNotifications, isConfirmingWithNotifications } =
     useProposalMutations({
       currentUserId,
       challengeId: proposalId,
@@ -101,6 +105,62 @@ export function ProposalDetailScreen() {
 
   const handleCloseModal = useCallback(() => {
     setShowSuccessModal(false);
+  }, []);
+
+  const handleEditPlayers = useCallback(() => {
+    setShowEditPlayersModal(true);
+  }, []);
+
+  const handleCloseEditPlayersModal = useCallback(() => {
+    setShowEditPlayersModal(false);
+  }, []);
+
+  const handleSavePlayers = useCallback(
+    async (newCount: number) => {
+      if (!proposalId) return;
+      try {
+        const result = await updatePlayers(proposalId, newCount);
+        setShowEditPlayersModal(false);
+        
+        // Si el reto quedó lleno, mostrar mensaje
+        if (result?.isFull) {
+          Alert.alert(
+            "¡Cupo completo!",
+            "El reto ahora tiene todos los jugadores. Puedes confirmarlo cuando estés listo.",
+            [{ text: "Entendido" }],
+          );
+        }
+      } catch (error) {
+        Alert.alert("Error", "No se pudo actualizar el número de jugadores");
+      }
+    },
+    [proposalId, updatePlayers],
+  );
+
+  const handleConfirmChallenge = useCallback(async () => {
+    if (!proposalId) return;
+    Alert.alert(
+      "Confirmar reto",
+      "¿Estás seguro de confirmar este reto? Se notificará a todos los participantes y al administrador de la cancha.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Confirmar",
+          onPress: async () => {
+            try {
+              await confirmChallengeWithNotifications(proposalId);
+              setShowConfirmSuccessModal(true);
+            } catch (error) {
+              Alert.alert("Error", "No se pudo confirmar el reto");
+            }
+          },
+        },
+      ],
+    );
+  }, [proposalId, confirmChallengeWithNotifications]);
+
+  const handleCloseConfirmSuccessModal = useCallback(() => {
+    setShowConfirmSuccessModal(false);
   }, []);
 
   const handleViewParticipants = useCallback(() => {
@@ -273,6 +333,31 @@ export function ProposalDetailScreen() {
             </ProposalSection>
           )}
 
+          {/* Player Progress Section - Only show if maxPlayers > 1 */}
+          {proposal.maxPlayers > 1 && (
+            <ProposalSection title="Progreso del reto" icon="stats-chart-outline">
+              <PlayerProgressBar
+                confirmedPlayers={proposal.playersConfirmed}
+                maxPlayers={proposal.maxPlayers}
+                isConfirmed={isConfirmed}
+                isOrganizer={isOrganizer}
+                onEdit={handleEditPlayers}
+              />
+              
+              {/* Confirm button for organizer when full but not confirmed */}
+              {isOrganizer && isFull && !isConfirmed && !isCancelled && !isExpired && (
+                <View style={styles.confirmButton}>
+                  <Button
+                    onPress={handleConfirmChallenge}
+                    loading={isConfirmingWithNotifications}
+                  >
+                    Confirmar reto
+                  </Button>
+                </View>
+              )}
+            </ProposalSection>
+          )}
+
           <ProposalSection title="Postulaciones" icon="people-outline">
             <View style={styles.participantsHeader}>
               <Text style={styles.participantsCount}>
@@ -316,6 +401,25 @@ export function ProposalDetailScreen() {
         buttonText="Entendido"
         onClose={handleCloseModal}
       />
+
+      <SuccessModal
+        visible={showConfirmSuccessModal}
+        title="¡Reto confirmado!"
+        message="Se ha notificado a todos los participantes y al administrador de la cancha."
+        buttonText="Entendido"
+        onClose={handleCloseConfirmSuccessModal}
+      />
+
+      {proposal && (
+        <EditPlayersModal
+          visible={showEditPlayersModal}
+          currentCount={proposal.playersConfirmed}
+          maxPlayers={proposal.maxPlayers}
+          isLoading={isUpdatingPlayers}
+          onSave={handleSavePlayers}
+          onClose={handleCloseEditPlayersModal}
+        />
+      )}
     </>
   );
 }
@@ -443,5 +547,8 @@ const styles = StyleSheet.create({
     ...typography.variants.body,
     color: colors.semantic.warning.dark,
     fontWeight: "600",
+  },
+  confirmButton: {
+    marginTop: spacing[4],
   },
 });

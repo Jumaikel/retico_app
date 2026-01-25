@@ -74,3 +74,23 @@ export const getDayName = (dayNumber: number): string => {
   ];
   return days[dayNumber - 1] || "";
 };
+
+/**
+ * Format date to a short, friendly format
+ * Example: "Lun, 27 Ene" or "Lun, 27 Ene 2026"
+ */
+export const formatDateShort = (
+  date: Date | string,
+  includeYear = false,
+): string => {
+  const dateObj = typeof date === "string" ? new Date(date) : date;
+
+  const options: Intl.DateTimeFormatOptions = {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    ...(includeYear && { year: "numeric" }),
+  };
+
+  return dateObj.toLocaleDateString("es-ES", options);
+};

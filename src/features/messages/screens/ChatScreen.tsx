@@ -21,6 +21,7 @@ import { colors, spacing, typography } from "@/styles/theme";
 import { ChatHeader } from "../components/ChatHeader";
 import { MessageList } from "../components/MessageList";
 import { ChatComposerSimple } from "../components/ChatComposerSimple";
+import { ChallengeContextCard } from "../components/ChallengeContextCard";
 import { useChat } from "../hooks/useChat";
 
 interface ChatScreenProps {
@@ -30,6 +31,7 @@ interface ChatScreenProps {
 export function ChatScreen({ chatId }: ChatScreenProps) {
   const router = useRouter();
   const [messageText, setMessageText] = useState("");
+  const [hasCheckedInitialMessage, setHasCheckedInitialMessage] = useState(false);
 
   const {
     messages,
@@ -39,9 +41,11 @@ export function ChatScreen({ chatId }: ChatScreenProps) {
     sendError,
     currentUserId,
     chatHeader,
+    challengeContext,
     hasAccess,
     isCheckingAccess,
     sendTextMessage,
+    sendInitialMessage,
     clearSendError,
   } = useChat(chatId);
 
@@ -53,6 +57,28 @@ export function ChatScreen({ chatId }: ChatScreenProps) {
       ]);
     }
   }, [sendError, clearSendError]);
+
+  // Enviar mensaje inicial automático si el chat está vacío
+  useEffect(() => {
+    if (
+      hasAccess &&
+      !isLoading &&
+      !hasCheckedInitialMessage &&
+      messages.length === 0 &&
+      challengeContext
+    ) {
+      setHasCheckedInitialMessage(true);
+      // Enviar mensaje inicial automático con contexto del reto
+      sendInitialMessage();
+    }
+  }, [
+    hasAccess,
+    isLoading,
+    hasCheckedInitialMessage,
+    messages.length,
+    challengeContext,
+    sendInitialMessage,
+  ]);
 
   const handleSend = useCallback(async () => {
     const text = messageText.trim();
@@ -154,6 +180,17 @@ export function ChatScreen({ chatId }: ChatScreenProps) {
             subtitle={chatHeader.subtitle}
             avatarInitials={chatHeader.avatarInitials}
             onPressBack={handleBack}
+          />
+        )}
+
+        {/* Card de contexto del reto al inicio del chat */}
+        {challengeContext && (
+          <ChallengeContextCard
+            challengeId={challengeContext.challengeId}
+            courtName={challengeContext.courtName}
+            date={challengeContext.date}
+            sportName={challengeContext.sportName}
+            applicationStatus={chatHeader?.applicationStatus}
           />
         )}
 

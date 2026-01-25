@@ -7,7 +7,10 @@
 export { ChallengeCard } from "./ChallengeCard";
 export { ChallengeFilters } from "./ChallengeFilters";
 export { ChallengeEmptyState } from "./ChallengeEmptyState";
+export { ChallengeCardSkeleton } from "./ChallengeCardSkeleton";
 export { ApplyModal } from "./ApplyModal";
+export { PlayerProgressBar } from "./PlayerProgressBar";
+export { EditPlayersModal } from "./EditPlayersModal";
 
 // Legacy components (kept for compatibility during migration)
 export { ProposalCard } from "./ProposalCard";

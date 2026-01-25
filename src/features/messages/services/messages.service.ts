@@ -23,6 +23,13 @@ import type { YesNo } from "@/types/enums/UserRole";
 import { YesNo as YesNoEnum } from "@/types/enums/UserRole";
 
 // ============================================================================
+// CONSTANTES
+// ============================================================================
+
+/** Mensaje de sistema para indicar inicio de conversación */
+export const SYSTEM_CONTEXT_MESSAGE_PREFIX = "📋 Conversación sobre reto:";
+
+// ============================================================================
 // TIPOS INTERNOS PARA QUERIES
 // ============================================================================
 
@@ -534,6 +541,137 @@ export const MessagesService = {
     // Primero obtener las postulaciones donde participa el usuario
     const chats = await this.getChatsForUser(userId);
     return chats.reduce((total, chat) => total + chat.unreadCount, 0);
+  },
+
+  /**
+   * Obtiene información completa del contexto del reto para un chat
+   * Incluye: cancha, fecha, hora, deporte, estado de postulación
+   */
+  async getChallengeContext(
+    chatId: number,
+    currentUserId: number,
+  ): Promise<ChatChallengeInfo | null> {
+    // Obtener datos de la postulación
+    const { data: appRaw, error: appError } = await db
+      .from("reto_postulaciones")
+      .select("rtp_id, rtp_reto, rtp_usuario, rtp_estado")
+      .eq("rtp_id", chatId)
+      .single();
+
+    if (appError || !appRaw) return null;
+
+    const app = appRaw as any;
+
+    // Obtener datos del reto
+    const { data: retoRaw } = await db
+      .from("retos")
+      .select("rto_id, rto_mensaje, rto_max_jugadores")
+      .eq("rto_id", app.rtp_reto)
+      .single();
+
+    const reto = retoRaw as any;
+
+    // Obtener reserva y cancha asociadas
+    const { data: reservaRaw } = await db
+      .from("reservas")
+      .select(`
+        rsv_id, 
+        rsv_fecha, 
+        rsv_hora_inicio, 
+        rsv_reservador,
+        canchas (cnc_id, cnc_nombre),
+        deportes (dpt_id, dpt_nombre)
+      `)
+      .eq("rsv_reto", app.rtp_reto)
+      .single();
+
+    const reserva = reservaRaw as any;
+
+    return {
+      challengeId: app.rtp_reto,
+      reservationId: reserva?.rsv_id || null,
+      courtName: reserva?.canchas?.cnc_nombre || null,
+      date: reserva?.rsv_fecha || null,
+      startTime: reserva?.rsv_hora_inicio || null,
+      sportName: reserva?.deportes?.dpt_nombre || null,
+      message: reto?.rto_mensaje || null,
+    };
+  },
+
+  /**
+   * Envía un mensaje inicial automático con contexto del reto
+   * Solo se envía si el chat no tiene mensajes previos
+   * 
+   * @returns true si se envió el mensaje, false si ya había mensajes
+   */
+  async sendInitialContextMessage(
+    chatId: number,
+    userId: number,
+    challengeContext: {
+      courtName?: string | null;
+      date?: string | null;
+      sportName?: string | null;
+    },
+  ): Promise<{ sent: boolean; error?: string }> {
+    // Verificar si ya hay mensajes en el chat
+    const { data: existingMessages } = await db
+      .from("reto_postulacion_mensajes")
+      .select("rpm_id")
+      .eq("rpm_postulacion", chatId)
+      .limit(1);
+
+    if (existingMessages && existingMessages.length > 0) {
+      // Ya hay mensajes, no enviar mensaje inicial
+      return { sent: false };
+    }
+
+    // Construir mensaje de contexto
+    const parts: string[] = [];
+    if (challengeContext.sportName) {
+      parts.push(`🏆 ${challengeContext.sportName}`);
+    }
+    if (challengeContext.courtName) {
+      parts.push(`📍 ${challengeContext.courtName}`);
+    }
+    if (challengeContext.date) {
+      const dateObj = new Date(challengeContext.date);
+      const formatted = dateObj.toLocaleDateString("es-ES", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      });
+      parts.push(`📅 ${formatted}`);
+    }
+
+    const contextMessage = `${SYSTEM_CONTEXT_MESSAGE_PREFIX}\n${parts.join("\n")}\n\n¡Hola! Me interesa participar en este reto. ¿Podemos coordinar los detalles?`;
+
+    // Enviar el mensaje
+    try {
+      await MatchApplicationMessagesDatasource.create({
+        message: contextMessage,
+        read: YesNoEnum.NO,
+        applicationId: chatId,
+        userId,
+      });
+
+      return { sent: true };
+    } catch (error) {
+      console.error("Error sending initial context message:", error);
+      return { sent: false, error: "Error al enviar mensaje inicial" };
+    }
+  },
+
+  /**
+   * Verifica si un chat tiene mensajes
+   */
+  async chatHasMessages(chatId: number): Promise<boolean> {
+    const { data } = await db
+      .from("reto_postulacion_mensajes")
+      .select("rpm_id")
+      .eq("rpm_postulacion", chatId)
+      .limit(1);
+
+    return (data && data.length > 0) || false;
   },
 };
 

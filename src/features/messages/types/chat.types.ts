@@ -35,6 +35,8 @@ export interface ChatChallengeInfo {
   reservationId?: number | null;
   courtName?: string | null;
   date?: string | null;
+  startTime?: string | null;
+  sportName?: string | null;
   message?: string | null;
 }
 

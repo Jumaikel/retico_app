@@ -13,4 +13,6 @@ export {
   getSports,
   getCourts,
   getDefaultExpiration,
+  updateConfirmedPlayers,
+  confirmChallenge,
 } from "./challenges.service";

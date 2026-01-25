@@ -7,6 +7,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { ProposalsService } from "../services";
 import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
+import {
+  updateConfirmedPlayers,
+  confirmChallenge as confirmChallengeService,
+} from "../challenges";
 
 interface UseProposalMutationsOptions {
   currentUserId?: number;
@@ -171,6 +175,52 @@ export function useProposalMutations(
     },
   });
 
+  // Update confirmed players (organizer)
+  const updatePlayersMutation = useMutation({
+    mutationFn: ({
+      challengeId: targetChallengeId,
+      newCount,
+      userId,
+    }: {
+      challengeId: number;
+      newCount: number;
+      userId?: number;
+    }) => {
+      const userIdToUse = userId ?? currentUserId;
+      if (!userIdToUse) throw new Error("User ID is required");
+      return updateConfirmedPlayers(targetChallengeId, newCount, userIdToUse);
+    },
+    onSuccess: () => {
+      invalidateQueries();
+      onSuccess?.();
+    },
+    onError: (error: Error) => {
+      onError?.(error);
+    },
+  });
+
+  // Confirm challenge with notifications (organizer)
+  const confirmChallengeWithNotificationsMutation = useMutation({
+    mutationFn: ({
+      challengeId: targetChallengeId,
+      userId,
+    }: {
+      challengeId: number;
+      userId?: number;
+    }) => {
+      const userIdToUse = userId ?? currentUserId;
+      if (!userIdToUse) throw new Error("User ID is required");
+      return confirmChallengeService(targetChallengeId, userIdToUse);
+    },
+    onSuccess: () => {
+      invalidateQueries();
+      onSuccess?.();
+    },
+    onError: (error: Error) => {
+      onError?.(error);
+    },
+  });
+
   // Wrapper functions that accept challengeId for simpler usage
   const apply = useCallback(
     (targetChallengeId: number, userId?: number) =>
@@ -217,6 +267,25 @@ export function useProposalMutations(
     [cancelChallengeMutation],
   );
 
+  const updatePlayers = useCallback(
+    (targetChallengeId: number, newCount: number, userId?: number) =>
+      updatePlayersMutation.mutateAsync({
+        challengeId: targetChallengeId,
+        newCount,
+        userId,
+      }),
+    [updatePlayersMutation],
+  );
+
+  const confirmChallengeWithNotifications = useCallback(
+    (targetChallengeId: number, userId?: number) =>
+      confirmChallengeWithNotificationsMutation.mutateAsync({
+        challengeId: targetChallengeId,
+        userId,
+      }),
+    [confirmChallengeWithNotificationsMutation],
+  );
+
   return {
     // Apply
     apply,
@@ -248,6 +317,19 @@ export function useProposalMutations(
     isCancelling: cancelChallengeMutation.isPending,
     cancelError: cancelChallengeMutation.error?.message ?? null,
 
+    // Update players (organizer only)
+    updatePlayers,
+    isUpdatingPlayers: updatePlayersMutation.isPending,
+    updatePlayersError: updatePlayersMutation.error?.message ?? null,
+    updatePlayersResult: updatePlayersMutation.data,
+
+    // Confirm with notifications (organizer only)
+    confirmChallengeWithNotifications,
+    isConfirmingWithNotifications:
+      confirmChallengeWithNotificationsMutation.isPending,
+    confirmWithNotificationsError:
+      confirmChallengeWithNotificationsMutation.error?.message ?? null,
+
     // General loading state
     isProcessing:
       applyMutation.isPending ||
@@ -255,6 +337,8 @@ export function useProposalMutations(
       acceptApplicationMutation.isPending ||
       rejectApplicationMutation.isPending ||
       confirmChallengeMutation.isPending ||
-      cancelChallengeMutation.isPending,
+      cancelChallengeMutation.isPending ||
+      updatePlayersMutation.isPending ||
+      confirmChallengeWithNotificationsMutation.isPending,
   };
 }

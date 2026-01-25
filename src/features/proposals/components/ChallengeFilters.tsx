@@ -3,7 +3,7 @@
  * Chips de filtro para el feed de retos
  *
  * Filtros disponibles:
- * - Deporte
+ * - Deporte (con iconos)
  * - Distancia (requiere ubicación)
  * - Canchas favoritas (si existe)
  *
@@ -28,6 +28,50 @@ import {
   DISTANCE_FILTER_OPTIONS,
   type DistanceFilterValue,
 } from "../utils/geo";
+
+// Mapeo de nombres de deporte a iconos de Ionicons
+const SPORT_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+  "Fútbol": "football-outline",
+  "Futbol": "football-outline",
+  "Fútbol 5": "football-outline",
+  "Fútbol 7": "football-outline",
+  "Fútbol 11": "football-outline",
+  "Tennis": "tennisball-outline",
+  "Tenis": "tennisball-outline",
+  "Basketball": "basketball-outline",
+  "Baloncesto": "basketball-outline",
+  "Básquetbol": "basketball-outline",
+  "Volleyball": "tennisball-outline",
+  "Voleibol": "tennisball-outline",
+  "Golf": "golf-outline",
+  "Baseball": "baseball-outline",
+  "Béisbol": "baseball-outline",
+  "Pádel": "tennisball-outline",
+  "Padel": "tennisball-outline",
+  "Pickleball": "tennisball-outline",
+  "Squash": "tennisball-outline",
+  "Natación": "water-outline",
+  "Swimming": "water-outline",
+  "default": "fitness-outline",
+};
+
+/**
+ * Obtiene el icono para un deporte dado
+ */
+function getSportIcon(sportName: string): keyof typeof Ionicons.glyphMap {
+  // Buscar coincidencia exacta primero
+  if (SPORT_ICONS[sportName]) {
+    return SPORT_ICONS[sportName];
+  }
+  // Buscar coincidencia parcial (case insensitive)
+  const lowerName = sportName.toLowerCase();
+  for (const [key, icon] of Object.entries(SPORT_ICONS)) {
+    if (lowerName.includes(key.toLowerCase()) || key.toLowerCase().includes(lowerName)) {
+      return icon;
+    }
+  }
+  return SPORT_ICONS.default;
+}
 
 interface ChallengeFiltersProps {
   selectedSport: SportFilterValue;
@@ -68,7 +112,7 @@ export function ChallengeFilters({
 
   return (
     <View style={styles.container}>
-      {/* Sport Filter */}
+      {/* Sport Filter - Con iconos */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -82,13 +126,23 @@ export function ChallengeFilters({
           onPress={() => onSportChange("all")}
           activeOpacity={0.7}
         >
+          <Ionicons
+            name="apps-outline"
+            size={14}
+            color={
+              selectedSport === "all"
+                ? colors.brand.primary
+                : colors.light.text.secondary
+            }
+            style={styles.sportIcon}
+          />
           <Text
             style={[
               styles.chipSmallText,
               selectedSport === "all" && styles.chipSmallTextSelected,
             ]}
           >
-            Todos los deportes
+            Todos
           </Text>
         </TouchableOpacity>
 
@@ -102,6 +156,16 @@ export function ChallengeFilters({
             onPress={() => onSportChange(sport.id)}
             activeOpacity={0.7}
           >
+            <Ionicons
+              name={getSportIcon(sport.name)}
+              size={14}
+              color={
+                selectedSport === sport.id
+                  ? colors.brand.primary
+                  : colors.light.text.secondary
+              }
+              style={styles.sportIcon}
+            />
             <Text
               style={[
                 styles.chipSmallText,
@@ -235,6 +299,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing[2],
   },
   chipSmall: {
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: spacing[3],
     paddingVertical: spacing[1],
     borderRadius: 16,
@@ -245,6 +311,9 @@ const styles = StyleSheet.create({
   chipSmallSelected: {
     backgroundColor: colors.brand.primaryLight,
     borderColor: colors.brand.primary,
+  },
+  sportIcon: {
+    marginRight: spacing[1],
   },
   chipSmallText: {
     ...typography.variants.labelSmall,

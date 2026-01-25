@@ -180,6 +180,12 @@ export function ChallengeCard({
             </Text>
           </View>
           <View style={styles.headerBadges}>
+            {/* Badge "Tu reto" - Ahora en el header con los demás badges */}
+            {isCurrentUserOrganizer && !isExpired && (
+              <Badge variant="info" size="sm">
+                Tu reto
+              </Badge>
+            )}
             {isExpired && (
               <Badge variant="error" size="sm">
                 Expirado
@@ -201,18 +207,6 @@ export function ChallengeCard({
 
         {/* Main Content */}
         <View style={styles.content}>
-          {/* Owner Badge - Si es tu reto */}
-          {isCurrentUserOrganizer && !isExpired && (
-            <View style={styles.ownerBadge}>
-              <Ionicons
-                name="star"
-                size={12}
-                color={colors.light.surface.primary}
-              />
-              <Text style={styles.ownerBadgeText}>Tu reto</Text>
-            </View>
-          )}
-
           {/* Date & Time - Destacado */}
           <View style={styles.dateTimeContainer}>
             <Ionicons
@@ -343,25 +337,6 @@ const styles = StyleSheet.create({
   },
   content: {
     marginBottom: spacing[3],
-  },
-
-  // Owner Badge
-  ownerBadge: {
-    position: "absolute",
-    top: -spacing[4] - 8,
-    right: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[1],
-    backgroundColor: colors.brand.primary,
-    paddingHorizontal: spacing[2],
-    paddingVertical: spacing[1],
-    borderRadius: 12,
-  },
-  ownerBadgeText: {
-    ...typography.variants.labelSmall,
-    color: colors.light.surface.primary,
-    fontWeight: "600",
   },
 
   // Date & Time - Con fondo neutro

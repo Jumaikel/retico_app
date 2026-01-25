@@ -13,6 +13,7 @@ import { SportsDatasource } from "@/datasources/supabase/sports.datasource";
 import { UsersDatasource } from "@/datasources/supabase/users.datasource";
 import { MatchApplicationsDatasource } from "@/datasources/supabase/match_applications.datasource";
 import { FavoriteCourtsDatasource } from "@/datasources/supabase/favorite_courts.datasource";
+import { NotificationsDatasource } from "@/datasources/supabase/notifications.datasource";
 
 import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
 import { MatchStatus } from "@/types/enums/ProposalStatus";
@@ -116,9 +117,17 @@ export async function getChallengeFeed(
   }
 
   // 3. Filtrar retos que tienen reserva vinculada con needsOpponent
-  const validChallenges = challenges.filter((c) =>
+  // También excluir retos CONFIRMED del feed general (solo visible en "Mis Retos")
+  let validChallenges = challenges.filter((c) =>
     reservationsByChallenge.has(c.id),
   );
+
+  // Excluir retos CONFIRMED del feed general (excepto en "my_challenges")
+  if (filters.status !== "my_challenges" && filters.status !== "applied") {
+    validChallenges = validChallenges.filter(
+      (c) => c.status !== ChallengeStatus.CONFIRMED,
+    );
+  }
 
   // 4. Obtener canchas
   const courtIds = [
@@ -485,6 +494,188 @@ export function getDefaultExpiration(date: string, startTime: string): string {
 }
 
 // ============================================
+// Actualizar Jugadores Confirmados
+// ============================================
+
+interface UpdateConfirmedPlayersResult {
+  challenge: Challenge;
+  isFull: boolean;
+  isConfirmed: boolean;
+  notificationsSent: string[];
+}
+
+/**
+ * Actualiza el contador de jugadores confirmados (solo organizador)
+ * Maneja automáticamente el cierre del reto si se alcanza el cupo
+ */
+export async function updateConfirmedPlayers(
+  challengeId: number,
+  newCount: number,
+  currentUserId: number,
+): Promise<UpdateConfirmedPlayersResult> {
+  // 1. Verificar que es el organizador
+  const allReservations = await ReservationsDatasource.getAll();
+  const reservation = allReservations.find(
+    (r) => r.challengeId === challengeId,
+  );
+
+  if (!reservation || reservation.bookerId !== currentUserId) {
+    throw new Error("Solo el organizador puede modificar el reto");
+  }
+
+  // 2. Obtener reto actual
+  const challenge = await ChallengesDatasource.getById(challengeId);
+
+  // 3. Validar que el nuevo contador no exceda el máximo
+  if (newCount < 0) {
+    throw new Error("El número de jugadores no puede ser negativo");
+  }
+  if (newCount > challenge.maxPlayers) {
+    throw new Error(`El máximo de jugadores es ${challenge.maxPlayers}`);
+  }
+
+  // 4. Actualizar el contador
+  const updatedChallenge = await ChallengesDatasource.update(challengeId, {
+    confirmedPlayers: newCount,
+  });
+
+  const notificationsSent: string[] = [];
+  let newStatus = updatedChallenge.status;
+
+  // 5. Verificar si se alcanzó el cupo máximo
+  const isFull = newCount >= challenge.maxPlayers;
+
+  if (isFull && updatedChallenge.status === ChallengeStatus.OPEN) {
+    // Cambiar estado a FULL
+    await ChallengesDatasource.update(challengeId, {
+      status: ChallengeStatus.FULL,
+    });
+    newStatus = ChallengeStatus.FULL;
+
+    // 6. Notificar al organizador
+    const organizer = await UsersDatasource.getById(currentUserId);
+    await NotificationsDatasource.create({
+      type: "CHALLENGE_FULL",
+      entity: "reto",
+      entityId: challengeId,
+      title: "¡Tu reto está completo!",
+      body: `Has alcanzado el cupo máximo de ${challenge.maxPlayers} jugadores.`,
+      userId: currentUserId,
+    });
+    notificationsSent.push("Organizador notificado: reto completo");
+
+    // 7. Notificar al admin de la cancha
+    const court = await CourtsDatasource.getById(reservation.courtId);
+    if (court.adminId) {
+      await NotificationsDatasource.create({
+        type: "CHALLENGE_FULL",
+        entity: "reto",
+        entityId: challengeId,
+        title: "Reto completado en tu cancha",
+        body: `${organizer.firstName} ${organizer.lastName || ""} ha completado su reto para el ${reservation.date}.`,
+        userId: court.adminId,
+      });
+      notificationsSent.push("Admin de cancha notificado");
+    }
+  }
+
+  // 8. Retornar resultado
+  return {
+    challenge: {
+      ...updatedChallenge,
+      status: newStatus,
+      confirmedPlayers: newCount,
+    },
+    isFull,
+    isConfirmed: newStatus === ChallengeStatus.CONFIRMED,
+    notificationsSent,
+  };
+}
+
+// ============================================
+// Confirmar Reto (Cerrar manualmente)
+// ============================================
+
+interface ConfirmChallengeResult {
+  challenge: Challenge;
+  reservation: Reservation;
+  notificationsSent: string[];
+}
+
+/**
+ * Confirma un reto y actualiza la reserva como ACEPTADA
+ * Esto marca el reto como listo para jugar
+ */
+export async function confirmChallenge(
+  challengeId: number,
+  currentUserId: number,
+): Promise<ConfirmChallengeResult> {
+  // 1. Verificar que es el organizador
+  const allReservations = await ReservationsDatasource.getAll();
+  const reservation = allReservations.find(
+    (r) => r.challengeId === challengeId,
+  );
+
+  if (!reservation || reservation.bookerId !== currentUserId) {
+    throw new Error("Solo el organizador puede confirmar el reto");
+  }
+
+  // 2. Actualizar estado del reto a CONFIRMED
+  const updatedChallenge = await ChallengesDatasource.update(challengeId, {
+    status: ChallengeStatus.CONFIRMED,
+  });
+
+  // 3. Actualizar reserva a ACEPTADA
+  const updatedReservation = await ReservationsDatasource.update(
+    reservation.id,
+    { status: ReservationStatus.ACCEPTED },
+  );
+
+  const notificationsSent: string[] = [];
+
+  // 4. Notificar al admin de la cancha
+  const court = await CourtsDatasource.getById(reservation.courtId);
+  const organizer = await UsersDatasource.getById(currentUserId);
+
+  if (court.adminId) {
+    await NotificationsDatasource.create({
+      type: "RESERVATION_CONFIRMED",
+      entity: "reserva",
+      entityId: reservation.id,
+      title: "Reserva confirmada",
+      body: `${organizer.firstName} ${organizer.lastName || ""} ha confirmado su reserva para el ${reservation.date}.`,
+      userId: court.adminId,
+    });
+    notificationsSent.push("Admin de cancha notificado");
+  }
+
+  // 5. Notificar a todos los postulantes aceptados
+  const applications =
+    await MatchApplicationsDatasource.getByChallengeId(challengeId);
+  const acceptedApplications = applications.filter(
+    (a) => a.status === MatchStatus.ACCEPTED,
+  );
+
+  for (const app of acceptedApplications) {
+    await NotificationsDatasource.create({
+      type: "CHALLENGE_CONFIRMED",
+      entity: "reto",
+      entityId: challengeId,
+      title: "¡Reto confirmado!",
+      body: `El organizador ha confirmado el reto. ¡Prepárate para jugar el ${reservation.date}!`,
+      userId: app.userId,
+    });
+    notificationsSent.push(`Postulante ${app.userId} notificado`);
+  }
+
+  return {
+    challenge: updatedChallenge,
+    reservation: updatedReservation,
+    notificationsSent,
+  };
+}
+
+// ============================================
 // Export all functions
 // ============================================
 
@@ -494,6 +685,8 @@ export const ChallengesService = {
   getMyChallenges,
   createChallenge,
   updateChallengeStatus,
+  updateConfirmedPlayers,
+  confirmChallenge,
   getSports,
   getCourts,
   getDefaultExpiration,

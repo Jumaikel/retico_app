@@ -1,7 +1,8 @@
 ***REMOVED*** Análisis Completo del Módulo de Retos y Postulaciones
 
 **Fecha de Análisis:** 24 de enero de 2026  
-**Estado Actual:** Módulo funcional con refactorización "Propuestas → Retos" completada  
+**Última Actualización:** 27 de enero de 2026  
+**Estado Actual:** Módulo funcional con gestión de jugadores y notificaciones implementadas  
 **Desarrollador:** GitHub Copilot
 
 ---
@@ -929,9 +930,11 @@ Constante con opciones de filtro de distancia:
   - Mapa preview de área de búsqueda
   - Mostrar cantidad de retos por rango de distancia
 
-- [ ] **Implementar filtro de deporte mejorado** (Futuro)
+- [x] **Implementar filtro de deporte mejorado** ✅ (Actualizado 27-ene-2026)
   - Iconos de deportes en lugar de solo texto
-  - Multi-select opcional (varios deportes a la vez)
+  - Mapeo `SPORT_ICONS` con iconos de Ionicons para cada deporte
+  - Función `getSportIcon()` con fuzzy matching para nombres de deportes
+  - Multi-select opcional (varios deportes a la vez) - (Futuro)
 
 - [ ] **Implementar filtro de favoritas con integración a perfil** (Futuro)
   - Si no hay favoritas:
@@ -1022,15 +1025,31 @@ Constante con opciones de filtro de distancia:
 
 **Objetivo:** Permitir al organizador editar manualmente la cantidad de jugadores confirmados.
 
-> ⚠️ **Nota del usuario:** "No inventes espacios en la BD" - No se pueden crear nuevas columnas.
+> ✅ **Actualizado 27-ene-2026:** Funcionalidad implementada usando columna existente `rto_jugadores_confirmados`.
 
 **Tareas:**
 
-- [ ] **Agregar campo editable en ProposalDetailScreen (solo organizador)** (Requiere cambios BD)
-- [ ] **Agregar columna `rto_jugadores_confirmados` en tabla `retos`** (Bloqueado por restricción)
-- [ ] **Actualizar servicio para guardar contador manual** (Depende de columna)
-- [ ] **Mostrar progreso visual** (Parcialmente implementado en detalle)
-- [ ] **Mensaje cuando alcanza cupo máximo** (Pendiente)
+- [x] **Agregar campo editable en ProposalDetailScreen (solo organizador)** ✅
+  - Componente `EditPlayersModal` con stepper +/- para ajustar cantidad
+  - Validación de mínimo (1) y máximo (maxPlayers)
+  - Animaciones suaves
+  - Mensaje de advertencia cuando está lleno
+
+- [x] **Usar columna existente `rto_jugadores_confirmados` en tabla `retos`** ✅
+  - La columna ya existe (INTEGER DEFAULT 1)
+  - Servicio `updateConfirmedPlayers()` actualiza el valor
+  - Hook `useProposalMutations.updatePlayers()` para la UI
+
+- [x] **Mostrar progreso visual** ✅
+  - Componente `PlayerProgressBar` con barra de progreso animada
+  - Estados visuales: normal (teal), lleno (amarillo), confirmado (verde)
+  - Muestra contador X/Y jugadores confirmados
+  - Ícono de edición para organizador
+
+- [x] **Mensaje cuando alcanza cupo máximo** ✅
+  - Alert al guardar con cupo completo
+  - Mensaje en barra de progreso: "¡Cupo completo! Confirma el reto para proceder."
+  - Notificación enviada al organizador y admin de cancha
 
 ---
 
@@ -1038,13 +1057,29 @@ Constante con opciones de filtro de distancia:
 
 **Objetivo:** Cerrar retos cuando se completa el cupo y hacerlos visibles en dashboard.
 
+> ✅ **Actualizado 27-ene-2026:** Funcionalidad implementada con notificaciones.
+
 **Tareas:**
 
-- [ ] **Validar cupo completo** (Pendiente - requiere lógica backend)
-- [ ] **Ocultar del feed cuando está CONFIRMED** (Pendiente)
-- [ ] **Actualizar reserva como confirmada** (Pendiente)
-- [ ] **Notificar al admin de la cancha** (Pendiente)
-- [ ] **Mensaje al organizador** (Pendiente)
+- [x] **Validar cupo completo** ✅
+  - Función `updateConfirmedPlayers()` en `challenges.service.ts`
+  - Cambia automáticamente a estado FULL cuando `playersConfirmed >= maxPlayers`
+  
+- [x] **Ocultar del feed cuando está CONFIRMED** ✅
+  - Filtro en `ChallengesService.getChallengeFeed()`
+  - Los retos CONFIRMED solo se ven en "Mis Retos" y "Postulados"
+
+- [x] **Actualizar reserva como confirmada** ✅
+  - Función `confirmChallenge()` actualiza reserva a status ACCEPTED
+  - Se ejecuta desde `useProposalMutations.confirmChallengeWithNotifications()`
+
+- [x] **Notificar al admin de la cancha** ✅
+  - `NotificationsDatasource.create()` con tipo "CHALLENGE_CONFIRMED"
+  - Usa `court.adminId` para identificar al admin
+
+- [x] **Mensaje al organizador** ✅
+  - Notificación "CHALLENGE_FULL" cuando se llena el cupo
+  - SuccessModal cuando confirma el reto
 
 ---
 
@@ -1052,10 +1087,22 @@ Constante con opciones de filtro de distancia:
 
 **Objetivo:** Facilitar la comunicación entre organizador y postulantes.
 
+> ✅ **Actualizado 27-ene-2026:** Mensaje inicial automático implementado.
+
 **Tareas:**
 
-- [ ] **Mensaje predispuesto al contactar coordinador** (Futuro)
-- [ ] **Botón "Contactar Coordinador" en detalle del reto** (Ya existe parcialmente)
+- [x] **Mensaje predispuesto al contactar coordinador** ✅ (Actualizado 27-ene-2026)
+  - Servicio `MessagesService.sendInitialContextMessage()` envía mensaje automático
+  - Incluye: deporte, cancha, fecha del reto
+  - Solo se envía si el chat no tiene mensajes previos
+  - Mensaje: "📋 Conversación sobre reto: [detalles]. ¡Hola! Me interesa participar..."
+
+- [x] **Card de contexto del reto en chat** ✅ (Actualizado 27-ene-2026)
+  - Componente `ChallengeContextCard` al inicio del chat
+  - Muestra: cancha, fecha, deporte, estado de postulación
+  - Clickeable: navega al detalle del reto
+  - Evita conversaciones sin contexto
+
 - [x] **Recordatorio en ApplyModal** ✅
   - Texto: "Recuerda decirle al coordinador cuántos jugadores traes y coordinar los detalles del encuentro."
   - Ubicación: Debajo del stepper de jugadores, con estilo info box
@@ -1135,18 +1182,27 @@ Constante con opciones de filtro de distancia:
 
 **Tareas:**
 
-- [ ] **Animaciones de transición**
-  - Entre tabs: Swipe animation
-  - Al aplicar filtros: Fade in/out de cards
-  - Al abrir modal: Slide up animation
+- [x] **Animaciones de transición** ✅ (Implementado 25-ene-2026)
+  - Componentes reutilizables creados en `@/components/ui/animations/`:
+    - `FadeIn`: Animación de aparición con fade
+    - `SlideUp`: Animación deslizamiento (ideal para modales)
+    - `ScaleIn`: Animación de escala (ideal para badges, botones)
+    - `StaggeredList`: Animación escalonada para listas
+    - `getStaggerDelay`: Utilidad para calcular delay en FlatList
+  - Aplicado: FadeIn en cards del feed con delay escalonado
 
-- [ ] **Skeleton loaders**
-  - Mostrar placeholders durante carga inicial
-  - Reemplazar `LoadingState` genérico
+- [x] **Skeleton loaders** ✅ (Implementado 25-ene-2026)
+  - Componentes creados:
+    - `Skeleton`: Componente base con animación shimmer
+    - `SkeletonText`: Para simular líneas de texto
+    - `ChallengeCardSkeleton`: Skeleton específico para cards de retos
+  - Aplicado: Mostrar 4 skeleton cards durante carga inicial
 
-- [ ] **Pull-to-refresh mejorado**
-  - Agregar mensaje: "Actualizando retos..."
-  - Animación custom
+- [x] **Pull-to-refresh mejorado** ✅ (Implementado 25-ene-2026)
+  - Componente `RefreshHeader` creado
+  - Mensaje "Actualizando retos..." durante refresh
+  - Mensaje "¡Retos actualizados!" al completar
+  - Animación de entrada/salida del header
 
 - [x] **Empty states contextuales** ✅ (Parcialmente implementado 25-ene-2026)
   - ChallengeEmptyState ahora acepta `customMessage` prop
@@ -1157,6 +1213,10 @@ Constante con opciones de filtro de distancia:
     - "Postulados": "No te has postulado a ningún reto aún"
   - [ ] "No hay retos cerca" → Sugerir aumentar radio de búsqueda (Pendiente)
   - [ ] "No tienes favoritas" → Botón "Agregar Favoritas" (Pendiente)
+
+- [x] **Badge "Tu reto" reubicado** ✅ (Implementado 25-ene-2026)
+  - Movido del contenido al header, junto a badges "Por vencer" y "Abierto"
+  - Ahora usa componente Badge con variant="info"
 
 ---
 
@@ -1291,9 +1351,9 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED*** 📊 RESUMEN DE IMPLEMENTACIONES (24/01/2026)
+***REMOVED******REMOVED*** 📊 RESUMEN DE IMPLEMENTACIONES
 
-***REMOVED******REMOVED******REMOVED*** ✅ Completado
+***REMOVED******REMOVED******REMOVED*** ✅ Completado (24/01/2026)
 
 | Componente | Mejora | Descripción |
 |------------|--------|-------------|
@@ -1307,21 +1367,86 @@ Constante con opciones de filtro de distancia:
 | **Types** | Nuevos campos | `description`, `hasApplied`, `userApplicationStatus` en `ChallengeFeedItemVM` |
 | **Mappers** | Actualizado | `mapToChallengeFeedItem` incluye nuevos campos |
 
-***REMOVED******REMOVED******REMOVED*** ⚠️ Pendiente (Requiere Backend/BD)
+***REMOVED******REMOVED******REMOVED*** ✅ Completado (27/01/2026) - Gestión de Jugadores y Notificaciones
 
-| Mejora | Razón |
-|--------|-------|
-| Gestión manual de jugadores | Requiere columna `rto_jugadores_confirmados` en BD |
-| Cierre automático de retos | Requiere lógica de transición de estados en backend |
-| Notificaciones al admin | Requiere servicio de notificaciones push |
+| Componente | Mejora | Descripción |
+|------------|--------|-------------|
+| **ChallengeFilters** | Iconos de deportes | `SPORT_ICONS` con mapeo de deportes a iconos Ionicons |
+| **PlayerProgressBar** | Barra de progreso | Visualización animada de jugadores confirmados vs máximo |
+| **EditPlayersModal** | Editor de jugadores | Stepper +/- para que organizador ajuste cantidad |
+| **challenges.service** | `updateConfirmedPlayers()` | Actualiza contador y auto-cambia a FULL si lleno |
+| **challenges.service** | `confirmChallenge()` | Confirma reto, actualiza reserva, envía notificaciones |
+| **challenges.service** | Filtro CONFIRMED | Oculta retos confirmados del feed general |
+| **useProposalMutations** | Nuevas mutations | `updatePlayers()` y `confirmChallengeWithNotifications()` |
+| **ProposalDetailScreen** | Sección progreso | Muestra `PlayerProgressBar` con botón confirmar |
+| **Notificaciones** | A organizador | Cuando el reto alcanza cupo máximo |
+| **Notificaciones** | A admin cancha | Cuando se confirma el reto |
+| **Notificaciones** | A participantes | Cuando se confirma el reto (a todos los aceptados) |
 
 ***REMOVED******REMOVED******REMOVED*** 🚀 Sugerencias Futuras
 
 1. **Slider de distancia**: Reemplazar chips por slider visual más intuitivo
 2. **Multi-select deportes**: Permitir filtrar por varios deportes
 3. **Integración favoritas**: Modal para gestionar canchas favoritas desde filtros
-4. **Mensaje predispuesto**: Auto-completar mensaje al contactar coordinador
+4. ~~**Mensaje predispuesto**: Auto-completar mensaje al contactar coordinador~~ ✅ Implementado
 5. **Animaciones**: Transiciones suaves en cards y modales
+
+---
+
+***REMOVED******REMOVED*** 📁 Nuevos Archivos (27/01/2026)
+
+***REMOVED******REMOVED******REMOVED*** Componentes - Módulo Proposals
+
+| Archivo | Propósito |
+|---------|-----------|
+| `PlayerProgressBar.tsx` | Barra de progreso visual para jugadores confirmados |
+| `EditPlayersModal.tsx` | Modal para editar cantidad de jugadores (organizador) |
+
+***REMOVED******REMOVED******REMOVED*** Componentes - Módulo Messages
+
+| Archivo | Propósito |
+|---------|-----------|
+| `ChallengeContextCard.tsx` | Card que muestra contexto del reto al inicio del chat |
+
+***REMOVED******REMOVED******REMOVED*** Servicios - Nuevas Funciones
+
+***REMOVED******REMOVED******REMOVED******REMOVED*** `updateConfirmedPlayers(challengeId, newCount, currentUserId)`
+```typescript
+// Actualiza la cantidad de jugadores confirmados
+// Auto-cambia a FULL si alcanza maxPlayers
+// Envía notificaciones al organizador y admin de cancha
+// Retorna: { challenge, isFull, isConfirmed, notificationsSent }
+```
+
+***REMOVED******REMOVED******REMOVED******REMOVED*** `confirmChallenge(challengeId, currentUserId)`
+```typescript
+// Confirma el reto (cambia a CONFIRMED)
+// Actualiza la reserva asociada a ACCEPTED
+// Notifica al admin de la cancha
+// Notifica a todos los participantes aceptados
+// Retorna: { challenge, reservation, notificationsSent }
+```
+
+***REMOVED******REMOVED******REMOVED******REMOVED*** `MessagesService.getChallengeContext(chatId, userId)`
+```typescript
+// Obtiene información completa del contexto del reto para un chat
+// Incluye: cancha, fecha, hora, deporte, estado de postulación
+// Retorna: ChatChallengeInfo | null
+```
+
+***REMOVED******REMOVED******REMOVED******REMOVED*** `MessagesService.sendInitialContextMessage(chatId, userId, context)`
+```typescript
+// Envía mensaje automático con contexto del reto
+// Solo se envía si el chat no tiene mensajes previos
+// Incluye: deporte, cancha, fecha + mensaje de saludo
+// Retorna: { sent: boolean, error?: string }
+```
+
+***REMOVED******REMOVED******REMOVED*** Utilidades
+
+| Archivo | Función | Propósito |
+|---------|---------|-----------|
+| `dateHelpers.ts` | `formatDateShort()` | Formato corto de fecha: "Lun, 27 Ene" |
 
 ---
 

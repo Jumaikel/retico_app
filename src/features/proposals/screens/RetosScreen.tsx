@@ -6,6 +6,11 @@
  * - Retos: Feed general de retos disponibles (excluye los propios)
  * - Mis Retos: Retos creados por el usuario (con subdivisión activos/vencidos)
  * - Postulados: Retos donde el usuario se ha postulado
+ *
+ * Mejoras implementadas:
+ * - Skeleton loaders durante carga inicial
+ * - Animaciones FadeIn en cards
+ * - RefreshHeader con mensaje de actualización
  */
 
 import React, { useCallback, useEffect, useState, useMemo } from "react";
@@ -26,9 +31,15 @@ import { useLocation } from "../hooks/useLocation";
 import { ChallengeCard } from "../components/ChallengeCard";
 import { ChallengeFilters } from "../components/ChallengeFilters";
 import { ChallengeEmptyState } from "../components/ChallengeEmptyState";
+import { ChallengeCardSkeleton } from "../components/ChallengeCardSkeleton";
 import { ApplyModal } from "../components/ApplyModal";
 import { FAB, SuccessModal } from "../components";
-import { LoadingState, SegmentedTabs } from "@/components/ui";
+import {
+  SegmentedTabs,
+  FadeIn,
+  getStaggerDelay,
+  RefreshHeader,
+} from "@/components/ui";
 import type {
   ChallengeFeedItemVM,
   ChallengeStatusFilter,
@@ -206,16 +217,18 @@ export function RetosScreen() {
     filters.distance !== null ||
     filters.favoritesOnly;
 
-  // Render item
+  // Render item con animación FadeIn
   const renderItem = useCallback(
-    ({ item }: { item: ChallengeFeedItemVM }) => (
-      <ChallengeCard
-        challenge={item}
-        onPress={() => handleChallengePress(item)}
-        onApplyPress={() => handleApplyPress(item)}
-        showApplyButton={activeTab === "retos"}
-        isCurrentUserOrganizer={item.organizerId === currentUserId}
-      />
+    ({ item, index }: { item: ChallengeFeedItemVM; index: number }) => (
+      <FadeIn delay={getStaggerDelay(index, 50, 300)}>
+        <ChallengeCard
+          challenge={item}
+          onPress={() => handleChallengePress(item)}
+          onApplyPress={() => handleApplyPress(item)}
+          showApplyButton={activeTab === "retos"}
+          isCurrentUserOrganizer={item.organizerId === currentUserId}
+        />
+      </FadeIn>
     ),
     [handleChallengePress, handleApplyPress, currentUserId, activeTab],
   );
@@ -361,9 +374,19 @@ export function RetosScreen() {
           </View>
         )}
 
-        {/* Feed de retos */}
+        {/* RefreshHeader con mensaje */}
+        <RefreshHeader
+          isRefreshing={isRefetching && !isFetchingNextPage}
+          message="Actualizando retos..."
+          successMessage="¡Retos actualizados!"
+        />
+
+        {/* Feed de retos con skeleton loader */}
         {isLoading && challenges.length === 0 ? (
-          <LoadingState />
+          <View style={styles.skeletonContainer}>
+            {activeTab === "retos" && <ListHeaderComponent />}
+            <ChallengeCardSkeleton count={4} />
+          </View>
         ) : (
           <FlatList
             data={filteredChallenges}
@@ -456,6 +479,10 @@ const styles = StyleSheet.create({
   subTabTextActive: {
     color: colors.light.surface.primary,
     fontWeight: "600",
+  },
+  skeletonContainer: {
+    flex: 1,
+    paddingTop: spacing[2],
   },
   listContent: {
     paddingTop: spacing[2],

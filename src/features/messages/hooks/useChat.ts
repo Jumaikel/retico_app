@@ -14,6 +14,7 @@ import type {
   ChatHeaderData,
   PaginatedMessages,
   SendMessageResult,
+  ChatChallengeInfo,
 } from "../types/chat.types";
 import { YesNo } from "@/types/enums/UserRole";
 import type { RealtimePostgresInsertPayload } from "@supabase/supabase-js";
@@ -22,6 +23,7 @@ import type { RealtimePostgresInsertPayload } from "@supabase/supabase-js";
 export const CHAT_MESSAGES_QUERY_KEY = "chat-messages";
 export const CHAT_HEADER_QUERY_KEY = "chat-header";
 export const CHAT_ACCESS_QUERY_KEY = "chat-access";
+export const CHAT_CONTEXT_QUERY_KEY = "chat-context";
 
 interface UseChatReturn {
   /** Lista de mensajes del chat */
@@ -38,12 +40,16 @@ interface UseChatReturn {
   currentUserId: number | null;
   /** Header del chat */
   chatHeader: ChatHeaderData | null;
+  /** Contexto del reto (cancha, fecha, deporte) */
+  challengeContext: ChatChallengeInfo | null;
   /** Si tiene acceso al chat */
   hasAccess: boolean;
   /** Si está verificando acceso */
   isCheckingAccess: boolean;
   /** Enviar mensaje de texto */
   sendTextMessage: (text: string) => Promise<SendMessageResult>;
+  /** Enviar mensaje inicial con contexto */
+  sendInitialMessage: () => Promise<{ sent: boolean; error?: string }>;
   /** Cargar más mensajes (paginación) */
   loadMore: () => void;
   /** Si hay más mensajes para cargar */
@@ -84,6 +90,17 @@ export function useChat(chatId: string | number): UseChatReturn {
     },
     enabled: !!userId && !isNaN(numericChatId) && hasAccess,
     staleTime: 1000 * 60 * 5,
+  });
+
+  // Obtener contexto del reto (cancha, fecha, deporte)
+  const { data: challengeContext = null } = useQuery<ChatChallengeInfo | null>({
+    queryKey: [CHAT_CONTEXT_QUERY_KEY, numericChatId, userId],
+    queryFn: async () => {
+      if (!userId || isNaN(numericChatId)) return null;
+      return MessagesService.getChallengeContext(numericChatId, userId);
+    },
+    enabled: !!userId && !isNaN(numericChatId) && hasAccess,
+    staleTime: 1000 * 60 * 10, // 10 minutos (no cambia frecuentemente)
   });
 
   // Query principal para mensajes
@@ -251,6 +268,37 @@ export function useChat(chatId: string | number): UseChatReturn {
     [sendMutation],
   );
 
+  // Función para enviar mensaje inicial con contexto del reto
+  const sendInitialMessage = useCallback(async (): Promise<{
+    sent: boolean;
+    error?: string;
+  }> => {
+    if (!userId || isNaN(numericChatId) || !challengeContext) {
+      return { sent: false, error: "No se pudo obtener contexto del reto" };
+    }
+
+    const result = await MessagesService.sendInitialContextMessage(
+      numericChatId,
+      userId,
+      {
+        courtName: challengeContext.courtName,
+        date: challengeContext.date,
+        sportName: challengeContext.sportName,
+      },
+    );
+
+    if (result.sent) {
+      // Refetch mensajes para mostrar el nuevo
+      refetch();
+      // Invalidar lista de chats
+      queryClient.invalidateQueries({
+        queryKey: [CHATS_QUERY_KEY, userId],
+      });
+    }
+
+    return result;
+  }, [userId, numericChatId, challengeContext, refetch, queryClient]);
+
   // Función para cargar más (paginación básica)
   const loadMore = useCallback(() => {
     // Por ahora solo refetch - se puede implementar cursor-based pagination
@@ -270,9 +318,11 @@ export function useChat(chatId: string | number): UseChatReturn {
     sendError,
     currentUserId: userId,
     chatHeader,
+    challengeContext,
     hasAccess,
     isCheckingAccess,
     sendTextMessage,
+    sendInitialMessage,
     loadMore,
     hasMore,
     clearSendError,
