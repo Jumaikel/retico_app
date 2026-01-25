@@ -55,6 +55,13 @@ export default function AdminCourtsScreen() {
     [router],
   );
 
+  const goToReservations = useCallback(
+    (courtId: number) => {
+      router.push(`/(admin-tabs)/reservations?courtId=${courtId}`);
+    },
+    [router],
+  );
+
   const handleSchedule = useCallback(
     (courtId: number) => {
       router.push(`/courts/${courtId}/schedules`);
@@ -72,7 +79,7 @@ export default function AdminCourtsScreen() {
         onToggleStatus={() => toggleCourtStatus(item.id)}
         onPressOptions={() => {}}
         onPressSchedule={() => handleSchedule(item.id)}
-        onPressDetails={() => goToDetail(item.id)}
+        onPressReservations={() => goToReservations(item.id)}
         onRequestCloseOptions={() => {}}
       />
     ),

@@ -18,6 +18,7 @@ import {
   Modal,
   TouchableOpacity,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 import {
   Heart,
@@ -531,6 +532,7 @@ interface TimeSlotsGridProps {
       date: string;
       startTime: string;
       endTime: string;
+      status?: string | null;
     }[]
   >;
 }
@@ -558,16 +560,21 @@ function generateTimeSlots(
 }
 
 /**
- * Verifica si un slot está reservado
+ * Verifica si un slot está reservado por una reserva aceptada
  */
 function isTimeSlotReserved(
   slotTime: string,
-  reservations: { startTime: string; endTime: string }[],
+  reservations: { startTime: string; endTime: string; status?: string | null }[],
 ): boolean {
   // Convertir el slot a formato comparable (HH:mm)
   const slotHour = parseInt(slotTime.split(":")[0]);
 
   return reservations.some((reservation) => {
+    // Solo bloquear si la reserva está aceptada
+    if (reservation.status !== "ACEPTADA") {
+      return false;
+    }
+
     const resStartHour = parseInt(reservation.startTime.split(":")[0]);
     const resEndHour = parseInt(reservation.endTime.split(":")[0]);
 
@@ -584,7 +591,7 @@ export function TimeSlotsGrid({
   getReservationsByDate,
 }: TimeSlotsGridProps) {
   const [reservations, setReservations] = React.useState<
-    { startTime: string; endTime: string }[]
+    { startTime: string; endTime: string; status?: string | null }[]
   >([]);
 
   // Cargar reservaciones cuando cambia la fecha
@@ -1184,12 +1191,14 @@ interface BottomReserveBarProps {
   pricePerHour: number;
   disabled: boolean;
   onReserve: () => void;
+  loading?: boolean;
 }
 
 export function BottomReserveBar({
   pricePerHour,
   disabled,
   onReserve,
+  loading = false,
 }: BottomReserveBarProps) {
   return (
     <View style={styles.bottomBar}>
@@ -1203,13 +1212,20 @@ export function BottomReserveBar({
 
         <Pressable
           onPress={onReserve}
-          disabled={disabled}
+          disabled={disabled || loading}
           style={[
             styles.reserveButton,
-            disabled && styles.reserveButtonDisabled,
+            (disabled || loading) && styles.reserveButtonDisabled,
           ]}
         >
-          <Text style={styles.reserveButtonText}>Reservar</Text>
+          {loading ? (
+            <ActivityIndicator
+              size="small"
+              color={colors.light.background.primary}
+            />
+          ) : (
+            <Text style={styles.reserveButtonText}>Reservar</Text>
+          )}
         </Pressable>
       </View>
     </View>

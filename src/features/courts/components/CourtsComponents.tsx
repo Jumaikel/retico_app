@@ -139,7 +139,7 @@ interface CourtCardProps {
   onToggleStatus: () => void;
   onPressOptions: () => void;
   onPressSchedule: () => void;
-  onPressDetails: () => void;
+  onPressReservations: () => void;
   onRequestCloseOptions: () => void;
 }
 
@@ -151,7 +151,7 @@ export function CourtCard({
   onToggleStatus,
   onPressOptions,
   onPressSchedule,
-  onPressDetails,
+  onPressReservations,
   onRequestCloseOptions,
 }: CourtCardProps) {
   const isActive = court.active === "SI";
@@ -238,7 +238,7 @@ export function CourtCard({
 
                 <View style={styles.actionsRow}>
                   <Pressable
-                    onPress={onPressDetails}
+                    onPress={onPressReservations}
                     style={styles.actionButtonSecondary}
                   >
                     <Eye size={16} color={colors.brand.primary} />

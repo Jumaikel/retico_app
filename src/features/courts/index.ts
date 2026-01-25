@@ -21,6 +21,7 @@ export * from "./components/form/FormComponents";
 
 // Hooks
 export * from "./hooks/useCourtUpsertForm";
+export * from "./hooks/useCreateReservation";
 
 // Types - Using explicit exports to avoid CourtsStats conflict
 export type { Court, CourtsStats as CourtsStatsType } from "./types";

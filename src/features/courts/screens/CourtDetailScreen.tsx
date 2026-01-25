@@ -36,6 +36,7 @@ import {
 import { CommentModal, type CommentFormData } from "../components/CommentModal";
 import { useCourtDetail } from "../hooks/useCourtDetail";
 import { useCourtFavorite } from "../hooks/useCourtFavorite";
+import { useCreateReservation } from "../hooks/useCreateReservation";
 import { useAuthStore } from "@/store/authStore";
 import { toISODate } from "../utils/date";
 
@@ -73,6 +74,10 @@ export default function CourtDetailScreen() {
     id,
   );
 
+  // Hook para crear reservas
+  const { createReservation, creating: creatingReservation } =
+    useCreateReservation();
+
   // State
   const [selectedDate, setSelectedDate] = useState(() => toISODate(new Date()));
   const [selectedTime, setSelectedTime] = useState("");
@@ -92,7 +97,7 @@ export default function CourtDetailScreen() {
   }, [selectedDate]);
 
   // Handlers
-  const handleReserve = () => {
+  const handleReserve = async () => {
     if (!selectedTime) {
       Alert.alert(
         "Selecciona un horario",
@@ -109,23 +114,50 @@ export default function CourtDetailScreen() {
       return;
     }
 
-    // TODO: Implementar lógica de reserva
-    console.log("Reservar:", {
-      courtId: id,
+    if (!currentUser) {
+      Alert.alert(
+        "Inicia sesión",
+        "Debes iniciar sesión para realizar una reserva.",
+      );
+      return;
+    }
+
+    if (!court) {
+      Alert.alert("Error", "No se encontró la información de la cancha.");
+      return;
+    }
+
+    // Crear la reserva
+    const result = await createReservation({
+      courtId: court.id,
+      bookerId: currentUser.id,
       date: selectedDate,
-      time: selectedTime,
-      comment: reservationComment,
+      startTime: selectedTime,
+      endTime: selectedTime, // Se calculará automáticamente en el hook
+      pricePerHour: court.pricePerHour,
+      comment: reservationComment || undefined,
       needsRival,
-      ...(needsRival && { challenge: challengeData }),
+      challengeData: needsRival ? challengeData : undefined,
     });
 
-    const message = needsRival
-      ? `Cancha: ${court?.name}\nFecha: ${selectedDate}\nHora: ${selectedTime}\n\n🎯 Reto creado: ${challengeData.maxPlayers} jugadores`
-      : `Cancha: ${court?.name}\nFecha: ${selectedDate}\nHora: ${selectedTime}`;
+    if (result) {
+      const message = needsRival
+        ? `✅ Reserva y reto creados exitosamente\n\n🏟️ Cancha: ${court.name}\n📅 Fecha: ${selectedDate}\n⏰ Hora: ${selectedTime}\n🎯 Reto: ${challengeData.maxPlayers} jugadores`
+        : `✅ Reserva creada exitosamente\n\n🏟️ Cancha: ${court.name}\n📅 Fecha: ${selectedDate}\n⏰ Hora: ${selectedTime}`;
 
-    Alert.alert("Reserva solicitada", message, [
-      { text: "OK", onPress: () => router.back() },
-    ]);
+      Alert.alert(
+        "¡Reserva creada!",
+        message +
+          "\n\nTu reserva está pendiente de confirmación por el administrador de la cancha.",
+        [
+          {
+            text: "Ver mis reservas",
+            onPress: () => router.push("/(app)/(player-tabs)/reservations"),
+          },
+          { text: "OK", onPress: () => router.back() },
+        ],
+      );
+    }
   };
 
   const handleShare = async () => {
@@ -356,8 +388,9 @@ export default function CourtDetailScreen() {
 
       <BottomReserveBar
         pricePerHour={court.pricePerHour}
-        disabled={!selectedTime}
+        disabled={!selectedTime || creatingReservation}
         onReserve={handleReserve}
+        loading={creatingReservation}
       />
 
       {/* Floating Comment Button */}
