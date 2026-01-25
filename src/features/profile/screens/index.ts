@@ -2,5 +2,5 @@
  * Profile Screens Exports
  */
 
-export { PlayerProfileScreen } from "./PlayerProfileScreen";
-export { default as ProfileScreenAdmin } from "./ProfileScreenAdmin";
+export { default as ProfileScreen } from "./ProfileScreen";
+export { default as ProfileScreenAdmin } from "./ProfileScreen"; // Alias para compatibilidad

@@ -4,7 +4,7 @@
  */
 
 import { useRouter } from "expo-router";
-import ProfileScreenAdmin from "@/features/profile/screens/ProfileScreenAdmin";
+import ProfileScreen from "@/features/profile/screens/ProfileScreen";
 import { AdminProfileHeaderBar } from "@/features/profile";
 
 export default function AdminProfileScreen() {
@@ -17,7 +17,7 @@ export default function AdminProfileScreen() {
         onPressSettings={() => router.push("/(app)/settings")}
         onPressLeft={() => router.back()}
       />
-      <ProfileScreenAdmin onPressLogout={() => router.push("/(app)/logout")} />
+      <ProfileScreen onPressLogout={() => router.push("/(app)/logout")} />
     </>
   );
 }

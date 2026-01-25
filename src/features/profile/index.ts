@@ -4,8 +4,8 @@
  */
 
 // Screens
-export { default as ProfileScreenAdmin } from "./screens/ProfileScreenAdmin";
-export { PlayerProfileScreen } from "./screens/PlayerProfileScreen";
+export { default as ProfileScreenAdmin } from "./screens/ProfileScreen";
+export { default as PlayerProfileScreen } from "./screens/ProfileScreen";
 
 // Components - Shared
 export * from "./components/ProfileSharedComponents";

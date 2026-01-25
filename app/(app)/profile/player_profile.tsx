@@ -1,25 +1,16 @@
-/**
- * Player Profile Screen Route
- * Pantalla de perfil del jugador
- */
-
-import { View, StyleSheet } from "react-native";
-import { colors } from "@/styles/theme";
-import { Header } from "@/components/layout/Header";
-import { PlayerProfileScreen } from "@/features/profile/screens";
+import ProfileScreen from "@/features/profile/screens/ProfileScreen";
+import { AdminProfileHeaderBar } from "@/features/profile";
+import { router } from "expo-router";
 
 export default function PlayerProfile() {
   return (
-    <View style={styles.container}>
-      <Header title="Perfil" context="player" />
-      <PlayerProfileScreen />
-    </View>
+    <>
+      <AdminProfileHeaderBar
+        title="Mi Perfil"
+        onPressSettings={() => router.push("/(app)/settings")}
+        onPressLeft={() => router.back()}
+      />
+      <ProfileScreen onPressLogout={() => router.push("/(app)/logout")} />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.light.background.secondary,
-  },
-});
