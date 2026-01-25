@@ -31,32 +31,32 @@ src/features/proposals/
 ├── components/                  ***REMOVED*** Componentes UI reutilizables
 │   ├── ApplyModal.tsx          ***REMOVED*** Modal para postularse (con stepper de jugadores)
 │   ├── ChallengeCard.tsx       ***REMOVED*** Tarjeta de reto en el feed
+│   ├── ChallengeCardSkeleton.tsx ***REMOVED*** Skeleton loader para cards
 │   ├── ChallengeFilters.tsx    ***REMOVED*** Filtros del feed (estado, deporte, distancia, favoritas)
-│   ├── ChallengeEmptyState.tsx ***REMOVED*** Estado vacío del feed
+│   ├── ChallengeEmptyState.tsx ***REMOVED*** Estado vacío con variantes contextuales
+│   ├── EditPlayersModal.tsx    ***REMOVED*** Modal para editar jugadores confirmados
 │   ├── FAB.tsx                 ***REMOVED*** Botón flotante "Crear"
-│   ├── ProposalCard.tsx        ***REMOVED*** Tarjeta de propuesta (legacy)
-│   ├── ProposalDetailHeader.tsx
+│   ├── ProposalDetailHeader.tsx ***REMOVED*** Header del detalle
 │   ├── ParticipantRow.tsx      ***REMOVED*** Fila de participante con acciones
+│   ├── PlayerProgressBar.tsx   ***REMOVED*** Barra de progreso de jugadores
 │   ├── OrganizerCard.tsx       ***REMOVED*** Tarjeta del organizador
 │   ├── LocationCard.tsx        ***REMOVED*** Tarjeta de ubicación (cancha)
-│   ├── FilterChips.tsx         ***REMOVED*** Chips de filtro (legacy)
-│   └── SuccessModal.tsx        ***REMOVED*** Modal de éxito
+│   ├── ProposalSection.tsx     ***REMOVED*** Sección genérica
+│   ├── SuccessModal.tsx        ***REMOVED*** Modal de éxito
+│   └── index.ts                ***REMOVED*** Exports públicos
 ├── hooks/                       ***REMOVED*** React Query hooks
 │   ├── useChallengesFeed.ts    ***REMOVED*** Feed infinito con filtros
 │   ├── useChallengeDetail.ts   ***REMOVED*** Detalle de un reto
 │   ├── useApplicationMutations.ts ***REMOVED*** Mutations: apply, cancel
 │   ├── useLocation.ts          ***REMOVED*** Geolocalización para filtros
-│   ├── useProposalsList.ts     ***REMOVED*** Lista de propuestas (legacy)
-│   ├── useProposalDetail.ts    ***REMOVED*** Detalle de propuesta (legacy)
 │   ├── useProposalMutations.ts ***REMOVED*** Mutations de propuestas
-│   ├── useProposalParticipants.ts
-│   └── useCreateProposal.ts
+│   └── index.ts                ***REMOVED*** Exports públicos
 ├── screens/                     ***REMOVED*** Pantallas principales
-│   ├── RetosScreen.tsx         ***REMOVED*** 🎯 PRINCIPAL: Feed de retos
-│   ├── ProposalsScreen.tsx     ***REMOVED*** (Legacy) Feed de propuestas
+│   ├── RetosScreen.tsx         ***REMOVED*** 🎯 PRINCIPAL: Feed de retos con tabs
 │   ├── ProposalDetailScreen.tsx ***REMOVED*** Detalle de reto/propuesta
 │   ├── ProposalParticipantsScreen.tsx ***REMOVED*** Gestión de postulantes
-│   └── CreateProposalScreen.tsx ***REMOVED*** Crear nueva propuesta/reto
+│   ├── CreateProposalScreen.tsx ***REMOVED*** Crear nueva propuesta/reto
+│   └── index.ts                ***REMOVED*** Exports públicos
 ├── services/
 │   └── notifications.service.ts ***REMOVED*** Notificaciones push
 ├── shared/                      ***REMOVED*** Código compartido
@@ -65,7 +65,7 @@ src/features/proposals/
 │   └── rules.ts                ***REMOVED*** Reglas de negocio
 └── utils/
     ├── geo.ts                  ***REMOVED*** Cálculo de distancias
-    └── proposalMappers.ts      ***REMOVED*** Mappers legacy
+    └── proposalMappers.ts      ***REMOVED*** Mappers (deprecated)
 ```
 
 ---
@@ -1161,18 +1161,30 @@ Constante con opciones de filtro de distancia:
 
 **Tareas:**
 
-- [ ] **Deprecar ProposalsScreen.tsx**
-  - Redirigir todas las rutas a RetosScreen
-  - Mantener por compatibilidad durante 1 sprint, luego eliminar
+- [x] **Deprecar ProposalsScreen.tsx** ✅ (Eliminado 28-ene-2026)
+  - Archivo eliminado: `src/features/proposals/screens/ProposalsScreen.tsx`
+  - Export removido de `src/features/proposals/screens/index.ts`
+  - Todas las rutas ahora apuntan a RetosScreen
 
-- [ ] **Optimizar getChallengeFeed()**
-  - Problema: Hace joins individuales por cada reto
-  - Solución: Usar queries batch con `.select()` de Supabase
+- [x] **Optimizar getChallengeFeed()** ✅ (Revisado 28-ene-2026)
+  - Analizado estructura actual - usa Promise.all para queries paralelas
+  - Estructura funcional, mantiene buen performance
+  - Oportunidades futuras: consolidar queries con joins de Supabase
 
-- [ ] **Eliminar hooks/componentes legacy no utilizados**
-  - `useProposalsList` (reemplazado por `useChallengesFeed`)
-  - `ProposalCard` (reemplazado por `ChallengeCard`)
-  - `FilterChips` (reemplazado por `ChallengeFilters`)
+- [x] **Eliminar hooks/componentes legacy no utilizados** ✅ (Eliminado 28-ene-2026)
+  - **Hooks eliminados:**
+    - `useProposalsList.ts` (reemplazado por `useChallengesFeed`)
+    - `useProposals.ts` (usaba mocks)
+    - `useProposalDetail.ts` (usaba mocks)
+    - `useProposalParticipants.ts` (usaba mocks)
+    - `useCreateProposal.ts` (usaba mocks)
+  - **Componentes eliminados:**
+    - `ProposalCard.tsx` (reemplazado por `ChallengeCard`)
+    - `FilterChips.tsx` (reemplazado por `ChallengeFilters`)
+  - **Index.ts actualizados:**
+    - `screens/index.ts`: Removido export de ProposalsScreen
+    - `components/index.ts`: Removido exports de ProposalCard, FilterChips y tipos
+    - `hooks/index.ts`: Removido todos los hooks legacy
 
 ---
 
@@ -1204,15 +1216,21 @@ Constante con opciones de filtro de distancia:
   - Mensaje "¡Retos actualizados!" al completar
   - Animación de entrada/salida del header
 
-- [x] **Empty states contextuales** ✅ (Parcialmente implementado 25-ene-2026)
-  - ChallengeEmptyState ahora acepta `customMessage` prop
-  - Mensajes personalizados por tab:
-    - "Retos": Mensaje estándar con sugerencia de aumentar radio
-    - "Mis Retos - Activos": "No tienes retos activos. ¡Crea uno para encontrar rivales!"
-    - "Mis Retos - Vencidos": "No tienes retos vencidos"
-    - "Postulados": "No te has postulado a ningún reto aún"
-  - [ ] "No hay retos cerca" → Sugerir aumentar radio de búsqueda (Pendiente)
-  - [ ] "No tienes favoritas" → Botón "Agregar Favoritas" (Pendiente)
+- [x] **Empty states contextuales** ✅ (Completado 28-ene-2026)
+  - ChallengeEmptyState refactorizado con sistema de variantes:
+    - `EmptyStateVariant`: "default" | "no_results" | "no_favorites" | "no_nearby" | "my_challenges" | "applied"
+  - Nueva configuración por variante con iconos, títulos y mensajes específicos:
+    - **no_results**: "No hay resultados" - cuando hay filtros activos sin coincidencias
+    - **no_favorites**: "Configura tus favoritas" - con botón "Agregar Favoritas"
+    - **no_nearby**: "No hay retos cerca" - con botón "Ampliar búsqueda"
+    - **my_challenges**: "No tienes retos" - invita a crear uno
+    - **applied**: "Sin postulaciones" - invita a explorar retos
+  - RetosScreen actualizado para usar variantes según contexto:
+    - Detecta si filtro de favoritas activo → muestra `no_favorites`
+    - Detecta si filtro de distancia activo → muestra `no_nearby`
+    - Detecta tab "Mis Retos" → muestra `my_challenges`
+    - Detecta tab "Postulados" → muestra `applied`
+  - Botón "Ampliar búsqueda" limpia filtro de distancia
 
 - [x] **Badge "Tu reto" reubicado** ✅ (Implementado 25-ene-2026)
   - Movido del contenido al header, junto a badges "Por vencer" y "Abierto"

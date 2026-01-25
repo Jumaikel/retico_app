@@ -30,7 +30,10 @@ import { useApplicationMutations } from "../hooks/useApplicationMutations";
 import { useLocation } from "../hooks/useLocation";
 import { ChallengeCard } from "../components/ChallengeCard";
 import { ChallengeFilters } from "../components/ChallengeFilters";
-import { ChallengeEmptyState } from "../components/ChallengeEmptyState";
+import {
+  ChallengeEmptyState,
+  type EmptyStateVariant,
+} from "../components/ChallengeEmptyState";
 import { ChallengeCardSkeleton } from "../components/ChallengeCardSkeleton";
 import { ApplyModal } from "../components/ApplyModal";
 import { FAB, SuccessModal } from "../components";
@@ -238,34 +241,65 @@ export function RetosScreen() {
     [],
   );
 
-  // Empty state message según el tab
-  const getEmptyMessage = useCallback(() => {
+  // Determinar variante del empty state según el contexto
+  const getEmptyStateVariant = useCallback((): EmptyStateVariant => {
     switch (activeTab) {
       case "retos":
-        return hasActiveFilters
-          ? "No hay retos con los filtros seleccionados"
-          : "No hay retos disponibles cerca de ti";
+        // Si tiene filtro de favoritas activado y no hay resultados
+        if (filters.favoritesOnly) {
+          return "no_favorites";
+        }
+        // Si tiene filtro de distancia activado y no hay resultados
+        if (filters.distance !== null) {
+          return "no_nearby";
+        }
+        // Si hay otros filtros activos
+        if (hasActiveFilters) {
+          return "no_results";
+        }
+        // Sin filtros - no hay retos cerca
+        return "no_nearby";
       case "mis_retos":
-        return myRetosSubTab === "activos"
-          ? "No tienes retos activos"
-          : "No tienes retos vencidos";
+        return "my_challenges";
       case "postulados":
-        return "No te has postulado a ningún reto";
+        return "applied";
       default:
-        return "No hay retos disponibles";
+        return "default";
     }
-  }, [activeTab, hasActiveFilters, myRetosSubTab]);
+  }, [activeTab, hasActiveFilters, filters.favoritesOnly, filters.distance]);
+
+  // Título personalizado para sub-tabs de mis retos
+  const getCustomTitle = useCallback((): string | undefined => {
+    if (activeTab === "mis_retos") {
+      return myRetosSubTab === "activos"
+        ? "No tienes retos activos"
+        : "No tienes retos vencidos";
+    }
+    return undefined;
+  }, [activeTab, myRetosSubTab]);
 
   const ListEmptyComponent = useCallback(
     () => (
       <ChallengeEmptyState
+        variant={getEmptyStateVariant()}
         hasFilters={hasActiveFilters}
         onCreatePress={handleCreatePress}
         onResetFilters={hasActiveFilters ? resetFilters : undefined}
-        customMessage={getEmptyMessage()}
+        onIncreaseRadius={
+          filters.distance !== null ? () => setDistanceFilter(null) : undefined
+        }
+        customTitle={getCustomTitle()}
       />
     ),
-    [hasActiveFilters, handleCreatePress, resetFilters, getEmptyMessage],
+    [
+      getEmptyStateVariant,
+      hasActiveFilters,
+      handleCreatePress,
+      resetFilters,
+      getCustomTitle,
+      filters.distance,
+      setDistanceFilter,
+    ],
   );
 
   // Header con filtros (solo en tab "Retos")

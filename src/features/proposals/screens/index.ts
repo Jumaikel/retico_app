@@ -3,11 +3,8 @@
  * Re-exports all screens
  */
 
-// New screens (Retos naming)
+// Main screens
 export { RetosScreen } from "./RetosScreen";
-
-// Legacy screens (kept for compatibility during migration)
-export { ProposalsScreen } from "./ProposalsScreen";
 export { ProposalDetailScreen } from "./ProposalDetailScreen";
 export { ProposalParticipantsScreen } from "./ProposalParticipantsScreen";
 export { CreateProposalScreen } from "./CreateProposalScreen";
