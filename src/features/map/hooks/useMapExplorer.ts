@@ -3,14 +3,37 @@
  * Hook para gestionar el estado del explorador de canchas
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useSearchCourts } from "@/features/courts/hooks";
+import { useAuthStore } from "@/store/authStore";
+import { FavoriteCourtsService } from "@/features/courts/services/favorite_courts.service";
 import type { ViewMode, CourtMarker } from "../types";
 import type { UserLocation } from "./useUserLocation";
 
 export function useMapExplorer(userLocation: UserLocation | null) {
   const [viewMode, setViewMode] = useState<ViewMode>("map");
   const [selectedSport, setSelectedSport] = useState<string | null>(null);
+  const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
+  const [favoriteCourtIds, setFavoriteCourtIds] = useState<Set<number>>(new Set());
+  const { user } = useAuthStore();
+
+  // Cargar IDs de canchas favoritas
+  useEffect(() => {
+    async function loadFavorites() {
+      if (!user?.id) {
+        setFavoriteCourtIds(new Set());
+        return;
+      }
+      try {
+        const favorites = await FavoriteCourtsService.getFavoriteCourts(user.id);
+        const ids = new Set(favorites.map((f) => f.id));
+        setFavoriteCourtIds(ids);
+      } catch (err) {
+        console.error("Error loading favorites:", err);
+      }
+    }
+    loadFavorites();
+  }, [user?.id]);
 
   // Obtener todas las canchas activas con ubicación del usuario
   const {
@@ -38,11 +61,19 @@ export function useMapExplorer(userLocation: UserLocation | null) {
     }));
   }, [courts, selectedSport]);
 
-  // Filtrar canchas por deporte seleccionado
+  // Filtrar canchas por deporte seleccionado y favoritos
   const filteredCourts = useMemo(() => {
-    let result = selectedSport
-      ? courts.filter((court) => court.sportName === selectedSport)
-      : courts;
+    let result = courts;
+
+    // Filtrar por favoritos
+    if (showOnlyFavorites) {
+      result = result.filter((court) => favoriteCourtIds.has(court.id));
+    }
+
+    // Filtrar por deporte
+    if (selectedSport) {
+      result = result.filter((court) => court.sportName === selectedSport);
+    }
 
     // Ordenar por distancia (si está disponible) y luego por reputación
     result = [...result].sort((a, b) => {
@@ -62,7 +93,7 @@ export function useMapExplorer(userLocation: UserLocation | null) {
     });
 
     return result;
-  }, [courts, selectedSport]);
+  }, [courts, selectedSport, showOnlyFavorites, favoriteCourtIds]);
 
   // Convertir canchas a marcadores para el mapa
   const courtMarkers: CourtMarker[] = useMemo(() => {
@@ -88,8 +119,13 @@ export function useMapExplorer(userLocation: UserLocation | null) {
     setSelectedSport(sportName);
   };
 
+  const toggleFavorites = () => {
+    setShowOnlyFavorites((prev) => !prev);
+  };
+
   const clearFilters = () => {
     setSelectedSport(null);
+    setShowOnlyFavorites(false);
   };
 
   return {
@@ -98,10 +134,12 @@ export function useMapExplorer(userLocation: UserLocation | null) {
     courtMarkers,
     sports,
     selectedSport,
+    showOnlyFavorites,
     isLoading,
     error,
     toggleViewMode,
     selectSport,
+    toggleFavorites,
     clearFilters,
     refetch,
   };

@@ -6,7 +6,7 @@
 import React, { useMemo, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import { colors, spacing } from "@/styles/theme";
+import { colors } from "@/styles/theme";
 import { Header } from "@/components/layout/Header";
 import { ViewToggle } from "../components/ViewToggle";
 import { SportFilters } from "../components/SportFilters";
@@ -27,9 +27,11 @@ export function MapExplorerScreen() {
     courtMarkers,
     sports,
     selectedSport,
+    showOnlyFavorites,
     isLoading,
     toggleViewMode,
     selectSport,
+    toggleFavorites,
     clearFilters,
     refetch,
   } = useMapExplorer(userLocation);
@@ -81,7 +83,9 @@ export function MapExplorerScreen() {
       <SportFilters
         sports={sports}
         selectedSport={selectedSport}
+        showOnlyFavorites={showOnlyFavorites}
         onSelectSport={selectSport}
+        onToggleFavorites={toggleFavorites}
         onClearFilters={clearFilters}
       />
 

@@ -32,20 +32,20 @@ import {
   BadgeTag,
 } from "./ProfileSharedComponents";
 
-// AdminProfileHeaderBar Component
-interface AdminProfileHeaderBarProps {
+// HeaderBar Component
+interface HeaderBarProps {
   title?: string;
   onPressLeft?: () => void;
   onPressSettings?: () => void;
   style?: ViewProps["style"];
 }
 
-export function AdminProfileHeaderBar({
+export function HeaderBar({
   title = "Mi Perfil",
   onPressLeft,
   onPressSettings,
   style,
-}: AdminProfileHeaderBarProps) {
+}: HeaderBarProps) {
   return (
     <View style={[styles.headerBar, style]}>
       <View style={styles.headerContent}>

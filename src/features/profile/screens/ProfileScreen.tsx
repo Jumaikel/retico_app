@@ -5,7 +5,7 @@
 
 import React, { useState } from "react";
 import { ScrollView, View, Text, StyleSheet, Alert } from "react-native";
-import { Bell, Shield, Lock, HelpCircle } from "lucide-react-native";
+import { Bell, Shield, Lock, HelpCircle, Heart } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
   AdminIdentityCard,
@@ -22,11 +22,10 @@ import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/Button";
 import { useUpdateProfilePicture } from "../hooks/useUpdateProfilePicture";
 import { useActiveSubscription } from "../hooks/useActiveSubscription";
-import { AuthProvider } from "@/types/enums/UserRole";
+import { AuthProvider, YesNo } from "@/types/enums/UserRole";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
 import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
 import { CountryCode } from "react-native-country-picker-modal";
-import { YesNo } from "@/types/enums/UserRole";
 import { LoadingState } from "@/components/ui/LoadingState";
 
 const usersRepo = new UsersRepositoryImpl();
@@ -34,11 +33,13 @@ const usersRepo = new UsersRepositoryImpl();
 interface ProfileScreenProps {
   onPressLogout?: () => void;
   onPressMyReservations?: () => void;
+  onPressFavorites?: () => void;
 }
 
 export default function ProfileScreen({
   onPressLogout,
   onPressMyReservations,
+  onPressFavorites,
 }: ProfileScreenProps) {
   const { user, authUser } = useAuthStore();
   const {
@@ -93,6 +94,11 @@ export default function ProfileScreen({
     : "Reciente";
 
   const settingsItems = [
+    {
+      icon: Heart,
+      label: "Mis Favoritos",
+      onPress: onPressFavorites || (() => {}),
+    },
     { icon: Bell, label: "Notificaciones", onPress: () => {} },
     { icon: Shield, label: "Privacidad", onPress: () => {} },
     { icon: Lock, label: "Seguridad", onPress: () => {} },
