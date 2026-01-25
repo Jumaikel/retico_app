@@ -16,7 +16,6 @@ import {
   ScrollView,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ArrowLeft,
   Search,
@@ -267,7 +266,7 @@ export function SelectCourtScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <Pressable onPress={handleBack} style={styles.backButton}>
@@ -347,7 +346,7 @@ export function SelectCourtScreen() {
           <Button onPress={handleContinue}>Continuar</Button>
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 

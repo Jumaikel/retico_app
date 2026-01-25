@@ -181,7 +181,7 @@ export function LocationMapPicker({
             <Marker
               coordinate={currentLocation}
               title="Tu ubicación"
-              pinColor={colors.brand.info}
+              pinColor={colors.brand.accent}
             />
           )}
         </MapView>
