@@ -12,5 +12,8 @@ export * from "./components/ReportsComponents";
 // Hooks
 export * from "./hooks/useReports";
 
+// Services
+export * from "./services/reports.service";
+
 // Types
 export * from "./types";

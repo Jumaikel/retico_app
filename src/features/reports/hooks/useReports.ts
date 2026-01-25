@@ -1,96 +1,19 @@
 /**
  * useReports Hook
- * Hook para obtener datos de reportes con mock data
+ * Hook para obtener datos de reportes
  */
 
 import { useState, useEffect, useCallback } from "react";
-import type {
-  ReportRange,
-  ReportsData,
-  KpiMetric,
-  OccupancyDay,
-  TopTimeSlot,
-  TopCourt,
-} from "../types";
+import { useAuthStore } from "@/store/authStore";
+import { ReportsRepositoryImpl } from "@/datasources/repositories/reports.repository.impl";
+import {
+  getDateRange,
+  getPreviousDateRange,
+  generateReport,
+} from "../services/reports.service";
+import type { ReportRange, ReportsData } from "../types";
 
-/**
- * getMockReportsData
- * Genera datos mock basados en el rango seleccionado
- */
-const getMockReportsData = (range: ReportRange): ReportsData => {
-  const multiplier = range === "week" ? 1 : range === "month" ? 4 : 12;
-
-  const kpis: KpiMetric[] = [
-    {
-      label: "Ingresos",
-      value: `₡${(450000 * multiplier).toLocaleString("es-CR")}`,
-      deltaPercent: 16.9,
-      previousValueText: `vs. periodo anterior: ₡${(385000 * multiplier).toLocaleString("es-CR")}`,
-      tone: "success",
-      icon: "dollar",
-    },
-    {
-      label: "Reservas",
-      value: 38 * multiplier,
-      deltaPercent: -9.5,
-      previousValueText: `vs. periodo anterior: ${42 * multiplier} reservas`,
-      tone: "error",
-      icon: "calendar",
-    },
-    {
-      label: "Ocupación",
-      value: "82%",
-      deltaPercent: 7.9,
-      previousValueText: "vs. periodo anterior: 76%",
-      tone: "success",
-      icon: "chart",
-    },
-  ];
-
-  const weeklyOccupancy: OccupancyDay[] = [
-    { dayLabel: "Lun", percent: 85 },
-    { dayLabel: "Mar", percent: 72 },
-    { dayLabel: "Mié", percent: 90 },
-    { dayLabel: "Jue", percent: 65 },
-    { dayLabel: "Vie", percent: 88 },
-    { dayLabel: "Sáb", percent: 95 },
-    { dayLabel: "Dom", percent: 78 },
-  ];
-
-  const topTimeSlots: TopTimeSlot[] = [
-    { rank: 1, timeRange: "18:00 - 19:00", reservations: 24, revenue: 360000 },
-    { rank: 2, timeRange: "19:00 - 20:00", reservations: 22, revenue: 330000 },
-    { rank: 3, timeRange: "20:00 - 21:00", reservations: 20, revenue: 300000 },
-    { rank: 4, timeRange: "17:00 - 18:00", reservations: 18, revenue: 270000 },
-    { rank: 5, timeRange: "21:00 - 22:00", reservations: 15, revenue: 225000 },
-  ];
-
-  const topCourts: TopCourt[] = [
-    {
-      rank: 1,
-      courtName: "Cancha Fútbol La Sabana",
-      sport: "Fútbol",
-      reservations: 28,
-      revenue: 420000,
-    },
-    {
-      rank: 2,
-      courtName: "Cancha Basket Indoor",
-      sport: "Baloncesto",
-      reservations: 22,
-      revenue: 264000,
-    },
-    {
-      rank: 3,
-      courtName: "Club Tenis Premium",
-      sport: "Tenis",
-      reservations: 18,
-      revenue: 324000,
-    },
-  ];
-
-  return { kpis, weeklyOccupancy, topTimeSlots, topCourts };
-};
+const reportsRepository = new ReportsRepositoryImpl();
 
 interface UseReportsReturn {
   data: ReportsData | null;
@@ -101,30 +24,59 @@ interface UseReportsReturn {
 
 /**
  * useReports
- * Hook para obtener datos de reportes
- * TODO: Integrar con backend usando React Query
+ * Hook para obtener datos de reportes del usuario administrador autenticado
  */
 export function useReports(range: ReportRange): UseReportsReturn {
   const [data, setData] = useState<ReportsData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const user = useAuthStore((state) => state.user);
 
-  const fetchData = useCallback(() => {
+  const fetchData = useCallback(async () => {
+    if (!user?.id) {
+      setError(new Error("Usuario no autenticado"));
+      setIsLoading(false);
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
-    // Simular API call
-    setTimeout(() => {
-      try {
-        const mockData = getMockReportsData(range);
-        setData(mockData);
-      } catch (err) {
-        setError(err as Error);
-      } finally {
-        setIsLoading(false);
-      }
-    }, 500);
-  }, [range]);
+    try {
+      // Obtener rangos de fechas para el período actual y anterior
+      const currentRange = getDateRange(range);
+      const previousRange = getPreviousDateRange(range);
+
+      // Obtener datos del período actual
+      const currentData = await reportsRepository.getReportData(
+        user.id,
+        currentRange.startDate,
+        currentRange.endDate,
+      );
+
+      // Obtener datos del período anterior para comparación
+      const previousData = await reportsRepository.getReportData(
+        user.id,
+        previousRange.startDate,
+        previousRange.endDate,
+      );
+
+      // Generar el reporte con todas las métricas calculadas
+      const report = generateReport(
+        currentData.reservations,
+        previousData.reservations,
+        currentData.courts,
+        currentData.sports,
+      );
+
+      setData(report);
+    } catch (err) {
+      console.error("Error fetching reports:", err);
+      setError(err as Error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [range, user?.id]);
 
   useEffect(() => {
     fetchData();

@@ -1,17 +1,10 @@
-/**
- * Courts Stack Layout
- * Rutas de detalle y acciones de canchas
- */
-
 import { Stack } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function CourtsLayout() {
+export default function CourtLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="[courtId]" />
-      <Stack.Screen name="[courtId]-reserve" />
-      <Stack.Screen name="[courtId]-comments" />
-      <Stack.Screen name="[courtId]-ratings" />
-    </Stack>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
+      <Stack screenOptions={{ headerShown: false }} />
+    </SafeAreaView>
   );
 }

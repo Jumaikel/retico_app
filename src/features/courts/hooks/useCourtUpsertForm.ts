@@ -3,9 +3,9 @@
  * Hook para manejar el estado del formulario de creación/edición de canchas
  */
 
-import { useReducer, useCallback, useMemo } from "react";
-import type { Court } from "../types";
-import { CourtStatus } from "@/types";
+import { useReducer, useCallback, useMemo, useState } from "react";
+import { Alert } from "react-native";
+import { Court, CourtStatus } from "../types";
 import type { CourtImage } from "../types/courtDetail";
 import type { CourtSchedule } from "../types/courtSchedule";
 import {
@@ -15,6 +15,7 @@ import {
   type CourtUpsertPayload,
 } from "../utils/courtMappers";
 import { PLACEHOLDER_IMAGES } from "../constants/courtConstants";
+import { imagePickerService } from "../services/ImagePickerService";
 
 /**
  * FormState
@@ -71,11 +72,12 @@ type Action =
   | { type: "RESET_ERRORS" }
   | { type: "ADD_IMAGE"; uri: string }
   | { type: "REMOVE_IMAGE"; index: number }
+  | { type: "REPLACE_IMAGE"; index: number; uri: string }
   | { type: "ADD_SCHEDULE" }
   | {
       type: "UPDATE_SCHEDULE";
       index: number;
-      field: "dayOfWeek" | "startTime" | "endTime";
+      field: "dayOfWeek" | "startTime" | "endTime" | "active";
       value: any;
     }
   | { type: "REMOVE_SCHEDULE"; index: number };
@@ -89,6 +91,28 @@ const DEFAULT_SCHEDULE = {
   endTime: "20:00:00",
   active: true,
 };
+
+/**
+ * Inicializa los 7 días de la semana con horarios por defecto
+ */
+function initializeWeekSchedules(
+  existingSchedules?: CourtSchedule[],
+): FormState["schedules"] {
+  const schedules: FormState["schedules"] = [];
+
+  for (let day = 1; day <= 7; day++) {
+    const existing = existingSchedules?.find((s) => s.dayOfWeek === day);
+    schedules.push({
+      dayOfWeek: day,
+      startTime: existing?.startTime || "08:00:00",
+      endTime: existing?.endTime || "20:00:00",
+      active: existing ? fromYesNo(existing.active) : false,
+      id: existing?.id?.toString(),
+    });
+  }
+
+  return schedules;
+}
 
 /**
  * Reducer para manejar el estado del formulario
@@ -116,6 +140,13 @@ function formReducer(
       return {
         ...state,
         images: state.images.filter((_, i) => i !== action.index),
+      };
+    case "REPLACE_IMAGE":
+      return {
+        ...state,
+        images: state.images.map((img, i) =>
+          i === action.index ? { uri: action.uri, id: img.id } : img,
+        ),
       };
     case "ADD_SCHEDULE":
       return {
@@ -164,7 +195,7 @@ function buildInitialState(
       blockReservations: false,
       status: CourtStatus.ACTIVE,
       images: [],
-      schedules: [],
+      schedules: initializeWeekSchedules(),
       errors: {},
     };
   }
@@ -187,14 +218,7 @@ function buildInitialState(
       uri: img.url,
       id: img.id.toString(),
     })),
-    schedules:
-      schedules?.map((s) => ({
-        dayOfWeek: s.dayOfWeek,
-        startTime: s.startTime,
-        endTime: s.endTime,
-        active: fromYesNo(s.active),
-        id: s.id?.toString(),
-      })) || [],
+    schedules: initializeWeekSchedules(schedules),
     errors: {},
   };
 }
@@ -219,6 +243,8 @@ export function useCourtUpsertForm({
     buildInitialState(court, images, schedules),
   );
 
+  const [uploadingImage, setUploadingImage] = useState(false);
+
   const setField = useCallback((field: keyof FormState, value: any) => {
     dispatch({ type: "SET_FIELD", field, value });
   }, []);
@@ -237,20 +263,133 @@ export function useCourtUpsertForm({
     dispatch({ type: "ADD_IMAGE", uri: randomUri });
   }, []);
 
+  /**
+   * Seleccionar imagen real de la galería
+   */
+  const pickImageFromGallery = useCallback(async () => {
+    try {
+      setUploadingImage(true);
+      const pickedImage = await imagePickerService.pickFromGallery();
+
+      if (!pickedImage) {
+        return; // Usuario canceló
+      }
+
+      const imageNumber = state.images.length + 1;
+
+      // Si es edición (tiene courtId), subir directamente
+      if (court?.id) {
+        const uploadedImage = await imagePickerService.uploadImage(
+          pickedImage,
+          court.id.toString(),
+          imageNumber,
+        );
+        dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
+      } else {
+        // Si es creación, solo guardar el URI local (no subir aún)
+        console.log(
+          "📱 [FORM] Guardando imagen local para subir después:",
+          pickedImage.uri,
+        );
+        dispatch({ type: "ADD_IMAGE", uri: pickedImage.uri });
+      }
+    } catch (error: any) {
+      console.error("Error picking image:", error);
+      Alert.alert("Error", error.message || "No se pudo seleccionar la imagen");
+    } finally {
+      setUploadingImage(false);
+    }
+  }, [court?.id, state.images.length]);
+
+  /**
+   * Tomar foto con la cámara
+   */
+  const takePhotoWithCamera = useCallback(async () => {
+    try {
+      setUploadingImage(true);
+      const photo = await imagePickerService.takePhoto();
+
+      if (!photo) {
+        return; // Usuario canceló
+      }
+
+      const imageNumber = state.images.length + 1;
+
+      // Si es edición (tiene courtId), subir directamente
+      if (court?.id) {
+        const uploadedImage = await imagePickerService.uploadImage(
+          photo,
+          court.id.toString(),
+          imageNumber,
+        );
+        dispatch({ type: "ADD_IMAGE", uri: uploadedImage.url });
+      } else {
+        // Si es creación, solo guardar el URI local (no subir aún)
+        console.log(
+          "📱 [FORM] Guardando foto local para subir después:",
+          photo.uri,
+        );
+        dispatch({ type: "ADD_IMAGE", uri: photo.uri });
+      }
+    } catch (error: any) {
+      console.error("Error taking photo:", error);
+      Alert.alert("Error", error.message || "No se pudo tomar la foto");
+    } finally {
+      setUploadingImage(false);
+    }
+  }, [court?.id, state.images.length]);
+
   const removeImage = useCallback((index: number) => {
     dispatch({ type: "REMOVE_IMAGE", index });
   }, []);
+
+  /**
+   * Cambiar una imagen existente
+   */
+  const changeImage = useCallback(
+    async (index: number) => {
+      try {
+        setUploadingImage(true);
+        const pickedImage = await imagePickerService.pickFromGallery();
+
+        if (!pickedImage) {
+          return; // Usuario canceló
+        }
+
+        const imageNumber = index + 1;
+
+        // Si es edición (tiene courtId), subir directamente
+        if (court?.id) {
+          const uploadedImage = await imagePickerService.uploadImage(
+            pickedImage,
+            court.id.toString(),
+            imageNumber,
+          );
+          // Reemplazar la imagen en el índice específico
+          dispatch({ type: "REPLACE_IMAGE", index, uri: uploadedImage.url });
+        } else {
+          // Si es creación, solo guardar el URI local
+          console.log("📱 [FORM] Reemplazando imagen local:", pickedImage.uri);
+          dispatch({ type: "REPLACE_IMAGE", index, uri: pickedImage.uri });
+        }
+      } catch (error: any) {
+        console.error("Error changing image:", error);
+        Alert.alert("Error", error.message || "No se pudo cambiar la imagen");
+      } finally {
+        setUploadingImage(false);
+      }
+    },
+    [court?.id],
+  );
 
   const addSchedule = useCallback(() => {
     dispatch({ type: "ADD_SCHEDULE" });
   }, []);
 
+  type ScheduleField = "active" | "dayOfWeek" | "startTime" | "endTime";
+
   const updateSchedule = useCallback(
-    (
-      index: number,
-      field: "dayOfWeek" | "startTime" | "endTime",
-      value: any,
-    ) => {
+    (index: number, field: ScheduleField, value: any) => {
       dispatch({ type: "UPDATE_SCHEDULE", index, field, value });
     },
     [],
@@ -384,16 +523,36 @@ export function useCourtUpsertForm({
   const canAddImages = useMemo(() => state.images.length < 6, [state.images]);
 
   return {
-    state: state as FormState,
+    state: {
+      name: state.name,
+      description: state.description,
+      address: state.address,
+      latitude: state.latitude,
+      longitude: state.longitude,
+      pricePerHour: state.pricePerHour,
+      sportId: state.sportId,
+      countryCode: state.countryCode,
+      phone: state.phone,
+      active: state.active,
+      visibleOnMap: state.visibleOnMap,
+      blockReservations: state.blockReservations,
+      status: state.status,
+      images: state.images,
+      schedules: state.schedules,
+    },
     errors: state.errors,
     setField,
     addPlaceholderImage,
+    pickImageFromGallery,
+    takePhotoWithCamera,
     removeImage,
+    changeImage,
     addSchedule,
     updateSchedule,
     removeSchedule,
     validate,
     buildPayload,
     canAddImages,
+    uploadingImage,
   };
 }

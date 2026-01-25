@@ -14,6 +14,7 @@ export type BookingSport = "Fútbol" | "Baloncesto" | "Tenis";
 
 export type Booking = {
   id: string;
+  courtId?: number;
   courtName: string;
   sport: BookingSport;
   status: BookingStatus;

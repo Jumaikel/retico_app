@@ -13,7 +13,7 @@ type CourtsRow = {
   cnc_activa?: string | null;
   cnc_reputacion?: number | null;
   cnc_codigo_pais: string;
-  cnc_telefono: string;
+  cnc_celular: string;
   cnc_estado?: string | null;
   cnc_visible_mapa?: string | null;
   cnc_bloquear_reservas?: string | null;
@@ -34,7 +34,7 @@ function mapRowToCourt(row: CourtsRow): Court {
     active: (row.cnc_activa as any) ?? null,
     reputation: row.cnc_reputacion ?? null,
     countryCode: row.cnc_codigo_pais,
-    phone: row.cnc_telefono,
+    phone: row.cnc_celular,
     status: (row.cnc_estado as any) ?? null,
     visibleOnMap: (row.cnc_visible_mapa as any) ?? null,
     blockReservations: (row.cnc_bloquear_reservas as any) ?? null,
@@ -58,7 +58,7 @@ function mapCourtToRow(court: Partial<Court>): Partial<CourtsRow> {
   if (court.active !== undefined) row.cnc_activa = court.active;
   if (court.reputation !== undefined) row.cnc_reputacion = court.reputation;
   if (court.countryCode !== undefined) row.cnc_codigo_pais = court.countryCode;
-  if (court.phone !== undefined) row.cnc_telefono = court.phone;
+  if (court.phone !== undefined) row.cnc_celular = court.phone;
   if (court.status !== undefined) row.cnc_estado = court.status;
   if (court.visibleOnMap !== undefined)
     row.cnc_visible_mapa = court.visibleOnMap;

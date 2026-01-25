@@ -5,16 +5,7 @@
 
 import React from "react";
 import { View, Text, StyleSheet, Image, Pressable } from "react-native";
-import {
-  Plus,
-  MapPin,
-  Edit,
-  Power,
-  MoreVertical,
-  Calendar,
-  Eye,
-  Trash2,
-} from "lucide-react-native";
+import { Plus, MapPin, Edit, Power, Calendar, Eye } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
@@ -101,14 +92,12 @@ export function CourtsStats({ total, active, inactive }: CourtsStatsType) {
 interface CourtOptionsMenuProps {
   onPressSchedule: () => void;
   onPressDetails: () => void;
-  onPressDelete: () => void;
   onRequestClose: () => void;
 }
 
 export function CourtOptionsMenu({
   onPressSchedule,
   onPressDetails,
-  onPressDelete,
   onRequestClose,
 }: CourtOptionsMenuProps) {
   const handlePress = (action: () => void) => {
@@ -128,21 +117,11 @@ export function CourtOptionsMenu({
         </Pressable>
 
         <Pressable
-          style={styles.optionButton}
+          style={[styles.optionButton, styles.optionButtonLast]}
           onPress={() => handlePress(onPressDetails)}
         >
           <Eye size={20} color={colors.light.text.secondary} />
-          <Text style={styles.optionText}>Ver detalles</Text>
-        </Pressable>
-
-        <Pressable
-          style={[styles.optionButton, styles.optionButtonLast]}
-          onPress={() => handlePress(onPressDelete)}
-        >
-          <Trash2 size={20} color={colors.semantic.error.main} />
-          <Text style={[styles.optionText, styles.optionTextDanger]}>
-            Eliminar
-          </Text>
+          <Text style={styles.optionText}>Ver reservas</Text>
         </Pressable>
       </Card>
     </View>
@@ -161,7 +140,6 @@ interface CourtCardProps {
   onPressOptions: () => void;
   onPressSchedule: () => void;
   onPressDetails: () => void;
-  onPressDelete: () => void;
   onRequestCloseOptions: () => void;
 }
 
@@ -174,7 +152,6 @@ export function CourtCard({
   onPressOptions,
   onPressSchedule,
   onPressDetails,
-  onPressDelete,
   onRequestCloseOptions,
 }: CourtCardProps) {
   const isActive = court.active === "SI";
@@ -186,13 +163,17 @@ export function CourtCard({
           <View style={styles.courtContent}>
             {/* Image */}
             <View style={styles.courtImageContainer}>
-              <Image
-                source={{
-                  uri: "https://www.shutterstock.com/image-illustration/3d-render-open-air-football-600nw-2472453001.jpg",
-                }}
-                style={styles.courtImage}
-                resizeMode="cover"
-              />
+              {court.firstImageUrl ? (
+                <Image
+                  source={{ uri: court.firstImageUrl }}
+                  style={styles.courtImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={styles.placeholderImage}>
+                  <Text style={styles.placeholderText}>Sin imagen</Text>
+                </View>
+              )}
               <View
                 style={[
                   styles.statusDot,
@@ -205,31 +186,21 @@ export function CourtCard({
             <View style={styles.courtDetails}>
               <View style={styles.courtHeader}>
                 <View style={styles.courtTitleContainer}>
-                  <Text style={styles.courtTitle} numberOfLines={1}>
-                    {court.name}
-                  </Text>
-                  <View style={styles.courtBadge}>
-                    <Badge variant="info" size="sm">
-                      Deporte
-                    </Badge>
-                  </View>
+                  <Text style={styles.courtTitle}>{court.name}</Text>
+                  {court.sportName && (
+                    <View style={styles.courtBadge}>
+                      <Badge variant="info" size="sm">
+                        {court.sportName}
+                      </Badge>
+                    </View>
+                  )}
                 </View>
-
-                <Pressable
-                  onPress={onPressOptions}
-                  style={styles.optionsButton}
-                  accessibilityLabel="Opciones"
-                >
-                  <MoreVertical size={24} color={colors.light.text.secondary} />
-                </Pressable>
               </View>
 
               <View style={styles.courtInfo}>
                 <View style={styles.courtInfoRow}>
                   <MapPin size={18} color={colors.light.text.secondary} />
-                  <Text style={styles.courtAddress} numberOfLines={1}>
-                    {court.address}
-                  </Text>
+                  <Text style={styles.courtAddress}>{court.address}</Text>
                 </View>
 
                 <View style={styles.courtPriceRow}>
@@ -241,39 +212,58 @@ export function CourtCard({
 
               {/* Actions */}
               <View style={styles.courtActions}>
-                <Pressable
-                  onPress={onPressEdit}
-                  style={styles.actionButtonSecondary}
-                >
-                  <Edit size={18} color={colors.brand.primary} />
-                  <Text style={styles.actionButtonSecondaryText}>Editar</Text>
-                </Pressable>
+                <View style={styles.actionsRow}>
+                  <Pressable
+                    onPress={onPressEdit}
+                    style={styles.actionButtonSecondary}
+                  >
+                    <Edit size={16} color={colors.brand.primary} />
+                    <Text style={styles.actionButtonSecondaryText}>Editar</Text>
+                  </Pressable>
 
-                <View style={styles.actionSpacer} />
+                  <View style={styles.actionSpacer} />
 
-                <Pressable
-                  onPress={onToggleStatus}
-                  style={styles.actionButtonPrimary}
-                >
-                  <Power size={18} color="white" />
-                  <Text style={styles.actionButtonPrimaryText}>
-                    {isActive ? "Desactivar" : "Activar"}
-                  </Text>
-                </Pressable>
+                  <Pressable
+                    onPress={onPressSchedule}
+                    style={styles.actionButtonSecondary}
+                  >
+                    <Calendar size={16} color={colors.brand.primary} />
+                    <Text style={styles.actionButtonSecondaryText}>
+                      Horarios
+                    </Text>
+                  </Pressable>
+                </View>
+
+                <View style={styles.actionsRowSpacer} />
+
+                <View style={styles.actionsRow}>
+                  <Pressable
+                    onPress={onPressDetails}
+                    style={styles.actionButtonSecondary}
+                  >
+                    <Eye size={16} color={colors.brand.primary} />
+                    <Text style={styles.actionButtonSecondaryText}>
+                      Reservas
+                    </Text>
+                  </Pressable>
+
+                  <View style={styles.actionSpacer} />
+
+                  <Pressable
+                    onPress={onToggleStatus}
+                    style={styles.actionButtonPrimary}
+                  >
+                    <Power size={16} color="white" />
+                    <Text style={styles.actionButtonPrimaryText}>
+                      {isActive ? "Desactivar" : "Activar"}
+                    </Text>
+                  </Pressable>
+                </View>
               </View>
             </View>
           </View>
         </Card>
       </Pressable>
-
-      {isOptionsOpen && (
-        <CourtOptionsMenu
-          onPressSchedule={onPressSchedule}
-          onPressDetails={onPressDetails}
-          onPressDelete={onPressDelete}
-          onRequestClose={onRequestCloseOptions}
-        />
-      )}
     </View>
   );
 }
@@ -372,9 +362,6 @@ const styles = StyleSheet.create({
     ...typography.variants.body,
     color: colors.light.text.primary,
   },
-  optionTextDanger: {
-    color: colors.semantic.error.main,
-  },
 
   // Court Card Styles
   cardWrapper: {
@@ -400,6 +387,18 @@ const styles = StyleSheet.create({
   courtImage: {
     width: "100%",
     height: "100%",
+  },
+  placeholderImage: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: colors.light.background.tertiary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  placeholderText: {
+    ...typography.variants.caption,
+    color: colors.light.text.tertiary,
+    fontWeight: "500",
   },
   statusDot: {
     position: "absolute",
@@ -471,21 +470,27 @@ const styles = StyleSheet.create({
     paddingTop: spacing[3],
     borderTopWidth: 1,
     borderTopColor: colors.light.border.light,
+  },
+  actionsRow: {
     flexDirection: "row",
     gap: spacing[2],
+  },
+  actionsRowSpacer: {
+    height: spacing[2],
   },
   actionSpacer: {
     width: spacing[2],
   },
   actionButtonSecondary: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: spacing[2],
-    paddingHorizontal: spacing[4],
+    paddingHorizontal: spacing[3],
     borderRadius: 8,
     backgroundColor: colors.light.background.secondary,
-    gap: spacing[2],
+    gap: spacing[1],
   },
   actionButtonSecondaryText: {
     fontSize: typography.fontSize.sm,
@@ -493,15 +498,15 @@ const styles = StyleSheet.create({
     color: colors.brand.primary,
   },
   actionButtonPrimary: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: spacing[2],
-    paddingHorizontal: spacing[4],
+    paddingHorizontal: spacing[3],
     borderRadius: 8,
     backgroundColor: colors.brand.primary,
-    gap: spacing[2],
-    flex: 1,
+    gap: spacing[1],
   },
   actionButtonPrimaryText: {
     fontSize: typography.fontSize.sm,

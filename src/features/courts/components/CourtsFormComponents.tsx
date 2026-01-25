@@ -24,10 +24,14 @@ import {
 } from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { TimePickerField } from "@/components/ui/TimePickerField";
+import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
 import { SectionTitle, FieldLabel, ToggleRow } from "./form/FormComponents";
-import { SPORT_OPTIONS, DAYS } from "../constants/courtConstants";
+import { LocationMapPicker } from "./LocationMapPicker";
+import { DAYS } from "../constants/courtConstants";
 import { colors, spacing, typography } from "@/styles/theme";
 import type { FormState, FormErrors } from "../hooks/useCourtUpsertForm";
+import type { Sport } from "@/types/entities/sport.entity";
 
 /**
  * CourtBasicInfoCard
@@ -36,12 +40,14 @@ import type { FormState, FormErrors } from "../hooks/useCourtUpsertForm";
 interface CourtBasicInfoCardProps {
   state: FormState;
   errors: FormErrors;
+  sports: Sport[];
   onFieldChange: (field: keyof FormState, value: any) => void;
 }
 
 export function CourtBasicInfoCard({
   state,
   errors,
+  sports,
   onFieldChange,
 }: CourtBasicInfoCardProps) {
   return (
@@ -64,8 +70,7 @@ export function CourtBasicInfoCard({
           onChangeText={(v) => onFieldChange("description", v)}
           placeholder="Descripción de la cancha"
           multiline
-          numberOfLines={3}
-          style={styles.textArea}
+          numberOfLines={4}
         />
       </View>
 
@@ -76,7 +81,7 @@ export function CourtBasicInfoCard({
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.sportChipsContainer}
         >
-          {SPORT_OPTIONS.map((sport) => {
+          {sports.map((sport) => {
             const isSelected = state.sportId === sport.id;
             return (
               <Pressable
@@ -137,6 +142,14 @@ export function CourtLocationCard({
   errors,
   onFieldChange,
 }: CourtLocationCardProps) {
+  const handleLocationSelect = (latitude: number, longitude: number) => {
+    onFieldChange("latitude", latitude.toString());
+    onFieldChange("longitude", longitude.toString());
+  };
+
+  const currentLat = state.latitude ? parseFloat(state.latitude) : null;
+  const currentLng = state.longitude ? parseFloat(state.longitude) : null;
+
   return (
     <Card style={styles.card}>
       <SectionTitle icon={MapPin} title="Ubicación" />
@@ -148,15 +161,17 @@ export function CourtLocationCard({
           onChangeText={(v) => onFieldChange("address", v)}
           placeholder="Dirección completa de la cancha"
           multiline
-          numberOfLines={2}
+          numberOfLines={3}
         />
       </View>
 
-      <View style={styles.mapPlaceholder}>
-        <MapPin size={32} color={colors.light.text.tertiary} />
-        <Text style={styles.mapPlaceholderText}>
-          Vista del mapa (próximamente)
-        </Text>
+      <View style={styles.fieldContainer}>
+        <LocationMapPicker
+          latitude={currentLat}
+          longitude={currentLng}
+          onLocationSelect={handleLocationSelect}
+          height={250}
+        />
       </View>
 
       <View style={styles.coordsRow}>
@@ -165,7 +180,7 @@ export function CourtLocationCard({
           <Input
             value={state.latitude}
             onChangeText={(v) => onFieldChange("latitude", v)}
-            placeholder="9.9333"
+            placeholder="9.9281"
             keyboardType="numeric"
           />
         </View>
@@ -174,7 +189,7 @@ export function CourtLocationCard({
           <Input
             value={state.longitude}
             onChangeText={(v) => onFieldChange("longitude", v)}
-            placeholder="-84.0833"
+            placeholder="-84.0907"
             keyboardType="numeric"
           />
         </View>
@@ -198,28 +213,22 @@ export function CourtContactCard({
   errors,
   onFieldChange,
 }: CourtContactCardProps) {
+  const handleCallingCodeChange = (code: string) => {
+    onFieldChange("countryCode", `+${code}`);
+  };
+
   return (
     <Card style={styles.card}>
       <SectionTitle icon={Phone} title="Contacto" />
 
-      <View style={styles.fieldContainer}>
-        <FieldLabel label="Teléfono" required error={errors.phone} />
-        <View style={styles.phoneRow}>
-          <Input
-            value={state.countryCode}
-            onChangeText={(v) => onFieldChange("countryCode", v)}
-            placeholder="+506"
-            style={styles.countryCodeInput}
-          />
-          <Input
-            value={state.phone}
-            onChangeText={(v) => onFieldChange("phone", v)}
-            placeholder="8888-8888"
-            keyboardType="phone-pad"
-            style={styles.phoneInput}
-          />
-        </View>
-      </View>
+      <PhoneInputWithCountry
+        value={state.phone}
+        onChangeText={(v) => onFieldChange("phone", v)}
+        defaultCallingCode={state.countryCode.replace("+", "")}
+        onChangeCallingCode={handleCallingCodeChange}
+        label="Teléfono"
+        error={errors.phone}
+      />
     </Card>
   );
 }
@@ -231,15 +240,21 @@ export function CourtContactCard({
 interface CourtImagesCardProps {
   images: { uri: string; id?: string }[];
   onAddImage: () => void;
+  onTakePhoto: () => void;
   onRemoveImage: (index: number) => void;
+  onChangeImage?: (index: number) => void;
   canAddImages: boolean;
+  uploadingImage: boolean;
 }
 
 export function CourtImagesCard({
   images,
   onAddImage,
+  onTakePhoto,
   onRemoveImage,
+  onChangeImage,
   canAddImages,
+  uploadingImage,
 }: CourtImagesCardProps) {
   return (
     <Card style={styles.card}>
@@ -253,20 +268,43 @@ export function CourtImagesCard({
         {images.map((img, index) => (
           <View key={index} style={styles.imageWrapper}>
             <Image source={{ uri: img.uri }} style={styles.imagePreview} />
-            <Pressable
-              style={styles.removeImageButton}
-              onPress={() => onRemoveImage(index)}
-            >
-              <X size={16} color={colors.light.background.primary} />
-            </Pressable>
+            <View style={styles.imageButtonsContainer}>
+              {onChangeImage && (
+                <Pressable
+                  style={styles.changeImageButton}
+                  onPress={() => onChangeImage(index)}
+                >
+                  <ImagePlus size={14} color={colors.light.background.primary} />
+                </Pressable>
+              )}
+              <Pressable
+                style={styles.removeImageButton}
+                onPress={() => onRemoveImage(index)}
+              >
+                <X size={14} color={colors.light.background.primary} />
+              </Pressable>
+            </View>
           </View>
         ))}
 
-        {canAddImages && (
-          <Pressable style={styles.addImageButton} onPress={onAddImage}>
-            <Plus size={24} color={colors.brand.primary} />
-            <Text style={styles.addImageText}>Agregar</Text>
-          </Pressable>
+        {canAddImages && !uploadingImage && (
+          <>
+            <Pressable style={styles.addImageButton} onPress={onAddImage}>
+              <ImagePlus size={24} color={colors.brand.primary} />
+              <Text style={styles.addImageText}>Galería</Text>
+            </Pressable>
+
+            <Pressable style={styles.addImageButton} onPress={onTakePhoto}>
+              <Plus size={24} color={colors.brand.primary} />
+              <Text style={styles.addImageText}>Cámara</Text>
+            </Pressable>
+          </>
+        )}
+
+        {uploadingImage && (
+          <View style={[styles.addImageButton, styles.uploadingButton]}>
+            <Text style={styles.uploadingText}>Subiendo...</Text>
+          </View>
         )}
       </View>
     </Card>
@@ -330,116 +368,100 @@ interface CourtSchedulesCardProps {
     active: boolean;
   }[];
   errors: FormErrors;
-  onAddSchedule: () => void;
   onUpdateSchedule: (
     index: number,
-    field: "dayOfWeek" | "startTime" | "endTime",
+    field: "dayOfWeek" | "startTime" | "endTime" | "active",
     value: any,
   ) => void;
-  onRemoveSchedule: (index: number) => void;
 }
 
 export function CourtSchedulesCard({
   schedules,
   errors,
-  onAddSchedule,
   onUpdateSchedule,
-  onRemoveSchedule,
 }: CourtSchedulesCardProps) {
   return (
     <Card style={styles.card}>
-      <SectionTitle icon={Calendar} title="Horarios" />
+      <SectionTitle icon={Calendar} title="Horarios por día" />
+      <Text style={styles.schedulesHelperText}>
+        Configure el horario de apertura para cada día de la semana
+      </Text>
 
       {schedules.map((schedule, index) => {
         const scheduleError = errors.schedules?.[index];
+        const dayName = DAYS.find((d) => d.value === schedule.dayOfWeek)?.label || "";
+        
         return (
-          <View key={index} style={styles.scheduleItem}>
-            <View style={styles.scheduleHeader}>
-              <Text style={styles.scheduleTitle}>Horario {index + 1}</Text>
-              <Pressable onPress={() => onRemoveSchedule(index)}>
-                <Trash2 size={20} color={colors.semantic.error.main} />
+          <View key={schedule.dayOfWeek} style={styles.scheduleRow}>
+            <View style={styles.scheduleRowHeader}>
+              <Text style={styles.dayName}>{dayName}</Text>
+              <Pressable
+                style={[
+                  styles.activeToggle,
+                  schedule.active && styles.activeToggleOn,
+                ]}
+                onPress={() => onUpdateSchedule(index, "active", !schedule.active)}
+              >
+                <View
+                  style={[
+                    styles.activeToggleThumb,
+                    schedule.active && styles.activeToggleThumbOn,
+                  ]}
+                />
               </Pressable>
             </View>
 
-            <View style={styles.fieldContainer}>
-              <FieldLabel label="Día de la semana" />
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.daysChipsContainer}
-              >
-                {DAYS.map((day) => {
-                  const isSelected = schedule.dayOfWeek === day.value;
-                  return (
-                    <Pressable
-                      key={day.value}
-                      style={[
-                        styles.dayChip,
-                        isSelected && styles.dayChipSelected,
-                      ]}
-                      onPress={() =>
-                        onUpdateSchedule(index, "dayOfWeek", day.value)
-                      }
-                    >
-                      <Text
-                        style={[
-                          styles.dayChipText,
-                          isSelected && styles.dayChipTextSelected,
-                        ]}
-                      >
-                        {day.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
-
-            <View style={styles.timeRow}>
-              <View style={styles.timeField}>
-                <FieldLabel
-                  label="Hora inicio"
-                  error={scheduleError?.startTime}
-                />
-                <Input
-                  value={schedule.startTime}
-                  onChangeText={(v) => onUpdateSchedule(index, "startTime", v)}
-                  placeholder="08:00:00"
-                />
+            {schedule.active && (
+              <View style={styles.timeRow}>
+                <View style={styles.timeField}>
+                  <TimePickerField
+                    label="Inicio"
+                    value={schedule.startTime}
+                    onChange={(v) => onUpdateSchedule(index, "startTime", v)}
+                    placeholder="08:00"
+                    error={scheduleError?.startTime}
+                  />
+                </View>
+                <View style={styles.timeField}>
+                  <TimePickerField
+                    label="Fin"
+                    value={schedule.endTime}
+                    onChange={(v) => onUpdateSchedule(index, "endTime", v)}
+                    placeholder="20:00"
+                    error={scheduleError?.endTime}
+                  />
+                </View>
               </View>
-              <View style={styles.timeField}>
-                <FieldLabel label="Hora fin" error={scheduleError?.endTime} />
-                <Input
-                  value={schedule.endTime}
-                  onChangeText={(v) => onUpdateSchedule(index, "endTime", v)}
-                  placeholder="20:00:00"
-                />
-              </View>
-            </View>
+            )}
 
             {index < schedules.length - 1 && <View style={styles.divider} />}
           </View>
         );
       })}
-
-      <Pressable style={styles.addScheduleButton} onPress={onAddSchedule}>
-        <Plus size={20} color={colors.brand.primary} />
-        <Text style={styles.addScheduleText}>Agregar horario</Text>
-      </Pressable>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    marginBottom: spacing[4],
+    marginHorizontal: spacing[3],
+    marginTop: spacing[4],
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[4],
   },
   fieldContainer: {
     marginBottom: spacing[4],
   },
   textArea: {
-    minHeight: 80,
+    minHeight: 100,
+    maxHeight: 150,
+    paddingTop: spacing[3],
+    paddingBottom: spacing[3],
     textAlignVertical: "top",
+    backgroundColor: colors.light.background.secondary,
+    borderWidth: 1,
+    borderColor: colors.light.border.medium,
+    borderRadius: 8,
   },
   sportChipsContainer: {
     flexDirection: "row",
@@ -478,37 +500,11 @@ const styles = StyleSheet.create({
   priceInput: {
     flex: 1,
   },
-  mapPlaceholder: {
-    height: 160,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: colors.light.border.light,
-    borderStyle: "dashed",
-    backgroundColor: colors.light.background.secondary,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: spacing[4],
-  },
-  mapPlaceholderText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.light.text.tertiary,
-    marginTop: spacing[2],
-  },
   coordsRow: {
     flexDirection: "row",
     gap: spacing[3],
   },
   coordField: {
-    flex: 1,
-  },
-  phoneRow: {
-    flexDirection: "row",
-    gap: spacing[3],
-  },
-  countryCodeInput: {
-    width: 112,
-  },
-  phoneInput: {
     flex: 1,
   },
   imagesHelperText: {
@@ -531,10 +527,22 @@ const styles = StyleSheet.create({
     height: "100%",
     borderRadius: 8,
   },
-  removeImageButton: {
+  imageButtonsContainer: {
     position: "absolute",
     top: 4,
     right: 4,
+    flexDirection: "row",
+    gap: 4,
+  },
+  changeImageButton: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: colors.brand.primary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  removeImageButton: {
     width: 24,
     height: 24,
     borderRadius: 12,
@@ -558,73 +566,63 @@ const styles = StyleSheet.create({
     color: colors.brand.primary,
     marginTop: spacing[1],
   },
+  uploadingButton: {
+    justifyContent: "center",
+  },
+  uploadingText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+  },
   divider: {
     height: 1,
     backgroundColor: colors.light.border.light,
-    marginVertical: spacing[2],
+    marginVertical: spacing[3],
   },
-  scheduleItem: {
+  schedulesHelperText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
     marginBottom: spacing[4],
   },
-  scheduleHeader: {
+  scheduleRow: {
+    marginBottom: spacing[3],
+  },
+  scheduleRowHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: spacing[3],
+    marginBottom: spacing[2],
   },
-  scheduleTitle: {
+  dayName: {
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.semibold,
     color: colors.light.text.primary,
   },
-  daysChipsContainer: {
-    flexDirection: "row",
-    gap: spacing[2],
+  activeToggle: {
+    width: 48,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.light.border.medium,
+    justifyContent: "center",
+    paddingHorizontal: 2,
   },
-  dayChip: {
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.light.border.medium,
-    backgroundColor: colors.light.background.primary,
-    minWidth: 48,
-    alignItems: "center",
-  },
-  dayChipSelected: {
+  activeToggleOn: {
     backgroundColor: colors.brand.primary,
-    borderColor: colors.brand.primary,
   },
-  dayChipText: {
-    fontSize: typography.fontSize.sm,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.light.text.secondary,
+  activeToggleThumb: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: colors.light.background.primary,
   },
-  dayChipTextSelected: {
-    color: colors.light.background.primary,
+  activeToggleThumbOn: {
+    alignSelf: "flex-end",
   },
   timeRow: {
     flexDirection: "row",
     gap: spacing[3],
+    marginTop: spacing[2],
   },
   timeField: {
     flex: 1,
-  },
-  addScheduleButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: spacing[3],
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: colors.light.border.light,
-    borderStyle: "dashed",
-    backgroundColor: colors.light.background.secondary,
-    gap: spacing[2],
-  },
-  addScheduleText: {
-    fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.brand.primary,
   },
 });

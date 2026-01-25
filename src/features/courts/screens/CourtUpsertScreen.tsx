@@ -24,11 +24,13 @@ import {
   CourtSchedulesCard,
 } from "../components/CourtsFormComponents";
 import { useCourtUpsertForm } from "../hooks/useCourtUpsertForm";
+import { useSports } from "@/features/sports/hooks/useSports";
 import type { Court } from "../types";
 import type { CourtImage } from "../types/courtDetail";
 import type { CourtSchedule } from "../types/courtSchedule";
 import type { CourtUpsertPayload } from "../utils/courtMappers";
 import { colors, spacing, typography } from "@/styles/theme";
+import { ScreenHeader } from "@/components/ui";
 
 interface CourtUpsertScreenProps {
   court?: Court;
@@ -51,14 +53,19 @@ export function CourtUpsertScreen({
     state,
     errors,
     setField,
-    addPlaceholderImage,
+    pickImageFromGallery,
+    takePhotoWithCamera,
     removeImage,
+    changeImage,
     addSchedule,
     updateSchedule,
     removeSchedule,
     buildPayload,
     canAddImages,
+    uploadingImage,
   } = useCourtUpsertForm({ court, images, schedules });
+
+  const { sports } = useSports();
 
   const handleSave = () => {
     const payload = buildPayload();
@@ -73,18 +80,16 @@ export function CourtUpsertScreen({
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+    <View style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={Platform.OS === "ios" ? 60 : 0}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>
-            {isEditing ? "Editar Cancha" : "Nueva Cancha"}
-          </Text>
-        </View>
+        <ScreenHeader
+          title={isEditing ? "Editar Cancha" : "Nueva Cancha"}
+          onBack={onCancel}
+        />
 
         {/* Form Content */}
         <ScrollView
@@ -95,6 +100,7 @@ export function CourtUpsertScreen({
           <CourtBasicInfoCard
             state={state}
             errors={errors}
+            sports={sports}
             onFieldChange={setField}
           />
 
@@ -112,9 +118,12 @@ export function CourtUpsertScreen({
 
           <CourtImagesCard
             images={state.images}
-            onAddImage={addPlaceholderImage}
+            onAddImage={pickImageFromGallery}
+            onTakePhoto={takePhotoWithCamera}
             onRemoveImage={removeImage}
+            onChangeImage={changeImage}
             canAddImages={canAddImages}
+            uploadingImage={uploadingImage}
           />
 
           <CourtSettingsCard state={state} onFieldChange={setField} />
@@ -122,9 +131,7 @@ export function CourtUpsertScreen({
           <CourtSchedulesCard
             schedules={state.schedules}
             errors={errors}
-            onAddSchedule={addSchedule}
             onUpdateSchedule={updateSchedule}
-            onRemoveSchedule={removeSchedule}
           />
 
           {/* Bottom spacing for buttons */}
@@ -145,14 +152,14 @@ export function CourtUpsertScreen({
           </View>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.background.secondary,
+    backgroundColor: colors.light.background.primary,
   },
   container: {
     flex: 1,
@@ -173,15 +180,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    padding: spacing[4],
+    paddingBottom: spacing[8],
   },
   bottomSpacing: {
-    height: 80,
+    height: spacing[4],
   },
   actionsContainer: {
     flexDirection: "row",
     paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
+    paddingVertical: spacing[4],
     backgroundColor: colors.light.background.primary,
     borderTopWidth: 1,
     borderTopColor: colors.light.border.light,

@@ -3,89 +3,126 @@
  * Ruta para editar una cancha existente
  */
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { Text, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, ActivityIndicator, View, StyleSheet, Text } from "react-native";
 import { CourtUpsertScreen } from "@/features/courts/screens/CourtUpsertScreen";
-import { YesNo } from "@/types";
-import {
-  mockCourtById,
-  mockCourtImagesByCourtId,
-} from "@/features/courts/constants/courtDetailMocks";
+import { courtService } from "@/features/courts/services/CourtService";
 import type { CourtUpsertPayload } from "@/features/courts/utils/courtMappers";
-import type { CourtSchedule } from "@/features/courts/types/courtSchedule";
+import type { Court } from "@/types/entities/court.entity";
+import type { CourtImage } from "@/types/entities/court_image.entity";
+import type { CourtSchedule } from "@/types/entities/court_schedule.entity";
 import { colors, spacing, typography } from "@/styles/theme";
-
-// Mock schedules para edición
-const mockSchedulesByCourtId: Record<number, CourtSchedule[]> = {
-  1: [
-    {
-      id: 1,
-      courtId: 1,
-      dayOfWeek: 1,
-      startTime: "08:00:00",
-      endTime: "20:00:00",
-      active: YesNo.YES,
-    },
-    {
-      id: 2,
-      courtId: 1,
-      dayOfWeek: 6,
-      startTime: "09:00:00",
-      endTime: "18:00:00",
-      active: YesNo.YES,
-    },
-  ],
-  2: [
-    {
-      id: 3,
-      courtId: 2,
-      dayOfWeek: 2,
-      startTime: "07:00:00",
-      endTime: "22:00:00",
-      active: YesNo.YES,
-    },
-  ],
-  3: [
-    {
-      id: 4,
-      courtId: 3,
-      dayOfWeek: 3,
-      startTime: "06:00:00",
-      endTime: "21:00:00",
-      active: YesNo.YES,
-    },
-  ],
-};
 
 export default function CourtsEditScreen() {
   const router = useRouter();
   const { courtId } = useLocalSearchParams<{ courtId: string }>();
 
-  const court = courtId ? mockCourtById[Number(courtId)] : undefined;
-  const images = courtId
-    ? mockCourtImagesByCourtId[Number(courtId)]
-    : undefined;
-  const schedules = courtId
-    ? mockSchedulesByCourtId[Number(courtId)]
-    : undefined;
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (payload: CourtUpsertPayload) => {
-    console.log("Updating court:", payload);
-    // TODO: Integrar con backend
-    router.back();
+  const [court, setCourt] = useState<Court | undefined>();
+  const [images, setImages] = useState<CourtImage[]>([]);
+  const [schedules, setSchedules] = useState<CourtSchedule[]>([]);
+
+  // Cargar los datos de la cancha
+  useEffect(() => {
+    if (!courtId) {
+      setError("ID de cancha no válido");
+      setLoading(false);
+      return;
+    }
+
+    const loadCourtData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const result = await courtService.getCourtWithDetails(Number(courtId));
+
+        setCourt(result.court);
+        setImages(result.images);
+        setSchedules(result.schedules);
+      } catch (err: any) {
+        console.error("Error loading court:", err);
+        setError(err.message || "No se pudo cargar la cancha");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCourtData();
+  }, [courtId]);
+
+  const handleSubmit = async (payload: CourtUpsertPayload) => {
+    if (!courtId) return;
+
+    try {
+      setSubmitting(true);
+
+      // Actualizar la cancha con el servicio
+      await courtService.updateCourt(Number(courtId), payload);
+
+      Alert.alert("Éxito", "La cancha se ha actualizado correctamente", [
+        {
+          text: "OK",
+          onPress: () => router.back(),
+        },
+      ]);
+    } catch (error: any) {
+      console.error("Error updating court:", error);
+      Alert.alert(
+        "Error",
+        error.message || "No se pudo actualizar la cancha. Intente nuevamente.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCancel = () => {
-    router.back();
+    Alert.alert(
+      "Cancelar",
+      "¿Estás seguro de que quieres cancelar? Se perderán todos los cambios.",
+      [
+        { text: "No", style: "cancel" },
+        { text: "Sí", onPress: () => router.back() },
+      ],
+    );
   };
 
-  if (!court) {
+  if (loading) {
     return (
-      <SafeAreaView style={styles.notFoundContainer} edges={["top"]}>
-        <Text style={styles.notFoundText}>Cancha no encontrada</Text>
-      </SafeAreaView>
+      <View style={styles.container}>
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={colors.brand.primary} />
+          <Text style={styles.loadingText}>Cargando cancha...</Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (error || !court) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.centerContainer}>
+          <Text style={styles.errorText}>
+            {error || "No se pudo cargar la cancha"}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (submitting) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={colors.brand.primary} />
+          <Text style={styles.loadingText}>Guardando cambios...</Text>
+        </View>
+      </View>
     );
   }
 
@@ -101,15 +138,24 @@ export default function CourtsEditScreen() {
 }
 
 const styles = StyleSheet.create({
-  notFoundContainer: {
+  container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
     backgroundColor: colors.light.background.secondary,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
     padding: spacing[4],
   },
-  notFoundText: {
-    fontSize: typography.fontSize.lg,
+  loadingText: {
+    marginTop: spacing[4],
+    fontSize: typography.fontSize.base,
     color: colors.light.text.secondary,
+  },
+  errorText: {
+    fontSize: typography.fontSize.base,
+    color: colors.semantic.error.main,
+    textAlign: "center",
   },
 });

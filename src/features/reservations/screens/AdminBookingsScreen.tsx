@@ -4,8 +4,16 @@
  */
 
 import React, { useState } from "react";
-import { ScrollView, View, StyleSheet, Pressable, Text } from "react-native";
-import { colors, spacing } from "@/styles/theme";
+import {
+  ScrollView,
+  View,
+  StyleSheet,
+  Pressable,
+  Text,
+  RefreshControl,
+} from "react-native";
+import { Filter } from "lucide-react-native";
+import { colors, spacing, typography } from "@/styles/theme";
 import {
   BookingsStatsRow,
   BookingsFiltersPanel,
@@ -20,6 +28,11 @@ interface AdminBookingsScreenProps {
   onOpenBooking?: (booking: Booking) => void;
   onAccept?: (id: string) => void;
   onReject?: (id: string) => void;
+  initialCourtId?: string;
+  initialDate?: string;
+  initialTime?: string;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }
 
 export default function AdminBookingsScreen({
@@ -27,6 +40,11 @@ export default function AdminBookingsScreen({
   onOpenBooking,
   onAccept,
   onReject,
+  initialCourtId,
+  initialDate,
+  initialTime,
+  refreshing = false,
+  onRefresh,
 }: AdminBookingsScreenProps) {
   const [showFilters, setShowFilters] = useState(false);
 
@@ -35,29 +53,71 @@ export default function AdminBookingsScreen({
     setFilterStatus,
     filterSport,
     setFilterSport,
+    filterDate,
+    setFilterDate,
+    filterCourtId,
+    setFilterCourtId,
+    filterNeedsRival,
+    setFilterNeedsRival,
     hasActiveFilters,
     filteredBookings,
     pendingCount,
     acceptedCount,
     completedCount,
+    availableCourts,
     clearFilters,
   } = useBookingsFilters(bookings);
+
+  // Aplicar filtros iniciales desde parámetros de navegación
+  React.useEffect(() => {
+    if (initialCourtId) {
+      setFilterCourtId(initialCourtId);
+      setShowFilters(true);
+    }
+    if (initialDate) {
+      // Determinar el filtro de fecha apropiado
+      const bookingDate = new Date(initialDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      bookingDate.setHours(0, 0, 0, 0);
+
+      if (bookingDate.getTime() === today.getTime()) {
+        setFilterDate("today");
+      } else {
+        // Si no es hoy, dejar "all" para que se vean todas las fechas
+        setFilterDate("all");
+      }
+      setShowFilters(true);
+    }
+  }, [initialCourtId, initialDate, setFilterCourtId, setFilterDate]);
 
   return (
     <View style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={[colors.brand.primary]}
+              tintColor={colors.brand.primary}
+            />
+          ) : undefined
+        }
       >
         <View style={styles.content}>
-          {/* Toggle Filters */}
-          <View style={{ alignItems: "flex-end" }}>
-            <Pressable onPress={() => setShowFilters((s) => !s)}>
-              <Text style={{ color: colors.brand.primary, fontWeight: "600" }}>
-                {showFilters ? "Ocultar filtros" : "Mostrar filtros"}
-              </Text>
-            </Pressable>
-          </View>
+          {/* Filter Toggle Button */}
+          <Pressable
+            onPress={() => setShowFilters(!showFilters)}
+            style={styles.filterButton}
+          >
+            <Filter size={20} color={colors.light.text.primary} />
+            <Text style={styles.filterButtonText}>
+              {showFilters ? "Ocultar filtros" : "Mostrar filtros"}
+            </Text>
+          </Pressable>
 
           {/* Stats */}
           <BookingsStatsRow
@@ -73,6 +133,13 @@ export default function AdminBookingsScreen({
               setFilterStatus={setFilterStatus}
               filterSport={filterSport}
               setFilterSport={setFilterSport}
+              filterDate={filterDate}
+              setFilterDate={setFilterDate}
+              filterCourtId={filterCourtId}
+              setFilterCourtId={setFilterCourtId}
+              filterNeedsRival={filterNeedsRival}
+              setFilterNeedsRival={setFilterNeedsRival}
+              availableCourts={availableCourts}
               hasActiveFilters={hasActiveFilters}
               onClear={clearFilters}
             />
@@ -107,5 +174,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     paddingTop: spacing[4],
     gap: spacing[4],
+  },
+  filterButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[4],
+    backgroundColor: colors.light.background.secondary,
+    borderRadius: spacing.radius.md,
+    borderWidth: 1,
+    borderColor: colors.light.border.medium,
+  },
+  filterButtonText: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.primary,
+    fontWeight: typography.fontWeight.semibold,
   },
 });
