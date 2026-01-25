@@ -51,7 +51,7 @@ export default function PlayerTabsLayout() {
       <Tabs.Screen
         name="proposals"
         options={{
-          title: "Propuestas",
+          title: "Retos",
           tabBarIcon: ({ color, size, focused }) => (
             <Users
               size={size - 2}

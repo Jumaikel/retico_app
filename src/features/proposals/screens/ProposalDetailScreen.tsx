@@ -148,7 +148,7 @@ export function ProposalDetailScreen() {
             size={24}
             color={colors.semantic.error.dark}
           />
-          <Text style={styles.expiredText}>Esta propuesta ha expirado</Text>
+          <Text style={styles.expiredText}>Este reto ha expirado</Text>
         </View>
       );
     }
@@ -161,7 +161,7 @@ export function ProposalDetailScreen() {
             size={24}
             color={colors.semantic.error.dark}
           />
-          <Text style={styles.cancelledText}>Propuesta cancelada</Text>
+          <Text style={styles.cancelledText}>Reto cancelado</Text>
         </View>
       );
     }
@@ -174,7 +174,7 @@ export function ProposalDetailScreen() {
             size={24}
             color={colors.semantic.success.dark}
           />
-          <Text style={styles.confirmedText}>Partido confirmado</Text>
+          <Text style={styles.confirmedText}>Reto confirmado</Text>
         </View>
       );
     }
@@ -249,7 +249,7 @@ export function ProposalDetailScreen() {
                 color={colors.semantic.error.dark}
               />
               <Text style={styles.expirationBannerText}>
-                Esta propuesta ha expirado
+                Este reto ha expirado
               </Text>
             </View>
           )}
@@ -273,7 +273,7 @@ export function ProposalDetailScreen() {
             </ProposalSection>
           )}
 
-          <ProposalSection title="Participantes" icon="people-outline">
+          <ProposalSection title="Postulaciones" icon="people-outline">
             <View style={styles.participantsHeader}>
               <Text style={styles.participantsCount}>
                 {proposal.playersConfirmed} confirmado

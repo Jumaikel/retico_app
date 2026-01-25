@@ -1,15 +1,20 @@
 /**
- * Proposals Hooks Module
+ * Proposals/Retos Hooks Module
  * Re-exports all hooks
  */
 
-// New hooks (Supabase-powered)
+// New hooks (Retos naming - Supabase-powered)
+export { useChallengesFeed } from "./useChallengesFeed";
+export { useChallengeDetail } from "./useChallengeDetail";
+export { useApplicationMutations } from "./useApplicationMutations";
+export { useLocation } from "./useLocation";
+
+// Legacy hooks (Supabase-powered) - kept for compatibility during migration
 export { useProposalsList } from "./useProposalsList";
 export { useProposalDetailQuery } from "./useProposalDetailQuery";
 export { useProposalParticipantsQuery } from "./useProposalParticipantsQuery";
 export { useProposalMutations } from "./useProposalMutations";
 export { useCreateProposalMutation } from "./useCreateProposalMutation";
-export { useLocation } from "./useLocation";
 
 // Legacy hooks (mock-powered) - kept for reference, will be removed
 export { useProposals } from "./useProposals";

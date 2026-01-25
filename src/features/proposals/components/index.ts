@@ -1,8 +1,15 @@
 /**
- * Proposals Components Module
+ * Proposals/Retos Components Module
  * Re-exports all components
  */
 
+// New components (Retos naming)
+export { ChallengeCard } from "./ChallengeCard";
+export { ChallengeFilters } from "./ChallengeFilters";
+export { ChallengeEmptyState } from "./ChallengeEmptyState";
+export { ApplyModal } from "./ApplyModal";
+
+// Legacy components (kept for compatibility during migration)
 export { ProposalCard } from "./ProposalCard";
 export { FilterChips } from "./FilterChips";
 export type { ProposalStatusFilter, SportFilter } from "./FilterChips";
