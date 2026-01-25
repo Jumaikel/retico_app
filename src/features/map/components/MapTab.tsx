@@ -4,13 +4,46 @@
  */
 
 import React, { useRef } from "react";
-import { View, StyleSheet, ActivityIndicator, Pressable } from "react-native";
+import {
+  View,
+  StyleSheet,
+  ActivityIndicator,
+  Pressable,
+  Image,
+} from "react-native";
 import MapView, { Marker, Callout, Circle } from "react-native-maps";
 import { Text } from "react-native";
 import { Navigation } from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import type { CourtMarker, MapRegion } from "../types";
 import type { UserLocation } from "../hooks/useUserLocation";
+
+/**
+ * CustomMarker - Componente para renderizar un marcador circular con imagen
+ */
+interface CustomMarkerProps {
+  imageUrl: string | null;
+  isActive: boolean;
+}
+
+function CustomMarker({ imageUrl, isActive }: CustomMarkerProps) {
+  return (
+    <View style={styles.markerContainer}>
+      <View
+        style={[styles.markerCircle, !isActive && styles.markerCircleInactive]}
+      >
+        {imageUrl ? (
+          <Image source={{ uri: imageUrl }} style={styles.markerImage} />
+        ) : (
+          <View style={styles.markerNoImage}>
+            <Text style={styles.markerNoImageText}>📷</Text>
+          </View>
+        )}
+      </View>
+      <View style={styles.markerPointer} />
+    </View>
+  );
+}
 
 interface MapTabProps {
   markers: CourtMarker[];
@@ -94,13 +127,13 @@ export function MapTab({
               latitude: marker.latitude,
               longitude: marker.longitude,
             }}
-            pinColor={
-              marker.active === "SI"
-                ? colors.brand.primary
-                : colors.light.text.tertiary
-            }
             onPress={() => onMarkerPress?.(marker.id.toString())}
+            anchor={{ x: 0.5, y: 1 }}
           >
+            <CustomMarker
+              imageUrl={marker.firstImageUrl ?? null}
+              isActive={marker.active === "SI"}
+            />
             <Callout>
               <View style={styles.calloutContainer}>
                 <Text style={styles.calloutTitle}>{marker.name}</Text>
@@ -192,5 +225,51 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     ...shadows.lg,
+  },
+  // Estilos del marcador personalizado
+  markerContainer: {
+    alignItems: "center",
+  },
+  markerCircle: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: colors.light.background.primary,
+    borderWidth: 3,
+    borderColor: colors.brand.primary,
+    overflow: "hidden",
+    ...shadows.md,
+  },
+  markerCircleInactive: {
+    borderColor: colors.light.text.tertiary,
+    opacity: 0.7,
+  },
+  markerImage: {
+    width: "100%",
+    height: "100%",
+  },
+  markerNoImage: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: colors.light.background.secondary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  markerNoImageText: {
+    fontSize: 20,
+    opacity: 0.5,
+  },
+  markerPointer: {
+    width: 0,
+    height: 0,
+    backgroundColor: "transparent",
+    borderStyle: "solid",
+    borderLeftWidth: 8,
+    borderRightWidth: 8,
+    borderTopWidth: 10,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+    borderTopColor: colors.brand.primary,
+    marginTop: -1,
   },
 });
