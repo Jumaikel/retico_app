@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Text, TextInput, View, Pressable, StyleSheet } from "react-native";
 import CountryPicker, {
   Country,
@@ -37,15 +37,21 @@ export function PhoneInputWithCountry({
   const [callingCode, setCallingCode] = useState<string>(defaultCallingCode);
   const [open, setOpen] = useState(false);
 
+  const onChangeCallingCodeRef = useRef(onChangeCallingCode);
+  const onChangeCountryCodeRef = useRef(onChangeCountryCode);
+
   useEffect(() => {
-    onChangeCallingCode(defaultCallingCode);
-    onChangeCountryCode?.(defaultCountry);
-  }, [
-    defaultCallingCode,
-    defaultCountry,
-    onChangeCallingCode,
-    onChangeCountryCode,
-  ]);
+    onChangeCallingCodeRef.current = onChangeCallingCode;
+  }, [onChangeCallingCode]);
+
+  useEffect(() => {
+    onChangeCountryCodeRef.current = onChangeCountryCode;
+  }, [onChangeCountryCode]);
+
+  useEffect(() => {
+    onChangeCallingCodeRef.current(defaultCallingCode);
+    onChangeCountryCodeRef.current?.(defaultCountry);
+  }, [defaultCallingCode, defaultCountry]);
   useEffect(() => {
     setCountryCode(defaultCountry);
   }, [defaultCountry]);

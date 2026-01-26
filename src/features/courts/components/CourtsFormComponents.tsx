@@ -3,7 +3,7 @@
  * Componentes para el formulario de creación/edición de canchas
  */
 
-import React from "react";
+import React, { useCallback } from "react";
 import {
   View,
   Text,
@@ -213,9 +213,12 @@ export function CourtContactCard({
   errors,
   onFieldChange,
 }: CourtContactCardProps) {
-  const handleCallingCodeChange = (code: string) => {
-    onFieldChange("countryCode", `+${code}`);
-  };
+  const handleCallingCodeChange = useCallback(
+    (code: string) => {
+      onFieldChange("countryCode", `+${code}`);
+    },
+    [onFieldChange],
+  );
 
   return (
     <Card style={styles.card}>
@@ -274,7 +277,10 @@ export function CourtImagesCard({
                   style={styles.changeImageButton}
                   onPress={() => onChangeImage(index)}
                 >
-                  <ImagePlus size={14} color={colors.light.background.primary} />
+                  <ImagePlus
+                    size={14}
+                    color={colors.light.background.primary}
+                  />
                 </Pressable>
               )}
               <Pressable
@@ -389,8 +395,9 @@ export function CourtSchedulesCard({
 
       {schedules.map((schedule, index) => {
         const scheduleError = errors.schedules?.[index];
-        const dayName = DAYS.find((d) => d.value === schedule.dayOfWeek)?.label || "";
-        
+        const dayName =
+          DAYS.find((d) => d.value === schedule.dayOfWeek)?.label || "";
+
         return (
           <View key={schedule.dayOfWeek} style={styles.scheduleRow}>
             <View style={styles.scheduleRowHeader}>
@@ -400,7 +407,9 @@ export function CourtSchedulesCard({
                   styles.activeToggle,
                   schedule.active && styles.activeToggleOn,
                 ]}
-                onPress={() => onUpdateSchedule(index, "active", !schedule.active)}
+                onPress={() =>
+                  onUpdateSchedule(index, "active", !schedule.active)
+                }
               >
                 <View
                   style={[

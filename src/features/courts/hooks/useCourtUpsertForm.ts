@@ -123,6 +123,7 @@ function formReducer(
 ): FormState & { errors: FormErrors } {
   switch (action.type) {
     case "SET_FIELD":
+      if (Object.is(state[action.field], action.value)) return state;
       return { ...state, [action.field]: action.value };
     case "SET_ERROR":
       return {

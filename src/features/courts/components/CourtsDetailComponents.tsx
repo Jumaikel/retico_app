@@ -564,7 +564,11 @@ function generateTimeSlots(
  */
 function isTimeSlotReserved(
   slotTime: string,
-  reservations: { startTime: string; endTime: string; status?: string | null }[],
+  reservations: {
+    startTime: string;
+    endTime: string;
+    status?: string | null;
+  }[],
 ): boolean {
   // Convertir el slot a formato comparable (HH:mm)
   const slotHour = parseInt(slotTime.split(":")[0]);
