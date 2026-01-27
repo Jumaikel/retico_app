@@ -3,12 +3,7 @@
  * Tipos para reservas y eventos del calendario
  */
 
-export type BookingStatus =
-  | "pending"
-  | "confirmed"
-  | "cancelled"
-  | "completed"
-  | "no-show";
+import { ReservationStatus } from "../enums";
 
 export interface BookingEvent {
   id: number;
@@ -20,7 +15,7 @@ export interface BookingEvent {
   endTime: string; // HH:MM format
   userName: string;
   userPhone: string;
-  status: BookingStatus;
+  status: ReservationStatus;
   price: number;
   needsRival: boolean;
 }

@@ -20,6 +20,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ReservationStatus } from "@/types/enums/ReservationStatus";
 import {
   useReservationDetail,
   useCancelReservation,
@@ -128,7 +129,8 @@ export function PlayerReservationDetailScreen() {
   }).format(reservation.totalPaidCents / 100);
 
   const canCancel =
-    reservation.status === "confirmed" || reservation.status === "pending";
+    reservation.status === ReservationStatus.ACCEPTED || 
+    reservation.status === ReservationStatus.PENDING;
 
   const canEdit = canEditReservation(reservation.status);
 

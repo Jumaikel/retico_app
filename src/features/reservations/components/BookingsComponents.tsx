@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Booking } from "../types";
 import { statusConfig } from "../constants/bookings";
+import { ReservationStatus } from "@/types/enums/ReservationStatus";
 
 // AdminBookingsHeader Component
 interface AdminBookingsHeaderProps {
@@ -152,6 +153,7 @@ interface BookingsFiltersPanelProps {
   filterNeedsRival: string;
   setFilterNeedsRival: (value: string) => void;
   availableCourts: { id: number; name: string }[];
+  availableSports?: { id: number; name: string }[];
   hasActiveFilters: boolean;
   onClear: () => void;
 }
@@ -168,6 +170,7 @@ export function BookingsFiltersPanel({
   filterNeedsRival,
   setFilterNeedsRival,
   availableCourts,
+  availableSports = [],
   hasActiveFilters,
   onClear,
 }: BookingsFiltersPanelProps) {
@@ -182,23 +185,29 @@ export function BookingsFiltersPanel({
           onChange={setFilterStatus}
           items={[
             { label: "Todos", value: "all" },
-            { label: "Pendiente", value: "pending" },
-            { label: "Aceptada", value: "accepted" },
-            { label: "Completada", value: "completed" },
+            { label: "Pendiente", value: "PENDIENTE" },
+            { label: "Aceptada", value: "ACEPTADA" },
+            { label: "Rechazada", value: "RECHAZADA" },
+            { label: "Cancelada", value: "CANCELADA" },
+            { label: "No Presente", value: "NO_PRESENTE" },
+            { label: "Pagada", value: "PAGADA" },
           ]}
         />
 
-        <FilterSelect
-          label="Deporte"
-          value={filterSport}
-          onChange={setFilterSport}
-          items={[
-            { label: "Todos", value: "all" },
-            { label: "Fútbol", value: "Fútbol" },
-            { label: "Baloncesto", value: "Baloncesto" },
-            { label: "Tenis", value: "Tenis" },
-          ]}
-        />
+        {availableSports.length > 0 && (
+          <FilterSelect
+            label="Deporte"
+            value={filterSport}
+            onChange={setFilterSport}
+            items={[
+              { label: "Todos", value: "all" },
+              ...availableSports.map((sport) => ({
+                label: sport.name,
+                value: sport.name,
+              })),
+            ]}
+          />
+        )}
 
         <FilterSelect
           label="Fecha"
@@ -307,14 +316,38 @@ interface BookingCardProps {
   onReject?: () => void;
 }
 
+// Helper para mapear estados antiguos a nuevos
+const mapLegacyStatus = (status: string): ReservationStatus => {
+  const legacyMap: Record<string, ReservationStatus> = {
+    pending: ReservationStatus.PENDING,
+    accepted: ReservationStatus.ACCEPTED,
+    rejected: ReservationStatus.REJECTED,
+    cancelled: ReservationStatus.CANCELLED,
+    completed: ReservationStatus.PAID,
+    paid: ReservationStatus.PAID,
+  };
+
+  // Si ya es un valor nuevo, retornarlo
+  if (Object.values(ReservationStatus).includes(status as ReservationStatus)) {
+    return status as ReservationStatus;
+  }
+
+  // Si es un valor antiguo, mapearlo
+  return legacyMap[status.toLowerCase()] || (status as ReservationStatus);
+};
+
 export function BookingCard({
   booking,
   onPress,
   onAccept,
   onReject,
 }: BookingCardProps) {
-  const status = statusConfig[booking.status];
-  const isPending = booking.status === "pending";
+  const mappedStatus = mapLegacyStatus(booking.status);
+  const status = statusConfig[mappedStatus] || {
+    label: booking.status || "Desconocido",
+    color: colors.light.text.secondary,
+  };
+  const isPending = mappedStatus === ReservationStatus.PENDING;
 
   const dateText = new Date(booking.date).toLocaleDateString("es-CR", {
     weekday: "long",
@@ -323,13 +356,8 @@ export function BookingCard({
     day: "numeric",
   });
 
-  // Determinar variant del badge según el deporte
-  const sportBadgeVariant =
-    booking.sport === "Fútbol"
-      ? "info"
-      : booking.sport === "Baloncesto"
-        ? "warning"
-        : "success";
+  // Determinar variant del badge según el deporte (usando valores por defecto)
+  const sportBadgeVariant = "info" as const;
 
   return (
     <Pressable onPress={onPress}>
@@ -343,7 +371,22 @@ export function BookingCard({
             </Badge>
           </View>
 
-          <Badge variant={booking.status as any} size="sm">
+          <Badge
+            variant={
+              mappedStatus === ReservationStatus.PENDING
+                ? "warning"
+                : mappedStatus === ReservationStatus.ACCEPTED
+                  ? "success"
+                  : mappedStatus === ReservationStatus.REJECTED
+                    ? "error"
+                    : mappedStatus === ReservationStatus.CANCELLED
+                      ? "error"
+                      : mappedStatus === ReservationStatus.PAID
+                        ? "info"
+                        : "info"
+            }
+            size="sm"
+          >
             {status.label}
           </Badge>
         </View>

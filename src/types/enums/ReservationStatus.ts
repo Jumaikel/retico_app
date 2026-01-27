@@ -3,5 +3,6 @@ export enum ReservationStatus {
   ACCEPTED = "ACEPTADA",
   REJECTED = "RECHAZADA",
   CANCELLED = "CANCELADA",
+  NO_SHOW = "NO_PRESENTE",
   PAID = "PAGADA",
 }

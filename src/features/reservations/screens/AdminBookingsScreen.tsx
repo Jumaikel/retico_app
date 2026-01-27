@@ -65,6 +65,7 @@ export default function AdminBookingsScreen({
     acceptedCount,
     completedCount,
     availableCourts,
+    availableSports,
     clearFilters,
   } = useBookingsFilters(bookings);
 
@@ -140,6 +141,7 @@ export default function AdminBookingsScreen({
               filterNeedsRival={filterNeedsRival}
               setFilterNeedsRival={setFilterNeedsRival}
               availableCourts={availableCourts}
+              availableSports={availableSports}
               hasActiveFilters={hasActiveFilters}
               onClear={clearFilters}
             />

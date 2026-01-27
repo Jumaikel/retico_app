@@ -75,12 +75,12 @@ export function useBookingsFilters(bookings: Booking[]) {
   }, [bookings, filterStatus, filterSport, filterDate, filterCourtId, filterNeedsRival]);
 
   const pendingCount = useMemo(
-    () => bookings.filter((b) => b.status === "pending").length,
+    () => bookings.filter((b) => b.status === "PENDIENTE").length,
     [bookings],
   );
 
   const acceptedCount = useMemo(
-    () => bookings.filter((b) => b.status === "accepted").length,
+    () => bookings.filter((b) => b.status === "ACEPTADA").length,
     [bookings],
   );
 
@@ -88,9 +88,10 @@ export function useBookingsFilters(bookings: Booking[]) {
     () =>
       bookings.filter(
         (b) =>
-          b.status === "completed" ||
-          b.status === "cancelled" ||
-          b.status === "rejected",
+          b.status === "PAGADA" ||
+          b.status === "CANCELADA" ||
+          b.status === "RECHAZADA" ||
+          b.status === "NO_PRESENTE",
       ).length,
     [bookings],
   );
@@ -116,6 +117,19 @@ export function useBookingsFilters(bookings: Booking[]) {
     );
   }, [bookings]);
 
+  // Obtener lista única de deportes desde las reservas
+  const availableSports = useMemo(() => {
+    const sportsSet = new Set<string>();
+    bookings.forEach((b) => {
+      if (b.sport) {
+        sportsSet.add(b.sport);
+      }
+    });
+    return Array.from(sportsSet)
+      .sort()
+      .map((sport, index) => ({ id: index + 1, name: sport }));
+  }, [bookings]);
+
   return {
     filterStatus,
     setFilterStatus,
@@ -133,6 +147,7 @@ export function useBookingsFilters(bookings: Booking[]) {
     acceptedCount,
     completedCount,
     availableCourts,
+    availableSports,
     clearFilters,
   };
 }

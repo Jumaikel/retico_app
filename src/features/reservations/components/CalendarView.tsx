@@ -6,6 +6,7 @@
 import React, { useState, useMemo } from "react";
 import { View, StyleSheet, ScrollView, RefreshControl } from "react-native";
 import { colors, spacing } from "@/styles/theme";
+import { ReservationStatus } from "@/types/enums/ReservationStatus";
 import type {
   BookingEvent,
   Court,
@@ -50,9 +51,9 @@ export function CalendarView({
   const stats: CalendarStats = useMemo(() => {
     return {
       total: filteredBookings.length,
-      confirmed: filteredBookings.filter((b) => b.status === "confirmed")
+      confirmed: filteredBookings.filter((b) => b.status === ReservationStatus.ACCEPTED)
         .length,
-      pending: filteredBookings.filter((b) => b.status === "pending").length,
+      pending: filteredBookings.filter((b) => b.status === ReservationStatus.PENDING).length,
     };
   }, [filteredBookings]);
 
