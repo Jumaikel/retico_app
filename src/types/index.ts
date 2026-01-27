@@ -29,6 +29,7 @@ export * from "./entities/challenge.entity";
 export * from "./entities/player_rating.entity";
 export * from "./entities/notification.entity";
 export * from "./entities/favorite_court.entity";
+export * from "./entities/reservation_message.entity";
 
 // ===== REPOSITORIES =====
 export * from "./repositories/users.repository";
@@ -52,3 +53,4 @@ export * from "./repositories/challenges.repository";
 export * from "./repositories/player_ratings.repository";
 export * from "./repositories/notifications.repository";
 export * from "./repositories/favorite_courts.repository";
+export * from "./repositories/reservation_messages.repository";
