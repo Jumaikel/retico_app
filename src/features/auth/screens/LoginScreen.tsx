@@ -84,18 +84,27 @@ export default function LoginScreen() {
           lastName: lastName.trim() || undefined,
           email: email.trim().toLowerCase(),
           password: password,
-          phone: phone ? `+${phoneCode}${phone}` : undefined,
+          phone: phone ? phone : undefined,
           countryCode: phone ? `+${phoneCode}` : undefined,
           roleId: userType,
         });
 
         setAuth(result.user, result.authUser);
 
-        router.replace("/(app)/(player-tabs)/home");
-
-        Alert.alert("¡Bienvenido!", "Tu cuenta ha sido creada exitosamente", [
-          { text: "OK" },
-        ]);
+        Alert.alert(
+          "¡Registro exitoso!",
+          "Por favor, revisa tu correo electrónico para verificar tu cuenta antes de iniciar sesión.",
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                setMode("login");
+                setEmail(email.trim().toLowerCase());
+                setPassword(password);
+              },
+            },
+          ],
+        );
       } else {
         const result = await loginUser({
           email: email.trim().toLowerCase(),
@@ -148,6 +157,11 @@ export default function LoginScreen() {
     router.push("/(auth)/recover");
   };
 
+  const handleTabChange = (newMode: Mode) => {
+    setMode(newMode);
+    setError("");
+  };
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -160,7 +174,7 @@ export default function LoginScreen() {
         <AuthHeader />
 
         <AuthCard>
-          <SegmentedTabs tabs={tabs} value={mode} onChange={setMode} />
+          <SegmentedTabs tabs={tabs} value={mode} onChange={handleTabChange} />
 
           {mode === "register" && (
             <View style={styles.userTypeContainer}>
