@@ -57,6 +57,20 @@ export const AuthRepositoryImpl: AuthRepository = {
     return mapAuthUser(data.user);
   },
 
+  async sendPasswordResetEmail(email: string): Promise<void> {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: "retico://auth/reset-password",
+    });
+    if (error) throw error;
+  },
+
+  async updatePassword(password: string): Promise<AuthUser> {
+    const { data, error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    if (!data.user) throw new Error("No se pudo actualizar el usuario");
+    return mapAuthUser(data.user);
+  },
+
   async signInWithGoogle(): Promise<AuthUser> {
     await signInWithGoogleOAuth();
 

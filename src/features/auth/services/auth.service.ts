@@ -202,6 +202,49 @@ export async function loginWithGoogle(): Promise<AuthResult> {
   }
 }
 
+export async function sendPasswordResetEmail(email: string): Promise<void> {
+  try {
+    const user = await usersRepo.getByEmail(email);
+    if (!user) {
+      // No revelar si el usuario existe o no por seguridad
+      console.log(`Intento de reseteo para email no registrado: ${email}`);
+      return;
+    }
+    await authRepo.sendPasswordResetEmail(email);
+  } catch (error: any) {
+    throw new AuthError(
+      error.message || "Error al enviar el correo de recuperación",
+      "RESET_PASSWORD_ERROR",
+    );
+  }
+}
+
+export async function resetPassword(password: string): Promise<void> {
+  try {
+    const authUser = await authRepo.getCurrentAuthUser();
+    if (!authUser) {
+      throw new AuthError(
+        "No hay un usuario autenticado para actualizar la contraseña.",
+        "NOT_AUTHENTICATED",
+      );
+    }
+
+    await authRepo.updatePassword(password);
+
+    const user = await usersRepo.getByEmail(authUser.email);
+    if (user) {
+      const hashedPassword = await hashPassword(password);
+      await usersRepo.update(user.id, { password: hashedPassword });
+    }
+  } catch (error: any) {
+    if (error instanceof AuthError) throw error;
+    throw new AuthError(
+      error.message || "Error al actualizar la contraseña",
+      "UPDATE_PASSWORD_ERROR",
+    );
+  }
+}
+
 export async function logout(): Promise<void> {
   try {
     await authRepo.signOut();

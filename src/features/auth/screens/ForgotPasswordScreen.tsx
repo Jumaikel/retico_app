@@ -11,15 +11,15 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Pressable,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { ArrowLeft, Lock, Mail, CheckCircle2 } from "lucide-react-native";
+import { Lock, Mail, CheckCircle2 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Input } from "@/components/ui/Input";
 import { GradientButton } from "@/components/ui/GradientButton";
-import { AuthCard } from "../components/AuthCard";
-import { TextLink } from "../components/TextLink";
+import { AuthCard, TextLink } from "@/features/auth/components";
+import { HeaderBar } from "@/features/profile/components/AdminProfileComponents";
+import { sendPasswordResetEmail } from "@/features/auth/services/auth.service";
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -44,10 +44,9 @@ export default function ForgotPasswordScreen() {
     setIsLoading(true);
     try {
       // TODO: Implementar lógica de recuperación
-      setTimeout(() => {
-        setIsSent(true);
-        setIsLoading(false);
-      }, 1000);
+      await sendPasswordResetEmail(email);
+      setIsSent(true);
+      setIsLoading(false);
     } catch (error) {
       console.error(error);
       setError("Error al enviar el correo");
@@ -106,18 +105,11 @@ export default function ForgotPasswordScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
+      <HeaderBar title="Recuperar Contraseña" onPressLeft={handleBackToLogin} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Header con botón de volver */}
-        <View style={styles.header}>
-          <Pressable onPress={handleBackToLogin} style={styles.backButton}>
-            <ArrowLeft size={24} color={colors.brand.primary} />
-            <Text style={styles.backText}>Volver</Text>
-          </Pressable>
-        </View>
-
         {/* Contenido centrado */}
         <View style={styles.content}>
           {/* Icono y título */}
@@ -150,7 +142,7 @@ export default function ForgotPasswordScreen() {
             </View>
           </AuthCard>
 
-          {/* Botón de submit */}
+          <View style={{ height: spacing[6] }} />
           <GradientButton
             size="lg"
             onPress={handleSubmit}
@@ -188,23 +180,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen.horizontal,
     paddingBottom: spacing[10],
   },
-  header: {
-    paddingTop: spacing[6],
-  },
-  backButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[2],
-    marginTop: spacing[10],
-  },
-  backText: {
-    ...typography.variants.body,
-    color: colors.brand.primary,
-    fontWeight: "600",
-  },
   content: {
     flex: 1,
     justifyContent: "center",
+    paddingTop: spacing[8],
   },
   headerContent: {
     alignItems: "center",
