@@ -3,23 +3,36 @@
  * Campo de entrada reutilizable con label, icono y manejo de errores
  */
 
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   TextInput,
   StyleSheet,
   TextInputProps,
+  Pressable,
 } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
+import { Eye, EyeOff } from "lucide-react-native";
 
 interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
   left?: React.ReactNode;
+  secureTextEntry?: boolean;
 }
 
-export function Input({ label, error, left, style, ...props }: InputProps) {
+export function Input({
+  label,
+  error,
+  left,
+  style,
+  secureTextEntry,
+  ...props
+}: InputProps) {
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const isSecure = secureTextEntry && !isPasswordVisible;
+
   return (
     <View style={styles.container}>
       {label && <Text style={styles.label}>{label}</Text>}
@@ -29,8 +42,21 @@ export function Input({ label, error, left, style, ...props }: InputProps) {
         <TextInput
           style={[styles.input, style]}
           placeholderTextColor={colors.light.text.tertiary}
+          secureTextEntry={isSecure}
           {...props}
         />
+        {secureTextEntry && (
+          <Pressable
+            style={styles.rightIcon}
+            onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+          >
+            {isPasswordVisible ? (
+              <EyeOff size={20} color={colors.light.text.tertiary} />
+            ) : (
+              <Eye size={20} color={colors.light.text.tertiary} />
+            )}
+          </Pressable>
+        )}
       </View>
 
       {error && <Text style={styles.error}>{error}</Text>}
@@ -74,5 +100,9 @@ const styles = StyleSheet.create({
     ...typography.variants.caption,
     color: colors.semantic.error.main,
     marginTop: spacing[1],
+  },
+  rightIcon: {
+    marginLeft: spacing[3],
+    opacity: 0.6,
   },
 });

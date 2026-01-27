@@ -35,6 +35,7 @@ export default function LoginScreen() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [phoneCode, setPhoneCode] = useState("506");
   const [iso2, setIso2] = useState<CountryCode>("CR");
   const [lastName, setLastName] = useState("");
@@ -66,6 +67,10 @@ export default function LoginScreen() {
     if (mode === "register") {
       if (!fullName.trim()) {
         setError("El nombre es requerido");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError("Las contraseñas no coinciden");
         return;
       }
     }
@@ -233,6 +238,17 @@ export default function LoginScreen() {
               onChangeText={setPassword}
               left={<Lock size={20} color={colors.light.text.tertiary} />}
             />
+
+            {mode === "register" && (
+              <Input
+                label="Confirmar contraseña"
+                placeholder="••••••••"
+                secureTextEntry
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                left={<Lock size={20} color={colors.light.text.tertiary} />}
+              />
+            )}
 
             {mode === "login" && (
               <View style={styles.forgotPassword}>
