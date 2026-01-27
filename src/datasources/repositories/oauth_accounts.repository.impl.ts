@@ -25,13 +25,19 @@ export class OAuthAccountsRepositoryImpl implements OAuthAccountsRepository {
     );
   }
 
-  create(account: Omit<OAuthAccount, "id">): Promise<OAuthAccount> {
-    return OAuthAccountsDatasource.create(account);
+  create(
+    account: Omit<OAuthAccount, "id" | "linkedAt">,
+  ): Promise<OAuthAccount> {
+    const accountWithTimestamp = {
+      ...account,
+      linkedAt: new Date().toISOString(),
+    };
+    return OAuthAccountsDatasource.create(accountWithTimestamp);
   }
 
   update(
     id: number,
-    account: Partial<Omit<OAuthAccount, "id">>,
+    account: Partial<Omit<OAuthAccount, "id" | "linkedAt">>,
   ): Promise<OAuthAccount> {
     return OAuthAccountsDatasource.update(id, account);
   }

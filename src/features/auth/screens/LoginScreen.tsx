@@ -9,6 +9,7 @@ import {
   Alert,
   Pressable,
 } from "react-native";
+import { GoogleSignInButton } from "@/components/ui";
 import { useRouter } from "expo-router";
 import { Mail, Lock, User } from "lucide-react-native";
 import { colors, spacing } from "@/styles/theme";
@@ -21,7 +22,12 @@ import { AuthFooter } from "../components/AuthFooter";
 import { TextLink } from "../components/TextLink";
 import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
 import { CountryCode } from "react-native-country-picker-modal";
-import { registerUser, loginUser, AuthError } from "@/features/auth/services";
+import {
+  registerUser,
+  loginUser,
+  loginWithGoogle,
+  AuthError,
+} from "@/features/auth/services";
 import { useAuthStore } from "@/store/authStore";
 
 type Mode = "login" | "register";
@@ -157,6 +163,38 @@ export default function LoginScreen() {
     router.push("/(auth)/recover");
   };
 
+  const handleGoogleSignIn = async () => {
+    setError("");
+    setIsLoading(true);
+
+    try {
+      const result = await loginWithGoogle();
+      await setAuth(result.user, result.authUser);
+
+      // Redirigir según el rol del usuario
+      if (result.user.roleId === 2) {
+        router.replace("/(app)/(admin-tabs)/dashboard");
+      } else {
+        router.replace("/(app)/(player-tabs)/home");
+      }
+    } catch (err: any) {
+      if (err instanceof AuthError) {
+        const errorMessages: Record<string, string> = {
+          PROVIDER_NOT_FOUND:
+            "Configuración de Google no encontrada. Contacta soporte.",
+          USER_NOT_FOUND: "No se pudo crear o encontrar tu cuenta.",
+          GOOGLE_LOGIN_ERROR: "Error al iniciar sesión con Google",
+        };
+        setError(errorMessages[err.code] || err.message);
+      } else {
+        setError("Error inesperado al iniciar sesión con Google");
+      }
+      console.error("Error en Google Sign-In:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleTabChange = (newMode: Mode) => {
     setMode(newMode);
     setError("");
@@ -172,7 +210,6 @@ export default function LoginScreen() {
         contentContainerStyle={styles.scrollContent}
       >
         <AuthHeader />
-
         <AuthCard>
           <SegmentedTabs tabs={tabs} value={mode} onChange={handleTabChange} />
 
@@ -293,6 +330,12 @@ export default function LoginScreen() {
             </GradientButton>
           </View>
         </AuthCard>
+        <View style={{ height: spacing[6] }} />
+        <GoogleSignInButton
+          onPress={handleGoogleSignIn}
+          text="Continuar con Google"
+          disabled={isLoading}
+        />
         <AuthFooter />
       </ScrollView>
     </KeyboardAvoidingView>

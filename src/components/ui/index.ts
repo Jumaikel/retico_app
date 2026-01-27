@@ -2,6 +2,7 @@
 export { Input } from "./Input";
 export { Button } from "./Button";
 export { GradientButton } from "./GradientButton";
+export { GoogleSignInButton } from "./GoogleSignInButton";
 export { Chip } from "./Chip";
 export { TextField } from "./TextField";
 export { TimePickerField } from "./TimePickerField";

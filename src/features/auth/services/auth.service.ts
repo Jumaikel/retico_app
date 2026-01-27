@@ -1,12 +1,16 @@
 import * as Crypto from "expo-crypto";
 import { AuthRepositoryImpl } from "@/datasources/repositories/auth.repository.impl";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
+import { OAuthAccountsRepositoryImpl } from "@/datasources/repositories/oauth_accounts.repository.impl";
+import { OAuthProvidersRepositoryImpl } from "@/datasources/repositories/oauth_providers.repository.impl";
 import type { AuthUser } from "@/types/repositories/auth.repository";
 import type { User } from "@/types/entities/user.entity";
 import { AuthProvider } from "@/types/enums/UserRole";
 
 const authRepo = AuthRepositoryImpl;
 const usersRepo = new UsersRepositoryImpl();
+const oauthAccountsRepo = new OAuthAccountsRepositoryImpl();
+const oauthProvidersRepo = new OAuthProvidersRepositoryImpl();
 
 async function hashPassword(password: string): Promise<string> {
   const hash = await Crypto.digestStringAsync(
@@ -156,38 +160,152 @@ export async function loginUser(data: LoginData): Promise<AuthResult> {
 
 export async function loginWithGoogle(): Promise<AuthResult> {
   try {
+    // 1. Autenticar con Google OAuth vía Supabase
     const authUser = await authRepo.signInWithGoogle();
 
-    let user = await usersRepo.getByEmail(authUser.email);
+    // 2. Obtener el proveedor "GOOGLE" de la BD
+    const googleProvider = await oauthProvidersRepo.getByName("GOOGLE");
+    if (!googleProvider) {
+      throw new AuthError(
+        "Proveedor GOOGLE no encontrado en la base de datos",
+        "PROVIDER_NOT_FOUND",
+      );
+    }
 
-    if (!user) {
+    // 3. Verificar si ya existe una cuenta OAuth vinculada
+    let oauthAccount = await oauthAccountsRepo.getByProviderAndExternalId(
+      googleProvider.id,
+      authUser.authUid,
+    );
+
+    let user: User | null = null;
+
+    if (oauthAccount && oauthAccount.userId) {
+      // Ya existe cuenta OAuth vinculada a un usuario
+      user = await usersRepo.getById(oauthAccount.userId);
+
+      // Actualizar datos de OAuth si cambiaron
       const firstName =
-        (authUser.metadata?.name as string) || authUser.email.split("@")[0];
-      const lastName = (authUser.metadata?.last_name as string) || null;
-      const profilePicture = (authUser.metadata?.avatar_url as string) || null;
+        (authUser.metadata?.name as string) ||
+        (authUser.metadata?.given_name as string) ||
+        authUser.email.split("@")[0];
+      const lastName =
+        (authUser.metadata?.last_name as string) ||
+        (authUser.metadata?.family_name as string) ||
+        null;
+      const profilePicture =
+        (authUser.metadata?.avatar_url as string) ||
+        (authUser.metadata?.picture as string) ||
+        null;
 
-      user = await usersRepo.create({
-        authUid: authUser.authUid,
-        firstName,
-        lastName,
-        email: authUser.email,
-        authProvider: AuthProvider.GOOGLE,
-        emailVerified: "SI" as any,
-        profilePicture,
-        active: "SI" as any,
-        roleId: 1,
-        registeredAt: new Date().toISOString(),
-      });
-    } else {
       if (
-        user.authProvider !== AuthProvider.GOOGLE ||
-        user.authUid !== authUser.authUid
+        oauthAccount.firstName !== firstName ||
+        oauthAccount.lastName !== lastName ||
+        oauthAccount.profilePicture !== profilePicture
       ) {
-        user = await usersRepo.update(user.id, {
-          authProvider: AuthProvider.GOOGLE,
-          authUid: authUser.authUid,
+        await oauthAccountsRepo.update(oauthAccount.id, {
+          firstName,
+          lastName,
+          profilePicture,
         });
       }
+    } else {
+      // No existe cuenta OAuth o no está vinculada
+
+      // Verificar si el usuario ya existe por email
+      user = await usersRepo.getByEmail(authUser.email);
+
+      if (user) {
+        // Usuario existe, vincular cuenta OAuth
+        if (!oauthAccount) {
+          // Crear nueva cuenta OAuth y vincularla
+          const firstName =
+            (authUser.metadata?.name as string) ||
+            (authUser.metadata?.given_name as string) ||
+            authUser.email.split("@")[0];
+          const lastName =
+            (authUser.metadata?.last_name as string) ||
+            (authUser.metadata?.family_name as string) ||
+            null;
+          const profilePicture =
+            (authUser.metadata?.avatar_url as string) ||
+            (authUser.metadata?.picture as string) ||
+            null;
+
+          oauthAccount = await oauthAccountsRepo.create({
+            externalId: authUser.authUid,
+            email: authUser.email,
+            firstName,
+            lastName,
+            profilePicture,
+            userId: user.id,
+            providerId: googleProvider.id,
+          });
+        } else {
+          // Vincular cuenta OAuth existente al usuario
+          await oauthAccountsRepo.update(oauthAccount.id, {
+            userId: user.id,
+          });
+        }
+
+        // Actualizar usuario con datos de Google si es necesario
+        if (
+          user.authProvider !== AuthProvider.GOOGLE ||
+          user.authUid !== authUser.authUid
+        ) {
+          user = await usersRepo.update(user.id, {
+            authProvider: AuthProvider.GOOGLE,
+            authUid: authUser.authUid,
+            emailVerified: "SI" as any,
+          });
+        }
+      } else {
+        // Usuario nuevo, crear usuario y cuenta OAuth
+        const firstName =
+          (authUser.metadata?.name as string) ||
+          (authUser.metadata?.given_name as string) ||
+          authUser.email.split("@")[0];
+        const lastName =
+          (authUser.metadata?.last_name as string) ||
+          (authUser.metadata?.family_name as string) ||
+          null;
+        const profilePicture =
+          (authUser.metadata?.avatar_url as string) ||
+          (authUser.metadata?.picture as string) ||
+          null;
+
+        // Crear usuario
+        user = await usersRepo.create({
+          authUid: authUser.authUid,
+          firstName,
+          lastName,
+          email: authUser.email,
+          authProvider: AuthProvider.GOOGLE,
+          emailVerified: "SI" as any,
+          profilePicture,
+          active: "SI" as any,
+          roleId: 1, // Por defecto jugador
+          registeredAt: new Date().toISOString(),
+        });
+
+        // Crear cuenta OAuth vinculada
+        oauthAccount = await oauthAccountsRepo.create({
+          externalId: authUser.authUid,
+          email: authUser.email,
+          firstName,
+          lastName,
+          profilePicture,
+          userId: user.id,
+          providerId: googleProvider.id,
+        });
+      }
+    }
+
+    if (!user) {
+      throw new AuthError(
+        "No se pudo obtener o crear el usuario",
+        "USER_NOT_FOUND",
+      );
     }
 
     return {
@@ -195,6 +313,9 @@ export async function loginWithGoogle(): Promise<AuthResult> {
       user,
     };
   } catch (error: any) {
+    if (error instanceof AuthError) {
+      throw error;
+    }
     throw new AuthError(
       error.message || "Error al iniciar sesión con Google",
       "GOOGLE_LOGIN_ERROR",

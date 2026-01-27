@@ -8,6 +8,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { usePasswordRecovery } from "@/features/auth/hooks/usePasswordRecovery";
+import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
+import { colors } from "@/styles/theme";
 
 // Create QueryClient instance
 const queryClient = new QueryClient({
@@ -19,25 +22,82 @@ const queryClient = new QueryClient({
   },
 });
 
+function RootNavigator() {
+  const { isProcessing, error } = usePasswordRecovery();
+
+  // Mostrar loading mientras se procesa un link de recuperación
+  if (isProcessing) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.brand.primary} />
+        <Text style={styles.loadingText}>
+          Procesando recuperación de contraseña...
+        </Text>
+      </View>
+    );
+  }
+
+  // Mostrar error si hubo algún problema
+  if (error) {
+    return (
+      <View style={styles.errorContainer}>
+        <Text style={styles.errorText}>{error}</Text>
+      </View>
+    );
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="(onboarding)" />
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(app)" />
+      <Stack.Screen name="auth" />
+      <Stack.Screen name="courts" />
+      <Stack.Screen name="proposals" />
+      <Stack.Screen name="reservations" />
+      <Stack.Screen name="messages" />
+      <Stack.Screen name="teams" />
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <StatusBar style="auto" />
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="(onboarding)" />
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(app)" />
-            <Stack.Screen name="courts" />
-            <Stack.Screen name="proposals" />
-            <Stack.Screen name="reservations" />
-            <Stack.Screen name="messages" />
-            <Stack.Screen name="teams" />
-          </Stack>
+          <RootNavigator />
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.light.background.primary,
+    gap: 16,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: colors.light.text.secondary,
+    marginTop: 16,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.light.background.primary,
+    padding: 24,
+  },
+  errorText: {
+    fontSize: 16,
+    color: colors.semantic.error.main,
+    textAlign: "center",
+  },
+});

@@ -3,7 +3,7 @@
  * Pantalla para restablecer contraseña
  */
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -11,15 +11,16 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Alert,
+  ActivityIndicator,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { Lock, KeyRound, CheckCircle2 } from "lucide-react-native";
+import { Lock, KeyRound, CheckCircle2, AlertCircle } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Input } from "@/components/ui/Input";
 import { GradientButton } from "@/components/ui/GradientButton";
 import { AuthCard } from "@/features/auth/components";
 import { resetPassword } from "@/features/auth/services/auth.service";
+import { supabase } from "@/lib/supabase/client";
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
@@ -27,7 +28,32 @@ export default function ResetPasswordScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+  const [hasValidSession, setHasValidSession] = useState(false);
   const [error, setError] = useState("");
+
+  // Verificar si hay una sesión válida al montar el componente
+  useEffect(() => {
+    checkSession();
+  }, []);
+
+  const checkSession = async () => {
+    try {
+      const { data, error } = await supabase.auth.getSession();
+
+      if (error) {
+        console.error("Error al verificar sesión:", error);
+        setHasValidSession(false);
+      } else {
+        setHasValidSession(!!data.session);
+      }
+    } catch (err) {
+      console.error("Error al verificar sesión:", err);
+      setHasValidSession(false);
+    } finally {
+      setIsCheckingSession(false);
+    }
+  };
 
   const handleSubmit = async () => {
     setError("");
@@ -61,6 +87,43 @@ export default function ResetPasswordScreen() {
     router.replace("/(auth)/login");
   };
 
+  // Mostrar loading mientras verificamos la sesión
+  if (isCheckingSession) {
+    return (
+      <View style={[styles.container, styles.centerContent]}>
+        <ActivityIndicator size="large" color={colors.brand.primary} />
+        <Text style={styles.loadingText}>Verificando sesión...</Text>
+      </View>
+    );
+  }
+
+  // Mostrar error si no hay sesión válida
+  if (!hasValidSession) {
+    return (
+      <View style={[styles.container, styles.centerContent]}>
+        <AuthCard>
+          <View style={styles.errorContainer}>
+            <View style={styles.errorIcon}>
+              <AlertCircle size={48} color={colors.semantic.error.main} />
+            </View>
+
+            <Text style={styles.errorTitle}>Sesión inválida</Text>
+
+            <Text style={styles.errorText}>
+              El enlace de recuperación ha expirado o no es válido. Por favor,
+              solicita un nuevo enlace de recuperación.
+            </Text>
+
+            <GradientButton size="lg" onPress={handleGoToLogin}>
+              Volver al inicio de sesión
+            </GradientButton>
+          </View>
+        </AuthCard>
+      </View>
+    );
+  }
+
+  // Pantalla de éxito
   if (isSuccess) {
     return (
       <View style={[styles.container, styles.centerContent]}>
@@ -86,6 +149,7 @@ export default function ResetPasswordScreen() {
     );
   }
 
+  // Formulario de reset
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -221,6 +285,37 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   successText: {
+    ...typography.variants.body,
+    color: colors.light.text.secondary,
+    textAlign: "center",
+    marginBottom: spacing[6],
+  },
+  loadingText: {
+    ...typography.variants.body,
+    color: colors.light.text.secondary,
+    marginTop: spacing[4],
+  },
+  errorContainer: {
+    alignItems: "center",
+    gap: spacing[4],
+    padding: spacing[4],
+  },
+  errorIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: colors.semantic.error.bg,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing[4],
+  },
+  errorTitle: {
+    ...typography.variants.h2,
+    color: colors.light.text.primary,
+    marginBottom: spacing[2],
+    textAlign: "center",
+  },
+  errorText: {
     ...typography.variants.body,
     color: colors.light.text.secondary,
     textAlign: "center",
