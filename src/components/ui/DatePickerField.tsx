@@ -36,7 +36,7 @@ export function DatePickerField({
   value,
   onChange,
   placeholder = "Seleccionar fecha",
-  minimumDate = new Date(),
+  minimumDate,
   maximumDate,
 }: DatePickerFieldProps) {
   const [showPicker, setShowPicker] = useState(false);

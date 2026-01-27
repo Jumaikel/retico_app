@@ -30,7 +30,7 @@ const mapLegacyStatus = (status: string): ReservationStatus => {
 export function useBookingsFilters(bookings: Booking[]) {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterSport, setFilterSport] = useState<string>("all");
-  const [filterDate, setFilterDate] = useState<string>("all"); // all, today, week, month
+  const [filterDate, setFilterDate] = useState<string>("all"); // all, today, week, month, or ISO date (YYYY-MM-DD)
   const [filterCourtId, setFilterCourtId] = useState<string>("all");
   const [filterNeedsRival, setFilterNeedsRival] = useState<string>("all"); // all, yes, no
 
@@ -71,16 +71,32 @@ export function useBookingsFilters(bookings: Booking[]) {
           case "today":
             return bookingDay.getTime() === today.getTime();
           case "week": {
-            const weekLater = new Date(today);
-            weekLater.setDate(weekLater.getDate() + 7);
-            return bookingDay >= today && bookingDay < weekLater;
+            // Obtener el inicio de la semana (lunes)
+            const dayOfWeek = today.getDay();
+            const daysToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // domingo = 0, lunes = 1
+            const weekStart = new Date(today);
+            weekStart.setDate(weekStart.getDate() - daysToMonday);
+            
+            // Fin de la semana (domingo)
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekEnd.getDate() + 7);
+            
+            return bookingDay >= weekStart && bookingDay < weekEnd;
           }
           case "month": {
-            const monthLater = new Date(today);
-            monthLater.setMonth(monthLater.getMonth() + 1);
-            return bookingDay >= today && bookingDay < monthLater;
+            // Inicio del mes actual
+            const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+            // Inicio del próximo mes
+            const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+            
+            return bookingDay >= monthStart && bookingDay < monthEnd;
           }
           default:
+            // Si no es una opción predefinida, asumir que es una fecha ISO (YYYY-MM-DD)
+            if (filterDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+              const specificDate = new Date(filterDate + "T00:00:00");
+              return bookingDay.getTime() === specificDate.getTime();
+            }
             return true;
         }
       });
@@ -136,6 +152,10 @@ export function useBookingsFilters(bookings: Booking[]) {
     setFilterNeedsRival("all");
   };
 
+  const setSpecificDateFilter = (date: string) => {
+    setFilterDate(date);
+  };
+
   // Obtener lista única de canchas
   const availableCourts = useMemo(() => {
     const courtsMap = new Map<number, { id: number; name: string }>();
@@ -169,6 +189,7 @@ export function useBookingsFilters(bookings: Booking[]) {
     setFilterSport,
     filterDate,
     setFilterDate,
+    setSpecificDateFilter,
     filterCourtId,
     setFilterCourtId,
     filterNeedsRival,

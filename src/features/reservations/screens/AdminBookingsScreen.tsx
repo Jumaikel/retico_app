@@ -55,6 +55,7 @@ export default function AdminBookingsScreen({
     setFilterSport,
     filterDate,
     setFilterDate,
+    setSpecificDateFilter,
     filterCourtId,
     setFilterCourtId,
     filterNeedsRival,
@@ -136,6 +137,7 @@ export default function AdminBookingsScreen({
               setFilterSport={setFilterSport}
               filterDate={filterDate}
               setFilterDate={setFilterDate}
+              setSpecificDateFilter={setSpecificDateFilter}
               filterCourtId={filterCourtId}
               setFilterCourtId={setFilterCourtId}
               filterNeedsRival={filterNeedsRival}

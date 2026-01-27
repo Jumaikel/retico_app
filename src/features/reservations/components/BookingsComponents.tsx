@@ -17,6 +17,7 @@ import {
 import { colors, spacing, typography } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { DatePickerField } from "@/components/ui/DatePickerField";
 import { Booking } from "../types";
 import { statusConfig } from "../constants/bookings";
 import { ReservationStatus } from "@/types/enums/ReservationStatus";
@@ -148,6 +149,7 @@ interface BookingsFiltersPanelProps {
   setFilterSport: (value: string) => void;
   filterDate: string;
   setFilterDate: (value: string) => void;
+  setSpecificDateFilter: (date: string) => void;
   filterCourtId: string;
   setFilterCourtId: (value: string) => void;
   filterNeedsRival: string;
@@ -165,6 +167,7 @@ export function BookingsFiltersPanel({
   setFilterSport,
   filterDate,
   setFilterDate,
+  setSpecificDateFilter,
   filterCourtId,
   setFilterCourtId,
   filterNeedsRival,
@@ -174,6 +177,10 @@ export function BookingsFiltersPanel({
   hasActiveFilters,
   onClear,
 }: BookingsFiltersPanelProps) {
+  // Determinar si filterDate es una fecha específica o una opción predefinida
+  const isSpecificDate = filterDate.match(/^\d{4}-\d{2}-\d{2}$/);
+  const dateValue = isSpecificDate ? filterDate : "";
+
   return (
     <Card style={styles.filtersPanel}>
       <Text style={styles.filtersPanelTitle}>Filtros</Text>
@@ -211,15 +218,34 @@ export function BookingsFiltersPanel({
 
         <FilterSelect
           label="Fecha"
-          value={filterDate}
-          onChange={setFilterDate}
+          value={isSpecificDate ? "specific" : filterDate}
+          onChange={(value) => {
+            if (value === "specific") {
+              // Activar modo de fecha específica sin fecha seleccionada aún
+              setFilterDate("specific");
+            } else {
+              setFilterDate(value);
+            }
+          }}
           items={[
             { label: "Todas", value: "all" },
             { label: "Hoy", value: "today" },
             { label: "Esta semana", value: "week" },
             { label: "Este mes", value: "month" },
+            { label: "Fecha específica", value: "specific" },
           ]}
         />
+
+        {(filterDate === "specific" || isSpecificDate) && (
+          <DatePickerField
+            label="Seleccionar fecha"
+            value={dateValue}
+            onChange={(date) => {
+              setSpecificDateFilter(date);
+            }}
+            placeholder="Seleccione una fecha"
+          />
+        )}
 
         {availableCourts.length > 0 && (
           <View>
