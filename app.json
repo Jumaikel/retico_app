@@ -27,7 +27,8 @@
         "backgroundColor": "***REMOVED***ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.retico.retico_app"
     },
     "web": {
       "favicon": "./assets/icono_app.png"
@@ -38,6 +39,12 @@
       "expo-font",
       "@react-native-community/datetimepicker",
       "react-native-localize"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "0bf822c9-13d0-43a7-adc2-fcde6003a122"
+      }
+    }
   }
 }
