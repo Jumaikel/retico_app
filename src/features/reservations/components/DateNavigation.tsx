@@ -22,7 +22,6 @@ interface DateNavigationProps {
   viewMode: CalendarViewMode;
   onNavigate: (direction: "prev" | "next") => void;
   onDateSelect?: (date: Date) => void;
-  weekDates?: Date[];
 }
 
 const DAYS_FULL = [
@@ -54,7 +53,6 @@ export function DateNavigation({
   viewMode,
   onNavigate,
   onDateSelect,
-  weekDates,
 }: DateNavigationProps) {
   const [showDatePicker, setShowDatePicker] = useState(false);
 
@@ -67,8 +65,6 @@ export function DateNavigation({
   const getDateLabel = () => {
     if (viewMode === "day") {
       return `${DAYS_FULL[selectedDate.getDay()]}, ${selectedDate.getDate()} de ${MONTHS[selectedDate.getMonth()]}`;
-    } else if (viewMode === "week" && weekDates) {
-      return `${weekDates[0].getDate()} - ${weekDates[6].getDate()} de ${MONTHS[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
     } else {
       return `${MONTHS[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
     }
@@ -77,8 +73,6 @@ export function DateNavigation({
   const getSubtitle = () => {
     if (viewMode === "day") {
       return selectedDate.getFullYear().toString();
-    } else if (viewMode === "week") {
-      return "Semana";
     } else {
       const daysInMonth = new Date(
         selectedDate.getFullYear(),

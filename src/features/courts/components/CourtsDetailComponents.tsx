@@ -524,8 +524,8 @@ export function DateSelector({ selectedISO, onSelect }: DateSelectorProps) {
 interface TimeSlotsGridProps {
   schedules: CourtSchedule[];
   selectedDate: string;
-  selectedTime: string;
-  onSelect: (time: string) => void;
+  selectedTimes: string[]; // Array de horas seleccionadas
+  onSelect: (times: string[]) => void;
   getReservationsByDate: (date: string) => Promise<
     {
       id: number;
@@ -590,7 +590,7 @@ function isTimeSlotReserved(
 export function TimeSlotsGrid({
   schedules,
   selectedDate,
-  selectedTime,
+  selectedTimes,
   onSelect,
   getReservationsByDate,
 }: TimeSlotsGridProps) {
@@ -612,6 +612,40 @@ export function TimeSlotsGrid({
 
     loadReservations();
   }, [selectedDate, getReservationsByDate]);
+
+  /**
+   * Maneja la selección de un horario
+   * Permite seleccionar múltiples horas consecutivas
+   */
+  const handleTimeSelect = (time: string) => {
+    if (selectedTimes.length === 0) {
+      // Primera selección
+      onSelect([time]);
+      return;
+    }
+
+    // Verificar si ya está seleccionado (deseleccionar)
+    if (selectedTimes.includes(time)) {
+      const newTimes = selectedTimes.filter(t => t !== time);
+      onSelect(newTimes);
+      return;
+    }
+
+    // Verificar si es consecutivo
+    const timeHour = parseInt(time.split(":")[0]);
+    const selectedHours = selectedTimes.map(t => parseInt(t.split(":")[0]));
+    const minHour = Math.min(...selectedHours);
+    const maxHour = Math.max(...selectedHours);
+
+    // Solo permitir si es consecutivo (antes o después del rango actual)
+    if (timeHour === minHour - 1 || timeHour === maxHour + 1) {
+      const newTimes = [...selectedTimes, time].sort();
+      onSelect(newTimes);
+    } else {
+      // Si no es consecutivo, empezar nueva selección
+      onSelect([time]);
+    }
+  };
 
   const { slots, isClosed } = useMemo(() => {
     // Obtener el día de la semana (1-7, donde 1 = Lunes)
@@ -670,14 +704,14 @@ export function TimeSlotsGrid({
 
       <View style={styles.timeSlotsGrid}>
         {slots.map((slot) => {
-          const isSelected = selectedTime === slot.time;
+          const isSelected = selectedTimes.includes(slot.time);
           const disabled = !slot.available;
 
           return (
             <Pressable
               key={slot.time}
               disabled={disabled}
-              onPress={() => onSelect(slot.time)}
+              onPress={() => handleTimeSelect(slot.time)}
               style={[
                 styles.timeSlotButton,
                 disabled
@@ -1193,6 +1227,7 @@ export function ReviewsPreview({
 // ====================================
 interface BottomReserveBarProps {
   pricePerHour: number;
+  totalHours?: number;
   disabled: boolean;
   onReserve: () => void;
   loading?: boolean;
@@ -1200,18 +1235,28 @@ interface BottomReserveBarProps {
 
 export function BottomReserveBar({
   pricePerHour,
+  totalHours = 1,
   disabled,
   onReserve,
   loading = false,
 }: BottomReserveBarProps) {
+  const totalPrice = pricePerHour * totalHours;
+  
   return (
     <View style={styles.bottomBar}>
       <View style={styles.bottomBarContent}>
         <View style={styles.bottomBarPriceContainer}>
-          <Text style={styles.bottomBarLabel}>Total a pagar</Text>
-          <Text style={styles.bottomBarPrice}>
-            ₡{pricePerHour.toLocaleString()}
+          <Text style={styles.bottomBarLabel}>
+            {totalHours > 1 ? `Total (${totalHours} horas)` : "Total a pagar"}
           </Text>
+          <Text style={styles.bottomBarPrice}>
+            ₡{totalPrice.toLocaleString()}
+          </Text>
+          {totalHours > 1 && (
+            <Text style={styles.bottomBarPriceDetail}>
+              ₡{pricePerHour.toLocaleString()} × {totalHours}
+            </Text>
+          )}
         </View>
 
         <Pressable
@@ -2055,6 +2100,11 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xl,
     fontWeight: "700",
     color: colors.brand.primary,
+  },
+  bottomBarPriceDetail: {
+    fontSize: typography.fontSize.xs,
+    color: colors.light.text.secondary,
+    marginTop: 2,
   },
   reserveButton: {
     backgroundColor: colors.brand.primary,

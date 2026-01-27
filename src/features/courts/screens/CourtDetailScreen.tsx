@@ -80,7 +80,7 @@ export default function CourtDetailScreen() {
 
   // State
   const [selectedDate, setSelectedDate] = useState(() => toISODate(new Date()));
-  const [selectedTime, setSelectedTime] = useState("");
+  const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
   const [reservationComment, setReservationComment] = useState("");
   const [needsRival, setNeedsRival] = useState(false);
   const [challengeData, setChallengeData] = useState({
@@ -91,17 +91,17 @@ export default function CourtDetailScreen() {
   const [commentModalVisible, setCommentModalVisible] = useState(false);
   const [isEditingComment, setIsEditingComment] = useState(false);
 
-  // Limpiar horario seleccionado cuando cambia la fecha
+  // Limpiar horarios seleccionados cuando cambia la fecha
   useEffect(() => {
-    setSelectedTime("");
+    setSelectedTimes([]);
   }, [selectedDate]);
 
   // Handlers
   const handleReserve = async () => {
-    if (!selectedTime) {
+    if (selectedTimes.length === 0) {
       Alert.alert(
         "Selecciona un horario",
-        "Por favor selecciona un horario disponible.",
+        "Por favor selecciona al menos un horario disponible.",
       );
       return;
     }
@@ -127,13 +127,20 @@ export default function CourtDetailScreen() {
       return;
     }
 
+    // Calcular hora de inicio y fin
+    const sortedTimes = [...selectedTimes].sort();
+    const startTime = sortedTimes[0];
+    const lastHour = parseInt(sortedTimes[sortedTimes.length - 1].split(":")[0]);
+    const endTime = `${(lastHour + 1).toString().padStart(2, "0")}:00`;
+    const totalHours = sortedTimes.length;
+
     // Crear la reserva
     const result = await createReservation({
       courtId: court.id,
       bookerId: currentUser.id,
       date: selectedDate,
-      startTime: selectedTime,
-      endTime: selectedTime, // Se calculará automáticamente en el hook
+      startTime,
+      endTime,
       pricePerHour: court.pricePerHour,
       comment: reservationComment || undefined,
       needsRival,
@@ -141,9 +148,11 @@ export default function CourtDetailScreen() {
     });
 
     if (result) {
+      const timeRange = `${startTime} - ${endTime}`;
+      const totalPrice = court.pricePerHour * totalHours;
       const message = needsRival
-        ? `✅ Reserva y reto creados exitosamente\n\n🏟️ Cancha: ${court.name}\n📅 Fecha: ${selectedDate}\n⏰ Hora: ${selectedTime}\n🎯 Reto: ${challengeData.maxPlayers} jugadores`
-        : `✅ Reserva creada exitosamente\n\n🏟️ Cancha: ${court.name}\n📅 Fecha: ${selectedDate}\n⏰ Hora: ${selectedTime}`;
+        ? `✅ Reserva y reto creados exitosamente\n\n🏟️ Cancha: ${court.name}\n📅 Fecha: ${selectedDate}\n⏰ Horario: ${timeRange}\n🕒 Duración: ${totalHours} ${totalHours === 1 ? "hora" : "horas"}\n💰 Total: ₡${totalPrice.toLocaleString()}\n🎯 Reto: ${challengeData.maxPlayers} jugadores`
+        : `✅ Reserva creada exitosamente\n\n🏟️ Cancha: ${court.name}\n📅 Fecha: ${selectedDate}\n⏰ Horario: ${timeRange}\n🕒 Duración: ${totalHours} ${totalHours === 1 ? "hora" : "horas"}\n💰 Total: ₡${totalPrice.toLocaleString()}`;
 
       Alert.alert(
         "¡Reserva creada!",
@@ -332,24 +341,24 @@ export default function CourtDetailScreen() {
           <TimeSlotsGrid
             schedules={schedules}
             selectedDate={selectedDate}
-            selectedTime={selectedTime}
-            onSelect={setSelectedTime}
+            selectedTimes={selectedTimes}
+            onSelect={setSelectedTimes}
             getReservationsByDate={getReservationsByDate}
           />
 
           <ReservationCommentCard
             value={reservationComment}
             onChange={setReservationComment}
-            disabled={!selectedTime}
+            disabled={selectedTimes.length === 0}
           />
 
           <NeedsRivalCard
             value={needsRival}
             onToggle={() => setNeedsRival((p) => !p)}
-            disabled={!selectedTime}
+            disabled={selectedTimes.length === 0}
           />
 
-          {needsRival && selectedTime && (
+          {needsRival && selectedTimes.length > 0 && (
             <ChallengeInfoCard
               maxPlayers={challengeData.maxPlayers}
               message={challengeData.message}
@@ -374,7 +383,10 @@ export default function CourtDetailScreen() {
               }
               userAvatar={currentUser?.profilePicture || undefined}
               reservationDate={selectedDate}
-              reservationTime={selectedTime}
+              reservationTime={selectedTimes.length > 0 ? `${selectedTimes[0]} - ${(() => {
+                const lastHour = parseInt(selectedTimes[selectedTimes.length - 1].split(":")[0]);
+                return `${(lastHour + 1).toString().padStart(2, "0")}:00`;
+              })()}` : ""}
             />
           )}
 
@@ -388,7 +400,8 @@ export default function CourtDetailScreen() {
 
       <BottomReserveBar
         pricePerHour={court.pricePerHour}
-        disabled={!selectedTime || creatingReservation}
+        totalHours={selectedTimes.length}
+        disabled={selectedTimes.length === 0 || creatingReservation}
         onReserve={handleReserve}
         loading={creatingReservation}
       />

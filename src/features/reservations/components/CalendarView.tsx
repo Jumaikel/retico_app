@@ -19,7 +19,6 @@ import { ViewModeToggle } from "./ViewModeToggle";
 import { CalendarFilters } from "./CalendarFilters";
 import { DateNavigation } from "./DateNavigation";
 import { DayView } from "./DayView";
-import { WeekView } from "./WeekView";
 import { MonthView } from "./MonthView";
 
 interface CalendarViewProps {
@@ -37,7 +36,7 @@ export function CalendarView({
   refreshing = false,
   onRefresh,
 }: CalendarViewProps) {
-  const [viewMode, setViewMode] = useState<CalendarViewMode>("week");
+  const [viewMode, setViewMode] = useState<CalendarViewMode>("day");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedCourt, setSelectedCourt] = useState<number | null>(null);
 
@@ -63,28 +62,11 @@ export function CalendarView({
     return filteredBookings.filter((b) => b.date === dateStr);
   };
 
-  // Obtener fechas de la semana
-  const getWeekDates = (): Date[] => {
-    const dates: Date[] = [];
-    const startOfWeek = new Date(selectedDate);
-    const day = startOfWeek.getDay();
-    startOfWeek.setDate(selectedDate.getDate() - day);
-
-    for (let i = 0; i < 7; i++) {
-      const date = new Date(startOfWeek);
-      date.setDate(startOfWeek.getDate() + i);
-      dates.push(date);
-    }
-    return dates;
-  };
-
   // Navegación de fechas
   const navigateDate = (direction: "prev" | "next") => {
     const newDate = new Date(selectedDate);
     if (viewMode === "day") {
       newDate.setDate(selectedDate.getDate() + (direction === "next" ? 1 : -1));
-    } else if (viewMode === "week") {
-      newDate.setDate(selectedDate.getDate() + (direction === "next" ? 7 : -7));
     } else {
       newDate.setMonth(
         selectedDate.getMonth() + (direction === "next" ? 1 : -1),
@@ -103,8 +85,6 @@ export function CalendarView({
   const handleDateSelect = (date: Date) => {
     setSelectedDate(date);
   };
-
-  const weekDates = getWeekDates();
 
   return (
     <View style={styles.container}>
@@ -142,7 +122,6 @@ export function CalendarView({
           viewMode={viewMode}
           onNavigate={navigateDate}
           onDateSelect={handleDateSelect}
-          weekDates={viewMode === "week" ? weekDates : undefined}
         />
 
         {/* Vista según el modo seleccionado */}
@@ -150,14 +129,6 @@ export function CalendarView({
           <DayView
             date={selectedDate}
             bookings={getBookingsForDate(selectedDate)}
-            onBookingPress={onBookingPress}
-          />
-        )}
-
-        {viewMode === "week" && (
-          <WeekView
-            weekDates={weekDates}
-            bookings={filteredBookings}
             onBookingPress={onBookingPress}
           />
         )}

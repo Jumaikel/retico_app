@@ -42,7 +42,8 @@ export function useCreateReservation() {
   const [error, setError] = useState<string | null>(null);
 
   /**
-   * Calcula la hora de fin basado en la hora de inicio (1 hora por defecto)
+   * Calcula la hora de fin basado en la hora de inicio
+   * Ya no se usa si se pasa endTime directamente
    */
   const calculateEndTime = (startTime: string): string => {
     const [hours, minutes] = startTime.split(":").map(Number);
@@ -93,12 +94,15 @@ export function useCreateReservation() {
       }
 
       // 2. Crear la reserva
-      const endTime = calculateEndTime(params.startTime);
+      // Si endTime viene vacío o igual a startTime, calcularlo
+      const finalEndTime = !params.endTime || params.endTime === params.startTime 
+        ? calculateEndTime(params.startTime)
+        : params.endTime;
 
       const reservationPayload: Omit<Reservation, "id"> = {
         date: params.date,
         startTime: formatTimeToDb(params.startTime),
-        endTime: formatTimeToDb(endTime),
+        endTime: formatTimeToDb(finalEndTime),
         status: ReservationStatus.PENDING,
         pricePerHour: params.pricePerHour,
         payment: null,

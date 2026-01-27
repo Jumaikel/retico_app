@@ -37,4 +37,4 @@ export interface CalendarStats {
   pending: number;
 }
 
-export type CalendarViewMode = "day" | "week" | "month";
+export type CalendarViewMode = "day" | "month";

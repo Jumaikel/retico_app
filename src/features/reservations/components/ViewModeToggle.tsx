@@ -34,20 +34,6 @@ export function ViewModeToggle({
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={[styles.button, viewMode === "week" && styles.activeButton]}
-        onPress={() => onViewModeChange("week")}
-      >
-        <Text
-          style={[
-            styles.buttonText,
-            viewMode === "week" && styles.activeButtonText,
-          ]}
-        >
-          Semana
-        </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
         style={[styles.button, viewMode === "month" && styles.activeButton]}
         onPress={() => onViewModeChange("month")}
       >

@@ -39,7 +39,7 @@ export default function DashboardScreen() {
   if (loading) {
     return (
       <>
-        <Header title="Calendario de Reservas" context="admin" />
+        <Header title="Calendario" context="admin" />
         <LoadingState />
       </>
     );
@@ -48,7 +48,7 @@ export default function DashboardScreen() {
   if (error) {
     return (
       <>
-        <Header title="Calendario de Reservas" context="admin" />
+        <Header title="Calendario" context="admin" />
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>Error al cargar calendario</Text>
           <Text style={styles.errorDescription}>{error}</Text>
@@ -59,7 +59,7 @@ export default function DashboardScreen() {
 
   return (
     <>
-      <Header title="Calendario de Reservas" context="admin" />
+      <Header title="Calendario" context="admin" />
       <CalendarView
         bookings={bookings}
         courts={courts}

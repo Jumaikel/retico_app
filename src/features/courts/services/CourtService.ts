@@ -40,41 +40,52 @@ export class CourtService {
         const uploadedImages = await Promise.all(
           payload.images.map(async (img, index) => {
             const imageNumber = index + 1;
-            
+
             // Verificar si la URL es local (file://, content://, etc.)
-            const isLocalFile = img.url.startsWith('file://') || 
-                               img.url.startsWith('content://') ||
-                               !img.url.startsWith('http');
-            
+            const isLocalFile =
+              img.url.startsWith("file://") ||
+              img.url.startsWith("content://") ||
+              !img.url.startsWith("http");
+
             if (isLocalFile) {
               try {
-                console.log(`📤 [COURT_SERVICE] Subiendo imagen local ${imageNumber}:`, img.url);
-                
+                console.log(
+                  `📤 [COURT_SERVICE] Subiendo imagen local ${imageNumber}:`,
+                  img.url,
+                );
+
                 // Convertir URI local a ArrayBuffer
                 const response = await fetch(img.url);
                 const blob = await response.blob();
-                const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
-                  const reader = new FileReader();
-                  reader.onloadend = () => {
-                    if (reader.result instanceof ArrayBuffer) {
-                      resolve(reader.result);
-                    } else {
-                      reject(new Error("Failed to convert blob to ArrayBuffer"));
-                    }
-                  };
-                  reader.onerror = reject;
-                  reader.readAsArrayBuffer(blob);
-                });
-                
+                const arrayBuffer = await new Promise<ArrayBuffer>(
+                  (resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                      if (reader.result instanceof ArrayBuffer) {
+                        resolve(reader.result);
+                      } else {
+                        reject(
+                          new Error("Failed to convert blob to ArrayBuffer"),
+                        );
+                      }
+                    };
+                    reader.onerror = reject;
+                    reader.readAsArrayBuffer(blob);
+                  },
+                );
+
                 // Subir al storage
                 const path = `canchas/${court.id}/${court.id}_${imageNumber}.jpg`;
-                const { data, error } = await this.uploadToStorage(path, arrayBuffer);
-                
+                const { data, error } = await this.uploadToStorage(
+                  path,
+                  arrayBuffer,
+                );
+
                 if (error) throw error;
-                
+
                 // Obtener URL pública
                 const finalUrl = getPublicCourtImageUrl(path);
-                
+
                 return {
                   url: finalUrl,
                   name: img.name || `${court.id}_${imageNumber}.jpg`,
@@ -82,19 +93,22 @@ export class CourtService {
                   courtId: court.id,
                 };
               } catch (error) {
-                console.error(`Error subiendo imagen local ${imageNumber}:`, error);
+                console.error(
+                  `Error subiendo imagen local ${imageNumber}:`,
+                  error,
+                );
                 throw error;
               }
             }
-            
+
             // Si ya es una URL remota, usar tal cual
             return {
               ...img,
               courtId: court.id,
             };
-          })
+          }),
         );
-        
+
         // Crear registros en la BD con las URLs finales
         images = await this.imagesRepo.bulkCreate(uploadedImages);
       }
@@ -121,12 +135,10 @@ export class CourtService {
    */
   private async uploadToStorage(path: string, arrayBuffer: ArrayBuffer) {
     const { supabase } = await import("@/lib/supabase/client");
-    return await supabase.storage
-      .from("canchas")
-      .upload(path, arrayBuffer, {
-        upsert: true,
-        contentType: "image/jpeg",
-      });
+    return await supabase.storage.from("canchas").upload(path, arrayBuffer, {
+      upsert: true,
+      contentType: "image/jpeg",
+    });
   }
 
   /**
