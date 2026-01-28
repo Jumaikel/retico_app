@@ -1,10 +1,10 @@
 /**
- * Player Reservation Detail Route
- * Detalle de una reservación específica
+ * Reservation Detail Route
+ * Detalle de una reservación específica (unificado para admin y jugador)
  */
 
-import { PlayerReservationDetailScreen } from "@/features/reservations";
+import ReservationDetailScreen from "@/features/reservations/screens/ReservationDetailScreen";
 
 export default function ReservationDetailRoute() {
-  return <PlayerReservationDetailScreen />;
+  return <ReservationDetailScreen />;
 }

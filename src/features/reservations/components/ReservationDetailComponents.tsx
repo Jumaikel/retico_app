@@ -1,144 +1,677 @@
 /**
- * Reservation Detail Components
- * Componentes para la pantalla de detalle de reserva
+ * ReservationDetailComponents
+ * Componentes para la pantalla de detalles de reservación
  */
 
 import React from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
+import {
+  Calendar,
+  Clock,
+  MapPin,
+  User,
+  Phone,
+  Mail,
+  Trophy,
+  Users,
+  MessageSquare,
+  CheckCircle,
+  XCircle,
+  Star,
+  MessageCircle,
+} from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { BookingStatus } from "../types";
+import { Button } from "@/components/ui/Button";
+import { ReservationStatus } from "@/types/enums/ReservationStatus";
+import type { User as UserType } from "@/types/entities/user.entity";
+import type { Court } from "@/types/entities/court.entity";
+import type { Sport } from "@/types/entities/sport.entity";
+import type { Challenge } from "@/types/entities/challenge.entity";
 import { statusConfig } from "../constants/bookings";
+import { YesNo } from "@/types/enums/UserRole";
 
-// SectionCard Component
-interface SectionCardProps {
-  title: string;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-  contentStyle?: any;
+// ============================================================================
+// Status Badge Component
+// ============================================================================
+interface ReservationStatusBadgeProps {
+  status: ReservationStatus;
 }
 
-export function SectionCard({
-  title,
-  icon,
-  children,
-  contentStyle,
-}: SectionCardProps) {
+export function ReservationStatusBadge({
+  status,
+}: ReservationStatusBadgeProps) {
+  const config = statusConfig[status] || {
+    label: status,
+    color: colors.light.text.secondary,
+  };
+
+  const variant =
+    status === ReservationStatus.PENDING
+      ? "warning"
+      : status === ReservationStatus.ACCEPTED
+        ? "success"
+        : status === ReservationStatus.REJECTED
+          ? "error"
+          : status === ReservationStatus.CANCELLED
+            ? "error"
+            : status === ReservationStatus.PAID
+              ? "info"
+              : "info";
+
   return (
-    <Card style={styles.sectionCard}>
-      <View style={styles.sectionHeader}>
-        {icon}
-        <Text style={styles.sectionTitle}>{title}</Text>
+    <View style={styles.statusContainer}>
+      <Badge variant={variant} size="lg">
+        {config.label}
+      </Badge>
+    </View>
+  );
+}
+
+// ============================================================================
+// Date and Time Card Component
+// ============================================================================
+interface DateTimeInfoCardProps {
+  date: string;
+  startTime: string;
+  endTime: string;
+}
+
+export function DateTimeInfoCard({
+  date,
+  startTime,
+  endTime,
+}: DateTimeInfoCardProps) {
+  const formattedDate = new Date(date).toLocaleDateString("es-CR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  const timeRange = `${startTime.substring(0, 5)} - ${endTime.substring(0, 5)}`;
+
+  return (
+    <Card style={styles.card}>
+      <View style={styles.cardHeader}>
+        <Calendar size={20} color={colors.brand.primary} />
+        <Text style={styles.cardTitle}>Fecha y Hora</Text>
       </View>
-      <View style={[styles.sectionContent, contentStyle]}>{children}</View>
+
+      <View style={styles.cardContent}>
+        <InfoRow
+          icon={<Calendar size={18} color={colors.light.text.secondary} />}
+          label="Fecha"
+          value={formattedDate}
+        />
+        <InfoRow
+          icon={<Clock size={18} color={colors.light.text.secondary} />}
+          label="Horario"
+          value={timeRange}
+        />
+      </View>
     </Card>
   );
 }
 
-// StatusBadge Component
-interface StatusBadgeProps {
-  status: BookingStatus;
+// ============================================================================
+// Court Info Card Component
+// ============================================================================
+interface CourtInfoCardProps {
+  court: Court;
+  sport: Sport;
+  rating?: number | null;
 }
 
-export function StatusBadge({ status }: StatusBadgeProps) {
-  const config = statusConfig[status];
-
+export function CourtInfoCard({ court, sport, rating }: CourtInfoCardProps) {
   return (
-    <Badge variant={status} size="md">
-      {config?.label ?? status}
-    </Badge>
+    <Card style={styles.card}>
+      <View style={styles.cardHeader}>
+        <MapPin size={20} color={colors.brand.primary} />
+        <Text style={styles.cardTitle}>Cancha</Text>
+      </View>
+
+      <View style={styles.cardContent}>
+        <View style={styles.courtHeader}>
+          <Text style={styles.courtName}>{court.name}</Text>
+          {rating !== null && rating !== undefined && (
+            <View style={styles.ratingContainer}>
+              <Star
+                size={16}
+                color={colors.semantic.warning.main}
+                fill={colors.semantic.warning.main}
+              />
+              <Text style={styles.ratingText}>{rating.toFixed(1)}</Text>
+            </View>
+          )}
+        </View>
+        <Badge variant="info" size="sm">
+          {sport.name}
+        </Badge>
+
+        {court.address && (
+          <View style={styles.locationRow}>
+            <MapPin size={16} color={colors.light.text.secondary} />
+            <Text style={styles.locationText}>{court.address}</Text>
+          </View>
+        )}
+
+        {court.phone && (
+          <View style={styles.locationRow}>
+            <Phone size={16} color={colors.light.text.secondary} />
+            <Text style={styles.locationText}>{court.phone}</Text>
+          </View>
+        )}
+      </View>
+    </Card>
   );
 }
 
-// ActionButton Component
-type ActionTone = "primary" | "warning" | "neutral";
+// ============================================================================
+// User Info Card Component
+// ============================================================================
+interface UserInfoCardProps {
+  user: UserType;
+  title?: string;
+  rating?: number | null;
+}
 
-interface ActionButtonProps {
+export function UserInfoCard({
+  user,
+  title = "Usuario",
+  rating,
+}: UserInfoCardProps) {
+  const fullName = `${user.firstName} ${user.lastName || ""}`.trim();
+
+  return (
+    <Card style={styles.card}>
+      <View style={styles.cardHeader}>
+        <User size={20} color={colors.brand.primary} />
+        <Text style={styles.cardTitle}>{title}</Text>
+        {rating !== null && rating !== undefined && (
+          <View style={styles.ratingContainer}>
+            <Star
+              size={16}
+              color={colors.semantic.warning.main}
+              fill={colors.semantic.warning.main}
+            />
+            <Text style={styles.ratingText}>{rating.toFixed(1)}</Text>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.cardContent}>
+        <InfoRow
+          icon={<User size={18} color={colors.light.text.secondary} />}
+          label="Nombre"
+          value={fullName}
+        />
+        <InfoRow
+          icon={<Mail size={18} color={colors.light.text.secondary} />}
+          label="Correo"
+          value={user.email}
+        />
+        {user.phone && (
+          <InfoRow
+            icon={<Phone size={18} color={colors.light.text.secondary} />}
+            label="Teléfono"
+            value={user.phone}
+          />
+        )}
+      </View>
+    </Card>
+  );
+}
+
+// ============================================================================
+// Price Info Card Component
+// ============================================================================
+interface PriceInfoCardProps {
+  pricePerHour: number;
+  paymentMethod?: string | null;
+}
+
+export function PriceInfoCard({
+  pricePerHour,
+  paymentMethod,
+}: PriceInfoCardProps) {
+  const formattedPrice = `₡${pricePerHour.toLocaleString("es-CR")}`;
+
+  return (
+    <Card style={styles.card}>
+      <View style={styles.priceContent}>
+        <View>
+          <Text style={styles.priceLabel}>Precio por hora</Text>
+          <Text style={styles.priceValue}>{formattedPrice}</Text>
+        </View>
+        {paymentMethod && (
+          <View>
+            <Text style={styles.priceLabel}>Método de pago</Text>
+            <Text style={styles.paymentMethod}>{paymentMethod}</Text>
+          </View>
+        )}
+      </View>
+    </Card>
+  );
+}
+
+// ============================================================================
+// Comment Info Card Component
+// ============================================================================
+interface CommentInfoCardProps {
+  comment?: string | null;
+}
+
+export function CommentInfoCard({ comment }: CommentInfoCardProps) {
+  if (!comment) return null;
+
+  return (
+    <Card style={styles.card}>
+      <View style={styles.cardHeader}>
+        <MessageCircle size={20} color={colors.brand.primary} />
+        <Text style={styles.cardTitle}>Comentario</Text>
+      </View>
+
+      <View style={styles.cardContent}>
+        <Text style={styles.commentText}>{comment}</Text>
+      </View>
+    </Card>
+  );
+}
+
+// ============================================================================
+// Challenge Info Card Component
+// ============================================================================
+interface ChallengeInfoCardProps {
+  challenge: Challenge;
+  creatorName: string;
+}
+
+export function ChallengeInfoCard({
+  challenge,
+  creatorName,
+}: ChallengeInfoCardProps) {
+  return (
+    <Card style={styles.challengeCard}>
+      <View style={styles.cardHeader}>
+        <Trophy size={20} color={colors.semantic.warning.main} />
+        <Text style={styles.cardTitle}>Busca Rival</Text>
+      </View>
+
+      <View style={styles.cardContent}>
+        <View style={styles.challengeBanner}>
+          <Users size={18} color={colors.semantic.warning.dark} />
+          <Text style={styles.challengeText}>
+            {creatorName} busca rival para este partido
+          </Text>
+        </View>
+
+        {challenge.message && (
+          <View style={styles.messageBox}>
+            <Text style={styles.messageLabel}>Mensaje:</Text>
+            <Text style={styles.messageText}>{challenge.message}</Text>
+          </View>
+        )}
+
+        <InfoRow
+          icon={<Users size={18} color={colors.light.text.secondary} />}
+          label="Jugadores máximos"
+          value={challenge.maxPlayers.toString()}
+        />
+
+        {challenge.confirmedPlayers !== null && (
+          <InfoRow
+            icon={<Users size={18} color={colors.light.text.secondary} />}
+            label="Jugadores confirmados"
+            value={challenge.confirmedPlayers?.toString() || "0"}
+          />
+        )}
+      </View>
+    </Card>
+  );
+}
+
+// ============================================================================
+// Action Buttons Component
+// ============================================================================
+interface ActionButtonsProps {
+  userRole: "admin" | "player";
+  status: ReservationStatus;
+  onAccept?: () => void;
+  onReject?: () => void;
+  onCancel?: () => void;
+  onMessage?: () => void;
+  onChangeStatus?: () => void;
+  onChangePayment?: () => void;
+  loading?: boolean;
+}
+
+export function ActionButtons({
+  userRole,
+  status,
+  onAccept,
+  onReject,
+  onCancel,
+  onMessage,
+  onChangeStatus,
+  onChangePayment,
+  loading = false,
+}: ActionButtonsProps) {
+  const isPending = status === ReservationStatus.PENDING;
+  const canCancel =
+    status === ReservationStatus.PENDING ||
+    status === ReservationStatus.ACCEPTED;
+
+  return (
+    <View style={styles.actionsContainer}>
+      {/* Admin Actions */}
+      {userRole === "admin" && (
+        <>
+          {isPending && (
+            <View style={styles.adminActionsRow}>
+              <View style={styles.adminButton}>
+                <Button onPress={onAccept} disabled={loading}>
+                  <View style={styles.buttonContent}>
+                    <CheckCircle size={18} color="***REMOVED***ffffff" />
+                    <Text style={styles.buttonText}>Aceptar</Text>
+                  </View>
+                </Button>
+              </View>
+
+              <View style={styles.adminButton}>
+                <Button onPress={onReject} variant="outline" disabled={loading}>
+                  <View style={styles.buttonContent}>
+                    <XCircle size={18} color={colors.semantic.error.main} />
+                    <Text style={[styles.buttonText, styles.buttonTextOutline]}>
+                      Rechazar
+                    </Text>
+                  </View>
+                </Button>
+              </View>
+            </View>
+          )}
+
+          {!isPending && (
+            <>
+              <Button onPress={onChangeStatus} variant="outline">
+                Cambiar Estado
+              </Button>
+              <Button onPress={onChangePayment} variant="outline">
+                Actualizar Pago
+              </Button>
+            </>
+          )}
+        </>
+      )}
+
+      {/* Player Actions */}
+      {userRole === "player" && canCancel && (
+        <Button onPress={onCancel} variant="outline" disabled={loading}>
+          {loading ? "Cancelando..." : "Cancelar Reserva"}
+        </Button>
+      )}
+
+      {/* Message Button (both roles) */}
+      <Button onPress={onMessage} variant="outline">
+        <View style={styles.buttonContent}>
+          <MessageSquare size={18} color={colors.brand.primary} />
+          <Text style={[styles.buttonText, styles.buttonTextSecondary]}>
+            Enviar Mensaje
+          </Text>
+        </View>
+      </Button>
+    </View>
+  );
+}
+
+// ============================================================================
+// Needs Rival Badge Component
+// ============================================================================
+interface NeedsRivalBadgeProps {
+  needsRival: YesNo | string | null;
+}
+
+export function NeedsRivalBadge({ needsRival }: NeedsRivalBadgeProps) {
+  if (needsRival !== YesNo.YES && needsRival !== "SI") {
+    return null;
+  }
+
+  return (
+    <View style={styles.needsRivalContainer}>
+      <View style={styles.needsRivalBadge}>
+        <Users size={18} color={colors.semantic.warning.dark} />
+        <Text style={styles.needsRivalText}>Busca rival para este partido</Text>
+      </View>
+    </View>
+  );
+}
+
+// ============================================================================
+// Helper Components
+// ============================================================================
+interface InfoRowProps {
+  icon: React.ReactNode;
   label: string;
-  tone?: ActionTone;
-  onPress?: () => void;
+  value: string;
 }
 
-const actionToneStyles: Record<
-  ActionTone,
-  { borderColor: string; backgroundColor: string; textColor: string }
-> = {
-  primary: {
-    borderColor: colors.brand.primary,
-    backgroundColor: colors.light.surface.primary,
-    textColor: colors.brand.primary,
-  },
-  warning: {
-    borderColor: colors.semantic.warning.light,
-    backgroundColor: colors.semantic.warning.bg,
-    textColor: colors.semantic.warning.dark,
-  },
-  neutral: {
-    borderColor: colors.light.border.medium,
-    backgroundColor: colors.light.surface.primary,
-    textColor: colors.light.text.primary,
-  },
-};
-
-export function ActionButton({
-  label,
-  tone = "primary",
-  onPress,
-}: ActionButtonProps) {
-  const toneStyle = actionToneStyles[tone];
-
+function InfoRow({ icon, label, value }: InfoRowProps) {
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.actionButton,
-        {
-          borderColor: toneStyle.borderColor,
-          backgroundColor: toneStyle.backgroundColor,
-          opacity: pressed ? 0.7 : 1,
-        },
-      ]}
-    >
-      <Text style={[styles.actionButtonText, { color: toneStyle.textColor }]}>
-        {label}
-      </Text>
-    </Pressable>
+    <View style={styles.infoRow}>
+      <View style={styles.infoRowLeft}>
+        {icon}
+        <Text style={styles.infoLabel}>{label}</Text>
+      </View>
+      <Text style={styles.infoValue}>{value}</Text>
+    </View>
   );
 }
 
+// ============================================================================
+// Styles
+// ============================================================================
 const styles = StyleSheet.create({
-  // SectionCard
-  sectionCard: {
-    padding: spacing[4],
-    borderWidth: 1,
-    borderColor: colors.light.border.light,
+  // Status
+  statusContainer: {
+    alignItems: "center",
+    marginBottom: spacing[4],
   },
-  sectionHeader: {
+
+  // Card
+  card: {
+    padding: spacing[4],
+  },
+  cardHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[2],
     marginBottom: spacing[3],
   },
-  sectionTitle: {
+  cardTitle: {
     ...typography.variants.label,
     color: colors.light.text.primary,
+    fontWeight: typography.fontWeight.semibold,
   },
-  sectionContent: {
+  cardContent: {
     gap: spacing[3],
   },
 
-  // ActionButton
-  actionButton: {
-    width: "100%",
-    paddingVertical: spacing[3],
-    borderRadius: spacing.radius.lg,
+  // Court
+  courtHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing[2],
+  },
+  courtName: {
+    ...typography.variants.h4,
+    color: colors.light.text.primary,
+    flex: 1,
+  },
+  ratingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1],
+    paddingHorizontal: spacing[2],
+    paddingVertical: spacing[1],
+    backgroundColor: colors.semantic.warning.bg,
+    borderRadius: spacing.radius.sm,
+  },
+  ratingText: {
+    ...typography.variants.labelSmall,
+    color: colors.semantic.warning.dark,
+    fontWeight: typography.fontWeight.semibold,
+  },
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  locationText: {
+    ...typography.variants.bodySmall,
+    color: colors.light.text.secondary,
+    flex: 1,
+  },
+
+  // Info Row
+  infoRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  infoRowLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    flex: 1,
+  },
+  infoLabel: {
+    ...typography.variants.bodySmall,
+    color: colors.light.text.secondary,
+  },
+  infoValue: {
+    ...typography.variants.bodySmall,
+    color: colors.light.text.primary,
+    fontWeight: typography.fontWeight.medium,
+    textAlign: "right",
+    flex: 1,
+  },
+
+  // Price
+  priceContent: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  priceLabel: {
+    ...typography.variants.caption,
+    color: colors.light.text.secondary,
+    marginBottom: spacing[1],
+  },
+  priceValue: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.extrabold,
+    color: colors.brand.primary,
+  },
+  paymentMethod: {
+    ...typography.variants.body,
+    color: colors.light.text.primary,
+    fontWeight: typography.fontWeight.medium,
+  },
+
+  // Comment
+  commentText: {
+    ...typography.variants.body,
+    color: colors.light.text.primary,
+    lineHeight: typography.fontSize.base * 1.5,
+  },
+
+  // Challenge
+  challengeCard: {
+    padding: spacing[4],
+    backgroundColor: colors.semantic.warning.bg,
     borderWidth: 1,
+    borderColor: colors.semantic.warning.light,
+  },
+  challengeBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    padding: spacing[3],
+    backgroundColor: colors.semantic.warning.light,
+    borderRadius: spacing.radius.md,
+  },
+  challengeText: {
+    ...typography.variants.bodySmall,
+    color: colors.semantic.warning.dark,
+    fontWeight: typography.fontWeight.semibold,
+    flex: 1,
+  },
+  messageBox: {
+    padding: spacing[3],
+    backgroundColor: colors.light.background.secondary,
+    borderRadius: spacing.radius.md,
+  },
+  messageLabel: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.secondary,
+    marginBottom: spacing[1],
+  },
+  messageText: {
+    ...typography.variants.body,
+    color: colors.light.text.primary,
+  },
+
+  // Actions
+  actionsContainer: {
+    gap: spacing[3],
+    marginTop: spacing[4],
+  },
+  adminActionsRow: {
+    flexDirection: "row",
+    gap: spacing[3],
+  },
+  adminButton: {
+    flex: 1,
+  },
+  buttonContent: {
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: spacing[2],
   },
-  actionButtonText: {
-    ...typography.variants.label,
+  buttonText: {
+    ...typography.variants.labelSmall,
+    color: "***REMOVED***ffffff",
+    fontWeight: typography.fontWeight.semibold,
+  },
+  buttonTextOutline: {
+    color: colors.semantic.error.main,
+  },
+  buttonTextSecondary: {
+    color: colors.brand.primary,
+  },
+
+  // Needs Rival Badge
+  needsRivalContainer: {
+    marginBottom: spacing[4],
+  },
+  needsRivalBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    padding: spacing[3],
+    backgroundColor: colors.semantic.warning.bg,
+    borderWidth: 1,
+    borderColor: colors.semantic.warning.light,
+    borderRadius: spacing.radius.md,
+  },
+  needsRivalText: {
+    ...typography.variants.bodySmall,
+    color: colors.semantic.warning.dark,
     fontWeight: typography.fontWeight.semibold,
   },
 });

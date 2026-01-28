@@ -45,6 +45,10 @@ export class ReservationsRepositoryImpl implements ReservationsRepository {
     return ReservationsDatasource.updateStatus(id, status);
   }
 
+  updatePayment(id: number, payment: number): Promise<Reservation> {
+    return ReservationsDatasource.update(id, { payment });
+  }
+
   delete(id: number): Promise<void> {
     return ReservationsDatasource.delete(id);
   }
