@@ -21,9 +21,15 @@ import { ChatList } from "../components/ChatList";
 import { SearchInput } from "../components/SearchInput";
 import { EmptyInboxState } from "../components/EmptyInboxState";
 import { useChats } from "../hooks/useChats";
-import type { ChatListItem } from "../types/chat.types";
+import type { ChatListItem, ChatType } from "../types/chat.types";
 
-export function MessagesListScreen() {
+interface MessagesListScreenProps {
+  chatType?: ChatType;
+}
+
+export function MessagesListScreen({
+  chatType = "proposals",
+}: MessagesListScreenProps) {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
   const {
@@ -34,7 +40,7 @@ export function MessagesListScreen() {
     isRefetching,
     error,
     refresh,
-  } = useChats();
+  } = useChats({ chatType });
 
   const handlePressChat = useCallback(
     (chat: ChatListItem) => {

@@ -57,7 +57,7 @@ export default function MessagesRoute() {
 
       {/* Contenido según el tipo seleccionado */}
       <View style={styles.content}>
-        <MessagesListScreen />
+        <MessagesListScreen chatType={messageType} />
       </View>
     </View>
   );

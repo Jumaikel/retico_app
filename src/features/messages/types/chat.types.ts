@@ -1,9 +1,14 @@
 /**
  * Chat Types for Messages Module
- * Tipos basados en el modelo real de DB (reto_postulacion_mensajes)
+ * Tipos basados en el modelo real de DB (reto_postulacion_mensajes y reserva_mensajes)
  */
 
 import type { YesNo } from "@/types/enums/UserRole";
+
+/**
+ * Tipo de chat
+ */
+export type ChatType = "proposals" | "reservations";
 
 /**
  * Mensaje individual de chat (basado en reto_postulacion_mensajes)
@@ -14,6 +19,18 @@ export interface ChatMessage {
   date: string;
   read: YesNo;
   applicationId: number; // rtp_id (postulación)
+  userId: number; // quien envió el mensaje
+}
+
+/**
+ * Mensaje de reserva (basado en reserva_mensajes)
+ */
+export interface ReservationChatMessage {
+  id: number;
+  message: string;
+  date: string;
+  read: YesNo;
+  reservationId: number; // rsv_id
   userId: number; // quien envió el mensaje
 }
 
@@ -44,7 +61,9 @@ export interface ChatChallengeInfo {
  * Item de la lista de chats
  */
 export interface ChatListItem {
-  /** ID de la postulación (rtp_id) - usado como chatId */
+  /** Tipo de chat */
+  chatType: ChatType;
+  /** ID de la postulación (rtp_id) o reserva (rsv_id) - usado como chatId */
   chatId: number;
   /** Usuario con quien se chatea */
   otherUser: ChatParticipant;

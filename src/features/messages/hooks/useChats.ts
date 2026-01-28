@@ -8,11 +8,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store/authStore";
 import { MessagesService } from "../services/messages.service";
-import type { ChatListItem } from "../types/chat.types";
+import type { ChatListItem, ChatType } from "../types/chat.types";
 import type { RealtimePostgresInsertPayload } from "@supabase/supabase-js";
 
 // Query keys
 export const CHATS_QUERY_KEY = "messages-chats";
+
+interface UseChatsParams {
+  /** Tipo de chat a mostrar */
+  chatType?: ChatType;
+}
 
 interface UseChatsReturn {
   /** Lista completa de chats */
@@ -35,7 +40,8 @@ interface UseChatsReturn {
   totalUnreadCount: number;
 }
 
-export function useChats(): UseChatsReturn {
+export function useChats(params: UseChatsParams = {}): UseChatsReturn {
+  const { chatType = "proposals" } = params;
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
   const userId = user?.id;
@@ -50,10 +56,10 @@ export function useChats(): UseChatsReturn {
     error,
     refetch,
   } = useQuery<ChatListItem[], Error>({
-    queryKey: [CHATS_QUERY_KEY, userId],
+    queryKey: [CHATS_QUERY_KEY, userId, chatType],
     queryFn: async () => {
       if (!userId) return [];
-      return MessagesService.getChatsForUser(userId);
+      return MessagesService.getChatsForUser(userId, chatType);
     },
     enabled: !!userId,
     staleTime: 1000 * 30, // 30 segundos
@@ -64,20 +70,23 @@ export function useChats(): UseChatsReturn {
   useEffect(() => {
     if (!userId) return;
 
+    const tableName =
+      chatType === "reservations"
+        ? "reserva_mensajes"
+        : "reto_postulacion_mensajes";
+
     const channel = supabase
-      .channel("messages-realtime")
+      .channel(`messages-realtime-${chatType}`)
       .on(
         "postgres_changes",
         {
           event: "INSERT",
           schema: "public",
-          table: "reto_postulacion_mensajes",
+          table: tableName,
         },
         (payload: RealtimePostgresInsertPayload<Record<string, unknown>>) => {
-          // Invalidar el cache para refrescar la lista
-          // Solo si el mensaje pertenece a un chat del usuario
           queryClient.invalidateQueries({
-            queryKey: [CHATS_QUERY_KEY, userId],
+            queryKey: [CHATS_QUERY_KEY, userId, chatType],
           });
         },
       )
@@ -86,7 +95,7 @@ export function useChats(): UseChatsReturn {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [userId, queryClient]);
+  }, [userId, queryClient, chatType]);
 
   // Filtrar chats por búsqueda
   const filteredChats = useMemo(() => {

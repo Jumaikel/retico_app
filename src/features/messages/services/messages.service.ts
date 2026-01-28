@@ -69,14 +69,29 @@ function mapRowToMessage(row: MessageQueryRow): ChatMessage {
 
 export const MessagesService = {
   /**
-   * Obtiene la lista de chats para un usuario
-   * Un "chat" = una postulación (rto_postulaciones) donde el usuario participa
+   * Obtiene la lista de chats para un usuario según el tipo
+   * @param userId ID del usuario
+   * @param chatType Tipo de chat: 'proposals' o 'reservations'
+   */
+  async getChatsForUser(
+    userId: number,
+    chatType: "proposals" | "reservations" = "proposals",
+  ): Promise<ChatListItem[]> {
+    if (chatType === "reservations") {
+      return this.getReservationChatsForUser(userId);
+    }
+    return this.getProposalChatsForUser(userId);
+  },
+
+  /**
+   * Obtiene la lista de chats de PROPUESTAS para un usuario
+   * Un \"chat\" = una postulación (rto_postulaciones) donde el usuario participa
    *
    * Participa si:
    * - Es el autor de la postulación (rtp_usuario)
    * - Es el dueño de la reserva asociada al reto
    */
-  async getChatsForUser(userId: number): Promise<ChatListItem[]> {
+  async getProposalChatsForUser(userId: number): Promise<ChatListItem[]> {
     // 1) Obtener postulaciones (campos básicos, sin dependencias en names de constraints)
     const { data: applicationsRaw, error: appError } = await db
       .from("reto_postulaciones")
@@ -253,6 +268,184 @@ export const MessagesService = {
         unreadCount: unread,
         challengeInfo,
         applicationStatus: app.rtp_estado,
+        chatType: "proposals" as const,
+      };
+    });
+
+    // Ordenar por fecha de último mensaje (más reciente primero)
+    chats.sort((a, b) => {
+      const dateA = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
+      const dateB = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
+      return dateB - dateA;
+    });
+
+    return chats;
+  },
+
+  /**
+   * Obtiene la lista de chats de RESERVAS para un usuario
+   * Un "chat" = una reserva donde el usuario participa
+   *
+   * Participa si:
+   * - Es el reservador (rsv_reservador)
+   * - Es el administrador de la cancha
+   */
+  async getReservationChatsForUser(userId: number): Promise<ChatListItem[]> {
+    // 1) Obtener reservas donde el usuario participa (como reservador)
+    const { data: reservasAsBooker, error: bookerError } = await db
+      .from("reservas")
+      .select(
+        "rsv_id, rsv_estado, rsv_fecha, rsv_hora_inicio, rsv_reservador, rsv_cancha, canchas (cnc_nombre, cnc_administrador)",
+      )
+      .eq("rsv_reservador", userId)
+      .order("rsv_fecha", { ascending: false });
+
+    if (bookerError) throw bookerError;
+
+    // 2) Obtener reservas donde el usuario es administrador de la cancha
+    const { data: courtsManaged, error: courtsError } = await db
+      .from("canchas")
+      .select("cnc_id")
+      .eq("cnc_administrador", userId);
+
+    if (courtsError) throw courtsError;
+
+    const courtIds = (courtsManaged || []).map((c: any) => c.cnc_id);
+
+    let reservasAsAdmin: any[] = [];
+    if (courtIds.length > 0) {
+      const { data, error } = await db
+        .from("reservas")
+        .select(
+          "rsv_id, rsv_estado, rsv_fecha, rsv_hora_inicio, rsv_reservador, rsv_cancha, canchas (cnc_nombre, cnc_administrador)",
+        )
+        .in("rsv_cancha", courtIds)
+        .order("rsv_fecha", { ascending: false });
+
+      if (!error) reservasAsAdmin = data || [];
+    }
+
+    // 3) Combinar y eliminar duplicados
+    const allReservations = [
+      ...(reservasAsBooker || []),
+      ...reservasAsAdmin.filter(
+        (r) =>
+          !reservasAsBooker?.some((rb: any) => rb.rsv_id === r.rsv_id),
+      ),
+    ];
+
+    if (allReservations.length === 0) return [];
+
+    const reservationIds = allReservations.map((r) => r.rsv_id);
+
+    // 4) Último mensaje por reserva
+    const { data: lastMessages, error: lastMsgError } = await db
+      .from("reserva_mensajes")
+      .select("rsm_reserva, rsm_mensaje, rsm_fecha, rsm_usuario")
+      .in("rsm_reserva", reservationIds)
+      .order("rsm_fecha", { ascending: false });
+
+    if (lastMsgError) throw lastMsgError;
+
+    const lastMessageMap = new Map<
+      number,
+      { message: string; date: string; userId: number }
+    >();
+    for (const msg of lastMessages || []) {
+      if (!lastMessageMap.has(msg.rsm_reserva)) {
+        lastMessageMap.set(msg.rsm_reserva, {
+          message: msg.rsm_mensaje,
+          date: msg.rsm_fecha,
+          userId: msg.rsm_usuario,
+        });
+      }
+    }
+
+    // 5) Contar no leídos
+    const { data: unreadCounts, error: unreadError } = await db
+      .from("reserva_mensajes")
+      .select("rsm_reserva")
+      .in("rsm_reserva", reservationIds)
+      .eq("rsm_leido", "NO")
+      .neq("rsm_usuario", userId);
+
+    if (unreadError) throw unreadError;
+
+    const unreadMap = new Map<number, number>();
+    for (const msg of unreadCounts || []) {
+      const current = unreadMap.get(msg.rsm_reserva) || 0;
+      unreadMap.set(msg.rsm_reserva, current + 1);
+    }
+
+    // 6) Determinar otros usuarios
+    const otherUserIds = new Set<number>();
+    const tempOtherByReservation = new Map<number, number>();
+
+    for (const reserva of allReservations) {
+      const isBooker = reserva.rsv_reservador === userId;
+      const isAdmin = reserva.canchas?.cnc_administrador === userId;
+
+      let otherId: number | null = null;
+
+      if (isBooker && isAdmin) {
+        const last = lastMessageMap.get(reserva.rsv_id);
+        if (last && last.userId !== userId) otherId = last.userId;
+        else otherId = reserva.rsv_reservador;
+      } else if (isBooker) {
+        otherId = reserva.canchas?.cnc_administrador;
+      } else {
+        otherId = reserva.rsv_reservador;
+      }
+
+      if (otherId) {
+        tempOtherByReservation.set(reserva.rsv_id, otherId);
+        otherUserIds.add(otherId);
+      }
+    }
+
+    // 7) Traer datos de usuarios en lote
+    const usersById = new Map<number, any>();
+    if (otherUserIds.size > 0) {
+      const { data: usersRaw, error: usersError } = await db
+        .from("usuarios")
+        .select("usr_id, usr_nombre, usr_apellido, usr_foto_perfil")
+        .in("usr_id", Array.from(otherUserIds));
+
+      if (usersError) throw usersError;
+      for (const u of usersRaw || []) usersById.set(u.usr_id, u);
+    }
+
+    // 8) Construir lista de chats
+    const chats: ChatListItem[] = allReservations.map((reserva) => {
+      const otherId =
+        tempOtherByReservation.get(reserva.rsv_id) || reserva.rsv_reservador;
+      const user = usersById.get(otherId) || null;
+      const lastMsg = lastMessageMap.get(reserva.rsv_id);
+      const unread = unreadMap.get(reserva.rsv_id) || 0;
+
+      const challengeInfo: ChatChallengeInfo | null = {
+        challengeId: 0,
+        reservationId: reserva.rsv_id,
+        courtName: reserva.canchas?.cnc_nombre || null,
+        date: reserva.rsv_fecha || null,
+        startTime: reserva.rsv_hora_inicio || null,
+        message: null,
+      };
+
+      return {
+        chatType: "reservations" as const,
+        chatId: reserva.rsv_id,
+        otherUser: {
+          id: otherId,
+          name: user ? user.usr_nombre : "Usuario",
+          lastName: user ? user.usr_apellido : null,
+          avatar: user ? user.usr_foto_perfil : null,
+        },
+        lastMessage: lastMsg?.message || null,
+        lastMessageAt: lastMsg?.date || reserva.rsv_fecha,
+        unreadCount: unread,
+        challengeInfo,
+        applicationStatus: reserva.rsv_estado,
       };
     });
 
