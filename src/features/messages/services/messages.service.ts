@@ -6,6 +6,7 @@
 
 import { db } from "@/datasources/supabase/supabase_db";
 import { MatchApplicationMessagesDatasource } from "@/datasources/supabase/match_application_messages.datasource";
+import { ReservationMessagesDatasource } from "@/datasources/supabase/reservation_messages.datasource";
 import {
   checkProfanity,
   PROFANITY_ERROR_MESSAGE,
@@ -865,6 +866,278 @@ export const MessagesService = {
       .limit(1);
 
     return (data && data.length > 0) || false;
+  },
+
+  /**
+   * Verifica si un usuario puede acceder a un chat según el tipo
+   */
+  async canAccessChatByType(
+    chatId: number,
+    userId: number,
+    chatType: "proposals" | "reservations",
+  ): Promise<boolean> {
+    if (chatType === "reservations") {
+      return this.canAccessReservationChat(chatId, userId);
+    }
+    return this.canAccessChat(chatId, userId);
+  },
+
+  /**
+   * Verifica si un usuario puede acceder a un chat de reserva
+   * Puede acceder si:
+   * - Es el reservador de la reserva
+   * - Es el administrador de la cancha
+   */
+  async canAccessReservationChat(
+    reservationId: number,
+    userId: number,
+  ): Promise<boolean> {
+    const { data: reservation } = await db
+      .from("reservas")
+      .select("rsv_reservador, rsv_cancha, canchas (cnc_administrador)")
+      .eq("rsv_id", reservationId)
+      .single();
+
+    if (!reservation) return false;
+
+    const isBooker = reservation.rsv_reservador === userId;
+    const isAdmin =
+      (reservation.canchas as any)?.cnc_administrador === userId;
+
+    return isBooker || isAdmin;
+  },
+
+  /**
+   * Obtiene los mensajes de un chat según el tipo
+   */
+  async getChatMessagesByType(
+    chatId: number,
+    chatType: "proposals" | "reservations",
+    params: MessagesPaginationParams = {},
+  ): Promise<PaginatedMessages> {
+    if (chatType === "reservations") {
+      return this.getReservationChatMessages(chatId, params);
+    }
+    return this.getChatMessages(chatId, params);
+  },
+
+  /**
+   * Obtiene los mensajes de un chat de reserva con paginación
+   */
+  async getReservationChatMessages(
+    reservationId: number,
+    params: MessagesPaginationParams = {},
+  ): Promise<PaginatedMessages> {
+    const { pageSize = 50, cursor } = params;
+
+    let query = db
+      .from("reserva_mensajes")
+      .select("*")
+      .eq("rsm_reserva", reservationId)
+      .order("rsm_fecha", { ascending: true })
+      .limit(pageSize + 1);
+
+    if (cursor) {
+      query = query.gt("rsm_fecha", cursor);
+    }
+
+    const { data, error } = await query;
+
+    if (error) throw error;
+
+    const rows = data as any[];
+    const hasMore = rows.length > pageSize;
+    const messages: ChatMessage[] = rows.slice(0, pageSize).map((row) => ({
+      id: row.rsm_id,
+      message: row.rsm_mensaje,
+      date: row.rsm_fecha,
+      read: row.rsm_leido as YesNo,
+      applicationId: row.rsm_reserva, // usamos el mismo campo para compatibilidad
+      userId: row.rsm_usuario,
+    }));
+    const nextCursor = hasMore ? messages[messages.length - 1]?.date : null;
+
+    return {
+      messages,
+      nextCursor,
+      hasMore,
+    };
+  },
+
+  /**
+   * Envía un mensaje según el tipo de chat
+   */
+  async sendMessageByType(
+    chatId: number,
+    userId: number,
+    messageText: string,
+    chatType: "proposals" | "reservations",
+  ): Promise<SendMessageResult> {
+    if (chatType === "reservations") {
+      return this.sendReservationMessage(chatId, userId, messageText);
+    }
+    return this.sendMessage(chatId, userId, messageText);
+  },
+
+  /**
+   * Envía un mensaje a un chat de reserva
+   */
+  async sendReservationMessage(
+    reservationId: number,
+    userId: number,
+    messageText: string,
+  ): Promise<SendMessageResult> {
+    // 1. Validar texto no vacío
+    const trimmedText = messageText.trim();
+    if (!trimmedText) {
+      return {
+        success: false,
+        error: "El mensaje no puede estar vacío",
+      };
+    }
+
+    // 2. Verificar permisos
+    const hasAccess = await this.canAccessReservationChat(
+      reservationId,
+      userId,
+    );
+    if (!hasAccess) {
+      return {
+        success: false,
+        error: "No tienes permiso para enviar mensajes en esta conversación",
+      };
+    }
+
+    // 3. Verificar profanidad
+    const profanityCheck = checkProfanity(trimmedText);
+    if (profanityCheck.hasProfanity) {
+      return {
+        success: false,
+        error: PROFANITY_ERROR_MESSAGE,
+      };
+    }
+
+    // 4. Crear mensaje
+    try {
+      const newMessage = await ReservationMessagesDatasource.create({
+        message: trimmedText,
+        read: YesNoEnum.NO,
+        reservationId,
+        userId,
+      });
+
+      return {
+        success: true,
+        message: {
+          id: newMessage.id,
+          message: newMessage.message,
+          date: newMessage.date || new Date().toISOString(),
+          read: newMessage.read || YesNoEnum.NO,
+          applicationId: newMessage.reservationId, // compatibilidad
+          userId: newMessage.userId,
+        },
+      };
+    } catch (err) {
+      console.error("Error sending reservation message:", err);
+      return {
+        success: false,
+        error: "Error al enviar el mensaje",
+      };
+    }
+  },
+
+  /**
+   * Obtiene el header de un chat según el tipo
+   */
+  async getChatHeaderByType(
+    chatId: number,
+    userId: number,
+    chatType: "proposals" | "reservations",
+  ): Promise<ChatHeaderData | null> {
+    if (chatType === "reservations") {
+      return this.getReservationChatHeader(chatId, userId);
+    }
+    return this.getChatHeader(chatId, userId);
+  },
+
+  /**
+   * Obtiene el header de un chat de reserva
+   */
+  async getReservationChatHeader(
+    reservationId: number,
+    userId: number,
+  ): Promise<ChatHeaderData | null> {
+    const { data: reservation } = await db
+      .from("reservas")
+      .select(
+        "rsv_id, rsv_reservador, rsv_cancha, canchas (cnc_nombre, cnc_administrador), usuarios!rsv_reservador (usr_id, usr_nombre, usr_apellido, usr_foto_perfil)",
+      )
+      .eq("rsv_id", reservationId)
+      .single();
+
+    if (!reservation) return null;
+
+    const isBooker = reservation.rsv_reservador === userId;
+    const adminId = (reservation.canchas as any)?.cnc_administrador;
+
+    // Determinar con quién chateo
+    let otherUser: any;
+    if (isBooker) {
+      // Soy reservador -> necesito info del admin
+      const { data: adminData } = await db
+        .from("usuarios")
+        .select("usr_id, usr_nombre, usr_apellido, usr_foto_perfil")
+        .eq("usr_id", adminId)
+        .single();
+      otherUser = adminData;
+    } else {
+      // Soy admin -> info del reservador
+      otherUser = (reservation as any).usuarios;
+    }
+
+    if (!otherUser) return null;
+
+    const fullName = `${otherUser.usr_nombre} ${otherUser.usr_apellido || ""}`.trim();
+
+    return {
+      title: fullName,
+      subtitle: (reservation.canchas as any)?.cnc_nombre || "Reserva",
+      avatarInitials: getInitialsFromName(
+        otherUser.usr_nombre,
+        otherUser.usr_apellido,
+      ),
+      online: false,
+    };
+  },
+
+  /**
+   * Marca mensajes como leídos según el tipo
+   */
+  async markMessagesAsReadByType(
+    chatId: number,
+    userId: number,
+    chatType: "proposals" | "reservations",
+  ): Promise<void> {
+    if (chatType === "reservations") {
+      await this.markReservationMessagesAsRead(chatId, userId);
+    } else {
+      await this.markChatAsRead(chatId, userId);
+    }
+  },
+
+  /**
+   * Marca mensajes de reserva como leídos
+   */
+  async markReservationMessagesAsRead(
+    reservationId: number,
+    userId: number,
+  ): Promise<void> {
+    await db
+      .from("reserva_mensajes")
+      .update({ rsm_leido: "SI" })
+      .eq("rsm_reserva", reservationId)
+      .eq("rsm_leido", "NO")
+      .neq("rsm_usuario", userId);
   },
 };
 

@@ -207,8 +207,16 @@ export default function ReservationDetailScreen() {
   };
 
   const handleSendMessage = () => {
-    // TODO: Implementar navegación a mensajes
-    Alert.alert("Enviar Mensaje", "Funcionalidad en desarrollo");
+    if (!data?.reservation.id) return;
+
+    // Determinar la ruta según el rol del usuario
+    const messageRoute =
+      userRole === "admin"
+        ? "/(app)/(admin-tabs)/messages"
+        : "/(app)/(player-tabs)/messages";
+
+    // Navegar a la pantalla de chat de reserva
+    router.push(`${messageRoute}/${data.reservation.id}?type=reservation`);
   };
 
   if (isLoading && !data) {

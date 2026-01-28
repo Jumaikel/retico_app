@@ -9,15 +9,20 @@ import { colors } from "@/styles/theme";
 import { ChatScreen } from "@/features/messages";
 
 export default function ChatRoute() {
-  const { chatId } = useLocalSearchParams<{ chatId: string }>();
+  const { chatId, type } = useLocalSearchParams<{
+    chatId: string;
+    type?: string;
+  }>();
 
   if (!chatId) {
     return null;
   }
 
+  const chatType = type === "reservation" ? "reservations" : "proposals";
+
   return (
     <View style={styles.container}>
-      <ChatScreen chatId={chatId} />
+      <ChatScreen chatId={chatId} chatType={chatType} />
     </View>
   );
 }

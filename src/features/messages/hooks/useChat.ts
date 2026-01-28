@@ -15,6 +15,7 @@ import type {
   PaginatedMessages,
   SendMessageResult,
   ChatChallengeInfo,
+  ChatType,
 } from "../types/chat.types";
 import { YesNo } from "@/types/enums/UserRole";
 import type { RealtimePostgresInsertPayload } from "@supabase/supabase-js";
@@ -58,7 +59,10 @@ interface UseChatReturn {
   clearSendError: () => void;
 }
 
-export function useChat(chatId: string | number): UseChatReturn {
+export function useChat(
+  chatId: string | number,
+  chatType: ChatType = "proposals",
+): UseChatReturn {
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
   const userId = user?.id ?? null;
@@ -72,10 +76,14 @@ export function useChat(chatId: string | number): UseChatReturn {
   // Verificar acceso al chat
   const { data: hasAccess = false, isLoading: isCheckingAccess } =
     useQuery<boolean>({
-      queryKey: [CHAT_ACCESS_QUERY_KEY, numericChatId, userId],
+      queryKey: [CHAT_ACCESS_QUERY_KEY, numericChatId, userId, chatType],
       queryFn: async () => {
         if (!userId || isNaN(numericChatId)) return false;
-        return MessagesService.canAccessChat(numericChatId, userId);
+        return MessagesService.canAccessChatByType(
+          numericChatId,
+          userId,
+          chatType,
+        );
       },
       enabled: !!userId && !isNaN(numericChatId),
       staleTime: 1000 * 60 * 5, // 5 minutos
@@ -83,10 +91,14 @@ export function useChat(chatId: string | number): UseChatReturn {
 
   // Obtener header del chat
   const { data: chatHeader = null } = useQuery<ChatHeaderData | null>({
-    queryKey: [CHAT_HEADER_QUERY_KEY, numericChatId, userId],
+    queryKey: [CHAT_HEADER_QUERY_KEY, numericChatId, userId, chatType],
     queryFn: async () => {
       if (!userId || isNaN(numericChatId)) return null;
-      return MessagesService.getChatHeader(numericChatId, userId);
+      return MessagesService.getChatHeaderByType(
+        numericChatId,
+        userId,
+        chatType,
+      );
     },
     enabled: !!userId && !isNaN(numericChatId) && hasAccess,
     staleTime: 1000 * 60 * 5,
@@ -110,12 +122,15 @@ export function useChat(chatId: string | number): UseChatReturn {
     error,
     refetch,
   } = useQuery<PaginatedMessages>({
-    queryKey: [CHAT_MESSAGES_QUERY_KEY, numericChatId],
+    queryKey: [CHAT_MESSAGES_QUERY_KEY, numericChatId, chatType],
     queryFn: async () => {
       if (isNaN(numericChatId)) {
         return { messages: [], nextCursor: null, hasMore: false };
       }
-      return MessagesService.getChatMessages(numericChatId);
+      return MessagesService.getChatMessagesByType(
+        numericChatId,
+        chatType,
+      );
     },
     enabled: !isNaN(numericChatId) && hasAccess,
     staleTime: 1000 * 10, // 10 segundos
@@ -140,18 +155,22 @@ export function useChat(chatId: string | number): UseChatReturn {
       messages.length > 0
     ) {
       hasMarkedAsReadRef.current = true;
-      MessagesService.markChatAsRead(numericChatId, userId)
+      MessagesService.markMessagesAsReadByType(
+        numericChatId,
+        userId,
+        chatType,
+      )
         .then(() => {
           // Invalidar lista de chats para actualizar unread count
           queryClient.invalidateQueries({
-            queryKey: [CHATS_QUERY_KEY, userId],
+            queryKey: [CHATS_QUERY_KEY, userId, chatType],
           });
         })
         .catch((err) => {
           console.error("Error marking chat as read:", err);
         });
     }
-  }, [userId, numericChatId, hasAccess, messages.length, queryClient]);
+  }, [userId, numericChatId, hasAccess, messages.length, queryClient, chatType]);
 
   // Reset del flag cuando cambia el chat
   useEffect(() => {
@@ -162,37 +181,63 @@ export function useChat(chatId: string | number): UseChatReturn {
   useEffect(() => {
     if (!userId || isNaN(numericChatId) || !hasAccess) return;
 
+    // Determinar tabla y filtro según el tipo de chat
+    const table = chatType === "reservations" 
+      ? "reserva_mensajes" 
+      : "reto_postulacion_mensajes";
+    const filterColumn = chatType === "reservations"
+      ? "rme_reserva"
+      : "rpm_postulacion";
+    const idColumn = chatType === "reservations"
+      ? "rme_id"
+      : "rpm_id";
+    const messageColumn = chatType === "reservations"
+      ? "rme_mensaje"
+      : "rpm_mensaje";
+    const dateColumn = chatType === "reservations"
+      ? "rme_fecha"
+      : "rpm_fecha";
+    const readColumn = chatType === "reservations"
+      ? "rme_leido"
+      : "rpm_leido";
+    const userColumn = chatType === "reservations"
+      ? "rme_usuario"
+      : "rpm_usuario";
+    const relationColumn = chatType === "reservations"
+      ? "rme_reserva"
+      : "rpm_postulacion";
+
     const channel = supabase
-      .channel(`chat-${numericChatId}`)
+      .channel(`chat-${chatType}-${numericChatId}`)
       .on(
         "postgres_changes",
         {
           event: "INSERT",
           schema: "public",
-          table: "reto_postulacion_mensajes",
-          filter: `rpm_postulacion=eq.${numericChatId}`,
+          table,
+          filter: `${filterColumn}=eq.${numericChatId}`,
         },
         (payload: RealtimePostgresInsertPayload<Record<string, unknown>>) => {
           const newMessage = payload.new;
 
           // Agregar mensaje al cache
           queryClient.setQueryData<PaginatedMessages>(
-            [CHAT_MESSAGES_QUERY_KEY, numericChatId],
+            [CHAT_MESSAGES_QUERY_KEY, numericChatId, chatType],
             (old) => {
               if (!old) return old;
 
               const messageExists = old.messages.some(
-                (m) => m.id === newMessage.rpm_id,
+                (m) => m.id === newMessage[idColumn],
               );
               if (messageExists) return old;
 
               const mappedMessage: ChatMessage = {
-                id: newMessage.rpm_id as number,
-                message: newMessage.rpm_mensaje as string,
-                date: newMessage.rpm_fecha as string,
-                read: newMessage.rpm_leido === "SI" ? YesNo.YES : YesNo.NO,
-                applicationId: newMessage.rpm_postulacion as number,
-                userId: newMessage.rpm_usuario as number,
+                id: newMessage[idColumn] as number,
+                message: newMessage[messageColumn] as string,
+                date: newMessage[dateColumn] as string,
+                read: newMessage[readColumn] === "SI" ? YesNo.YES : YesNo.NO,
+                applicationId: newMessage[relationColumn] as number,
+                userId: newMessage[userColumn] as number,
               };
 
               return {
@@ -203,15 +248,17 @@ export function useChat(chatId: string | number): UseChatReturn {
           );
 
           // Si el mensaje es de otro usuario, marcarlo como leído
-          if (newMessage.rpm_usuario !== userId) {
-            MessagesService.markChatAsRead(numericChatId, userId).catch(
-              console.error,
-            );
+          if (newMessage[userColumn] !== userId) {
+            MessagesService.markMessagesAsReadByType(
+              numericChatId,
+              userId,
+              chatType,
+            ).catch(console.error);
           }
 
           // Invalidar lista de chats
           queryClient.invalidateQueries({
-            queryKey: [CHATS_QUERY_KEY, userId],
+            queryKey: [CHATS_QUERY_KEY, userId, chatType],
           });
         },
       )
@@ -220,7 +267,7 @@ export function useChat(chatId: string | number): UseChatReturn {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [userId, numericChatId, hasAccess, queryClient]);
+  }, [userId, numericChatId, hasAccess, queryClient, chatType]);
 
   // Mutation para enviar mensaje
   const sendMutation = useMutation<SendMessageResult, Error, string>({
@@ -228,13 +275,18 @@ export function useChat(chatId: string | number): UseChatReturn {
       if (!userId) {
         return { success: false, error: "No estás autenticado" };
       }
-      return MessagesService.sendMessage(numericChatId, userId, text);
+      return MessagesService.sendMessageByType(
+        numericChatId,
+        userId,
+        text,
+        chatType,
+      );
     },
     onSuccess: (result) => {
       if (result.success && result.message) {
         // Agregar mensaje al cache optimísticamente
         queryClient.setQueryData<PaginatedMessages>(
-          [CHAT_MESSAGES_QUERY_KEY, numericChatId],
+          [CHAT_MESSAGES_QUERY_KEY, numericChatId, chatType],
           (old) => {
             if (!old) return old;
             return {
@@ -246,7 +298,7 @@ export function useChat(chatId: string | number): UseChatReturn {
 
         // Invalidar lista de chats
         queryClient.invalidateQueries({
-          queryKey: [CHATS_QUERY_KEY, userId],
+          queryKey: [CHATS_QUERY_KEY, userId, chatType],
         });
 
         setSendError(null);
@@ -273,6 +325,11 @@ export function useChat(chatId: string | number): UseChatReturn {
     sent: boolean;
     error?: string;
   }> => {
+    // Solo aplicable para propuestas, no para reservas
+    if (chatType === "reservations") {
+      return { sent: false, error: "No aplica para conversaciones de reservas" };
+    }
+
     if (!userId || isNaN(numericChatId) || !challengeContext) {
       return { sent: false, error: "No se pudo obtener contexto del reto" };
     }
@@ -292,12 +349,12 @@ export function useChat(chatId: string | number): UseChatReturn {
       refetch();
       // Invalidar lista de chats
       queryClient.invalidateQueries({
-        queryKey: [CHATS_QUERY_KEY, userId],
+        queryKey: [CHATS_QUERY_KEY, userId, chatType],
       });
     }
 
     return result;
-  }, [userId, numericChatId, challengeContext, refetch, queryClient]);
+  }, [userId, numericChatId, challengeContext, refetch, queryClient, chatType]);
 
   // Función para cargar más (paginación básica)
   const loadMore = useCallback(() => {

@@ -23,12 +23,14 @@ import { MessageList } from "../components/MessageList";
 import { ChatComposerSimple } from "../components/ChatComposerSimple";
 import { ChallengeContextCard } from "../components/ChallengeContextCard";
 import { useChat } from "../hooks/useChat";
+import type { ChatType } from "../types/chat.types";
 
 interface ChatScreenProps {
   chatId: string;
+  chatType?: ChatType;
 }
 
-export function ChatScreen({ chatId }: ChatScreenProps) {
+export function ChatScreen({ chatId, chatType = "proposals" }: ChatScreenProps) {
   const router = useRouter();
   const [messageText, setMessageText] = useState("");
   const [hasCheckedInitialMessage, setHasCheckedInitialMessage] = useState(false);
@@ -47,7 +49,7 @@ export function ChatScreen({ chatId }: ChatScreenProps) {
     sendTextMessage,
     sendInitialMessage,
     clearSendError,
-  } = useChat(chatId);
+  } = useChat(chatId, chatType);
 
   // Mostrar alerta de error de envío
   useEffect(() => {
