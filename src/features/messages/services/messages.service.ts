@@ -330,8 +330,7 @@ export const MessagesService = {
     const allReservations = [
       ...(reservasAsBooker || []),
       ...reservasAsAdmin.filter(
-        (r) =>
-          !reservasAsBooker?.some((rb: any) => rb.rsv_id === r.rsv_id),
+        (r) => !reservasAsBooker?.some((rb: any) => rb.rsv_id === r.rsv_id),
       ),
     ];
 
@@ -768,14 +767,16 @@ export const MessagesService = {
     // Obtener reserva y cancha asociadas
     const { data: reservaRaw } = await db
       .from("reservas")
-      .select(`
+      .select(
+        `
         rsv_id, 
         rsv_fecha, 
         rsv_hora_inicio, 
         rsv_reservador,
         canchas (cnc_id, cnc_nombre),
         deportes (dpt_id, dpt_nombre)
-      `)
+      `,
+      )
       .eq("rsv_reto", app.rtp_reto)
       .single();
 
@@ -795,7 +796,7 @@ export const MessagesService = {
   /**
    * Envía un mensaje inicial automático con contexto del reto
    * Solo se envía si el chat no tiene mensajes previos
-   * 
+   *
    * @returns true si se envió el mensaje, false si ya había mensajes
    */
   async sendInitialContextMessage(
@@ -887,6 +888,7 @@ export const MessagesService = {
    * Puede acceder si:
    * - Es el reservador de la reserva
    * - Es el administrador de la cancha
+   * - Ha enviado mensajes en esta conversación
    */
   async canAccessReservationChat(
     reservationId: number,
@@ -901,10 +903,21 @@ export const MessagesService = {
     if (!reservation) return false;
 
     const isBooker = reservation.rsv_reservador === userId;
-    const isAdmin =
-      (reservation.canchas as any)?.cnc_administrador === userId;
+    const isAdmin = (reservation.canchas as any)?.cnc_administrador === userId;
 
-    return isBooker || isAdmin;
+    if (isBooker || isAdmin) return true;
+
+    // Si el usuario ha enviado mensajes en este chat -> acceso permitido
+    const { data: hasMsg } = await db
+      .from("reserva_mensajes")
+      .select("rsm_id")
+      .eq("rsm_reserva", reservationId)
+      .eq("rsm_usuario", userId)
+      .limit(1);
+
+    if (hasMsg && hasMsg.length > 0) return true;
+
+    return false;
   },
 
   /**
@@ -1097,7 +1110,8 @@ export const MessagesService = {
 
     if (!otherUser) return null;
 
-    const fullName = `${otherUser.usr_nombre} ${otherUser.usr_apellido || ""}`.trim();
+    const fullName =
+      `${otherUser.usr_nombre} ${otherUser.usr_apellido || ""}`.trim();
 
     return {
       title: fullName,

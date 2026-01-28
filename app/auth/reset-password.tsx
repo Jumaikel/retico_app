@@ -113,7 +113,7 @@ export default function ResetPasswordScreen() {
               El enlace de recuperación ha expirado o no es válido. Por favor,
               solicita un nuevo enlace de recuperación.
             </Text>
-
+            <View style={{ height: 20 }} />
             <GradientButton size="lg" onPress={handleGoToLogin}>
               Volver al inicio de sesión
             </GradientButton>
@@ -139,6 +139,8 @@ export default function ResetPasswordScreen() {
               Tu contraseña ha sido modificada con éxito. Ya puedes iniciar
               sesión.
             </Text>
+
+            <View style={{ height: 20 }} />
 
             <GradientButton size="lg" onPress={handleGoToLogin}>
               Ir al inicio de sesión
@@ -202,7 +204,7 @@ export default function ResetPasswordScreen() {
           !error.includes("6") && (
             <Text style={styles.generalError}>{error}</Text>
           )}
-
+        <View style={{ height: 20 }} />
         <GradientButton
           size="lg"
           onPress={handleSubmit}

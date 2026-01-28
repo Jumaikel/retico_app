@@ -1,13 +1,7 @@
-/**
- * ChatScreen
- * Pantalla de chat individual con datos reales (sin adjuntos)
- */
-
 import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   StyleSheet,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   Text,
@@ -30,10 +24,14 @@ interface ChatScreenProps {
   chatType?: ChatType;
 }
 
-export function ChatScreen({ chatId, chatType = "proposals" }: ChatScreenProps) {
+export function ChatScreen({
+  chatId,
+  chatType = "proposals",
+}: ChatScreenProps) {
   const router = useRouter();
   const [messageText, setMessageText] = useState("");
-  const [hasCheckedInitialMessage, setHasCheckedInitialMessage] = useState(false);
+  const [hasCheckedInitialMessage, setHasCheckedInitialMessage] =
+    useState(false);
 
   const {
     messages,
@@ -93,25 +91,25 @@ export function ChatScreen({ chatId, chatType = "proposals" }: ChatScreenProps) 
   }, [messageText, isSending, sendTextMessage]);
 
   const handleBack = useCallback(() => {
-    router.back();
+    router.push({ pathname: "/(app)/(admin-tabs)/messages" });
   }, [router]);
 
   // Verificando acceso
   if (isCheckingAccess) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <View style={styles.safe}>
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.brand.primary} />
           <Text style={styles.loadingText}>Verificando acceso...</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   // Sin acceso al chat
   if (!hasAccess && !isCheckingAccess) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <View style={styles.safe}>
         <View style={styles.centerContainer}>
           <ShieldAlert size={64} color={colors.semantic.error.main} />
           <Text style={styles.errorTitle}>Sin autorización</Text>
@@ -122,14 +120,14 @@ export function ChatScreen({ chatId, chatType = "proposals" }: ChatScreenProps) 
             <Text style={styles.backButtonText}>Volver</Text>
           </Pressable>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   // Estado de carga inicial
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <View style={styles.safe}>
         {chatHeader && (
           <ChatHeader
             title={chatHeader.title}
@@ -142,14 +140,14 @@ export function ChatScreen({ chatId, chatType = "proposals" }: ChatScreenProps) 
           <ActivityIndicator size="large" color={colors.brand.primary} />
           <Text style={styles.loadingText}>Cargando mensajes...</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   // Estado de error
   if (error) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <View style={styles.safe}>
         {chatHeader && (
           <ChatHeader
             title={chatHeader.title}
@@ -165,12 +163,12 @@ export function ChatScreen({ chatId, chatType = "proposals" }: ChatScreenProps) 
             {error.message || "Ocurrió un error inesperado"}
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={styles.safe}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -206,7 +204,7 @@ export function ChatScreen({ chatId, chatType = "proposals" }: ChatScreenProps) 
           placeholder="Escribe un mensaje..."
         />
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
