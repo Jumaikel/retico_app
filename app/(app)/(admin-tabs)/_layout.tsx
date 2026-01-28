@@ -4,7 +4,13 @@
  */
 
 import { Tabs } from "expo-router";
-import { LayoutGrid, MapPin, Bell, BarChart3 } from "lucide-react-native";
+import {
+  LayoutGrid,
+  MapPin,
+  Bell,
+  BarChart3,
+  MessageSquare,
+} from "lucide-react-native";
 import { colors, spacing } from "@/styles/theme";
 
 export default function AdminTabsLayout() {
@@ -68,6 +74,20 @@ export default function AdminTabsLayout() {
           title: "Reservas",
           tabBarIcon: ({ color, size, focused }) => (
             <Bell
+              size={size - 2}
+              color={color}
+              strokeWidth={focused ? 2.5 : 2}
+            />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="messages"
+        options={{
+          title: "Mensajes",
+          tabBarIcon: ({ color, size, focused }) => (
+            <MessageSquare
               size={size - 2}
               color={color}
               strokeWidth={focused ? 2.5 : 2}
