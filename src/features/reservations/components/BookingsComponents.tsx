@@ -158,6 +158,7 @@ interface BookingsFiltersPanelProps {
   availableSports?: { id: number; name: string }[];
   hasActiveFilters: boolean;
   onClear: () => void;
+  onFilterSelect?: () => void;
 }
 
 export function BookingsFiltersPanel({
@@ -176,10 +177,19 @@ export function BookingsFiltersPanel({
   availableSports = [],
   hasActiveFilters,
   onClear,
+  onFilterSelect,
 }: BookingsFiltersPanelProps) {
   // Determinar si filterDate es una fecha específica o una opción predefinida
   const isSpecificDate = filterDate.match(/^\d{4}-\d{2}-\d{2}$/);
   const dateValue = isSpecificDate ? filterDate : "";
+
+  const handleFilterChange = (
+    setter: (value: string) => void,
+    value: string,
+  ) => {
+    setter(value);
+    onFilterSelect?.();
+  };
 
   return (
     <Card style={styles.filtersPanel}>
@@ -189,7 +199,7 @@ export function BookingsFiltersPanel({
         <FilterSelect
           label="Estado"
           value={filterStatus}
-          onChange={setFilterStatus}
+          onChange={(value) => handleFilterChange(setFilterStatus, value)}
           items={[
             { label: "Todos", value: "all" },
             { label: "Pendiente", value: "PENDIENTE" },
@@ -205,7 +215,7 @@ export function BookingsFiltersPanel({
           <FilterSelect
             label="Deporte"
             value={filterSport}
-            onChange={setFilterSport}
+            onChange={(value) => handleFilterChange(setFilterSport, value)}
             items={[
               { label: "Todos", value: "all" },
               ...availableSports.map((sport) => ({
@@ -224,7 +234,7 @@ export function BookingsFiltersPanel({
               // Activar modo de fecha específica sin fecha seleccionada aún
               setFilterDate("specific");
             } else {
-              setFilterDate(value);
+              handleFilterChange(setFilterDate, value);
             }
           }}
           items={[
@@ -242,6 +252,7 @@ export function BookingsFiltersPanel({
             value={dateValue}
             onChange={(date) => {
               setSpecificDateFilter(date);
+              onFilterSelect?.();
             }}
             placeholder="Seleccione una fecha"
           />
@@ -252,7 +263,7 @@ export function BookingsFiltersPanel({
             <Text style={styles.filterLabel}>Cancha</Text>
             <View style={styles.filterOptions}>
               <Pressable
-                onPress={() => setFilterCourtId("all")}
+                onPress={() => handleFilterChange(setFilterCourtId, "all")}
                 style={[
                   styles.filterOption,
                   filterCourtId === "all"
@@ -274,7 +285,9 @@ export function BookingsFiltersPanel({
               {availableCourts.map((court) => (
                 <Pressable
                   key={court.id}
-                  onPress={() => setFilterCourtId(court.id.toString())}
+                  onPress={() =>
+                    handleFilterChange(setFilterCourtId, court.id.toString())
+                  }
                   style={[
                     styles.filterOption,
                     filterCourtId === court.id.toString()
@@ -301,7 +314,7 @@ export function BookingsFiltersPanel({
         <FilterSelect
           label="Necesita rival"
           value={filterNeedsRival}
-          onChange={setFilterNeedsRival}
+          onChange={(value) => handleFilterChange(setFilterNeedsRival, value)}
           items={[
             { label: "Todos", value: "all" },
             { label: "Sí", value: "yes" },
@@ -340,6 +353,8 @@ interface BookingCardProps {
   onPress?: () => void;
   onAccept?: () => void;
   onReject?: () => void;
+  onCancel?: () => void;
+  userType?: "admin" | "player";
 }
 
 // Helper para mapear estados antiguos a nuevos
@@ -367,6 +382,8 @@ export function BookingCard({
   onPress,
   onAccept,
   onReject,
+  onCancel,
+  userType = "admin",
 }: BookingCardProps) {
   const mappedStatus = mapLegacyStatus(booking.status);
   const status = statusConfig[mappedStatus] || {
@@ -374,6 +391,10 @@ export function BookingCard({
     color: colors.light.text.secondary,
   };
   const isPending = mappedStatus === ReservationStatus.PENDING;
+  const canCancel =
+    userType === "player" &&
+    (mappedStatus === ReservationStatus.PENDING ||
+      mappedStatus === ReservationStatus.ACCEPTED);
 
   const dateText = new Date(booking.date).toLocaleDateString("es-CR", {
     weekday: "long",
@@ -451,7 +472,8 @@ export function BookingCard({
             </Text>
           </View>
 
-          {isPending && (
+          {/* Admin Actions */}
+          {userType === "admin" && isPending && (
             <View style={styles.bookingActions}>
               <Pressable
                 onPress={(e: any) => {
@@ -476,6 +498,20 @@ export function BookingCard({
               </Pressable>
             </View>
           )}
+
+          {/* Player Actions */}
+          {userType === "player" && canCancel && (
+            <Pressable
+              onPress={(e: any) => {
+                e.stopPropagation();
+                onCancel?.();
+              }}
+              style={styles.cancelButton}
+            >
+              <XCircle size={16} color={colors.semantic.error.main} />
+              <Text style={styles.cancelButtonText}>Cancelar</Text>
+            </Pressable>
+          )}
         </View>
       </Card>
     </Pressable>
@@ -488,6 +524,8 @@ interface BookingsListProps {
   onOpenBooking?: (booking: Booking) => void;
   onAccept?: (id: string) => void;
   onReject?: (id: string) => void;
+  onCancel?: (id: string) => void;
+  userType?: "admin" | "player";
 }
 
 export function BookingsList({
@@ -495,6 +533,8 @@ export function BookingsList({
   onOpenBooking,
   onAccept,
   onReject,
+  onCancel,
+  userType = "admin",
 }: BookingsListProps) {
   return (
     <View style={styles.bookingsList}>
@@ -505,6 +545,8 @@ export function BookingsList({
           onPress={() => onOpenBooking?.(booking)}
           onAccept={() => onAccept?.(booking.id)}
           onReject={() => onReject?.(booking.id)}
+          onCancel={() => onCancel?.(booking.id)}
+          userType={userType}
         />
       ))}
     </View>
@@ -736,6 +778,22 @@ const styles = StyleSheet.create({
     borderRadius: spacing.radius.md,
   },
   rejectButtonText: {
+    ...typography.variants.labelSmall,
+    color: colors.semantic.error.main,
+    fontWeight: typography.fontWeight.semibold,
+  },
+  cancelButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1],
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: colors.semantic.error.main,
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
+    borderRadius: spacing.radius.md,
+  },
+  cancelButtonText: {
     ...typography.variants.labelSmall,
     color: colors.semantic.error.main,
     fontWeight: typography.fontWeight.semibold,

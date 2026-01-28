@@ -3,131 +3,100 @@
  * Ver mis reservas
  */
 
-import React, { useState } from "react";
-import { View, StyleSheet, Pressable, Image, Text } from "react-native";
-import { useRouter } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
-import { colors, gradients, spacing } from "@/styles/theme";
+import React from "react";
+import { View, StyleSheet, Text } from "react-native";
+import { useRouter, useLocalSearchParams } from "expo-router";
+import { colors, spacing, typography } from "@/styles/theme";
 import { Header } from "@/components/layout/Header";
-import { PlayerReservationsScreen } from "@/features/reservations";
-import { FilterButton } from "@/features/reservations/components/FilterButton";
-import { ReservationFiltersModal } from "@/features/reservations/components/ReservationFiltersModal";
-import {
-  useReservationFiltersStore,
-  selectHasActiveFilters,
-} from "@/features/reservations/store/reservationFiltersStore";
-import { useAuthStore } from "@/store/authStore";
+import PlayerBookingsScreen from "@/features/reservations/screens/PlayerBookingsScreen";
+import { usePlayerBookings } from "@/features/reservations/hooks/usePlayerBookings";
+import { LoadingState } from "@/components/ui/LoadingState";
+import { Booking } from "@/features/reservations/types";
 
-function RightActions() {
+export default function PlayerReservationsRoute() {
   const router = useRouter();
-  const user = useAuthStore((state) => state.user);
-  const hasActiveFilters = useReservationFiltersStore(selectHasActiveFilters);
-  const openFiltersModal = useReservationFiltersStore(
-    (state) => state.openFiltersModal,
-  );
-  const [imageError, setImageError] = useState(false);
+  const params = useLocalSearchParams<{
+    courtId?: string;
+    date?: string;
+    time?: string;
+  }>();
+  const { bookings, loading, error, cancelBooking, refresh } =
+    usePlayerBookings();
+  const [refreshing, setRefreshing] = React.useState(false);
 
-  const initials = user
-    ? user.firstName
-        .split(" ")
-        .map((w) => w[0])
-        .join("") + (user.lastName ? user.lastName[0] : "")
-    : "U";
-
-  const showImage = user?.profilePicture && !imageError;
-
-  const handleProfilePress = () => {
-    router.push("/(app)/profile/player_profile");
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
   };
 
-  return (
-    <View style={rightActionsStyles.container}>
-      <FilterButton
-        hasActiveFilters={hasActiveFilters}
-        onPress={openFiltersModal}
-      />
-      <Pressable
-        onPress={handleProfilePress}
-        style={rightActionsStyles.profileButton}
-      >
-        <View style={rightActionsStyles.profileIconContainer}>
-          {showImage ? (
-            <Image
-              source={{ uri: user.profilePicture! }}
-              style={rightActionsStyles.profileImage}
-              onError={() => setImageError(true)}
-            />
-          ) : user ? (
-            <LinearGradient
-              colors={[
-                gradients.primary.colors[0],
-                gradients.primary.colors[1],
-              ]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={rightActionsStyles.profileGradient}
-            >
-              <Text style={rightActionsStyles.profileInitials}>{initials}</Text>
-            </LinearGradient>
-          ) : null}
+  const handleOpenBooking = (booking: Booking) => {
+    router.push(`/reservations/${booking.id}`);
+  };
+
+  const handleCancel = async (id: string) => {
+    try {
+      await cancelBooking(id);
+    } catch (error) {
+      console.error("Error al cancelar reserva:", error);
+      // TODO: Mostrar mensaje de error al usuario
+    }
+  };
+
+  if (loading) {
+    return (
+      <>
+        <Header title="Mis Reservas" context="player" />
+        <LoadingState />
+      </>
+    );
+  }
+
+  if (error) {
+    return (
+      <>
+        <Header title="Mis Reservas" context="player" />
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>Error al cargar reservas</Text>
+          <Text style={styles.errorDescription}>{error}</Text>
         </View>
-      </Pressable>
-    </View>
-  );
-}
+      </>
+    );
+  }
 
-const rightActionsStyles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[1],
-  },
-  profileButton: {
-    padding: spacing[1],
-  },
-  profileIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    overflow: "hidden",
-  },
-  profileImage: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 18,
-  },
-  profileGradient: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 18,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  profileInitials: {
-    color: "***REMOVED***FFFFFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-});
-
-export default function ReservationsRoute() {
   return (
-    <View style={styles.container}>
-      <Header
-        title="Mis Reservas"
-        context="player"
-        showProfile={false}
-        rightElement={<RightActions />}
+    <>
+      <Header title="Mis Reservas" context="player" />
+      <PlayerBookingsScreen
+        bookings={bookings}
+        onOpenBooking={handleOpenBooking}
+        onCancel={handleCancel}
+        initialCourtId={params.courtId}
+        initialDate={params.date}
+        initialTime={params.time}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
       />
-      <PlayerReservationsScreen />
-      <ReservationFiltersModal />
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  errorContainer: {
     flex: 1,
-    backgroundColor: colors.light.background.primary,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: spacing[4],
+    backgroundColor: colors.light.surface.primary,
+  },
+  errorText: {
+    ...typography.variants.h5,
+    color: colors.semantic.error.main,
+    marginBottom: spacing[2],
+  },
+  errorDescription: {
+    ...typography.variants.bodySmall,
+    color: colors.light.text.secondary,
+    textAlign: "center",
   },
 });

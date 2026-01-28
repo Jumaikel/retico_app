@@ -146,6 +146,7 @@ export default function AdminBookingsScreen({
               availableSports={availableSports}
               hasActiveFilters={hasActiveFilters}
               onClear={clearFilters}
+              onFilterSelect={() => setShowFilters(false)}
             />
           )}
 
@@ -156,6 +157,7 @@ export default function AdminBookingsScreen({
               onOpenBooking={onOpenBooking}
               onAccept={onAccept}
               onReject={onReject}
+              userType="admin"
             />
           ) : (
             <EmptyBookingsState hasActiveFilters={hasActiveFilters} />
