@@ -12,17 +12,20 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, Pressable, Image } from "react-native";
 import { useRouter } from "expo-router";
-import { User, ArrowLeft } from "lucide-react-native";
+import { User, ArrowLeft, Bell } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./Header.styles";
 import { colors, gradients } from "@/styles/theme";
 import { useAuthStore } from "@/store/authStore";
+import { useUnreadNotificationsCount } from "@/features/notifications/hooks/useNotifications";
+import { NotificationBadge } from "@/components/ui/NotificationBadge";
 
 export interface HeaderProps {
   title: string;
   showLogo?: boolean;
   showProfile?: boolean;
   showBack?: boolean;
+  showNotifications?: boolean;
   onPressLogo?: () => void;
   onPressBack?: () => void;
   context?: "player" | "admin";
@@ -33,6 +36,7 @@ export function Header({
   title,
   showLogo = true,
   showProfile = true,
+  showNotifications = true,
   showBack = false,
   onPressLogo,
   onPressBack,
@@ -43,6 +47,9 @@ export function Header({
   const user = useAuthStore((state) => state.user);
   const [imageError, setImageError] = useState(false);
   const [imageKey, setImageKey] = useState(0);
+
+  // Obtener contador de notificaciones no leídas
+  const { data: unreadCount = 0 } = useUnreadNotificationsCount(user?.id);
 
   // Force re-render when profile picture changes
   useEffect(() => {
@@ -81,6 +88,10 @@ export function Header({
     }
   };
 
+  const handleNotificationsPress = () => {
+    router.push("/(app)/notifications");
+  };
+
   const handleProfilePress = () => {
     if (context === "admin") {
       router.push("/(app)/profile/admin_profile");
@@ -92,7 +103,6 @@ export function Header({
   return (
     <View style={[styles.container]}>
       <View style={styles.content}>
-        {/* Zona Izquierda - Logo o Back */}
         {showBack ? (
           <Pressable onPress={handleBackPress} style={styles.backButton}>
             <ArrowLeft size={24} color={colors.light.text.primary} />
@@ -109,48 +119,71 @@ export function Header({
           <View style={styles.leftSpacer} />
         )}
 
-        {/* Título - Zona Centro */}
         <View style={styles.titleContainer}>
           <Text style={styles.title} numberOfLines={1}>
             {title}
           </Text>
         </View>
 
-        {/* Profile - Zona Derecha */}
         {rightElement ? (
           rightElement
-        ) : showProfile ? (
-          <Pressable onPress={handleProfilePress} style={styles.profileButton}>
-            <View style={styles.profileIconContainer}>
-              {showImage ? (
-                <Image
-                  key={imageKey}
-                  source={{ uri: user.profilePicture! }}
-                  style={styles.profileImage}
-                  onError={() => setImageError(true)}
-                />
-              ) : user ? (
-                <LinearGradient
-                  colors={[
-                    gradients.primary.colors[0],
-                    gradients.primary.colors[1],
-                  ]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.profileGradient}
-                >
-                  <Text style={styles.profileInitials}>{initials}</Text>
-                </LinearGradient>
-              ) : (
-                <User
+        ) : (
+          <View style={styles.rightActions}>
+            {showNotifications && (
+              <Pressable
+                onPress={handleNotificationsPress}
+                style={styles.notificationButton}
+              >
+                <Bell
                   size={24}
                   color={colors.light.text.primary}
                   strokeWidth={2}
                 />
-              )}
-            </View>
-          </Pressable>
-        ) : null}
+                {unreadCount > 0 && (
+                  <View style={styles.notificationBadgeContainer}>
+                    <NotificationBadge count={unreadCount} size="small" />
+                  </View>
+                )}
+              </Pressable>
+            )}
+
+            {showProfile && (
+              <Pressable
+                onPress={handleProfilePress}
+                style={styles.profileButton}
+              >
+                <View style={styles.profileIconContainer}>
+                  {showImage ? (
+                    <Image
+                      key={imageKey}
+                      source={{ uri: user.profilePicture! }}
+                      style={styles.profileImage}
+                      onError={() => setImageError(true)}
+                    />
+                  ) : user ? (
+                    <LinearGradient
+                      colors={[
+                        gradients.primary.colors[0],
+                        gradients.primary.colors[1],
+                      ]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={styles.profileGradient}
+                    >
+                      <Text style={styles.profileInitials}>{initials}</Text>
+                    </LinearGradient>
+                  ) : (
+                    <User
+                      size={24}
+                      color={colors.light.text.primary}
+                      strokeWidth={2}
+                    />
+                  )}
+                </View>
+              </Pressable>
+            )}
+          </View>
+        )}
       </View>
     </View>
   );

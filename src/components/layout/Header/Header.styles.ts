@@ -53,6 +53,23 @@ export const styles = StyleSheet.create({
     color: colors.light.text.primary,
     fontWeight: "700",
   },
+  rightActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  notificationButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  notificationBadgeContainer: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+  },
   profileButton: {
     width: 40,
     height: 40,
