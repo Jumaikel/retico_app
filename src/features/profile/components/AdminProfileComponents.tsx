@@ -264,6 +264,7 @@ interface SettingsMenuItem {
   icon: LucideIcon;
   label: string;
   onPress?: () => void;
+  badge?: React.ReactNode;
 }
 
 interface SettingsMenuSectionProps {
@@ -286,6 +287,7 @@ export function SettingsMenuSection({
             icon={item.icon}
             label={item.label}
             onPress={item.onPress}
+            badge={item.badge}
           />
         ))}
       </View>

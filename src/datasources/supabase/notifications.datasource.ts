@@ -75,6 +75,24 @@ export const NotificationsDatasource = {
     return (data as NotificationsRow[]).map(mapRowToNotification);
   },
 
+  async getByUserIdPaginated(
+    userId: number,
+    options?: { limit?: number; offset?: number }
+  ): Promise<Notification[]> {
+    const limit = options?.limit ?? 20;
+    const offset = options?.offset ?? 0;
+
+    const { data, error } = await db
+      .from("notificaciones")
+      .select("*")
+      .eq("ntf_usuario", userId)
+      .order("ntf_creado_en", { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (error) throw error;
+    return (data as NotificationsRow[]).map(mapRowToNotification);
+  },
+
   async getUnreadByUserId(userId: number): Promise<Notification[]> {
     const { data, error } = await db
       .from("notificaciones")
@@ -84,6 +102,17 @@ export const NotificationsDatasource = {
       .order("ntf_creado_en", { ascending: false });
     if (error) throw error;
     return (data as NotificationsRow[]).map(mapRowToNotification);
+  },
+
+  async countUnread(userId: number): Promise<number> {
+    const { count, error } = await db
+      .from("notificaciones")
+      .select("*", { count: "exact", head: true })
+      .eq("ntf_usuario", userId)
+      .is("ntf_leido_en", null);
+
+    if (error) throw error;
+    return count ?? 0;
   },
 
   async create(notification: Omit<Notification, "id">): Promise<Notification> {

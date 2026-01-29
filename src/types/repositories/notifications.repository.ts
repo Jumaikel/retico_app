@@ -4,7 +4,12 @@ export interface NotificationsRepository {
   getAll(): Promise<Notification[]>;
   getById(id: number): Promise<Notification>;
   getByUserId(userId: number): Promise<Notification[]>;
+  getByUserIdPaginated(
+    userId: number,
+    options?: { limit?: number; offset?: number }
+  ): Promise<Notification[]>;
   getUnreadByUserId(userId: number): Promise<Notification[]>;
+  countUnread(userId: number): Promise<number>;
   create(notification: Omit<Notification, "id">): Promise<Notification>;
   update(
     id: number,

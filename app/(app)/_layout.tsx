@@ -13,6 +13,7 @@ export default function AppLayout() {
         <Stack.Screen name="support" />
         <Stack.Screen name="paywall" />
         <Stack.Screen name="logout" />
+        <Stack.Screen name="notifications" />
       </Stack>
     </SafeAreaView>
   );

@@ -15,8 +15,19 @@ export class NotificationsRepositoryImpl implements NotificationsRepository {
     return NotificationsDatasource.getByUserId(userId);
   }
 
+  getByUserIdPaginated(
+    userId: number,
+    options?: { limit?: number; offset?: number }
+  ): Promise<Notification[]> {
+    return NotificationsDatasource.getByUserIdPaginated(userId, options);
+  }
+
   getUnreadByUserId(userId: number): Promise<Notification[]> {
     return NotificationsDatasource.getUnreadByUserId(userId);
+  }
+
+  countUnread(userId: number): Promise<number> {
+    return NotificationsDatasource.countUnread(userId);
   }
 
   create(notification: Omit<Notification, "id">): Promise<Notification> {

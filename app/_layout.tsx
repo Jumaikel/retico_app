@@ -11,6 +11,13 @@ import { StatusBar } from "expo-status-bar";
 import { usePasswordRecovery } from "@/features/auth/hooks/usePasswordRecovery";
 import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
 import { colors } from "@/styles/theme";
+import { useEffect } from "react";
+import { useAuthStore } from "@/store/authStore";
+
+// Importar notificationHandler para configurar el comportamiento
+import "@/features/notifications/notificationHandler";
+import { useNotificationRouting } from "@/features/notifications/useNotificationRouting";
+import { syncPushTokenToSupabase } from "@/features/notifications/syncPushToken";
 
 // Create QueryClient instance
 const queryClient = new QueryClient({
@@ -24,6 +31,20 @@ const queryClient = new QueryClient({
 
 function RootNavigator() {
   const { isProcessing, error } = usePasswordRecovery();
+  const { user } = useAuthStore();
+
+  // Hook para manejar la navegación de notificaciones
+  useNotificationRouting();
+
+  // Sincronizar token push cuando hay usuario autenticado
+  useEffect(() => {
+    if (user?.id) {
+      // Sincronizar token push al iniciar sesión
+      syncPushTokenToSupabase(user.id).catch((err) => {
+        console.warn("Error al sincronizar token push:", err);
+      });
+    }
+  }, [user?.id]);
 
   // Mostrar loading mientras se procesa un link de recuperación
   if (isProcessing) {

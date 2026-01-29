@@ -6,6 +6,7 @@
 import React, { useState } from "react";
 import { ScrollView, View, Text, StyleSheet, Alert } from "react-native";
 import { Bell, Shield, Lock, HelpCircle, Heart } from "lucide-react-native";
+import { useRouter } from "expo-router";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
   AdminIdentityCard,
@@ -13,6 +14,8 @@ import {
   DangerOutlineButton,
   SubscriptionCard,
 } from "../components/AdminProfileComponents";
+import { NotificationBadge } from "@/components/ui/NotificationBadge";
+import { useUnreadNotificationsCount } from "@/features/notifications/hooks/useNotifications";
 import {
   ProfileSection,
   InfoRowItem,
@@ -41,6 +44,7 @@ export default function ProfileScreen({
   onPressMyReservations,
   onPressFavorites,
 }: ProfileScreenProps) {
+  const router = useRouter();
   const { user, authUser } = useAuthStore();
   const {
     pickAndUploadImage,
@@ -55,6 +59,9 @@ export default function ProfileScreen({
     isLoading: isLoadingSubscription,
     error: subscriptionError,
   } = useActiveSubscription(user?.id);
+
+  // Hook para obtener contador de notificaciones no leídas
+  const { data: unreadCount = 0 } = useUnreadNotificationsCount(user?.id);
 
   // Estado para edición
   const [isEditing, setIsEditing] = useState(false);
@@ -99,7 +106,12 @@ export default function ProfileScreen({
       label: "Mis Favoritos",
       onPress: onPressFavorites || (() => {}),
     },
-    { icon: Bell, label: "Notificaciones", onPress: () => {} },
+    {
+      icon: Bell,
+      label: "Notificaciones",
+      onPress: () => router.push("/(app)/notifications"),
+      badge: unreadCount > 0 ? <NotificationBadge count={unreadCount} size="small" /> : undefined,
+    },
     { icon: Shield, label: "Privacidad", onPress: () => {} },
     { icon: Lock, label: "Seguridad", onPress: () => {} },
     { icon: HelpCircle, label: "Ayuda y soporte", onPress: () => {} },

@@ -8,13 +8,18 @@
     "userInterfaceStyle": "light",
     "scheme": "retico",
     "newArchEnabled": true,
+    "notification": {
+      "icon": "./assets/icono_app.png",
+      "color": "***REMOVED***14B8A6"
+    },
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "***REMOVED***ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.retico.reticoapp"
     },
     "android": {
       "config": {
@@ -38,7 +43,14 @@
       "expo-web-browser",
       "expo-font",
       "@react-native-community/datetimepicker",
-      "react-native-localize"
+      "react-native-localize",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icono_app.png",
+          "color": "***REMOVED***14B8A6"
+        }
+      ]
     ],
     "extra": {
       "router": {},

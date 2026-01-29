@@ -142,6 +142,7 @@ interface ProfileMenuItemProps {
   value?: string;
   onPress?: () => void;
   isDangerous?: boolean;
+  badge?: React.ReactNode;
 }
 
 export function ProfileMenuItem({
@@ -150,6 +151,7 @@ export function ProfileMenuItem({
   value,
   onPress,
   isDangerous = false,
+  badge,
 }: ProfileMenuItemProps) {
   const bgColor = isDangerous
     ? colors.semantic.error.bg
@@ -178,6 +180,7 @@ export function ProfileMenuItem({
         <Text style={[styles.menuItemLabel, { color: textColor }]}>
           {label}
         </Text>
+        {badge && <View style={{ marginLeft: 8 }}>{badge}</View>}
       </View>
       <View style={styles.menuItemRight}>
         {value && <Text style={styles.menuItemValue}>{value}</Text>}
