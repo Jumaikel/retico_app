@@ -125,7 +125,11 @@ export default function ProfileScreen({
       label: "Seguridad",
       onPress: () => router.push("/(app)/security"),
     },
-    { icon: HelpCircle, label: "Ayuda y soporte", onPress: () => {} },
+    {
+      icon: HelpCircle,
+      label: "Ayuda y soporte",
+      onPress: () => router.push("/(app)/help-support"),
+    },
   ];
 
   const handleChangeProfilePicture = async () => {
