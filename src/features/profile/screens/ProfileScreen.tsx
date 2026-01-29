@@ -110,7 +110,10 @@ export default function ProfileScreen({
       icon: Bell,
       label: "Notificaciones",
       onPress: () => router.push("/(app)/notifications"),
-      badge: unreadCount > 0 ? <NotificationBadge count={unreadCount} size="small" /> : undefined,
+      badge:
+        unreadCount > 0 ? (
+          <NotificationBadge count={unreadCount} size="small" />
+        ) : undefined,
     },
     { icon: Shield, label: "Privacidad", onPress: () => {} },
     { icon: Lock, label: "Seguridad", onPress: () => {} },
@@ -428,21 +431,6 @@ export default function ProfileScreen({
             )}
           </View>
         </ProfileSection>
-
-        {user.profilePicture && !isLocalUser && (
-          <ProfileSection
-            title="Foto de perfil (solo lectura)"
-            style={styles.section}
-          >
-            <View style={styles.infoContainer}>
-              <InfoRowItem label="URL" value={user.profilePicture} />
-              <Text style={styles.readOnlyNote}>
-                La foto de perfil de cuentas {user.authProvider} no se puede
-                cambiar desde aquí
-              </Text>
-            </View>
-          </ProfileSection>
-        )}
 
         <SettingsMenuSection
           title="Configuración"
