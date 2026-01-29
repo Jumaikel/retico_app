@@ -129,10 +129,19 @@ export function useLocation(): UseLocationReturn {
         longitude: position.coords.longitude,
       });
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al actualizar ubicación",
-      );
-      console.error("[useLocation] Refresh error:", err);
+      // Si el error es por permisos, actualizar el estado
+      const errorMessage =
+        err instanceof Error ? err.message : "Error al actualizar ubicación";
+
+      if (errorMessage.includes("location services") || errorMessage.includes("permission")) {
+        // El permiso fue revocado, actualizar el estado
+        setPermissionStatus("denied");
+        setLocation(null);
+        console.warn("[useLocation] Location permission was revoked");
+      } else {
+        setError(errorMessage);
+        console.error("[useLocation] Refresh error:", err);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -142,18 +151,27 @@ export function useLocation(): UseLocationReturn {
   useEffect(() => {
     if (!Location) return;
 
-    Location.getForegroundPermissionsAsync().then(
-      ({ status }: { status: string }) => {
+    const checkPermission = async () => {
+      try {
+        const { status } = await Location.getForegroundPermissionsAsync();
+        
         if (status === "granted") {
           setPermissionStatus("granted");
           // Automatically get location if already permitted
           refreshLocation();
         } else if (status === "denied") {
           setPermissionStatus("denied");
+        } else {
+          setPermissionStatus("undetermined");
         }
-      },
-    );
-  }, [refreshLocation]);
+      } catch (err) {
+        console.error("[useLocation] Error checking permission:", err);
+        setPermissionStatus("undetermined");
+      }
+    };
+
+    checkPermission();
+  }, []);
 
   return {
     location,

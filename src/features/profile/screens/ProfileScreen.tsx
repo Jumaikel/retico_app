@@ -115,7 +115,11 @@ export default function ProfileScreen({
           <NotificationBadge count={unreadCount} size="small" />
         ) : undefined,
     },
-    { icon: Shield, label: "Privacidad", onPress: () => {} },
+    {
+      icon: Shield,
+      label: "Privacidad",
+      onPress: () => router.push("/(app)/privacy"),
+    },
     {
       icon: Lock,
       label: "Seguridad",
