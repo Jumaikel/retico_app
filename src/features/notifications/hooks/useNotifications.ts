@@ -12,7 +12,10 @@ const notificationsRepo = new NotificationsRepositoryImpl();
 /**
  * Hook para obtener notificaciones del usuario
  */
-export function useNotifications(userId: number | undefined, options?: { limit?: number; offset?: number }) {
+export function useNotifications(
+  userId: number | undefined,
+  options?: { limit?: number; offset?: number },
+) {
   return useQuery({
     queryKey: ["notifications", userId, options?.offset],
     queryFn: () => {
@@ -53,11 +56,19 @@ export function useMarkAsRead(userId: number | undefined) {
     onMutate: async (notificationId) => {
       // Cancelar queries activas
       await queryClient.cancelQueries({ queryKey: ["notifications", userId] });
-      await queryClient.cancelQueries({ queryKey: ["notifications_unread_count", userId] });
+      await queryClient.cancelQueries({
+        queryKey: ["notifications_unread_count", userId],
+      });
 
       // Guardar snapshot previo
-      const previousNotifications = queryClient.getQueryData<Notification[]>(["notifications", userId]);
-      const previousCount = queryClient.getQueryData<number>(["notifications_unread_count", userId]);
+      const previousNotifications = queryClient.getQueryData<Notification[]>([
+        "notifications",
+        userId,
+      ]);
+      const previousCount = queryClient.getQueryData<number>([
+        "notifications_unread_count",
+        userId,
+      ]);
 
       // Actualización optimista
       if (previousNotifications) {
@@ -66,15 +77,15 @@ export function useMarkAsRead(userId: number | undefined) {
           previousNotifications.map((notif) =>
             notif.id === notificationId
               ? { ...notif, readAt: new Date().toISOString() }
-              : notif
-          )
+              : notif,
+          ),
         );
       }
 
       if (typeof previousCount === "number" && previousCount > 0) {
         queryClient.setQueryData<number>(
           ["notifications_unread_count", userId],
-          previousCount - 1
+          previousCount - 1,
         );
       }
 
@@ -83,16 +94,24 @@ export function useMarkAsRead(userId: number | undefined) {
     onError: (_err, _notificationId, context) => {
       // Revertir cambios optimistas
       if (context?.previousNotifications) {
-        queryClient.setQueryData(["notifications", userId], context.previousNotifications);
+        queryClient.setQueryData(
+          ["notifications", userId],
+          context.previousNotifications,
+        );
       }
       if (context?.previousCount !== undefined) {
-        queryClient.setQueryData(["notifications_unread_count", userId], context.previousCount);
+        queryClient.setQueryData(
+          ["notifications_unread_count", userId],
+          context.previousCount,
+        );
       }
     },
     onSettled: () => {
       // Invalidar queries
       queryClient.invalidateQueries({ queryKey: ["notifications", userId] });
-      queryClient.invalidateQueries({ queryKey: ["notifications_unread_count", userId] });
+      queryClient.invalidateQueries({
+        queryKey: ["notifications_unread_count", userId],
+      });
     },
   });
 }
@@ -111,11 +130,19 @@ export function useMarkAllAsRead(userId: number | undefined) {
     onMutate: async () => {
       // Cancelar queries activas
       await queryClient.cancelQueries({ queryKey: ["notifications", userId] });
-      await queryClient.cancelQueries({ queryKey: ["notifications_unread_count", userId] });
+      await queryClient.cancelQueries({
+        queryKey: ["notifications_unread_count", userId],
+      });
 
       // Guardar snapshot previo
-      const previousNotifications = queryClient.getQueryData<Notification[]>(["notifications", userId]);
-      const previousCount = queryClient.getQueryData<number>(["notifications_unread_count", userId]);
+      const previousNotifications = queryClient.getQueryData<Notification[]>([
+        "notifications",
+        userId,
+      ]);
+      const previousCount = queryClient.getQueryData<number>([
+        "notifications_unread_count",
+        userId,
+      ]);
 
       // Actualización optimista
       if (previousNotifications) {
@@ -123,28 +150,39 @@ export function useMarkAllAsRead(userId: number | undefined) {
         queryClient.setQueryData<Notification[]>(
           ["notifications", userId],
           previousNotifications.map((notif) =>
-            notif.readAt === null ? { ...notif, readAt: now } : notif
-          )
+            notif.readAt === null ? { ...notif, readAt: now } : notif,
+          ),
         );
       }
 
-      queryClient.setQueryData<number>(["notifications_unread_count", userId], 0);
+      queryClient.setQueryData<number>(
+        ["notifications_unread_count", userId],
+        0,
+      );
 
       return { previousNotifications, previousCount };
     },
     onError: (_err, _variables, context) => {
       // Revertir cambios optimistas
       if (context?.previousNotifications) {
-        queryClient.setQueryData(["notifications", userId], context.previousNotifications);
+        queryClient.setQueryData(
+          ["notifications", userId],
+          context.previousNotifications,
+        );
       }
       if (context?.previousCount !== undefined) {
-        queryClient.setQueryData(["notifications_unread_count", userId], context.previousCount);
+        queryClient.setQueryData(
+          ["notifications_unread_count", userId],
+          context.previousCount,
+        );
       }
     },
     onSettled: () => {
       // Invalidar queries
       queryClient.invalidateQueries({ queryKey: ["notifications", userId] });
-      queryClient.invalidateQueries({ queryKey: ["notifications_unread_count", userId] });
+      queryClient.invalidateQueries({
+        queryKey: ["notifications_unread_count", userId],
+      });
     },
   });
 }

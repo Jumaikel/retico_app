@@ -25,6 +25,7 @@ import {
 import { useNotificationsRealtime } from "@/features/notifications/hooks/useNotificationsRealtime";
 import { colors, spacing, typography } from "@/styles/theme";
 import type { Notification } from "@/types/entities/notification.entity";
+import { HeaderBar } from "@/features/profile";
 
 /**
  * Formatea una fecha relativa (ej: "hace 5 minutos")
@@ -182,24 +183,20 @@ export default function NotificationsScreen() {
   // Loading state
   if (isLoading) {
     return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>Notificaciones</Text>
-        </View>
+      <>
+        <HeaderBar title="Notificaciones" onPressLeft={() => router.back()} />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.brand.primary} />
         </View>
-      </View>
+      </>
     );
   }
 
   // Empty state
   if (notifications.length === 0) {
     return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>Notificaciones</Text>
-        </View>
+      <>
+        <HeaderBar title="Notificaciones" onPressLeft={() => router.back()} />
         <View style={styles.emptyContainer}>
           <BellOff size={64} color={colors.light.text.tertiary} />
           <Text style={styles.emptyTitle}>No hay notificaciones</Text>
@@ -207,21 +204,17 @@ export default function NotificationsScreen() {
             Te notificaremos cuando haya novedades
           </Text>
         </View>
-      </View>
+      </>
     );
   }
 
   return (
     <View style={styles.container}>
-      {/* Header */}
+      <HeaderBar title="Notificaciones" onPressLeft={() => router.back()} />
       <View style={styles.header}>
-        <View>
-          <Text style={styles.headerTitle}>Notificaciones</Text>
-          {unreadCount > 0 && (
-            <Text style={styles.headerSubtitle}>{unreadCount} sin leer</Text>
-          )}
-        </View>
-
+        {unreadCount > 0 && (
+          <Text style={styles.headerSubtitle}>{unreadCount} sin leer</Text>
+        )}
         {unreadCount > 0 && (
           <TouchableOpacity
             style={styles.markAllButton}

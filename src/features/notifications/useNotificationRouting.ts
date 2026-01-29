@@ -28,7 +28,12 @@ export function useNotificationRouting() {
           const entidadId = data?.entidad_id;
           const tipo = data?.tipo;
 
-          console.log("Notificación tocada:", { ntfId, entidad, entidadId, tipo });
+          console.log("Notificación tocada:", {
+            ntfId,
+            entidad,
+            entidadId,
+            tipo,
+          });
 
           // Navegar según la entidad
           if (entidad && entidadId) {
@@ -81,7 +86,9 @@ export function useNotificationRouting() {
     // Cleanup
     return () => {
       if (notificationListener.current) {
-        Notifications.removeNotificationSubscription(notificationListener.current);
+        Notifications.removeNotificationSubscription(
+          notificationListener.current,
+        );
       }
     };
   }, [router]);

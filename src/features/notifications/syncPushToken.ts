@@ -20,7 +20,9 @@ export async function syncPushTokenToSupabase(usrId: number): Promise<void> {
     const token = await registerForPushNotificationsAsync();
 
     if (!token) {
-      console.warn("No se pudo obtener el token push, omitiendo sincronización");
+      console.warn(
+        "No se pudo obtener el token push, omitiendo sincronización",
+      );
       return;
     }
 

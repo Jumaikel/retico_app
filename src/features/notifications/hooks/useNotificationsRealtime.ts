@@ -13,7 +13,10 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
  * @param userId - ID del usuario para filtrar notificaciones
  * @param enabled - Si el realtime está habilitado (por defecto true)
  */
-export function useNotificationsRealtime(userId: number | undefined, enabled: boolean = true) {
+export function useNotificationsRealtime(
+  userId: number | undefined,
+  enabled: boolean = true,
+) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -37,12 +40,16 @@ export function useNotificationsRealtime(userId: number | undefined, enabled: bo
             console.log("Nueva notificación recibida:", payload);
 
             // Invalidar queries para refrescar datos
-            queryClient.invalidateQueries({ queryKey: ["notifications", userId] });
-            queryClient.invalidateQueries({ queryKey: ["notifications_unread_count", userId] });
+            queryClient.invalidateQueries({
+              queryKey: ["notifications", userId],
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["notifications_unread_count", userId],
+            });
 
             // Opcional: mostrar toast/alert
             // TODO: Agregar toast notification si existe componente
-          }
+          },
         )
         .on(
           "postgres_changes",
@@ -56,17 +63,27 @@ export function useNotificationsRealtime(userId: number | undefined, enabled: bo
             console.log("Notificación actualizada:", payload);
 
             // Invalidar queries
-            queryClient.invalidateQueries({ queryKey: ["notifications", userId] });
-            queryClient.invalidateQueries({ queryKey: ["notifications_unread_count", userId] });
-          }
+            queryClient.invalidateQueries({
+              queryKey: ["notifications", userId],
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["notifications_unread_count", userId],
+            });
+          },
         )
         .subscribe((status) => {
           console.log("Estado del canal de notificaciones:", status);
         });
 
-      console.log("Canal de notificaciones realtime iniciado para usuario:", userId);
+      console.log(
+        "Canal de notificaciones realtime iniciado para usuario:",
+        userId,
+      );
     } catch (error) {
-      console.error("Error al configurar canal de notificaciones realtime:", error);
+      console.error(
+        "Error al configurar canal de notificaciones realtime:",
+        error,
+      );
       // TODO: Reportar a Sentry
     }
 

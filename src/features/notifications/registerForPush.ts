@@ -12,16 +12,21 @@ import Constants from "expo-constants";
  * Registra el dispositivo para recibir notificaciones push
  * @returns Expo Push Token o null si no se pudo obtener
  */
-export async function registerForPushNotificationsAsync(): Promise<string | null> {
+export async function registerForPushNotificationsAsync(): Promise<
+  string | null
+> {
   try {
     // Solo funciona en dispositivos reales
     if (!Device.isDevice) {
-      console.warn("Las notificaciones push solo funcionan en dispositivos reales");
+      console.warn(
+        "Las notificaciones push solo funcionan en dispositivos reales",
+      );
       return null;
     }
 
     // Solicitar permisos
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    const { status: existingStatus } =
+      await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
 
     if (existingStatus !== "granted") {
