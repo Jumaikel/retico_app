@@ -69,7 +69,7 @@ export function MapExplorerScreen() {
 
   return (
     <View style={styles.container}>
-      <Header title="Explorar Canchas" context="player" />
+      <Header title="Canchas" context="player" />
 
       <ViewToggle
         viewMode={viewMode}

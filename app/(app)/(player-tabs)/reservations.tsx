@@ -46,7 +46,7 @@ export default function PlayerReservationsRoute() {
   if (loading) {
     return (
       <>
-        <Header title="Mis Reservas" context="player" />
+        <Header title="Reservas" context="player" />
         <LoadingState />
       </>
     );
@@ -55,7 +55,7 @@ export default function PlayerReservationsRoute() {
   if (error) {
     return (
       <>
-        <Header title="Mis Reservas" context="player" />
+        <Header title="Reservas" context="player" />
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>Error al cargar reservas</Text>
           <Text style={styles.errorDescription}>{error}</Text>
@@ -66,7 +66,7 @@ export default function PlayerReservationsRoute() {
 
   return (
     <>
-      <Header title="Mis Reservas" context="player" />
+      <Header title="Reservas" context="player" />
       <PlayerBookingsScreen
         bookings={bookings}
         onOpenBooking={handleOpenBooking}

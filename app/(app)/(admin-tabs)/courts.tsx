@@ -4,7 +4,7 @@ import AdminCourtsScreen from "@/features/courts/screens/AdminCourtsScreen";
 export default function CourtsScreen() {
   return (
     <>
-      <Header title="Gestión de Canchas" context="admin" />
+      <Header title="Canchas" context="admin" />
       <AdminCourtsScreen />
     </>
   );

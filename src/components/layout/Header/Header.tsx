@@ -12,7 +12,7 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, Pressable, Image } from "react-native";
 import { useRouter } from "expo-router";
-import { User, ArrowLeft, Bell } from "lucide-react-native";
+import { User, ArrowLeft, Bell, Heart } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./Header.styles";
 import { colors, gradients } from "@/styles/theme";
@@ -26,6 +26,7 @@ export interface HeaderProps {
   showProfile?: boolean;
   showBack?: boolean;
   showNotifications?: boolean;
+  showFavorites?: boolean;
   onPressLogo?: () => void;
   onPressBack?: () => void;
   context?: "player" | "admin";
@@ -38,6 +39,7 @@ export function Header({
   showProfile = true,
   showNotifications = true,
   showBack = false,
+  showFavorites = true,
   onPressLogo,
   onPressBack,
   context = "player",
@@ -100,24 +102,43 @@ export function Header({
     }
   };
 
+  const handleFavoritesPress = () => {
+    router.push("/(app)/favorites");
+  };
+
   return (
     <View style={[styles.container]}>
       <View style={styles.content}>
-        {showBack ? (
-          <Pressable onPress={handleBackPress} style={styles.backButton}>
-            <ArrowLeft size={24} color={colors.light.text.primary} />
-          </Pressable>
-        ) : showLogo ? (
-          <Pressable onPress={handleLogoPress} style={styles.logoContainer}>
-            <Image
-              source={require("../../../../assets/icono_completo.png")}
-              style={styles.logo}
-              resizeMode="contain"
-            />
-          </Pressable>
-        ) : (
-          <View style={styles.leftSpacer} />
-        )}
+        <View style={styles.leftSection}>
+          {showBack ? (
+            <Pressable onPress={handleBackPress} style={styles.backButton}>
+              <ArrowLeft size={24} color={colors.light.text.primary} />
+            </Pressable>
+          ) : showLogo ? (
+            <Pressable onPress={handleLogoPress} style={styles.logoContainer}>
+              <Image
+                source={require("../../../../assets/icono_completo.png")}
+                style={styles.logo}
+                resizeMode="contain"
+              />
+            </Pressable>
+          ) : (
+            <View style={styles.leftSpacer} />
+          )}
+
+          {showFavorites && !showBack && (
+            <Pressable
+              onPress={handleFavoritesPress}
+              style={styles.favoritesButton}
+            >
+              <Heart
+                size={22}
+                color={colors.light.text.primary}
+                strokeWidth={2}
+              />
+            </Pressable>
+          )}
+        </View>
 
         <View style={styles.titleContainer}>
           <Text style={styles.title} numberOfLines={1}>

@@ -42,6 +42,17 @@ export const styles = StyleSheet.create({
   leftSpacer: {
     width: 40,
   },
+  leftSection: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  favoritesButton: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   titleContainer: {
     flex: 1,
     alignItems: "center",
