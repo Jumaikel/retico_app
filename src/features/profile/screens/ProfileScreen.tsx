@@ -116,7 +116,11 @@ export default function ProfileScreen({
         ) : undefined,
     },
     { icon: Shield, label: "Privacidad", onPress: () => {} },
-    { icon: Lock, label: "Seguridad", onPress: () => {} },
+    {
+      icon: Lock,
+      label: "Seguridad",
+      onPress: () => router.push("/(app)/security"),
+    },
     { icon: HelpCircle, label: "Ayuda y soporte", onPress: () => {} },
   ];
 

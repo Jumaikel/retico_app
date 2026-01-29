@@ -16,11 +16,7 @@ export default function AdminProfileScreen() {
 
   return (
     <>
-      <HeaderBar
-        title="Mi Perfil"
-        onPressSettings={() => router.push("/(app)/settings")}
-        onPressLeft={() => router.back()}
-      />
+      <HeaderBar title="Mi Perfil" onPressLeft={() => router.back()} />
       <ProfileScreen
         onPressLogout={() => router.push("/(app)/logout")}
         onPressFavorites={handlePressFavorites}

@@ -403,3 +403,156 @@ export async function hasActiveSession(): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Cambiar contraseña del usuario actual
+ * Solo funciona para usuarios con authProvider LOCAL
+ */
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  try {
+    // Obtener usuario actual
+    const authUser = await authRepo.getCurrentAuthUser();
+    if (!authUser) {
+      throw new AuthError("No hay usuario autenticado", "NOT_AUTHENTICATED");
+    }
+
+    const user = await usersRepo.getByEmail(authUser.email);
+    if (!user) {
+      throw new AuthError("Usuario no encontrado", "USER_NOT_FOUND");
+    }
+
+    // Verificar que sea usuario LOCAL
+    if (user.authProvider !== AuthProvider.LOCAL) {
+      throw new AuthError(
+        `Esta cuenta utiliza ${user.authProvider}. No puedes cambiar la contraseña desde aquí.`,
+        "INVALID_AUTH_PROVIDER",
+      );
+    }
+
+    // Verificar contraseña actual
+    if (!user.password) {
+      throw new AuthError(
+        "Esta cuenta no tiene contraseña configurada",
+        "NO_PASSWORD_SET",
+      );
+    }
+
+    const passwordMatch = await verifyPassword(currentPassword, user.password);
+    if (!passwordMatch) {
+      throw new AuthError("La contraseña actual es incorrecta", "INVALID_PASSWORD");
+    }
+
+    // Validar nueva contraseña
+    if (newPassword.length < 6) {
+      throw new AuthError(
+        "La nueva contraseña debe tener al menos 6 caracteres",
+        "INVALID_PASSWORD",
+      );
+    }
+
+    // Actualizar contraseña en Supabase Auth
+    await authRepo.updatePassword(newPassword);
+
+    // Actualizar contraseña encriptada en BD
+    const hashedPassword = await hashPassword(newPassword);
+    await usersRepo.update(user.id, { password: hashedPassword });
+  } catch (error: any) {
+    if (error instanceof AuthError) throw error;
+    throw new AuthError(
+      error.message || "Error al cambiar la contraseña",
+      "CHANGE_PASSWORD_ERROR",
+    );
+  }
+}
+
+/**
+ * Obtener sesiones activas del usuario
+ */
+export async function getActiveSessions(): Promise<any[]> {
+  try {
+    const authUser = await authRepo.getCurrentAuthUser();
+    if (!authUser) {
+      throw new AuthError("No hay usuario autenticado", "NOT_AUTHENTICATED");
+    }
+
+    // Por ahora, devolvemos un array con la sesión actual
+    // Supabase no provee una API directa para listar todas las sesiones
+    return [
+      {
+        id: "current",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        userAgent: "current-device",
+      },
+    ];
+  } catch (error: any) {
+    if (error instanceof AuthError) throw error;
+    throw new AuthError(
+      error.message || "Error al obtener sesiones",
+      "GET_SESSIONS_ERROR",
+    );
+  }
+}
+
+/**
+ * Cerrar sesión en todos los dispositivos
+ * Invalida todas las sesiones del usuario
+ */
+export async function signOutAllDevices(): Promise<void> {
+  try {
+    const authUser = await authRepo.getCurrentAuthUser();
+    if (!authUser) {
+      throw new AuthError("No hay usuario autenticado", "NOT_AUTHENTICATED");
+    }
+
+    // Cerrar sesión (Supabase automáticamente invalida todas las sesiones)
+    await authRepo.signOut();
+  } catch (error: any) {
+    if (error instanceof AuthError) throw error;
+    throw new AuthError(
+      error.message || "Error al cerrar sesiones",
+      "SIGN_OUT_ALL_ERROR",
+    );
+  }
+}
+
+/**
+ * Eliminar cuenta del usuario (soft delete)
+ * Desactiva la cuenta estableciendo el campo 'active' a 'NO'
+ */
+export async function deleteAccount(userId: number): Promise<void> {
+  try {
+    const authUser = await authRepo.getCurrentAuthUser();
+    if (!authUser) {
+      throw new AuthError("No hay usuario autenticado", "NOT_AUTHENTICATED");
+    }
+
+    const user = await usersRepo.getById(userId);
+    if (!user) {
+      throw new AuthError("Usuario no encontrado", "USER_NOT_FOUND");
+    }
+
+    // Verificar que el usuario sea el propietario de la cuenta
+    if (user.email !== authUser.email) {
+      throw new AuthError(
+        "No tienes permiso para eliminar esta cuenta",
+        "UNAUTHORIZED",
+      );
+    }
+
+    // Soft delete: establecer active a 'NO'
+    await usersRepo.update(userId, { active: "NO" as any });
+
+    // Cerrar sesión después de desactivar la cuenta
+    await authRepo.signOut();
+  } catch (error: any) {
+    if (error instanceof AuthError) throw error;
+    throw new AuthError(
+      error.message || "Error al eliminar la cuenta",
+      "DELETE_ACCOUNT_ERROR",
+    );
+  }
+}
