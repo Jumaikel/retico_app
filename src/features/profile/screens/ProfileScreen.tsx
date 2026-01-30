@@ -30,6 +30,7 @@ import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository
 import { PhoneInputWithCountry } from "@/components/ui/PhoneInputWithCountry";
 import { CountryCode } from "react-native-country-picker-modal";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { PlanWithLimits } from "@/features/plans/services";
 
 const usersRepo = new UsersRepositoryImpl();
 
@@ -255,49 +256,22 @@ export default function ProfileScreen({
   };
 
   // Helper para generar las características del plan
-  const getPlanFeatures = (): string[] => {
-    if (!subscriptionData) return [];
-
-    const { plan, limits } = subscriptionData;
+  const getPlanFeatures = (plan: PlanWithLimits): string[] => {
     const features: string[] = [];
 
-    // Características basadas en límites
-    if (limits) {
-      // Canchas
-      if (limits.maxCourts !== null && limits.maxCourts !== undefined) {
-        if (limits.maxCourts === 0) {
-          features.push("Canchas ilimitadas");
-        } else {
-          features.push(
-            `Hasta ${limits.maxCourts} ${limits.maxCourts === 1 ? "cancha" : "canchas"}`,
-          );
-        }
-      }
-
-      // Anuncios
-      if (limits.showAds === YesNo.NO) {
-        features.push("Sin anuncios");
-      }
-
-      // Equipos
-      /*if (limits.maxTeams !== null && limits.maxTeams !== undefined) {
-        if (limits.maxTeams === 0) {
-          features.push("Equipos ilimitados");
-        } else {
-          features.push(
-            `Hasta ${limits.maxTeams} ${limits.maxTeams === 1 ? "equipo" : "equipos"}`,
-          );
-        }
-      }*/
+    // Parsear la descripción si existe (separada por ". ")
+    if (plan.description) {
+      const descriptionFeatures = plan.description
+        .split(". ")
+        .map((f) => f.trim())
+        .filter((f) => f.length > 0)
+        .map((f) => (f.endsWith(".") ? f : f + "."));
+      features.push(...descriptionFeatures);
     }
 
-    // Características generales según precio
-    if (plan.price > 0) {
-      features.push("Soporte prioritario");
-      features.push("Reportes avanzados");
-    }
-
-    return features;
+    return features.length > 0
+      ? features
+      : ["Acceso a funciones básicas de la app"];
   };
 
   return (
@@ -333,7 +307,7 @@ export default function ProfileScreen({
             planName={subscriptionData.plan.name}
             price={subscriptionData.plan.price}
             statusLabel={subscriptionData.subscription.status}
-            features={getPlanFeatures()}
+            features={getPlanFeatures(subscriptionData.plan)}
             endDate={subscriptionData.subscription.endDate}
             onManagePlan={() => {
               Alert.alert(

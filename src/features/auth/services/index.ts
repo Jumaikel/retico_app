@@ -40,6 +40,7 @@ export {
   logout,
   getCurrentUser,
   hasActiveSession,
+  updateUserRole,
   AuthError,
   type RegisterData,
   type LoginData,

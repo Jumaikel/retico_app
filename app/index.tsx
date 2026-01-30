@@ -11,21 +11,61 @@ import { colors } from "@/styles/theme";
 
 export default function Index() {
   const router = useRouter();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
 
   useEffect(() => {
-    // TODO: Check AsyncStorage para sesión guardada y primera vez
-    // Por ahora, ir directo al login para desarrollo
-    setTimeout(() => {
-      if (!isAuthenticated) {
+    const redirectUser = async () => {
+      // Esperar un momento para que el store se inicialice
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      if (!isAuthenticated || !user) {
         router.replace("/(auth)/login");
-      } else {
-        // Verificar rol y redirigir
-        // TODO: Implementar lógica de roles
-        router.replace("/(app)/(player-tabs)/home");
+        return;
       }
-    }, 100);
-  }, [isAuthenticated, router]);
+
+      // Usuario autenticado - verificar si necesita seleccionar rol o plan
+      try {
+        // Si es usuario nuevo de Google (roleId = 1 por defecto)
+        if (user.roleId === 1 && user.authProvider === "GOOGLE") {
+          const { hasActiveSubscription } = await import(
+            "@/features/plans/services"
+          );
+          const hasSub = await hasActiveSubscription(user.id);
+
+          if (!hasSub) {
+            // Usuario nuevo, redirigir a selección de rol
+            router.replace(`/auth/select-role?userId=${user.id}`);
+            return;
+          }
+        }
+
+        // Verificar suscripción
+        const { hasActiveSubscription } = await import(
+          "@/features/plans/services"
+        );
+        const hasSub = await hasActiveSubscription(user.id);
+
+        if (!hasSub) {
+          // Sin suscripción, redirigir a planes
+          router.replace("/plans/select");
+          return;
+        }
+
+        // Todo OK, redirigir según rol
+        if (user.roleId === 2 || user.roleId === 3) {
+          router.replace("/(app)/(admin-tabs)/dashboard");
+        } else {
+          router.replace("/(app)/(player-tabs)/home");
+        }
+      } catch (error) {
+        console.error("Error verificando estado del usuario:", error);
+        // En caso de error, redirigir al login
+        router.replace("/(auth)/login");
+      }
+    };
+
+    redirectUser();
+  }, [isAuthenticated, user, router]);
 
   return (
     <View style={styles.container}>

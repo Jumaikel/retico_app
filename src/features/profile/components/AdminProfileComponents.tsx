@@ -41,7 +41,7 @@ interface HeaderBarProps {
 }
 
 export function HeaderBar({
-  title = "Mi Perfil",
+  title = "",
   onPressLeft,
   onPressSettings,
   style,

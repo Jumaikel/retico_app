@@ -3,19 +3,49 @@
  * Escucha las notificaciones tocadas y navega a la pantalla correspondiente
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import type { Subscription } from "expo-notifications";
 
 /**
  * Hook que maneja la navegación cuando el usuario toca una notificación
+ * Solo se activa si hay un usuario autenticado en el store
  */
 export function useNotificationRouting() {
   const router = useRouter();
   const notificationListener = useRef<Subscription>();
+  const [isReady, setIsReady] = useState(false);
+
+  // Importar el store de auth para verificar si hay usuario
+  const { useAuthStore } = require("@/store/authStore");
+  const { user, isAuthenticated } = useAuthStore();
+
+  // Esperar a que la app esté lista antes de activar el listener
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsReady(true);
+    }, 1000); // Esperar 1 segundo después del montaje
+
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
+    // Solo activar el listener si:
+    // 1. La app está lista
+    // 2. Hay un usuario autenticado
+    // 3. El usuario tiene datos completos
+    if (!isReady || !isAuthenticated || !user?.id) {
+      if (!isReady) {
+        console.log("App no lista aún, esperando...");
+      } else if (!isAuthenticated) {
+        console.log("No hay usuario autenticado, listener desactivado");
+      }
+      return;
+    }
+
+    console.log("Activando listener de notificaciones para usuario:", user.id);
+
     // Escuchar cuando el usuario toca una notificación
     notificationListener.current =
       Notifications.addNotificationResponseReceivedListener((response) => {
@@ -86,10 +116,9 @@ export function useNotificationRouting() {
     // Cleanup
     return () => {
       if (notificationListener.current) {
-        Notifications.removeNotificationSubscription(
-          notificationListener.current,
-        );
+        console.log("Removiendo listener de notificaciones");
+        notificationListener.current.remove();
       }
     };
-  }, [router]);
+  }, [router, user, isAuthenticated, isReady]);
 }

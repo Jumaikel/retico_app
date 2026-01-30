@@ -74,6 +74,7 @@ function RootNavigator() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(app)" />
       <Stack.Screen name="auth" />
+      <Stack.Screen name="plans" />
       <Stack.Screen name="courts" />
       <Stack.Screen name="proposals" />
       <Stack.Screen name="reservations" />

@@ -100,12 +100,42 @@ export default function OAuthCallbackScreen() {
         console.log("Usuario autenticado:", authData.user.email);
 
         // Buscar usuario en nuestra base de datos
-        const user = await usersRepo.getByEmail(authData.user.email || "");
+        let user = await usersRepo.getByEmail(authData.user.email || "");
 
+        // Si el usuario no existe, es porque es nuevo - necesitamos crearlo
+        // Esto pasa cuando se hace login desde el callback directo
         if (!user) {
-          throw new Error(
-            "Usuario no encontrado en la base de datos. Por favor, intenta iniciar sesión nuevamente.",
-          );
+          console.log("Usuario nuevo, creando en BD...");
+          
+          const firstName =
+            (authData.user.user_metadata?.name as string) ||
+            (authData.user.user_metadata?.given_name as string) ||
+            authData.user.email?.split("@")[0] ||
+            "Usuario";
+          const lastName =
+            (authData.user.user_metadata?.last_name as string) ||
+            (authData.user.user_metadata?.family_name as string) ||
+            null;
+          const profilePicture =
+            (authData.user.user_metadata?.avatar_url as string) ||
+            (authData.user.user_metadata?.picture as string) ||
+            null;
+
+          // Crear usuario con roleId = 1 por defecto (jugador)
+          user = await usersRepo.create({
+            authUid: authData.user.id,
+            firstName,
+            lastName,
+            email: authData.user.email || "",
+            authProvider: "GOOGLE" as any,
+            emailVerified: "SI" as any,
+            profilePicture,
+            active: "SI" as any,
+            roleId: 1, // Por defecto jugador
+            registeredAt: new Date().toISOString(),
+          });
+
+          console.log("Usuario creado en BD:", user.id);
         }
 
         console.log("Usuario encontrado en BD:", user.id);
@@ -126,8 +156,40 @@ export default function OAuthCallbackScreen() {
         await setAuth(user, authUser);
         console.log("Usuario guardado en store");
 
-        // Pequeño delay para asegurar que el estado se guardó
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        // Delay más largo para asegurar que el Root Layout esté completamente montado
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
+        // Verificar si es un usuario nuevo de Google que necesita seleccionar rol
+        if (
+          user.roleId === 1 &&
+          authUser.provider === "GOOGLE"
+        ) {
+          // Verificar si ya tiene suscripción (no es primera vez)
+          const { hasActiveSubscription } = await import(
+            "@/features/plans/services"
+          );
+          const hasSub = await hasActiveSubscription(user.id);
+
+          if (!hasSub) {
+            // Usuario nuevo de Google, redirigir a selección de rol
+            console.log("Usuario nuevo de Google, redirigiendo a selección de rol");
+            router.replace(`/auth/select-role?userId=${user.id}`);
+            return;
+          }
+        }
+
+        // Verificar si el usuario tiene una suscripción activa
+        const { hasActiveSubscription } = await import(
+          "@/features/plans/services"
+        );
+        const hasSub = await hasActiveSubscription(user.id);
+
+        if (!hasSub) {
+          // No tiene suscripción - redirigir a selección de planes
+          console.log("Usuario sin suscripción, redirigiendo a planes");
+          router.replace("/plans/select");
+          return;
+        }
 
         // Redirigir según el rol del usuario
         console.log("Redirigiendo según rol:", user.roleId);

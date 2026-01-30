@@ -405,6 +405,25 @@ export async function hasActiveSession(): Promise<boolean> {
 }
 
 /**
+ * Actualizar el rol de un usuario
+ * Utilizado principalmente cuando un usuario de Google selecciona su rol
+ */
+export async function updateUserRole(
+  userId: number,
+  roleId: number,
+): Promise<User> {
+  try {
+    const user = await usersRepo.update(userId, { roleId });
+    return user;
+  } catch (error: any) {
+    throw new AuthError(
+      error.message || "Error al actualizar el rol del usuario",
+      "UPDATE_ROLE_ERROR",
+    );
+  }
+}
+
+/**
  * Cambiar contraseña del usuario actual
  * Solo funciona para usuarios con authProvider LOCAL
  */
@@ -442,7 +461,10 @@ export async function changePassword(
 
     const passwordMatch = await verifyPassword(currentPassword, user.password);
     if (!passwordMatch) {
-      throw new AuthError("La contraseña actual es incorrecta", "INVALID_PASSWORD");
+      throw new AuthError(
+        "La contraseña actual es incorrecta",
+        "INVALID_PASSWORD",
+      );
     }
 
     // Validar nueva contraseña

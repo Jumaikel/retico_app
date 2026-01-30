@@ -29,6 +29,7 @@ import {
   AuthError,
 } from "@/features/auth/services";
 import { useAuthStore } from "@/store/authStore";
+import { hasActiveSubscription } from "@/features/plans/services";
 
 type Mode = "login" | "register";
 
@@ -85,7 +86,7 @@ export default function LoginScreen() {
 
     try {
       if (mode === "register") {
-        const result = await registerUser({
+        await registerUser({
           firstName: fullName.trim(),
           lastName: lastName.trim() || undefined,
           email: email.trim().toLowerCase(),
@@ -95,18 +96,26 @@ export default function LoginScreen() {
           roleId: userType,
         });
 
-        setAuth(result.user, result.authUser);
+        // No establecer auth hasta que el usuario verifique su correo
+        const registeredEmail = email.trim().toLowerCase();
+        const registeredPassword = password;
+
+        // Limpiar campos de registro
+        setFullName("");
+        setLastName("");
+        setPhone("");
+        setConfirmPassword("");
 
         Alert.alert(
-          "¡Registro exitoso!",
-          "Por favor, revisa tu correo electrónico para verificar tu cuenta antes de iniciar sesión.",
+          "¡Registro exitoso! 🎉",
+          "Hemos enviado un correo de verificación a tu email. Por favor, verifica tu cuenta antes de iniciar sesión.",
           [
             {
-              text: "OK",
+              text: "Entendido",
               onPress: () => {
                 setMode("login");
-                setEmail(email.trim().toLowerCase());
-                setPassword(password);
+                setEmail(registeredEmail);
+                setPassword(registeredPassword);
               },
             },
           ],
@@ -119,12 +128,21 @@ export default function LoginScreen() {
 
         setAuth(result.user, result.authUser);
 
-        if (result.user.roleId === 1) {
-          router.replace("/(app)/(player-tabs)/home");
-        } else if (result.user.roleId === 2 || result.user.roleId === 3) {
-          router.replace("/(app)/(admin-tabs)/dashboard");
+        // Verificar si el usuario tiene una suscripción activa
+        const hasSub = await hasActiveSubscription(result.user.id);
+
+        if (!hasSub) {
+          // No tiene suscripción - redirigir a selección de planes
+          router.replace("/plans/select");
         } else {
-          router.replace("/(app)/(player-tabs)/home");
+          // Tiene suscripción - redirigir según el rol
+          if (result.user.roleId === 1) {
+            router.replace("/(app)/(player-tabs)/home");
+          } else if (result.user.roleId === 2 || result.user.roleId === 3) {
+            router.replace("/(app)/(admin-tabs)/dashboard");
+          } else {
+            router.replace("/(app)/(player-tabs)/home");
+          }
         }
       }
     } catch (err) {
@@ -171,11 +189,36 @@ export default function LoginScreen() {
       const result = await loginWithGoogle();
       await setAuth(result.user, result.authUser);
 
-      // Redirigir según el rol del usuario
-      if (result.user.roleId === 2) {
-        router.replace("/(app)/(admin-tabs)/dashboard");
+      // Delay para asegurar que el layout esté montado
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      // Si es un usuario nuevo (roleId = 1 por defecto) de Google,
+      // redirigir a selección de rol primero
+      if (result.user.roleId === 1 && result.authUser.provider === "GOOGLE") {
+        // Verificar si ya tiene suscripción (no es primera vez)
+        const hasSub = await hasActiveSubscription(result.user.id);
+
+        if (!hasSub) {
+          // Usuario nuevo de Google, redirigir a selección de rol
+          router.replace(`/auth/select-role?userId=${result.user.id}`);
+          return;
+        }
+      }
+
+      // Usuario existente o ya configurado
+      // Verificar si el usuario tiene una suscripción activa
+      const hasSub = await hasActiveSubscription(result.user.id);
+
+      if (!hasSub) {
+        // No tiene suscripción - redirigir a selección de planes
+        router.replace("/plans/select");
       } else {
-        router.replace("/(app)/(player-tabs)/home");
+        // Tiene suscripción - redirigir según el rol
+        if (result.user.roleId === 2) {
+          router.replace("/(app)/(admin-tabs)/dashboard");
+        } else {
+          router.replace("/(app)/(player-tabs)/home");
+        }
       }
     } catch (err: any) {
       if (err instanceof AuthError) {
