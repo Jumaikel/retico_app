@@ -85,3 +85,59 @@ export function isFreePlan(planName: string): boolean {
     planName.toLowerCase().includes("básico")
   );
 }
+
+/**
+ * Obtiene los límites del plan activo del usuario
+ */
+export async function getUserPlanLimits(
+  userId: number,
+): Promise<PlanLimit | null> {
+  const subscription = await getActiveSubscription(userId);
+  if (!subscription) return null;
+
+  return await planLimitsRepo.getByPlanId(subscription.planId);
+}
+
+/**
+ * Verifica si el usuario puede crear más canchas según su plan
+ * @param userId ID del usuario
+ * @param currentCourtsCount Número actual de canchas del usuario
+ * @returns objeto con canCreate (boolean) y maxCourts (number | null)
+ */
+export async function canCreateCourt(
+  userId: number,
+  currentCourtsCount: number,
+): Promise<{ canCreate: boolean; maxCourts: number | null }> {
+  const limits = await getUserPlanLimits(userId);
+
+  // Si no hay límites o maxCourts es NULL, puede crear sin límite
+  if (!limits || limits.maxCourts === null) {
+    return { canCreate: true, maxCourts: null };
+  }
+
+  // Verificar si ha alcanzado el límite
+  const canCreate = currentCourtsCount < limits.maxCourts;
+  return { canCreate, maxCourts: limits.maxCourts };
+}
+
+/**
+ * Verifica si el usuario puede activar otra cancha según su plan
+ * @param userId ID del usuario
+ * @param currentActiveCourtsCount Número actual de canchas activas
+ * @returns objeto con canActivate (boolean) y maxCourts (number | null)
+ */
+export async function canActivateCourt(
+  userId: number,
+  currentActiveCourtsCount: number,
+): Promise<{ canActivate: boolean; maxCourts: number | null }> {
+  const limits = await getUserPlanLimits(userId);
+
+  // Si no hay límites o maxCourts es NULL, puede activar sin límite
+  if (!limits || limits.maxCourts === null) {
+    return { canActivate: true, maxCourts: null };
+  }
+
+  // Verificar si ha alcanzado el límite de canchas activas
+  const canActivate = currentActiveCourtsCount < limits.maxCourts;
+  return { canActivate, maxCourts: limits.maxCourts };
+}

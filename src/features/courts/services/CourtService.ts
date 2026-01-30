@@ -7,6 +7,7 @@ import { CourtsRepositoryImpl } from "@/datasources/repositories/courts.reposito
 import { CourtImagesRepositoryImpl } from "@/datasources/repositories/court_images.repository.impl";
 import { CourtSchedulesRepositoryImpl } from "@/datasources/repositories/court_schedules.repository.impl";
 import { getPublicCourtImageUrl } from "@/lib/supabase/storage";
+import { canCreateCourt } from "@/features/plans/services/plans.service";
 import type { Court } from "@/types/entities/court.entity";
 import type { CourtImage } from "@/types/entities/court_image.entity";
 import type { CourtSchedule } from "@/types/entities/court_schedule.entity";
@@ -31,6 +32,32 @@ export class CourtService {
    */
   async createCourt(payload: CourtUpsertPayload): Promise<CourtUpsertResult> {
     try {
+      // 0. Verificar límites del plan si hay adminId
+      if (payload.court.adminId) {
+        const userCourts = await this.courtsRepo.getByAdminId(
+          payload.court.adminId,
+        );
+        const { canCreate, maxCourts } = await canCreateCourt(
+          payload.court.adminId,
+          userCourts.length,
+        );
+
+        if (!canCreate) {
+          throw new Error(
+            `Has alcanzado el límite de canchas de tu plan (${maxCourts} canchas). Para crear más canchas, actualiza tu suscripción.`,
+          );
+        }
+
+        // Si hay límite y el usuario está cerca o en el límite, crear como inactiva
+        if (maxCourts !== null) {
+          const activeCourts = userCourts.filter((c) => c.active === "SI");
+          if (activeCourts.length >= maxCourts) {
+            // Forzar cancha como inactiva si ya alcanzó el límite de activas
+            payload.court.active = "NO";
+          }
+        }
+      }
+
       // 1. Crear la cancha
       const court = await this.courtsRepo.create(payload.court);
 
@@ -124,8 +151,15 @@ export class CourtService {
       }
 
       return { court, images, schedules };
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating court:", error);
+      
+      // Si el error es sobre límites del plan, re-lanzarlo tal cual
+      if (error.message && error.message.includes("límite de canchas")) {
+        throw error;
+      }
+      
+      // Para otros errores, lanzar mensaje genérico
       throw new Error("No se pudo crear la cancha. Intente nuevamente.");
     }
   }

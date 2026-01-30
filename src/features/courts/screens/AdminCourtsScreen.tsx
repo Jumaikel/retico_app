@@ -11,6 +11,7 @@ import {
   StyleSheet,
   Text,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { colors, spacing, typography } from "@/styles/theme";
@@ -20,10 +21,13 @@ import {
   CourtCard,
 } from "../components/CourtsComponents";
 import { useAdminCourts } from "../hooks/useAdminCourts";
+import { canCreateCourt } from "@/features/plans/services/plans.service";
+import { useAuthStore } from "@/store/authStore";
 import type { Court } from "../types";
 
 export default function AdminCourtsScreen() {
   const router = useRouter();
+  const { user } = useAuthStore();
 
   // Cargar canchas del administrador
   const { courts, loading, stats, toggleCourtStatus, refetch } =
@@ -37,9 +41,29 @@ export default function AdminCourtsScreen() {
   );
 
   // Handlers
-  const goToNew = useCallback(() => {
+  const goToNew = useCallback(async () => {
+    if (!user?.id) {
+      Alert.alert("Error", "Debes iniciar sesión para crear una cancha");
+      return;
+    }
+
+    // Verificar límites del plan antes de navegar
+    const { canCreate, maxCourts } = await canCreateCourt(
+      user.id,
+      courts.length,
+    );
+
+    if (!canCreate) {
+      Alert.alert(
+        "Límite alcanzado",
+        `Has alcanzado el límite de canchas de tu plan (${maxCourts} canchas).\n\nPara crear más canchas, actualiza tu suscripción.`,
+        [{ text: "Entendido", style: "default" }],
+      );
+      return;
+    }
+
     router.push("/courts/create");
-  }, [router]);
+  }, [router, user, courts.length]);
 
   const goToEdit = useCallback(
     (courtId: number) => {

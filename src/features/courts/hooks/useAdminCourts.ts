@@ -8,6 +8,7 @@ import { Alert } from "react-native";
 import { CourtsRepositoryImpl } from "@/datasources/repositories/courts.repository.impl";
 import { CourtImagesRepositoryImpl } from "@/datasources/repositories/court_images.repository.impl";
 import { SportsRepositoryImpl } from "@/datasources/repositories/sports.repository.impl";
+import { canActivateCourt } from "@/features/plans/services/plans.service";
 import { useAuthStore } from "@/store/authStore";
 import type { Court } from "@/types/entities/court.entity";
 import type { YesNo } from "@/types/enums/UserRole";
@@ -85,9 +86,32 @@ export function useAdminCourts() {
     async (courtId: number) => {
       try {
         const court = courts.find((c) => c.id === courtId);
-        if (!court) return;
+        if (!court || !user?.id) return;
 
         const newStatus: YesNo = (court.active === "SI" ? "NO" : "SI") as YesNo;
+
+        // Si intenta activar, verificar límites del plan
+        if (newStatus === "SI") {
+          const activeCourts = courts.filter((c) => c.active === "SI");
+          const { canActivate, maxCourts } = await canActivateCourt(
+            user.id,
+            activeCourts.length,
+          );
+
+          if (!canActivate) {
+            Alert.alert(
+              "Límite alcanzado",
+              `Has alcanzado el límite de canchas activas de tu plan (${maxCourts} canchas).\n\nPara activar esta cancha, primero debes desactivar otra cancha activa o actualizar tu suscripción.`,
+              [
+                {
+                  text: "Entendido",
+                  style: "default",
+                },
+              ],
+            );
+            return;
+          }
+        }
 
         // Optimistic update
         setCourts((prev) =>
@@ -113,7 +137,7 @@ export function useAdminCourts() {
         );
       }
     },
-    [courts, loadCourts],
+    [courts, loadCourts, user?.id],
   );
 
 
