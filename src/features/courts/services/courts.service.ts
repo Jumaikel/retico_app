@@ -21,6 +21,7 @@ export interface CourtSearchParams {
   userLat?: number;
   userLng?: number;
   maxPricePerHour?: number;
+  verifiedOnly?: boolean;
 }
 
 export interface CourtWithDistance extends Court {
@@ -117,6 +118,11 @@ export const CourtsService = {
         // Only active courts
         if (court.active !== "SI") return false;
 
+        // Verified filter
+        if (params.verifiedOnly && court.verified !== "SI") {
+          return false;
+        }
+
         // Price filter
         if (
           params.maxPricePerHour &&
@@ -177,11 +183,21 @@ export const CourtsService = {
       );
     }
 
-    // Sort by distance if available, otherwise by name
+    // Sort: verified + close first, then distance, then name
     results.sort((a, b) => {
+      const aVerified = a.verified === "SI";
+      const bVerified = b.verified === "SI";
+      
+      // Priorizar verificadas
+      if (aVerified && !bVerified) return -1;
+      if (!aVerified && bVerified) return 1;
+      
+      // Si ambas tienen el mismo estado de verificación, ordenar por distancia
       if (a.distance !== undefined && b.distance !== undefined) {
         return a.distance - b.distance;
       }
+      
+      // Si no hay distancia, ordenar por nombre
       return a.name.localeCompare(b.name);
     });
 

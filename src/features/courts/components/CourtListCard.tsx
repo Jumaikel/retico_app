@@ -9,6 +9,7 @@ import { MapPin } from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { VerifiedBadge } from "./VerifiedBadge";
 import type { CourtWithDistance } from "@/features/courts/services/courts.service";
 
 interface CourtListCardProps {
@@ -47,9 +48,14 @@ export function CourtListCard({ court, onPress }: CourtListCardProps) {
           {/* Content */}
           <View style={styles.details}>
             <View style={styles.titleRow}>
-              <Text style={styles.title} numberOfLines={1}>
-                {court.name}
-              </Text>
+              <View style={styles.titleWithBadge}>
+                <Text style={styles.title} numberOfLines={1}>
+                  {court.name}
+                </Text>
+                {court.verified === "SI" && (
+                  <VerifiedBadge size="sm" />
+                )}
+              </View>
               {court.sportName && (
                 <Badge variant="info" size="sm">
                   {court.sportName}
@@ -146,6 +152,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing[2],
     marginBottom: spacing[2],
+  },
+  titleWithBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1.5],
+    flex: 1,
+    minWidth: 0,
   },
   title: {
     ...typography.variants.h4,

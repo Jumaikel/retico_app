@@ -37,6 +37,7 @@ import {
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { VerifiedBadge } from "./VerifiedBadge";
 import { DatePickerField } from "@/components/ui/DatePickerField";
 import type { CourtImage, Amenity } from "../types/courtDetail";
 import type { CourtSchedule } from "@/types/entities/court_schedule.entity";
@@ -257,6 +258,7 @@ interface CourtInfoBlockProps {
   address: string;
   ratingAvg: number;
   ratingCount: number;
+  verified?: boolean;
   showNeedsRivalBadge?: boolean;
 }
 
@@ -265,13 +267,17 @@ export function CourtInfoBlock({
   address,
   ratingAvg,
   ratingCount,
+  verified,
   showNeedsRivalBadge,
 }: CourtInfoBlockProps) {
   return (
     <View>
       <View style={styles.infoHeader}>
         <View style={styles.infoTextContainer}>
-          <Text style={styles.courtName}>{name}</Text>
+          <View style={styles.courtNameRow}>
+            <Text style={styles.courtName}>{name}</Text>
+            {verified && <VerifiedBadge size="md" />}
+          </View>
           <View style={styles.addressRow}>
             <MapPin size={16} color={colors.light.text.secondary} />
             <Text style={styles.address}>{address}</Text>
@@ -1428,11 +1434,17 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: spacing[3],
   },
+  courtNameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    flexWrap: "wrap",
+    marginBottom: spacing[1],
+  },
   courtName: {
     ...typography.variants.h2,
     color: colors.light.text.primary,
     fontWeight: "700",
-    marginBottom: spacing[1],
   },
   addressRow: {
     flexDirection: "row",

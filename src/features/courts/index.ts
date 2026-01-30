@@ -20,6 +20,7 @@ export * from "./components/CourtsDetailComponents";
 export { CourtBasicInfoCard, CourtLocationCard, CourtImagesCard, CourtSettingsCard, CourtSchedulesCard } from "./components/CourtsFormComponents";
 export * from "./components/form/FormComponents";
 export { CourtListCard } from "./components/CourtListCard";
+export { VerifiedBadge } from "./components/VerifiedBadge";
 
 // Hooks
 export * from "./hooks/useCourtUpsertForm";

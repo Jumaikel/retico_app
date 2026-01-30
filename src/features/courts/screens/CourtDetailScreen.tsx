@@ -130,7 +130,9 @@ export default function CourtDetailScreen() {
     // Calcular hora de inicio y fin
     const sortedTimes = [...selectedTimes].sort();
     const startTime = sortedTimes[0];
-    const lastHour = parseInt(sortedTimes[sortedTimes.length - 1].split(":")[0]);
+    const lastHour = parseInt(
+      sortedTimes[sortedTimes.length - 1].split(":")[0],
+    );
     const endTime = `${(lastHour + 1).toString().padStart(2, "0")}:00`;
     const totalHours = sortedTimes.length;
 
@@ -307,6 +309,7 @@ export default function CourtDetailScreen() {
             address={court.address}
             ratingAvg={ratingAverage || 0}
             ratingCount={ratingCount}
+            verified={court.verified === "SI"}
             showNeedsRivalBadge={false}
           />
 
@@ -383,10 +386,16 @@ export default function CourtDetailScreen() {
               }
               userAvatar={currentUser?.profilePicture || undefined}
               reservationDate={selectedDate}
-              reservationTime={selectedTimes.length > 0 ? `${selectedTimes[0]} - ${(() => {
-                const lastHour = parseInt(selectedTimes[selectedTimes.length - 1].split(":")[0]);
-                return `${(lastHour + 1).toString().padStart(2, "0")}:00`;
-              })()}` : ""}
+              reservationTime={
+                selectedTimes.length > 0
+                  ? `${selectedTimes[0]} - ${(() => {
+                      const lastHour = parseInt(
+                        selectedTimes[selectedTimes.length - 1].split(":")[0],
+                      );
+                      return `${(lastHour + 1).toString().padStart(2, "0")}:00`;
+                    })()}`
+                  : ""
+              }
             />
           )}
 

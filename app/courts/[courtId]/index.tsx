@@ -5,10 +5,7 @@ import { router } from "expo-router";
 export default function CourtDetailsScreen() {
   return (
     <>
-      <ScreenHeader
-        title="Detalles de la Cancha"
-        onBack={() => router.back()}
-      />
+      <ScreenHeader title="Detalles Cancha" onBack={() => router.back()} />
       <CourtDetailScreen />
     </>
   );

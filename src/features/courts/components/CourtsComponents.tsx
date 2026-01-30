@@ -10,6 +10,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { VerifiedBadge } from "./VerifiedBadge";
 import type { Court, CourtsStats as CourtsStatsType } from "../types";
 
 // ====================================
@@ -186,7 +187,12 @@ export function CourtCard({
             <View style={styles.courtDetails}>
               <View style={styles.courtHeader}>
                 <View style={styles.courtTitleContainer}>
-                  <Text style={styles.courtTitle}>{court.name}</Text>
+                  <View style={styles.courtTitleRow}>
+                    <Text style={styles.courtTitle}>{court.name}</Text>
+                    {court.verified === "SI" && (
+                      <VerifiedBadge size="sm" />
+                    )}
+                  </View>
                   {court.sportName && (
                     <View style={styles.courtBadge}>
                       <Badge variant="info" size="sm">
@@ -429,6 +435,12 @@ const styles = StyleSheet.create({
   courtTitleContainer: {
     flex: 1,
     paddingRight: spacing[2],
+  },
+  courtTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    flexWrap: "wrap",
   },
   courtTitle: {
     ...typography.variants.h3,
