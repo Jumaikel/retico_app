@@ -11,7 +11,7 @@ import type { ViewMode, CourtMarker } from "../types";
 import type { UserLocation } from "./useUserLocation";
 
 export function useMapExplorer(userLocation: UserLocation | null) {
-  const [viewMode, setViewMode] = useState<ViewMode>("map");
+  const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedSport, setSelectedSport] = useState<string | null>(null);
   const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
   const [favoriteCourtIds, setFavoriteCourtIds] = useState<Set<number>>(new Set());

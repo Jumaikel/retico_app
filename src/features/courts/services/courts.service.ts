@@ -118,6 +118,9 @@ export const CourtsService = {
         // Only active courts
         if (court.active !== "SI") return false;
 
+        // Only visible on map
+        if (court.visibleOnMap !== "SI") return false;
+
         // Verified filter
         if (params.verifiedOnly && court.verified !== "SI") {
           return false;

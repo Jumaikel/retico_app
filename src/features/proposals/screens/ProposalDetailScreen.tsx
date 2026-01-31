@@ -68,14 +68,22 @@ export function ProposalDetailScreen() {
     currentUserId,
   });
 
-  const { apply, cancelApplication, isApplying, isCancelling, updatePlayers, isUpdatingPlayers, confirmChallengeWithNotifications, isConfirmingWithNotifications } =
-    useProposalMutations({
-      currentUserId,
-      challengeId: proposalId,
-      onSuccess: () => {
-        refetch();
-      },
-    });
+  const {
+    apply,
+    cancelApplication,
+    isApplying,
+    isCancelling,
+    updatePlayers,
+    isUpdatingPlayers,
+    confirmChallengeWithNotifications,
+    isConfirmingWithNotifications,
+  } = useProposalMutations({
+    currentUserId,
+    challengeId: proposalId,
+    onSuccess: () => {
+      refetch();
+    },
+  });
 
   const handleApply = useCallback(async () => {
     if (!proposalId) return;
@@ -121,7 +129,7 @@ export function ProposalDetailScreen() {
       try {
         const result = await updatePlayers(proposalId, newCount);
         setShowEditPlayersModal(false);
-        
+
         // Si el reto quedó lleno, mostrar mensaje
         if (result?.isFull) {
           Alert.alert(
@@ -335,7 +343,10 @@ export function ProposalDetailScreen() {
 
           {/* Player Progress Section - Only show if maxPlayers > 1 */}
           {proposal.maxPlayers > 1 && (
-            <ProposalSection title="Progreso del reto" icon="stats-chart-outline">
+            <ProposalSection
+              title="Progreso del reto"
+              icon="stats-chart-outline"
+            >
               <PlayerProgressBar
                 confirmedPlayers={proposal.playersConfirmed}
                 maxPlayers={proposal.maxPlayers}
@@ -343,18 +354,22 @@ export function ProposalDetailScreen() {
                 isOrganizer={isOrganizer}
                 onEdit={handleEditPlayers}
               />
-              
+
               {/* Confirm button for organizer when full but not confirmed */}
-              {isOrganizer && isFull && !isConfirmed && !isCancelled && !isExpired && (
-                <View style={styles.confirmButton}>
-                  <Button
-                    onPress={handleConfirmChallenge}
-                    loading={isConfirmingWithNotifications}
-                  >
-                    Confirmar reto
-                  </Button>
-                </View>
-              )}
+              {isOrganizer &&
+                isFull &&
+                !isConfirmed &&
+                !isCancelled &&
+                !isExpired && (
+                  <View style={styles.confirmButton}>
+                    <Button
+                      onPress={handleConfirmChallenge}
+                      loading={isConfirmingWithNotifications}
+                    >
+                      Confirmar reto
+                    </Button>
+                  </View>
+                )}
             </ProposalSection>
           )}
 

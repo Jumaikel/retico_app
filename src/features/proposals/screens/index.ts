@@ -7,4 +7,3 @@
 export { RetosScreen } from "./RetosScreen";
 export { ProposalDetailScreen } from "./ProposalDetailScreen";
 export { ProposalParticipantsScreen } from "./ProposalParticipantsScreen";
-export { CreateProposalScreen } from "./CreateProposalScreen";

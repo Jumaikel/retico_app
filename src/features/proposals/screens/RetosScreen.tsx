@@ -22,6 +22,7 @@ import {
   RefreshControl,
   ActivityIndicator,
   Pressable,
+  Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useChallengesFeed } from "../hooks/useChallengesFeed";
@@ -178,9 +179,20 @@ export function RetosScreen() {
     setShowApplyModal(true);
   }, []);
 
-  // Crear nuevo reserva
+  // Mostrar instrucciones y abrir lista de canchas
   const handleCreatePress = useCallback(() => {
-    router.push("/(app)/reservations/select-court");
+    Alert.alert(
+      "¿Cómo crear un reto?",
+      "Para crear un reto debes:\n\n1. Seleccionar una cancha\n2. Elegir fecha y horario\n3. Marcar la casilla 'Necesito rival'\n4. Llenar los detalles del reto\n5. Confirmar la reserva\n\nTe llevaremos a la lista de canchas para comenzar.",
+      [
+        {
+          text: "Entendido",
+          onPress: () => {
+            router.push("/(app)/(player-tabs)/home");
+          },
+        },
+      ],
+    );
   }, [router]);
 
   // Solicitar ubicación
