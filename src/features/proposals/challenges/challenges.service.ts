@@ -255,10 +255,12 @@ export async function getChallengeFeed(
       })),
       geoFilter.userLocation,
     );
-    feedItems = withDistance.map(({ latitude, longitude, distance, ...rest }) => ({
-      ...rest,
-      distance,
-    })) as typeof feedItems;
+    feedItems = withDistance.map(
+      ({ latitude, longitude, distance, ...rest }) => ({
+        ...rest,
+        distance,
+      }),
+    ) as typeof feedItems;
   }
 
   // 12. Ordenar por múltiples criterios:
@@ -271,17 +273,17 @@ export async function getChallengeFeed(
     if (a.isExpired !== b.isExpired) {
       return a.isExpired ? 1 : -1;
     }
-    
+
     // Segundo: canchas verificadas primero
     if (a.courtVerified !== b.courtVerified) {
       return a.courtVerified ? -1 : 1; // Verificadas primero
     }
-    
+
     // Tercero: por cercanía (si existe)
     if (a.distance !== undefined && b.distance !== undefined) {
       return a.distance - b.distance;
     }
-    
+
     // Cuarto: por fecha más cercana
     return new Date(a.date).getTime() - new Date(b.date).getTime();
   });
@@ -295,9 +297,29 @@ export async function getChallengeFeed(
 
   // 14. Limpiar campos auxiliares
   const cleanItems: ChallengeFeedItemVM[] = paginatedItems.map(
-    ({ courtLat, courtLng, courtVerified, ...rest }) => rest as ChallengeFeedItemVM,
+    ({ courtLat, courtLng, courtVerified, ...rest }) =>
+      rest as ChallengeFeedItemVM,
   );
 
+  // 15. Actualizar hasApplied y applicationId si hay currentUserId
+  if (currentUserId) {
+    const userApplications =
+      await MatchApplicationsDatasource.getByUserId(currentUserId);
+    const applicationsMap = new Map(
+      userApplications.map((app) => [app.challengeId, app]),
+    );
+
+    cleanItems.forEach((item) => {
+      const application = applicationsMap.get(item.id);
+      if (application) {
+        item.hasApplied = true;
+        item.userApplicationStatus = application.status;
+        item.applicationId = application.id;
+      }
+    });
+  }
+
+  // 16. Retornar resultado
   return {
     challenges: cleanItems,
     total,

@@ -175,6 +175,7 @@ export function mapToChallengeFeedItem(
     description: challenge.message || null,
     hasApplied: false, // Se actualiza en el servicio si corresponde
     userApplicationStatus: null,
+    applicationId: undefined, // Se actualiza en el servicio si corresponde
   };
 }
 

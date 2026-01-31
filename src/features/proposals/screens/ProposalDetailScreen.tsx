@@ -266,6 +266,9 @@ export function ProposalDetailScreen() {
             />
             <Text style={styles.appliedText}>Ya te postulaste</Text>
           </View>
+          <Button variant="primary" onPress={handleContactOrganizer}>
+            Enviar mensaje
+          </Button>
           <Button
             variant="outline"
             onPress={handleCancelApplication}
@@ -323,30 +326,27 @@ export function ProposalDetailScreen() {
           )}
 
           <ProposalDetailHeader proposal={proposal} />
-
-          <ProposalSection title="Ubicación" icon="location-outline">
+          <View style={{ height: 16 }} />
+          <ProposalSection title="Ubicación" icon="location">
             <LocationCard location={proposal.location} />
           </ProposalSection>
 
-          <ProposalSection title="Organizador" icon="person-outline">
+          {proposal.description && (
+            <ProposalSection title="Descripción" icon="document-text">
+              <Text style={styles.description}>{proposal.description}</Text>
+            </ProposalSection>
+          )}
+
+          <ProposalSection title="Organizador" icon="person">
             <OrganizerCard
               organizer={proposal.organizer}
               onContact={handleContactOrganizer}
             />
           </ProposalSection>
 
-          {proposal.description && (
-            <ProposalSection title="Descripción" icon="document-text-outline">
-              <Text style={styles.description}>{proposal.description}</Text>
-            </ProposalSection>
-          )}
-
           {/* Player Progress Section - Only show if maxPlayers > 1 */}
           {proposal.maxPlayers > 1 && (
-            <ProposalSection
-              title="Progreso del reto"
-              icon="stats-chart-outline"
-            >
+            <ProposalSection title="Jugadores" icon="people">
               <PlayerProgressBar
                 confirmedPlayers={proposal.playersConfirmed}
                 maxPlayers={proposal.maxPlayers}
@@ -372,38 +372,6 @@ export function ProposalDetailScreen() {
                 )}
             </ProposalSection>
           )}
-
-          <ProposalSection title="Postulaciones" icon="people-outline">
-            <View style={styles.participantsHeader}>
-              <Text style={styles.participantsCount}>
-                {proposal.playersConfirmed} confirmado
-                {proposal.playersConfirmed !== 1 ? "s" : ""} ·{" "}
-                {proposal.pendingParticipants.length} pendiente
-                {proposal.pendingParticipants.length !== 1 ? "s" : ""}
-              </Text>
-              {(proposal.confirmedParticipants.length > 0 ||
-                proposal.pendingParticipants.length > 0) && (
-                <TouchableOpacity onPress={handleViewParticipants}>
-                  <Text style={styles.viewAllText}>Ver todos</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-
-            {proposal.confirmedParticipants.slice(0, 2).map((participant) => (
-              <ParticipantRow
-                key={participant.id}
-                participant={participant}
-                showActions={false}
-              />
-            ))}
-
-            {proposal.confirmedParticipants.length === 0 &&
-              proposal.pendingParticipants.length === 0 && (
-                <Text style={styles.noParticipantsText}>
-                  Aún no hay participantes. ¡Sé el primero en postularte!
-                </Text>
-              )}
-          </ProposalSection>
         </ScrollView>
 
         <FixedBottomAction>{renderActionButton()}</FixedBottomAction>

@@ -109,6 +109,7 @@ export interface ChallengeFeedItemVM {
   // User context - if user has applied to this challenge
   hasApplied?: boolean;
   userApplicationStatus?: string | null;
+  applicationId?: number; // ID de la postulación si el usuario se postuló
 }
 
 /**

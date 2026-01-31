@@ -10,17 +10,9 @@
  */
 
 import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  Pressable,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import {
   Calendar,
-  Clock,
   MapPin,
   Users,
   Star,
@@ -32,20 +24,13 @@ import { Button } from "@/components/ui/Button";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import type { ChallengeFeedItemVM } from "../shared/types";
 import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
-import { ChallengeStatusLabels } from "../shared/types";
 
 interface ChallengeCardProps {
   challenge: ChallengeFeedItemVM;
   onPress: () => void;
   onApplyPress?: () => void;
-  showApplyButton?: boolean;
-  isCurrentUserOrganizer?: boolean;
-}
-
-interface ChallengeCardProps {
-  challenge: ChallengeFeedItemVM;
-  onPress: () => void;
-  onApplyPress?: () => void;
+  onCancelPress?: () => void;
+  onMessagePress?: () => void;
   showApplyButton?: boolean;
   isCurrentUserOrganizer?: boolean;
 }
@@ -77,6 +62,8 @@ export function ChallengeCard({
   challenge,
   onPress,
   onApplyPress,
+  onCancelPress,
+  onMessagePress,
   showApplyButton = true,
   isCurrentUserOrganizer = false,
 }: ChallengeCardProps) {
@@ -123,7 +110,9 @@ export function ChallengeCard({
                   color={colors.semantic.warning.main}
                   fill={colors.semantic.warning.main}
                 />
-                <Text style={styles.ratingText}>{organizerRating.toFixed(1)}</Text>
+                <Text style={styles.ratingText}>
+                  {organizerRating.toFixed(1)}
+                </Text>
                 <Text style={styles.subtitle}>• Busca rival</Text>
               </View>
             </View>
@@ -150,8 +139,8 @@ export function ChallengeCard({
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Fecha del partido</Text>
               <Text style={styles.infoValue}>
-                {formatDate(challenge.date)} • {formatTime(challenge.startTime)} -{" "}
-                {formatTime(challenge.endTime)}
+                {formatDate(challenge.date)} • {formatTime(challenge.startTime)}{" "}
+                - {formatTime(challenge.endTime)}
               </Text>
             </View>
           </View>
@@ -162,8 +151,8 @@ export function ChallengeCard({
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Jugadores</Text>
               <Text style={styles.infoValue}>
-                {challenge.playersConfirmed || 0} confirmados de {challenge.maxPlayers}{" "}
-                necesarios
+                {challenge.playersConfirmed || 0} confirmados de{" "}
+                {challenge.maxPlayers} necesarios
               </Text>
             </View>
           </View>
@@ -224,20 +213,30 @@ export function ChallengeCard({
                 Ver postulaciones
               </Button>
             ) : hasApplied ? (
-              <Button
-                variant="outline"
-                onPress={onPress}
-                style={styles.button}
-              >
-                Ver mi postulación
-              </Button>
+              <View style={{ gap: spacing[2] }}>
+                {onMessagePress && (
+                  <Button
+                    variant="primary"
+                    onPress={onMessagePress}
+                    style={styles.button}
+                  >
+                    Enviar mensaje
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  onPress={onCancelPress || onPress}
+                  style={styles.button}
+                >
+                  {onCancelPress
+                    ? "Cancelar postulación"
+                    : "Ver mi postulación"}
+                </Button>
+              </View>
             ) : canApply && onApplyPress ? (
               <Button
                 variant="primary"
-                onPress={(e: any) => {
-                  e?.stopPropagation?.();
-                  onApplyPress();
-                }}
+                onPress={onApplyPress}
                 style={styles.button}
               >
                 ¡Postúlate ahora!

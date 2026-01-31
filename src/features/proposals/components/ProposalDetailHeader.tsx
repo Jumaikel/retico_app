@@ -4,6 +4,7 @@
  *
  * Actualizado para usar ProposalVM de Supabase
  * - Eliminado skillLevel y format que no existen en la BD
+ * - Mejorada visualización sin información inferida incorrectamente
  */
 
 import React from "react";
@@ -14,7 +15,6 @@ import { Badge } from "@/components/ui/Badge";
 import { spacing, typography, gradients } from "@/styles/theme";
 import type { ProposalVM } from "../utils/proposalMappers";
 import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
-import { inferFormatFromMaxPlayers } from "../utils/proposalRules";
 
 interface ProposalDetailHeaderProps {
   proposal: ProposalVM;
@@ -53,8 +53,10 @@ function formatTime(time: string): string {
 }
 
 export function ProposalDetailHeader({ proposal }: ProposalDetailHeaderProps) {
-  const spotsLeft = proposal.playersNeeded - proposal.playersConfirmed;
-  const format = inferFormatFromMaxPlayers(proposal.playersNeeded);
+  const spotsLeft = proposal.maxPlayers - proposal.playersConfirmed;
+  const progressPercentage = Math.round(
+    (proposal.playersConfirmed / proposal.maxPlayers) * 100,
+  );
 
   return (
     <LinearGradient
@@ -74,6 +76,12 @@ export function ProposalDetailHeader({ proposal }: ProposalDetailHeaderProps) {
         </Badge>
       </View>
 
+      {/* Court Name */}
+      <View style={styles.courtNameContainer}>
+        <Ionicons name="location" size={20} color="rgba(255,255,255,0.9)" />
+        <Text style={styles.courtName}>{proposal.location.courtName}</Text>
+      </View>
+
       {/* Date & Time */}
       <View style={styles.dateTimeContainer}>
         <View style={styles.dateRow}>
@@ -88,36 +96,36 @@ export function ProposalDetailHeader({ proposal }: ProposalDetailHeaderProps) {
         </View>
       </View>
 
-      {/* Match Info - simplified without skillLevel */}
-      <View style={styles.infoRow}>
-        <View style={styles.infoItem}>
-          <Text style={styles.infoLabel}>Formato</Text>
-          <Text style={styles.infoValue}>{format}</Text>
+      {/* Players Info */}
+      <View style={styles.playersContainer}>
+        <View style={styles.playersInfo}>
+          <Ionicons name="people" size={24} color="***REMOVED***ffffff" />
+          <View style={styles.playersTextContainer}>
+            <Text style={styles.playersCount}>
+              {proposal.playersConfirmed} de {proposal.maxPlayers} jugadores
+            </Text>
+            <Text style={styles.playersSubtext}>
+              {spotsLeft > 0
+                ? `${spotsLeft} lugar${spotsLeft !== 1 ? "es" : ""} disponible${spotsLeft !== 1 ? "s" : ""}`
+                : "Cupo completo"}
+            </Text>
+          </View>
         </View>
-        <View style={styles.infoSeparator} />
-        <View style={styles.infoItem}>
-          <Text style={styles.infoLabel}>Lugares</Text>
-          <Text style={styles.infoValue}>
-            {spotsLeft > 0 ? `${spotsLeft} disponibles` : "Completo"}
-          </Text>
-        </View>
-      </View>
 
-      {/* Progress Bar */}
-      <View style={styles.progressContainer}>
-        <View style={styles.progressBar}>
-          <View
-            style={[
-              styles.progressFill,
-              {
-                width: `${(proposal.playersConfirmed / proposal.playersNeeded) * 100}%`,
-              },
-            ]}
-          />
+        {/* Progress Bar */}
+        <View style={styles.progressContainer}>
+          <View style={styles.progressBar}>
+            <View
+              style={[
+                styles.progressFill,
+                {
+                  width: `${progressPercentage}%`,
+                },
+              ]}
+            />
+          </View>
+          <Text style={styles.progressPercentage}>{progressPercentage}%</Text>
         </View>
-        <Text style={styles.progressText}>
-          {proposal.playersConfirmed}/{proposal.playersNeeded} jugadores
-        </Text>
       </View>
     </LinearGradient>
   );
@@ -152,6 +160,18 @@ const styles = StyleSheet.create({
     color: "***REMOVED***ffffff",
     fontWeight: "600",
   },
+  courtNameContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    marginBottom: spacing[3],
+  },
+  courtName: {
+    ...typography.variants.h3,
+    color: "***REMOVED***ffffff",
+    fontWeight: "700",
+    flex: 1,
+  },
   dateTimeContainer: {
     marginBottom: spacing[4],
   },
@@ -162,9 +182,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing[1],
   },
   dateText: {
-    ...typography.variants.bodyLarge,
-    color: "***REMOVED***ffffff",
-    fontWeight: "600",
+    ...typography.variants.body,
+    color: "rgba(255,255,255,0.95)",
+    fontWeight: "500",
     textTransform: "capitalize",
   },
   timeRow: {
@@ -176,50 +196,52 @@ const styles = StyleSheet.create({
     ...typography.variants.body,
     color: "rgba(255,255,255,0.9)",
   },
-  infoRow: {
-    flexDirection: "row",
-    alignItems: "center",
+  playersContainer: {
     backgroundColor: "rgba(255,255,255,0.15)",
     borderRadius: spacing.radius.md,
     padding: spacing[3],
-    marginBottom: spacing[4],
   },
-  infoItem: {
-    flex: 1,
+  playersInfo: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: spacing[3],
+    marginBottom: spacing[3],
   },
-  infoLabel: {
-    ...typography.variants.labelSmall,
-    color: "rgba(255,255,255,0.7)",
-    marginBottom: spacing[0.5],
+  playersTextContainer: {
+    flex: 1,
   },
-  infoValue: {
-    ...typography.variants.bodySmall,
+  playersCount: {
+    ...typography.variants.bodyLarge,
     color: "***REMOVED***ffffff",
     fontWeight: "600",
+    marginBottom: spacing[0.5],
   },
-  infoSeparator: {
-    width: 1,
-    height: 32,
-    backgroundColor: "rgba(255,255,255,0.3)",
+  playersSubtext: {
+    ...typography.variants.bodySmall,
+    color: "rgba(255,255,255,0.8)",
   },
   progressContainer: {
-    gap: spacing[1.5],
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
   },
   progressBar: {
-    height: 6,
-    backgroundColor: "rgba(255,255,255,0.3)",
-    borderRadius: 3,
+    flex: 1,
+    height: 8,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    borderRadius: spacing.radius.full,
     overflow: "hidden",
   },
   progressFill: {
     height: "100%",
     backgroundColor: "***REMOVED***ffffff",
-    borderRadius: 3,
+    borderRadius: spacing.radius.full,
   },
-  progressText: {
+  progressPercentage: {
     ...typography.variants.labelSmall,
-    color: "rgba(255,255,255,0.9)",
+    color: "***REMOVED***ffffff",
+    fontWeight: "600",
+    minWidth: 40,
     textAlign: "right",
   },
 });

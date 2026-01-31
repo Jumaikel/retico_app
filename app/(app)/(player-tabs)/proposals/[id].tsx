@@ -5,14 +5,16 @@
 
 import { View, StyleSheet } from "react-native";
 import { colors } from "@/styles/theme";
-import { Header } from "@/components/layout/Header";
+
 import { ProposalDetailScreen } from "@/features/proposals/screens/ProposalDetailScreen";
 import React from "react";
+import { HeaderBar } from "@/features/profile";
+import { router } from "expo-router";
 
 export default function ChallengeDetail() {
   return (
     <View style={styles.container}>
-      <Header context="player" title={""} />
+      <HeaderBar title="Detalle Reto" onPressLeft={() => router.back()} />
       <ProposalDetailScreen />
     </View>
   );

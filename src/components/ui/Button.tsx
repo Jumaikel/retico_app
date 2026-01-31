@@ -15,9 +15,10 @@ import { colors, spacing, typography } from "@/styles/theme";
 interface ButtonProps {
   children: React.ReactNode;
   onPress?: () => void;
-  variant?: "primary" | "outline" | "ghost";
+  variant?: "primary" | "secondary" | "outline" | "ghost";
   loading?: boolean;
   disabled?: boolean;
+  style?: any;
 }
 
 export function Button({
@@ -34,6 +35,7 @@ export function Button({
       style={[
         styles.button,
         variant === "primary" && styles.primaryButton,
+        variant === "secondary" && styles.secondaryButton,
         variant === "outline" && styles.outlineButton,
         variant === "ghost" && styles.ghostButton,
         isDisabled && styles.disabledButton,
@@ -43,13 +45,18 @@ export function Button({
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === "primary" ? "***REMOVED***ffffff" : colors.brand.primary}
+          color={
+            variant === "primary" || variant === "secondary"
+              ? "***REMOVED***ffffff"
+              : colors.brand.primary
+          }
         />
       ) : (
         <Text
           style={[
             styles.label,
             variant === "primary" && styles.primaryLabel,
+            variant === "secondary" && styles.secondaryLabel,
             variant === "outline" && styles.outlineLabel,
             variant === "ghost" && styles.ghostLabel,
           ]}
@@ -73,6 +80,9 @@ const styles = StyleSheet.create({
   primaryButton: {
     backgroundColor: colors.brand.primary,
   },
+  secondaryButton: {
+    backgroundColor: colors.light.text.secondary,
+  },
   outlineButton: {
     backgroundColor: "transparent",
     borderWidth: 1,
@@ -88,6 +98,9 @@ const styles = StyleSheet.create({
     ...typography.variants.button,
   },
   primaryLabel: {
+    color: "***REMOVED***ffffff",
+  },
+  secondaryLabel: {
     color: "***REMOVED***ffffff",
   },
   outlineLabel: {

@@ -26,7 +26,6 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useChallengesFeed } from "../hooks/useChallengesFeed";
-import { useChallengeDetail } from "../hooks/useChallengeDetail";
 import { useApplicationMutations } from "../hooks/useApplicationMutations";
 import { useLocation } from "../hooks/useLocation";
 import { ChallengeCard } from "../components/ChallengeCard";
@@ -35,7 +34,6 @@ import {
   type EmptyStateVariant,
 } from "../components/ChallengeEmptyState";
 import { ChallengeCardSkeleton } from "../components/ChallengeCardSkeleton";
-import { ApplyModal } from "../components/ApplyModal";
 import { FAB, SuccessModal } from "../components";
 import {
   SegmentedTabs,
@@ -72,11 +70,10 @@ export function RetosScreen() {
   // Estado para sub-tab de "Mis Retos"
   const [myRetosSubTab, setMyRetosSubTab] = useState<MyRetosSubTab>("activos");
 
-  // Estado para modal de postulación
+  // Estado para modal de éxito y challengeId seleccionado
   const [selectedChallengeId, setSelectedChallengeId] = useState<number | null>(
     null,
   );
-  const [showApplyModal, setShowApplyModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -133,21 +130,16 @@ export function RetosScreen() {
     return challenges.filter((c) => c.isExpired);
   }, [challenges, activeTab, myRetosSubTab]);
 
-  // Hook de detalle para el modal (solo cuando hay selección)
-  const { challenge: selectedChallenge, isLoading: isLoadingDetail } =
-    useChallengeDetail({
-      challengeId: selectedChallengeId || 0,
-      currentUserId,
-      enabled: !!selectedChallengeId,
-    });
-
-  // Hook de mutaciones para postularse
-  const { apply, isApplying } = useApplicationMutations({
+  // Hook de mutaciones para postularse y cancelar
+  const { apply, isApplying, cancel, isCancelling } = useApplicationMutations({
     currentUserId,
     challengeId: selectedChallengeId || undefined,
     onApplySuccess: () => {
-      setShowApplyModal(false);
       setShowSuccessModal(true);
+      setSelectedChallengeId(null);
+      refetch();
+    },
+    onCancelSuccess: () => {
       refetch();
     },
   });
@@ -167,11 +159,68 @@ export function RetosScreen() {
     [router],
   );
 
-  // Abrir modal de postulación
-  const handleApplyPress = useCallback((challenge: ChallengeFeedItemVM) => {
-    setSelectedChallengeId(challenge.id);
-    setShowApplyModal(true);
-  }, []);
+  // Aplicar a reto directamente (sin modal como ProposalDetailScreen)
+  const handleApplyPress = useCallback(
+    async (challenge: ChallengeFeedItemVM) => {
+      setSelectedChallengeId(challenge.id);
+      try {
+        // Aplicar con 1 jugador por defecto (el usuario mismo)
+        await apply(1);
+      } catch {
+        Alert.alert(
+          "Error",
+          "No se pudo enviar la postulación. Inténtalo de nuevo.",
+        );
+        setSelectedChallengeId(null);
+      }
+    },
+    [apply],
+  );
+
+  // Enviar mensaje al organizador
+  const handleMessagePress = useCallback(
+    (challenge: ChallengeFeedItemVM) => {
+      if (challenge.applicationId) {
+        router.push(`/(app)/(player-tabs)/messages/${challenge.applicationId}`);
+      } else {
+        router.push("/(app)/(player-tabs)/messages");
+      }
+    },
+    [router],
+  );
+
+  // Cancelar postulación
+  const handleCancelPress = useCallback(
+    async (challenge: ChallengeFeedItemVM) => {
+      if (!challenge.applicationId) {
+        Alert.alert("Error", "No se encontró la postulación.");
+        return;
+      }
+
+      Alert.alert(
+        "Cancelar postulación",
+        "¿Estás seguro de que deseas cancelar tu postulación a este reto?",
+        [
+          { text: "No", style: "cancel" },
+          {
+            text: "Sí, cancelar",
+            style: "destructive",
+            onPress: async () => {
+              try {
+                await cancel(challenge.applicationId!);
+              } catch {
+                Alert.alert(
+                  "Error",
+                  "No se pudo cancelar la postulación. Inténtalo de nuevo.",
+                );
+              }
+            },
+          },
+        ],
+      );
+    },
+    [cancel],
+  );
 
   // Refresh manual
   const handleRefresh = useCallback(async () => {
@@ -203,23 +252,9 @@ export function RetosScreen() {
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  // Confirmar postulación
-  const handleConfirmApply = useCallback(
-    async (playersCount: number) => {
-      await apply(playersCount);
-    },
-    [apply],
-  );
-
-  // Cerrar modales
-  const handleCloseApplyModal = useCallback(() => {
-    setShowApplyModal(false);
-    setSelectedChallengeId(null);
-  }, []);
-
+  // Cerrar modal de éxito
   const handleCloseSuccessModal = useCallback(() => {
     setShowSuccessModal(false);
-    setSelectedChallengeId(null);
   }, []);
 
   // Determinar si hay filtros activos (sin contar status ya que está en tabs)
@@ -236,12 +271,25 @@ export function RetosScreen() {
           challenge={item}
           onPress={() => handleChallengePress(item)}
           onApplyPress={() => handleApplyPress(item)}
+          onCancelPress={
+            item.hasApplied ? () => handleCancelPress(item) : undefined
+          }
+          onMessagePress={
+            item.hasApplied ? () => handleMessagePress(item) : undefined
+          }
           showApplyButton={activeTab === "retos"}
           isCurrentUserOrganizer={item.organizerId === currentUserId}
         />
       </FadeIn>
     ),
-    [handleChallengePress, handleApplyPress, currentUserId, activeTab],
+    [
+      handleChallengePress,
+      handleApplyPress,
+      handleCancelPress,
+      handleMessagePress,
+      currentUserId,
+      activeTab,
+    ],
   );
 
   const keyExtractor = useCallback(
@@ -438,21 +486,12 @@ export function RetosScreen() {
         <FAB onPress={handleCreatePress} />
       </View>
 
-      {/* Modal de Postulación */}
-      <ApplyModal
-        visible={showApplyModal}
-        challenge={selectedChallenge}
-        onClose={handleCloseApplyModal}
-        onConfirm={handleConfirmApply}
-        isLoading={isApplying || isLoadingDetail}
-      />
-
       {/* Modal de Éxito */}
       <SuccessModal
         visible={showSuccessModal}
         onClose={handleCloseSuccessModal}
         title="¡Postulación enviada!"
-        message="Tu postulación ha sido enviada al organizador. Te notificaremos cuando sea aceptada."
+        message="El organizador revisará tu solicitud y te notificaremos cuando haya una respuesta."
       />
     </>
   );
