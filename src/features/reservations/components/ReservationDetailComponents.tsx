@@ -4,7 +4,13 @@
  */
 
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  ActivityIndicator,
+} from "react-native";
 import {
   Calendar,
   Clock,
@@ -175,14 +181,29 @@ interface UserInfoCardProps {
   user: UserType;
   title?: string;
   rating?: number | null;
+  isAdmin?: boolean;
+  onRate?: (rating: number) => void;
+  ratingLoading?: boolean;
 }
 
 export function UserInfoCard({
   user,
   title = "Usuario",
   rating,
+  isAdmin = false,
+  onRate,
+  ratingLoading = false,
 }: UserInfoCardProps) {
+  const [selectedRating, setSelectedRating] = React.useState(0);
   const fullName = `${user.firstName} ${user.lastName || ""}`.trim();
+
+  const ratingLabels = ["Muy malo", "Malo", "Regular", "Bueno", "Excelente"];
+
+  const handleRatePress = (star: number) => {
+    if (!isAdmin || !onRate || ratingLoading) return;
+    setSelectedRating(star);
+    onRate(star);
+  };
 
   return (
     <Card style={styles.card}>
@@ -218,6 +239,49 @@ export function UserInfoCard({
             label="Teléfono"
             value={user.phone}
           />
+        )}
+
+        {/* Calificación interactiva para admins */}
+        {isAdmin && onRate && (
+          <View style={styles.ratingSection}>
+            <View style={styles.ratingSectionHeader}>
+              <Text style={styles.ratingSectionTitle}>Calificar jugador</Text>
+              {ratingLoading && (
+                <ActivityIndicator size="small" color={colors.brand.primary} />
+              )}
+            </View>
+
+            <View style={styles.ratingStarsContainer}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Pressable
+                  key={star}
+                  style={styles.ratingStarButton}
+                  onPress={() => handleRatePress(star)}
+                  disabled={ratingLoading}
+                >
+                  <Star
+                    size={32}
+                    color={
+                      star <= selectedRating
+                        ? colors.semantic.warning.main
+                        : colors.light.border.light
+                    }
+                    fill={
+                      star <= selectedRating
+                        ? colors.semantic.warning.main
+                        : "transparent"
+                    }
+                  />
+                </Pressable>
+              ))}
+            </View>
+
+            {selectedRating > 0 && (
+              <Text style={styles.ratingDescription}>
+                {ratingLabels[selectedRating - 1]}
+              </Text>
+            )}
+          </View>
         )}
       </View>
     </Card>
@@ -448,6 +512,96 @@ export function NeedsRivalBadge({ needsRival }: NeedsRivalBadgeProps) {
 }
 
 // ============================================================================
+// Rate Player Modal Component
+// ============================================================================
+interface RatePlayerModalProps {
+  visible: boolean;
+  playerName: string;
+  onClose: () => void;
+  onRate: (rating: number) => void;
+  loading?: boolean;
+}
+
+export function RatePlayerModal({
+  visible,
+  playerName,
+  onClose,
+  onRate,
+  loading = false,
+}: RatePlayerModalProps) {
+  const [selectedRating, setSelectedRating] = React.useState(0);
+
+  const ratingLabels = ["Muy malo", "Malo", "Regular", "Bueno", "Excelente"];
+
+  const handleRate = () => {
+    if (selectedRating > 0) {
+      onRate(selectedRating);
+    }
+  };
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.cardHeader}>
+        <Star size={20} color={colors.brand.primary} />
+        <Text style={styles.cardTitle}>Calificar Jugador</Text>
+      </View>
+
+      <View style={styles.cardContent}>
+        <Text style={styles.infoValue}>
+          Califica la experiencia con {playerName}
+        </Text>
+
+        <View style={styles.ratingStarsContainer}>
+          {[1, 2, 3, 4, 5].map((star) => (
+            <View key={star} style={styles.ratingStarButton}>
+              <Star
+                size={32}
+                color={
+                  star <= selectedRating
+                    ? colors.semantic.warning.main
+                    : colors.light.border.light
+                }
+                fill={
+                  star <= selectedRating
+                    ? colors.semantic.warning.main
+                    : "transparent"
+                }
+                onPress={() => setSelectedRating(star)}
+              />
+            </View>
+          ))}
+        </View>
+
+        {selectedRating > 0 && (
+          <Text style={styles.ratingDescription}>
+            {ratingLabels[selectedRating - 1]}
+          </Text>
+        )}
+
+        <View style={styles.adminActionsRow}>
+          <Button
+            onPress={onClose}
+            variant="outline"
+            disabled={loading}
+            style={styles.adminButton}
+          >
+            Cancelar
+          </Button>
+          <Button
+            onPress={handleRate}
+            variant="primary"
+            disabled={selectedRating === 0 || loading}
+            style={styles.adminButton}
+          >
+            {loading ? "Guardando..." : "Calificar"}
+          </Button>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// ============================================================================
 // Helper Components
 // ============================================================================
 interface InfoRowProps {
@@ -672,6 +826,40 @@ const styles = StyleSheet.create({
   needsRivalText: {
     ...typography.variants.bodySmall,
     color: colors.semantic.warning.dark,
+    fontWeight: typography.fontWeight.semibold,
+  },
+
+  // Rating Stars
+  ratingStarsContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: spacing[2],
+    marginVertical: spacing[3],
+  },
+  ratingStarButton: {
+    padding: spacing[1],
+  },
+  ratingDescription: {
+    ...typography.variants.bodySmall,
+    color: colors.light.text.secondary,
+    textAlign: "center",
+    marginTop: spacing[2],
+  },
+  ratingSection: {
+    marginTop: spacing[4],
+    paddingTop: spacing[4],
+    borderTopWidth: 1,
+    borderTopColor: colors.light.border.light,
+  },
+  ratingSectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing[2],
+  },
+  ratingSectionTitle: {
+    ...typography.variants.label,
+    color: colors.light.text.primary,
     fontWeight: typography.fontWeight.semibold,
   },
 });

@@ -17,7 +17,7 @@ export interface Court {
   visibleOnMap?: YesNo | null;
   blockReservations?: YesNo | null;
   likesCount?: number | null;
-  verified?: YesNo | null;
+  1?: YesNo | null;
   sportId: number;
   adminId?: number | null;
 }

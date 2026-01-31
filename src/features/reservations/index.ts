@@ -40,6 +40,7 @@ export * from "./hooks/useBookingDetail";
 export * from "./hooks/useAdminBookings";
 export * from "./hooks/useCalendarBookings";
 export * from "./hooks/useReservationFullDetail";
+export * from "./hooks/usePlayerRatingByReservation";
 
 // ============================================
 // PLAYER HOOKS - Basic

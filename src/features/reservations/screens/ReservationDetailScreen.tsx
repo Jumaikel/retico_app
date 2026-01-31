@@ -21,6 +21,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { useReservationFullDetail } from "../hooks/useReservationFullDetail";
+import { usePlayerRatingByReservation } from "../hooks/usePlayerRatingByReservation";
 import { ReservationsRepositoryImpl } from "@/datasources/repositories/reservations.repository.impl";
 import { ReservationStatus } from "@/types/enums/ReservationStatus";
 import { useAuthStore } from "@/store/authStore";
@@ -62,6 +63,12 @@ export default function ReservationDetailScreen() {
   // Determinar el rol del usuario (admin si roleId es 2 o 3, player si es 1)
   const userRole: "admin" | "player" =
     user?.roleId === 2 || user?.roleId === 3 ? "admin" : "player";
+
+  // Hook para calificación del jugador (solo para admins)
+  const { createRating } = usePlayerRatingByReservation({
+    userId: data?.booker.id,
+    reservationId: data?.reservation.id,
+  });
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -219,6 +226,25 @@ export default function ReservationDetailScreen() {
     router.push(`${messageRoute}/${data.reservation.id}?type=reservation`);
   };
 
+  const handleRatePlayer = async (rating: number) => {
+    try {
+      setActionLoading(true);
+      const success = await createRating(rating);
+
+      if (success) {
+        await refresh();
+        Alert.alert("Éxito", "Calificación enviada correctamente");
+      } else {
+        Alert.alert("Error", "No se pudo guardar la calificación");
+      }
+    } catch (err) {
+      console.error("Error rating player:", err);
+      Alert.alert("Error", "No se pudo calificar al jugador");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   if (isLoading && !data) {
     return (
       <View style={styles.safeArea}>
@@ -303,6 +329,9 @@ export default function ReservationDetailScreen() {
           user={booker}
           title={userRole === "admin" ? "Cliente" : "Reservado por"}
           rating={data.playerRating}
+          isAdmin={userRole === "admin"}
+          onRate={handleRatePlayer}
+          ratingLoading={actionLoading}
         />
 
         {/* Precio */}
