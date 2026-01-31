@@ -1,19 +1,34 @@
 /**
  * ChallengeCard Component
- * Tarjeta de reto para el feed - Versión mejorada
+ * Tarjeta de reto para el feed - Estilo post de red social
  *
- * Mejoras implementadas:
- * - Eliminado contador "0/2 jugadores" (gestión manual)
- * - Agregado mensaje/descripción del reto
- * - Mejorado call-to-action para motivar interacción
- * - Diferenciación visual según rol (organizador/postulante)
+ * Diseño inspirado en redes sociales:
+ * - Header con avatar, nombre y rating del organizador
+ * - Contenido del reto con mensaje e información
+ * - Footer con detalles de la cancha y ubicación
+ * - Botón de postularse prominente
  */
 
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  Pressable,
+} from "react-native";
+import {
+  Calendar,
+  Clock,
+  MapPin,
+  Users,
+  Star,
+  MessageCircle,
+} from "lucide-react-native";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import type { ChallengeFeedItemVM } from "../shared/types";
 import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
@@ -27,15 +42,13 @@ interface ChallengeCardProps {
   isCurrentUserOrganizer?: boolean;
 }
 
-const statusVariants: Record<
-  ChallengeStatus,
-  "success" | "warning" | "info" | "error" | "neutral"
-> = {
-  [ChallengeStatus.OPEN]: "success",
-  [ChallengeStatus.FULL]: "warning",
-  [ChallengeStatus.CONFIRMED]: "info",
-  [ChallengeStatus.CANCELLED]: "error",
-};
+interface ChallengeCardProps {
+  challenge: ChallengeFeedItemVM;
+  onPress: () => void;
+  onApplyPress?: () => void;
+  showApplyButton?: boolean;
+  isCurrentUserOrganizer?: boolean;
+}
 
 function formatDate(dateString: string): string {
   const date = new Date(dateString);
@@ -43,12 +56,21 @@ function formatDate(dateString: string): string {
     weekday: "short",
     day: "numeric",
     month: "short",
+    year: "numeric",
   };
-  return date.toLocaleDateString("es-CR", options);
+  return date.toLocaleDateString("es-ES", options);
 }
 
 function formatTime(time: string): string {
   return time.substring(0, 5);
+}
+
+function getInitials(name: string): string {
+  const parts = name.split(" ");
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return name.substring(0, 2).toUpperCase();
 }
 
 export function ChallengeCard({
@@ -59,246 +81,178 @@ export function ChallengeCard({
   isCurrentUserOrganizer = false,
 }: ChallengeCardProps) {
   const isExpired = challenge.isExpired;
-  const isExpiringSoon = challenge.isExpiringSoon;
   const hasApplied = challenge.hasApplied;
+  const isFull = challenge.status === ChallengeStatus.FULL;
+  const isCancelled = challenge.status === ChallengeStatus.CANCELLED;
+  const isConfirmed = challenge.status === ChallengeStatus.CONFIRMED;
 
   const canApply =
     !isExpired &&
     !isCurrentUserOrganizer &&
     !hasApplied &&
+    !isFull &&
+    !isCancelled &&
     challenge.status === ChallengeStatus.OPEN;
 
-  // Función para renderizar el CTA según el contexto
-  const renderCTA = () => {
-    if (isExpired) {
-      return (
-        <View style={[styles.ctaButton, styles.ctaDisabled]}>
-          <Ionicons
-            name="time-outline"
-            size={14}
-            color={colors.light.text.tertiary}
-          />
-          <Text style={styles.ctaTextSecondary}>Expirado</Text>
-        </View>
-      );
-    }
-
-    if (isCurrentUserOrganizer) {
-      return (
-        <TouchableOpacity
-          style={[styles.ctaButton, styles.ctaPrimary]}
-          onPress={onPress}
-          activeOpacity={0.7}
-        >
-          <Ionicons
-            name="people-outline"
-            size={16}
-            color={colors.light.surface.primary}
-          />
-          <Text style={styles.ctaTextPrimary}>Ver postulaciones</Text>
-        </TouchableOpacity>
-      );
-    }
-
-    if (hasApplied) {
-      return (
-        <View style={[styles.ctaButton, styles.ctaApplied]}>
-          <Ionicons name="checkmark-circle" size={16} color="***REMOVED***22c55e" />
-          <Text style={styles.ctaTextApplied}>Ya te postulaste</Text>
-        </View>
-      );
-    }
-
-    if (challenge.status === ChallengeStatus.FULL) {
-      return (
-        <View style={[styles.ctaButton, styles.ctaFull]}>
-          <Ionicons
-            name="people"
-            size={14}
-            color={colors.semantic.warning.dark}
-          />
-          <Text style={styles.ctaTextSecondary}>Cupo completo</Text>
-        </View>
-      );
-    }
-
-    if (showApplyButton && canApply && onApplyPress) {
-      return (
-        <TouchableOpacity
-          style={[styles.ctaButton, styles.ctaPrimary]}
-          onPress={(e) => {
-            e.stopPropagation?.();
-            onApplyPress();
-          }}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.ctaTextPrimary}>¡Postúlate!</Text>
-          <Ionicons
-            name="arrow-forward"
-            size={16}
-            color={colors.light.surface.primary}
-          />
-        </TouchableOpacity>
-      );
-    }
-
-    return (
-      <TouchableOpacity
-        style={[styles.ctaButton, styles.ctaPrimary]}
-        onPress={onPress}
-        activeOpacity={0.7}
-      >
-        <Text style={styles.ctaTextPrimary}>Ver detalles</Text>
-        <Ionicons
-          name="chevron-forward"
-          size={16}
-          color={colors.light.surface.primary}
-        />
-      </TouchableOpacity>
-    );
-  };
+  // Mock rating - en producción vendría del challenge
+  const organizerRating = 4.5;
 
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      disabled={isExpired}
-    >
+    <TouchableOpacity onPress={onPress} activeOpacity={0.95}>
       <Card style={[styles.card, isExpired && styles.cardExpired]} elevated>
-        {/* Header */}
+        {/* Header - Organizador con rating */}
         <View style={styles.header}>
-          <View style={styles.sportBadge}>
-            <Ionicons
-              name="tennisball-outline"
-              size={16}
-              color={
-                isExpired ? colors.light.text.tertiary : colors.brand.primary
-              }
-            />
-            <Text style={[styles.sportText, isExpired && styles.textExpired]}>
-              {challenge.sportName}
-            </Text>
+          <View style={styles.userInfo}>
+            {challenge.organizerAvatar ? (
+              <Image
+                source={{ uri: challenge.organizerAvatar }}
+                style={styles.avatar}
+              />
+            ) : (
+              <View style={styles.avatarPlaceholder}>
+                <Text style={styles.avatarText}>
+                  {getInitials(challenge.organizerName)}
+                </Text>
+              </View>
+            )}
+            <View style={styles.userText}>
+              <Text style={styles.userName}>{challenge.organizerName}</Text>
+              <View style={styles.userMeta}>
+                <Star
+                  size={14}
+                  color={colors.semantic.warning.main}
+                  fill={colors.semantic.warning.main}
+                />
+                <Text style={styles.ratingText}>{organizerRating.toFixed(1)}</Text>
+                <Text style={styles.subtitle}>• Busca rival</Text>
+              </View>
+            </View>
           </View>
-          <View style={styles.headerBadges}>
-            {/* Badge "Tu reto" - Ahora en el header con los demás badges */}
-            {isCurrentUserOrganizer && !isExpired && (
-              <Badge variant="info" size="sm">
-                Tu reto
-              </Badge>
-            )}
-            {isExpired && (
-              <Badge variant="error" size="sm">
-                Expirado
-              </Badge>
-            )}
-            {isExpiringSoon && !isExpired && (
-              <Badge variant="warning" size="sm">
-                Por vencer
-              </Badge>
-            )}
-            <Badge
-              variant={isExpired ? "neutral" : statusVariants[challenge.status]}
-              size="sm"
-            >
-              {ChallengeStatusLabels[challenge.status]}
-            </Badge>
+          <View style={styles.headerBadge}>
+            <Text style={styles.badgeText}>🎯 RETO</Text>
           </View>
         </View>
 
-        {/* Main Content */}
-        <View style={styles.content}>
-          {/* Date & Time - Destacado */}
-          <View style={styles.dateTimeContainer}>
-            <Ionicons
-              name="calendar"
-              size={18}
-              color={
-                isExpired ? colors.light.text.tertiary : colors.brand.primary
-              }
-            />
-            <View style={styles.dateTimeContent}>
-              <Text style={[styles.dateText, isExpired && styles.textExpired]}>
-                {formatDate(challenge.date)}
-              </Text>
-              <Text style={[styles.timeText, isExpired && styles.textExpired]}>
-                {formatTime(challenge.startTime)} -{" "}
+        {/* Mensaje del reto */}
+        {challenge.description && (
+          <View style={styles.messageContent}>
+            <Text style={styles.messageText} numberOfLines={3}>
+              {challenge.description}
+            </Text>
+          </View>
+        )}
+
+        {/* Información del reto */}
+        <View style={styles.infoSection}>
+          {/* Fecha y hora */}
+          <View style={styles.infoRow}>
+            <Calendar size={18} color={colors.brand.primary} />
+            <View style={styles.infoContent}>
+              <Text style={styles.infoLabel}>Fecha del partido</Text>
+              <Text style={styles.infoValue}>
+                {formatDate(challenge.date)} • {formatTime(challenge.startTime)} -{" "}
                 {formatTime(challenge.endTime)}
               </Text>
             </View>
           </View>
 
-          {/* Location */}
-          <View style={styles.row}>
-            <Ionicons
-              name="location-outline"
-              size={18}
-              color={
-                isExpired
-                  ? colors.light.text.tertiary
-                  : colors.light.text.secondary
-              }
-            />
-            <View style={styles.rowContent}>
-              <Text
-                style={[styles.locationName, isExpired && styles.textExpired]}
-                numberOfLines={1}
-              >
-                {challenge.courtName}
+          {/* Jugadores */}
+          <View style={styles.infoRow}>
+            <Users size={18} color={colors.brand.primary} />
+            <View style={styles.infoContent}>
+              <Text style={styles.infoLabel}>Jugadores</Text>
+              <Text style={styles.infoValue}>
+                {challenge.playersConfirmed || 0} confirmados de {challenge.maxPlayers}{" "}
+                necesarios
               </Text>
-              {challenge.distance !== undefined && (
-                <Text style={styles.distanceText}>
-                  📍 {challenge.distance.toFixed(1)} km de distancia
-                </Text>
-              )}
             </View>
           </View>
 
-          {/* Mensaje del reto - Si existe */}
-          {challenge.description && (
-            <View style={styles.messageContainer}>
-              <Text
-                style={[styles.messageText, isExpired && styles.textExpired]}
-                numberOfLines={2}
-              >
-                &ldquo;{challenge.description}&rdquo;
+          {/* Cancha y ubicación */}
+          <View style={styles.infoRow}>
+            <MapPin size={18} color={colors.brand.primary} />
+            <View style={styles.infoContent}>
+              <Text style={styles.infoLabel}>Cancha</Text>
+              <Text style={styles.infoValue}>{challenge.courtName}</Text>
+              <Text style={styles.infoSubValue}>
+                {challenge.courtAddress}
+                {challenge.distance !== undefined &&
+                  ` • ${challenge.distance.toFixed(1)} km`}
               </Text>
             </View>
-          )}
+          </View>
         </View>
 
-        {/* Footer */}
-        <View style={styles.footer}>
-          {/* Organizer */}
-          <View style={styles.organizer}>
-            {challenge.organizerAvatar ? (
-              <Image
-                source={{ uri: challenge.organizerAvatar }}
-                style={[styles.avatar, isExpired && styles.avatarExpired]}
-              />
-            ) : (
-              <View
-                style={[
-                  styles.avatar,
-                  styles.avatarPlaceholder,
-                  isExpired && styles.avatarPlaceholderExpired,
-                ]}
-              >
-                <Text style={styles.avatarText}>
-                  {challenge.organizerName.charAt(0)}
-                </Text>
-              </View>
+        {/* Estado badges */}
+        {(isExpired || hasApplied || isFull || isConfirmed || isCancelled) && (
+          <View style={styles.statusBadges}>
+            {isExpired && <Badge variant="error">Expirado</Badge>}
+            {hasApplied && !isExpired && (
+              <Badge variant="success">Ya te postulaste</Badge>
             )}
-            <Text
-              style={[styles.organizerName, isExpired && styles.textExpired]}
-              numberOfLines={1}
-            >
-              {challenge.organizerName}
+            {isFull && !isExpired && !hasApplied && (
+              <Badge variant="warning">Cupo completo</Badge>
+            )}
+            {isConfirmed && !isExpired && (
+              <Badge variant="info">Confirmado</Badge>
+            )}
+            {isCancelled && <Badge variant="error">Cancelado</Badge>}
+          </View>
+        )}
+
+        {/* Footer con botón de acción */}
+        <View style={styles.footer}>
+          <View style={styles.footerInfo}>
+            <MessageCircle size={16} color={colors.light.text.secondary} />
+            <Text style={styles.footerText}>
+              {isCurrentUserOrganizer
+                ? "Tu reto • Ver postulaciones"
+                : "Postúlate y el organizador te contactará"}
             </Text>
           </View>
-
-          {/* CTA contextual */}
-          {renderCTA()}
         </View>
+
+        {/* Botón de acción */}
+        {!isExpired && !isCancelled && (
+          <View style={styles.actionButton}>
+            {isCurrentUserOrganizer ? (
+              <Button
+                variant="secondary"
+                onPress={onPress}
+                style={styles.button}
+              >
+                Ver postulaciones
+              </Button>
+            ) : hasApplied ? (
+              <Button
+                variant="outline"
+                onPress={onPress}
+                style={styles.button}
+              >
+                Ver mi postulación
+              </Button>
+            ) : canApply && onApplyPress ? (
+              <Button
+                variant="primary"
+                onPress={(e: any) => {
+                  e?.stopPropagation?.();
+                  onApplyPress();
+                }}
+                style={styles.button}
+              >
+                ¡Postúlate ahora!
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                onPress={onPress}
+                style={styles.button}
+              >
+                Ver detalles
+              </Button>
+            )}
+          </View>
+        )}
       </Card>
     </TouchableOpacity>
   );
@@ -308,197 +262,156 @@ const styles = StyleSheet.create({
   card: {
     marginHorizontal: spacing[4],
     marginVertical: spacing[2],
-    padding: spacing[4],
-    position: "relative",
-    ...shadows.sm,
+    padding: 0,
+    overflow: "hidden",
+    ...shadows.md,
   },
   cardExpired: {
-    opacity: 0.7,
+    opacity: 0.6,
   },
+
+  // Header - Estilo post
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: spacing[3],
+    padding: spacing[4],
+    paddingBottom: spacing[3],
   },
-  sportBadge: {
+  userInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    marginRight: spacing[3],
+  },
+  avatarPlaceholder: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.brand.primary,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: spacing[3],
+  },
+  avatarText: {
+    ...typography.variants.body,
+    color: colors.light.surface.primary,
+    fontWeight: "700",
+  },
+  userText: {
+    flex: 1,
+  },
+  userName: {
+    ...typography.variants.body,
+    fontWeight: "700",
+    color: colors.light.text.primary,
+    marginBottom: 2,
+  },
+  userMeta: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[1],
   },
-  sportText: {
+  ratingText: {
     ...typography.variants.bodySmall,
     fontWeight: "600",
-    color: colors.brand.primary,
-  },
-  headerBadges: {
-    flexDirection: "row",
-    gap: spacing[2],
-  },
-  content: {
-    marginBottom: spacing[3],
-  },
-
-  // Date & Time - Con fondo neutro
-  dateTimeContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.light.background.tertiary,
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    borderRadius: spacing[2],
-    marginBottom: spacing[3],
-    gap: spacing[2],
-  },
-  dateTimeContent: {
-    flex: 1,
-  },
-  dateText: {
-    ...typography.variants.body,
-    fontWeight: "700",
     color: colors.light.text.primary,
   },
-  timeText: {
+  subtitle: {
     ...typography.variants.bodySmall,
     color: colors.light.text.secondary,
   },
+  headerBadge: {
+    backgroundColor: colors.semantic.info.bg,
+    paddingHorizontal: spacing[2],
+    paddingVertical: spacing[1],
+    borderRadius: spacing[1],
+  },
+  badgeText: {
+    ...typography.variants.labelSmall,
+    fontWeight: "600",
+    color: colors.semantic.info.dark,
+  },
 
-  // Location
-  row: {
+  // Mensaje
+  messageContent: {
+    paddingHorizontal: spacing[4],
+    paddingBottom: spacing[3],
+  },
+  messageText: {
+    ...typography.variants.body,
+    color: colors.light.text.primary,
+    lineHeight: 22,
+  },
+
+  // Información del reto
+  infoSection: {
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    backgroundColor: colors.light.background.tertiary,
+    gap: spacing[3],
+  },
+  infoRow: {
     flexDirection: "row",
     alignItems: "flex-start",
-    marginBottom: spacing[2],
     gap: spacing[2],
   },
-  rowContent: {
+  infoContent: {
     flex: 1,
   },
-  locationName: {
+  infoLabel: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.secondary,
+    marginBottom: 2,
+  },
+  infoValue: {
     ...typography.variants.body,
-    fontWeight: "500",
+    fontWeight: "600",
     color: colors.light.text.primary,
   },
-  distanceText: {
+  infoSubValue: {
     ...typography.variants.bodySmall,
     color: colors.light.text.secondary,
     marginTop: 2,
   },
 
-  // Message
-  messageContainer: {
-    backgroundColor: colors.light.background.secondary,
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    borderRadius: spacing[2],
-    marginTop: spacing[2],
-    borderLeftWidth: 3,
-    borderLeftColor: colors.brand.primary,
-  },
-  messageText: {
-    ...typography.variants.bodySmall,
-    color: colors.light.text.secondary,
-    fontStyle: "italic",
+  // Status badges
+  statusBadges: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing[2],
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[3],
   },
 
   // Footer
   footer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    padding: spacing[4],
     paddingTop: spacing[3],
-    borderTopWidth: 1,
-    borderTopColor: colors.light.border.light,
+    paddingBottom: spacing[2],
   },
-  organizer: {
+  footerInfo: {
     flexDirection: "row",
     alignItems: "center",
-    flex: 1,
-    marginRight: spacing[2],
+    gap: spacing[2],
   },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    marginRight: spacing[2],
-  },
-  avatarExpired: {
-    opacity: 0.5,
-  },
-  avatarPlaceholder: {
-    backgroundColor: colors.brand.primary,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  avatarPlaceholderExpired: {
-    backgroundColor: colors.light.text.tertiary,
-  },
-  avatarText: {
-    ...typography.variants.labelSmall,
-    fontWeight: "600",
-    color: colors.light.surface.primary,
-  },
-  organizerName: {
+  footerText: {
     ...typography.variants.bodySmall,
     color: colors.light.text.secondary,
     flex: 1,
   },
 
-  // CTA Buttons
-  ctaButton: {
-    flexDirection: "row",
-    alignItems: "center",
+  // Action button
+  actionButton: {
     paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2],
-    borderRadius: spacing[2],
-    gap: spacing[1],
+    paddingBottom: spacing[4],
   },
-  ctaPrimary: {
-    backgroundColor: colors.brand.primary,
-  },
-  ctaOwner: {
-    backgroundColor: colors.brand.primaryLight,
-    borderWidth: 1,
-    borderColor: colors.brand.primary,
-  },
-  ctaApplied: {
-    backgroundColor: "***REMOVED***f0fdf4", // colors.semantic.success.bg
-    borderWidth: 1,
-    borderColor: "***REMOVED***22c55e", // colors.semantic.success.main
-  },
-  ctaFull: {
-    backgroundColor: colors.light.background.tertiary,
-  },
-  ctaDisabled: {
-    backgroundColor: colors.light.background.tertiary,
-    opacity: 0.6,
-  },
-  ctaDefault: {
-    backgroundColor: colors.light.background.secondary,
-    borderWidth: 1,
-    borderColor: colors.light.border.medium,
-  },
-  ctaTextPrimary: {
-    ...typography.variants.labelSmall,
-    color: colors.light.surface.primary,
-    fontWeight: "600",
-  },
-  ctaTextOwner: {
-    ...typography.variants.labelSmall,
-    color: colors.brand.primary,
-    fontWeight: "600",
-  },
-  ctaTextApplied: {
-    ...typography.variants.labelSmall,
-    color: "***REMOVED***16a34a", // colors.semantic.success.dark
-    fontWeight: "600",
-  },
-  ctaTextSecondary: {
-    ...typography.variants.labelSmall,
-    color: colors.light.text.secondary,
-    fontWeight: "500",
-  },
-
-  textExpired: {
-    color: colors.light.text.tertiary,
+  button: {
+    width: "100%",
   },
 });

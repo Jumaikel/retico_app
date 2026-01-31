@@ -632,14 +632,14 @@ export function TimeSlotsGrid({
 
     // Verificar si ya está seleccionado (deseleccionar)
     if (selectedTimes.includes(time)) {
-      const newTimes = selectedTimes.filter(t => t !== time);
+      const newTimes = selectedTimes.filter((t) => t !== time);
       onSelect(newTimes);
       return;
     }
 
     // Verificar si es consecutivo
     const timeHour = parseInt(time.split(":")[0]);
-    const selectedHours = selectedTimes.map(t => parseInt(t.split(":")[0]));
+    const selectedHours = selectedTimes.map((t) => parseInt(t.split(":")[0]));
     const minHour = Math.min(...selectedHours);
     const maxHour = Math.max(...selectedHours);
 
@@ -1247,7 +1247,7 @@ export function BottomReserveBar({
   loading = false,
 }: BottomReserveBarProps) {
   const totalPrice = pricePerHour * totalHours;
-  
+
   return (
     <View style={styles.bottomBar}>
       <View style={styles.bottomBarContent}>

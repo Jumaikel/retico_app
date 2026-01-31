@@ -536,11 +536,32 @@ export const ProposalsService = {
       throw new Error("Esta postulación ya no está activa");
     }
 
+    // Check if was accepted (to decrement counter)
+    const wasAccepted = application.status === MatchStatus.ACCEPTED;
+
     // Update to cancelled
     const updatedApplication = await MatchApplicationsDatasource.updateStatus(
       application.id,
       MatchStatus.CANCELLED,
     );
+
+    // If was accepted, decrement confirmed players count
+    if (wasAccepted) {
+      const challenge = await ChallengesDatasource.getById(challengeId);
+      const currentConfirmed = challenge.confirmedPlayers || 0;
+      const newConfirmedCount = Math.max(0, currentConfirmed - 1);
+      
+      await ChallengesDatasource.update(challengeId, {
+        confirmedPlayers: newConfirmedCount,
+      });
+
+      // If was FULL, might need to reopen
+      if (challenge.status === ChallengeStatus.FULL) {
+        await ChallengesDatasource.update(challengeId, {
+          status: ChallengeStatus.OPEN,
+        });
+      }
+    }
 
     // Notify the organizer about the cancellation
     try {
@@ -625,10 +646,16 @@ export const ProposalsService = {
       MatchStatus.ACCEPTED,
     );
 
-    // 7. Check if challenge should transition to FULL
+    // 7. Update confirmed players count in challenge
+    const newConfirmedCount = confirmedCount + 1;
+    await ChallengesDatasource.update(challenge.id, {
+      confirmedPlayers: newConfirmedCount,
+    });
+
+    // 8. Check if challenge should transition to FULL
     const newStatus = getStatusAfterAccept(
       challenge.maxPlayers,
-      confirmedCount,
+      newConfirmedCount,
     );
 
     if (
@@ -640,7 +667,7 @@ export const ProposalsService = {
       });
     }
 
-    // 8. Notify the applicant
+    // 9. Notify the applicant
     try {
       const organizer = await UsersDatasource.getById(currentUserId);
       const court = await CourtsDatasource.getById(reservation.courtId);

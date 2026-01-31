@@ -208,7 +208,8 @@ export function mapToChallengeDetail(
     .filter((a) => a.application.status === MatchStatus.PENDING)
     .map((a) => mapToApplicationVM(a.application, a.user));
 
-  const confirmedCount = confirmedApplications.length;
+  // Usar el valor de la BD directamente
+  const confirmedCount = challenge.confirmedPlayers || 0;
   const isExpired = isChallengeExpired(challenge.expiresAt);
 
   return {

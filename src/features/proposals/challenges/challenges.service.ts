@@ -197,15 +197,8 @@ export async function getChallengeFeed(
   );
   const organizersMap = new Map(organizers.map((u) => [u.id, u]));
 
-  // 9. Contar postulaciones aceptadas por reto
-  const allApplications = await MatchApplicationsDatasource.getAll();
-  const confirmedCountMap = new Map<number, number>();
-  for (const app of allApplications) {
-    if (app.status === MatchStatus.ACCEPTED) {
-      const current = confirmedCountMap.get(app.challengeId) || 0;
-      confirmedCountMap.set(app.challengeId, current + 1);
-    }
-  }
+  // 9. Usar confirmedPlayers de la BD (ya no necesitamos contar manualmente)
+  // El campo rto_jugadores_confirmados se actualiza al aceptar/cancelar postulaciones
 
   // 10. Mapear a ViewModels
   let feedItems: (ChallengeFeedItemVM & {
@@ -216,7 +209,8 @@ export async function getChallengeFeed(
     const court = courtsMap.get(reservation.courtId)!;
     const sport = sportsMap.get(court.sportId)!;
     const organizer = organizersMap.get(reservation.bookerId)!;
-    const confirmedCount = confirmedCountMap.get(challenge.id) || 0;
+    // Usar el valor de la BD directamente
+    const confirmedCount = challenge.confirmedPlayers || 0;
 
     return {
       ...mapToChallengeFeedItem({
