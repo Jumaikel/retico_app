@@ -339,27 +339,35 @@ export default function CourtDetailScreen() {
 
           <CourtPriceCard pricePerHour={court.pricePerHour} />
 
-          <DateSelector selectedISO={selectedDate} onSelect={setSelectedDate} />
+          {/* Mostrar elementos de reserva solo si no están bloqueadas */}
+          {court.blockReservations !== "SI" && (
+            <>
+              <DateSelector
+                selectedISO={selectedDate}
+                onSelect={setSelectedDate}
+              />
 
-          <TimeSlotsGrid
-            schedules={schedules}
-            selectedDate={selectedDate}
-            selectedTimes={selectedTimes}
-            onSelect={setSelectedTimes}
-            getReservationsByDate={getReservationsByDate}
-          />
+              <TimeSlotsGrid
+                schedules={schedules}
+                selectedDate={selectedDate}
+                selectedTimes={selectedTimes}
+                onSelect={setSelectedTimes}
+                getReservationsByDate={getReservationsByDate}
+              />
 
-          <ReservationCommentCard
-            value={reservationComment}
-            onChange={setReservationComment}
-            disabled={selectedTimes.length === 0}
-          />
+              <ReservationCommentCard
+                value={reservationComment}
+                onChange={setReservationComment}
+                disabled={selectedTimes.length === 0}
+              />
 
-          <NeedsRivalCard
-            value={needsRival}
-            onToggle={() => setNeedsRival((p) => !p)}
-            disabled={selectedTimes.length === 0}
-          />
+              <NeedsRivalCard
+                value={needsRival}
+                onToggle={() => setNeedsRival((p) => !p)}
+                disabled={selectedTimes.length === 0}
+              />
+            </>
+          )}
 
           {needsRival && selectedTimes.length > 0 && (
             <ChallengeInfoCard
@@ -407,13 +415,16 @@ export default function CourtDetailScreen() {
         </View>
       </ScrollView>
 
-      <BottomReserveBar
-        pricePerHour={court.pricePerHour}
-        totalHours={selectedTimes.length}
-        disabled={selectedTimes.length === 0 || creatingReservation}
-        onReserve={handleReserve}
-        loading={creatingReservation}
-      />
+      {/* Mostrar barra de reserva solo si no están bloqueadas */}
+      {court.blockReservations !== "SI" && (
+        <BottomReserveBar
+          pricePerHour={court.pricePerHour}
+          totalHours={selectedTimes.length}
+          disabled={selectedTimes.length === 0 || creatingReservation}
+          onReserve={handleReserve}
+          loading={creatingReservation}
+        />
+      )}
 
       {/* Floating Comment Button */}
       {currentUser && (
