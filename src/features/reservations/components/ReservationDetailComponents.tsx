@@ -89,12 +89,11 @@ export function DateTimeInfoCard({
   startTime,
   endTime,
 }: DateTimeInfoCardProps) {
-  const formattedDate = new Date(date).toLocaleDateString("es-CR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const dateObj = new Date(date);
+  const dayName = dateObj.toLocaleDateString("es-CR", { weekday: "long" });
+  const dayNumber = dateObj.getDate();
+  const monthName = dateObj.toLocaleDateString("es-CR", { month: "long" });
+  const year = dateObj.getFullYear();
 
   const timeRange = `${startTime.substring(0, 5)} - ${endTime.substring(0, 5)}`;
 
@@ -106,16 +105,21 @@ export function DateTimeInfoCard({
       </View>
 
       <View style={styles.cardContent}>
-        <InfoRow
-          icon={<Calendar size={18} color={colors.light.text.secondary} />}
-          label="Fecha"
-          value={formattedDate}
-        />
-        <InfoRow
-          icon={<Clock size={18} color={colors.light.text.secondary} />}
-          label="Horario"
-          value={timeRange}
-        />
+        <View style={styles.dateTimeDisplay}>
+          <View style={styles.dateBlock}>
+            <Text style={styles.dayNumber}>{dayNumber}</Text>
+            <Text style={styles.monthName}>{monthName}</Text>
+            <Text style={styles.yearText}>{year}</Text>
+            <Text style={styles.dayName}>{dayName}</Text>
+          </View>
+
+          <View style={styles.timeDivider} />
+
+          <View style={styles.timeBlock}>
+            <Clock size={32} color={colors.brand.primary} />
+            <Text style={styles.timeText}>{timeRange}</Text>
+          </View>
+        </View>
       </View>
     </Card>
   );
@@ -128,29 +132,37 @@ interface CourtInfoCardProps {
   court: Court;
   sport: Sport;
   rating?: number | null;
+  onOpenMap?: () => void;
 }
 
-export function CourtInfoCard({ court, sport, rating }: CourtInfoCardProps) {
+export function CourtInfoCard({
+  court,
+  sport,
+  rating,
+  onOpenMap,
+}: CourtInfoCardProps) {
+  const hasLocation = court.latitude && court.longitude;
+
   return (
     <Card style={styles.card}>
       <View style={styles.cardHeader}>
         <MapPin size={20} color={colors.brand.primary} />
         <Text style={styles.cardTitle}>Cancha</Text>
+        {rating !== null && rating !== undefined && (
+          <View style={styles.ratingContainer}>
+            <Star
+              size={16}
+              color={colors.semantic.warning.main}
+              fill={colors.semantic.warning.main}
+            />
+            <Text style={styles.ratingText}>{rating.toFixed(1)}</Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.cardContent}>
         <View style={styles.courtHeader}>
           <Text style={styles.courtName}>{court.name}</Text>
-          {rating !== null && rating !== undefined && (
-            <View style={styles.ratingContainer}>
-              <Star
-                size={16}
-                color={colors.semantic.warning.main}
-                fill={colors.semantic.warning.main}
-              />
-              <Text style={styles.ratingText}>{rating.toFixed(1)}</Text>
-            </View>
-          )}
         </View>
         <Badge variant="info" size="sm">
           {sport.name}
@@ -167,6 +179,18 @@ export function CourtInfoCard({ court, sport, rating }: CourtInfoCardProps) {
           <View style={styles.locationRow}>
             <Phone size={16} color={colors.light.text.secondary} />
             <Text style={styles.locationText}>{court.phone}</Text>
+          </View>
+        )}
+
+        {/* Botón para abrir mapa */}
+        {hasLocation && onOpenMap && (
+          <View style={styles.mapButtonContainer}>
+            <Button onPress={onOpenMap} variant="outline">
+              <View style={styles.mapButtonContent}>
+                <MapPin size={18} color={colors.brand.primary} />
+                <Text style={styles.mapButtonText}>Abrir en Mapa</Text>
+              </View>
+            </Button>
           </View>
         )}
       </View>
@@ -304,17 +328,23 @@ export function PriceInfoCard({
 
   return (
     <Card style={styles.card}>
-      <View style={styles.priceContent}>
-        <View>
-          <Text style={styles.priceLabel}>Precio por hora</Text>
-          <Text style={styles.priceValue}>{formattedPrice}</Text>
-        </View>
-        {paymentMethod && (
-          <View>
-            <Text style={styles.priceLabel}>Método de pago</Text>
-            <Text style={styles.paymentMethod}>{paymentMethod}</Text>
+      <View style={styles.cardHeader}>
+        <Text style={styles.cardTitle}>💰 Información de Pago</Text>
+      </View>
+
+      <View style={styles.cardContent}>
+        <View style={styles.priceDisplayContainer}>
+          <View style={styles.priceMainInfo}>
+            <Text style={styles.priceLabel}>Precio por hora</Text>
+            <Text style={styles.priceValue}>{formattedPrice}</Text>
           </View>
-        )}
+          {paymentMethod && (
+            <View style={styles.paymentMethodInfo}>
+              <Text style={styles.priceLabel}>Método de pago</Text>
+              <Text style={styles.paymentMethod}>{paymentMethod}</Text>
+            </View>
+          )}
+        </View>
       </View>
     </Card>
   );
@@ -579,19 +609,13 @@ export function RatePlayerModal({
         )}
 
         <View style={styles.adminActionsRow}>
-          <Button
-            onPress={onClose}
-            variant="outline"
-            disabled={loading}
-            style={styles.adminButton}
-          >
+          <Button onPress={onClose} variant="outline" disabled={loading}>
             Cancelar
           </Button>
           <Button
             onPress={handleRate}
             variant="primary"
             disabled={selectedRating === 0 || loading}
-            style={styles.adminButton}
           >
             {loading ? "Guardando..." : "Calificar"}
           </Button>
@@ -651,6 +675,59 @@ const styles = StyleSheet.create({
     gap: spacing[3],
   },
 
+  // Date Time Display
+  dateTimeDisplay: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    padding: spacing[4],
+    backgroundColor: colors.light.background.secondary,
+    borderRadius: spacing.radius.lg,
+  },
+  dateBlock: {
+    alignItems: "center",
+    gap: spacing[1],
+    flex: 1,
+  },
+  dayNumber: {
+    fontSize: 42,
+    fontWeight: typography.fontWeight.extrabold,
+    color: colors.brand.primary,
+    lineHeight: 42,
+  },
+  monthName: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.secondary,
+    textTransform: "uppercase",
+    fontWeight: typography.fontWeight.semibold,
+  },
+  yearText: {
+    ...typography.variants.caption,
+    color: colors.light.text.tertiary,
+  },
+  dayName: {
+    ...typography.variants.bodySmall,
+    color: colors.light.text.primary,
+    fontWeight: typography.fontWeight.medium,
+    textTransform: "capitalize",
+  },
+  timeDivider: {
+    width: 1,
+    height: 80,
+    backgroundColor: colors.light.border.light,
+    marginHorizontal: spacing[3],
+  },
+  timeBlock: {
+    alignItems: "center",
+    gap: spacing[2],
+    flex: 1,
+  },
+  timeText: {
+    ...typography.variants.h3,
+    color: colors.light.text.primary,
+    fontWeight: typography.fontWeight.bold,
+  },
+
   // Court
   courtHeader: {
     flexDirection: "row",
@@ -688,6 +765,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
+  // Map Button
+  mapButtonContainer: {
+    marginTop: spacing[4],
+    paddingTop: spacing[4],
+    borderTopWidth: 1,
+    borderTopColor: colors.light.border.light,
+  },
+  mapButtonContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+  },
+  mapButtonText: {
+    ...typography.variants.label,
+    color: colors.brand.primary,
+    fontWeight: typography.fontWeight.semibold,
+  },
+
   // Info Row
   infoRow: {
     flexDirection: "row",
@@ -719,6 +815,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
+  priceDisplayContainer: {
+    width: "100%",
+    gap: spacing[3],
+  },
+  priceMainInfo: {
+    alignItems: "center",
+  },
   priceLabel: {
     ...typography.variants.caption,
     color: colors.light.text.secondary,
@@ -728,6 +831,12 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.xl,
     fontWeight: typography.fontWeight.extrabold,
     color: colors.brand.primary,
+  },
+  paymentMethodInfo: {
+    alignItems: "center",
+    paddingTop: spacing[3],
+    borderTopWidth: 1,
+    borderTopColor: colors.light.border.light,
   },
   paymentMethod: {
     ...typography.variants.body,

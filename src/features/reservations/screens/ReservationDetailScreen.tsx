@@ -16,9 +16,12 @@ import {
   Modal,
   TextInput,
   TouchableOpacity,
+  Share,
+  Platform,
+  Linking,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ArrowLeft } from "lucide-react-native";
+import { ArrowLeft, Share2 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { useReservationFullDetail } from "../hooks/useReservationFullDetail";
 import { usePlayerRatingByReservation } from "../hooks/usePlayerRatingByReservation";
@@ -226,6 +229,80 @@ export default function ReservationDetailScreen() {
     router.push(`${messageRoute}/${data.reservation.id}?type=reservation`);
   };
 
+  const handleShare = async () => {
+    if (!data) return;
+
+    try {
+      const { reservation, court, sport } = data;
+
+      // Formatear fecha y hora
+      const date = new Date(reservation.date);
+      const formattedDate = date.toLocaleDateString("es-CR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+      const timeRange = `${reservation.startTime.substring(0, 5)} - ${reservation.endTime.substring(0, 5)}`;
+
+      // Crear link de Google Maps si hay coordenadas
+      let mapLink = "";
+      if (court.latitude && court.longitude) {
+        mapLink = `https://www.google.com/maps/search/?api=1&query=${court.latitude},${court.longitude}`;
+      }
+
+      // Mensaje completo
+      const message = `🏟️ Reservación en ${court.name}
+
+📅 Fecha: ${formattedDate}
+⏰ Horario: ${timeRange}
+🏀 Deporte: ${sport.name}
+📍 Dirección: ${court.address || "No especificada"}
+💰 Precio: ₡${reservation.pricePerHour.toLocaleString()} por hora${mapLink ? `\n\n🗺️ Ver ubicación:\n${mapLink}` : ""}
+
+¡Nos vemos ahí!`;
+
+      await Share.share(
+        {
+          message,
+          title: `Reservación: ${court.name}`,
+          ...(Platform.OS === "ios" && { url: mapLink || undefined }),
+        },
+        {
+          dialogTitle: "Compartir reservación",
+        },
+      );
+    } catch (error) {
+      console.error("Error al compartir:", error);
+      Alert.alert("Error", "No se pudo compartir la reservación");
+    }
+  };
+
+  const handleOpenMap = () => {
+    if (!data?.court.latitude || !data?.court.longitude) {
+      Alert.alert("Error", "No hay coordenadas disponibles para esta cancha");
+      return;
+    }
+
+    const { latitude, longitude } = data.court;
+    const label = encodeURIComponent(data.court.name);
+
+    // URL para diferentes plataformas
+    const url = Platform.select({
+      ios: `maps:0,0?q=${label}@${latitude},${longitude}`,
+      android: `geo:0,0?q=${latitude},${longitude}(${label})`,
+      default: `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`,
+    });
+
+    Linking.openURL(url!).catch(() => {
+      // Si falla, intentar con Google Maps en navegador
+      const fallbackUrl = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+      Linking.openURL(fallbackUrl).catch(() => {
+        Alert.alert("Error", "No se pudo abrir el mapa");
+      });
+    });
+  };
+
   const handleRatePlayer = async (rating: number) => {
     try {
       setActionLoading(true);
@@ -282,7 +359,9 @@ export default function ReservationDetailScreen() {
           <ArrowLeft size={24} color={colors.light.text.primary} />
         </Pressable>
         <Text style={styles.headerTitle}>Detalle de Reservación</Text>
-        <View style={styles.headerSpacer} />
+        <Pressable onPress={handleShare} style={styles.shareButton}>
+          <Share2 size={22} color={colors.brand.primary} />
+        </Pressable>
       </View>
 
       <ScrollView
@@ -300,7 +379,9 @@ export default function ReservationDetailScreen() {
       >
         {/* Estado */}
         {reservation.status && (
-          <ReservationStatusBadge status={reservation.status} />
+          <View style={{ alignItems: "center" }}>
+            <ReservationStatusBadge status={reservation.status} />
+          </View>
         )}
 
         {/* Busca rival badge */}
@@ -322,7 +403,12 @@ export default function ReservationDetailScreen() {
         />
 
         {/* Cancha */}
-        <CourtInfoCard court={court} sport={sport} rating={data.courtRating} />
+        <CourtInfoCard
+          court={court}
+          sport={sport}
+          rating={data.courtRating}
+          onOpenMap={handleOpenMap}
+        />
 
         {/* Usuario */}
         <UserInfoCard
@@ -495,6 +581,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.surface.primary,
     borderBottomWidth: 1,
     borderBottomColor: colors.light.border.light,
+    elevation: 2,
+    shadowColor: "***REMOVED***000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
   },
   backButton: {
     padding: spacing[2],
@@ -507,6 +598,10 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "center",
   },
+  shareButton: {
+    padding: spacing[2],
+    marginRight: -spacing[2],
+  },
   headerSpacer: {
     width: 40,
   },
@@ -514,6 +609,7 @@ const styles = StyleSheet.create({
   // ScrollView
   scrollView: {
     flex: 1,
+    backgroundColor: colors.light.background.primary,
   },
   scrollContent: {
     padding: spacing[4],
