@@ -9,7 +9,7 @@ import { useRouter } from "expo-router";
 import { colors } from "@/styles/theme";
 import { Header } from "@/components/layout/Header";
 import { ViewToggle } from "../components/ViewToggle";
-import { SportFilters } from "../components/SportFilters";
+import { FilterChips } from "@/components/ui/FilterChips";
 import { MapTab } from "../components/MapTab";
 import { ListTab } from "../components/ListTab";
 import { useMapExplorer } from "../hooks/useMapExplorer";
@@ -80,11 +80,12 @@ export function MapExplorerScreen() {
         }}
       />
 
-      <SportFilters
-        sports={sports}
-        selectedSport={selectedSport}
-        showOnlyFavorites={showOnlyFavorites}
-        onSelectSport={selectSport}
+      <FilterChips
+        options={sports}
+        selectedOption={selectedSport}
+        showFavoritesFilter={true}
+        favoritesActive={showOnlyFavorites}
+        onSelectOption={selectSport}
         onToggleFavorites={toggleFavorites}
         onClearFilters={clearFilters}
       />

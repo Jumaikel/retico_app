@@ -70,20 +70,19 @@ export function useChallengesFeed(
   const queryFilters: ChallengeFiltersState = useMemo(
     () => ({
       status: statusFilter,
-      sportId: sportFilter === "all" ? null : sportFilter,
+      sportName: sportFilter === "all" ? null : sportFilter,
       favoriteCourtsOnly: favoritesOnly,
     }),
     [statusFilter, sportFilter, favoritesOnly],
   );
 
-  // Parámetros geo
+  // Parámetros geo - solo pasar ubicación para calcular distancias, sin filtrar por radio
   const geoFilter = useMemo(() => {
-    if (!distanceFilter || !userLocation) return undefined;
+    if (!userLocation) return undefined;
     return {
       userLocation,
-      radiusKm: distanceFilter,
     };
-  }, [distanceFilter, userLocation]);
+  }, [userLocation]);
 
   // Query principal con infinite scroll
   const {
@@ -122,13 +121,6 @@ export function useChallengesFeed(
     staleTime: 30 * 1000, // 30 segundos
   });
 
-  // Query de deportes para filtros
-  const { data: sportsData, isLoading: isLoadingSports } = useQuery({
-    queryKey: ["sports"],
-    queryFn: () => ChallengesService.getSports(),
-    staleTime: 5 * 60 * 1000, // 5 minutos
-  });
-
   // Aplanar páginas
   const challenges = useMemo(() => {
     if (!challengesData?.pages) return [];
@@ -139,6 +131,20 @@ export function useChallengesFeed(
     if (!challengesData?.pages?.length) return 0;
     return challengesData.pages[0].total;
   }, [challengesData]);
+
+  // Extraer deportes únicos de los challenges disponibles (similar a MapExplorerScreen)
+  const sports = useMemo(() => {
+    const uniqueSports = new Set<string>();
+    challenges.forEach((challenge) => {
+      if (challenge.sportName) {
+        uniqueSports.add(challenge.sportName);
+      }
+    });
+    return Array.from(uniqueSports).map((sportName) => ({
+      id: sportName,
+      name: sportName,
+    }));
+  }, [challenges]);
 
   // Handlers
   const handleStatusFilterChange = useCallback(
@@ -189,14 +195,14 @@ export function useChallengesFeed(
 
   return {
     challenges,
-    sports: sportsData || [],
+    sports,
     filters: {
       status: statusFilter,
       sport: sportFilter,
       distance: distanceFilter,
       favoritesOnly,
     },
-    isLoading: isLoadingChallenges || isLoadingSports,
+    isLoading: isLoadingChallenges,
     isRefetching,
     isFetchingNextPage,
     error: challengesError ? String(challengesError) : null,

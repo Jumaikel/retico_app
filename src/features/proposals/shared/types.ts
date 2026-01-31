@@ -178,7 +178,7 @@ export type ChallengeStatusFilter =
   | "open"
   | "my_challenges"
   | "applied";
-export type SportFilterValue = "all" | number;
+export type SportFilterValue = "all" | string;
 export type DistanceFilter = number | null; // km or null for no filter
 
 /**
@@ -187,7 +187,8 @@ export type DistanceFilter = number | null; // km or null for no filter
  */
 export interface ChallengeFiltersState {
   status: ChallengeStatusFilter;
-  sportId: number | null;
+  sportId?: number | null;
+  sportName?: string | null;
   distance?: DistanceFilter;
   favoriteCourtsOnly?: boolean;
 }

@@ -147,13 +147,20 @@ export async function getChallengeFeed(
   );
   const sportsMap = new Map(sports.map((s) => [s.id, s]));
 
-  // 6. Aplicar filtro de deporte
+  // 6. Aplicar filtro de deporte (por nombre o ID)
   let filteredChallenges = validChallenges;
   if (filters.sportId) {
     filteredChallenges = validChallenges.filter((c) => {
       const res = reservationsByChallenge.get(c.id)!;
       const court = courtsMap.get(res.courtId);
       return court?.sportId === filters.sportId;
+    });
+  } else if (filters.sportName) {
+    filteredChallenges = validChallenges.filter((c) => {
+      const res = reservationsByChallenge.get(c.id)!;
+      const court = courtsMap.get(res.courtId);
+      const sport = court ? sportsMap.get(court.sportId) : null;
+      return sport?.name === filters.sportName;
     });
   }
 
@@ -170,17 +177,19 @@ export async function getChallengeFeed(
           return favoriteCourtIds.has(res.courtId);
         });
       } else {
-        // Usuario no tiene favoritas
+        // Usuario no tiene favoritas - retornar lista vacía
         console.log(
           "[ChallengesService] Usuario sin canchas favoritas configuradas",
         );
+        filteredChallenges = [];
       }
     } catch (err) {
-      // Tabla podría no existir
+      // Tabla podría no existir - retornar lista vacía para evitar mostrar todos los retos
       console.log(
         "[ChallengesService] Filtro de favoritas no disponible:",
         err,
       );
+      filteredChallenges = [];
     }
   }
 
@@ -200,10 +209,11 @@ export async function getChallengeFeed(
   // 9. Usar confirmedPlayers de la BD (ya no necesitamos contar manualmente)
   // El campo rto_jugadores_confirmados se actualiza al aceptar/cancelar postulaciones
 
-  // 10. Mapear a ViewModels
+  // 10. Mapear a ViewModels con datos adicionales para ordenamiento
   let feedItems: (ChallengeFeedItemVM & {
     courtLat?: number;
     courtLng?: number;
+    courtVerified?: boolean;
   })[] = filteredChallenges.map((challenge) => {
     const reservation = reservationsByChallenge.get(challenge.id)!;
     const court = courtsMap.get(reservation.courtId)!;
@@ -228,11 +238,12 @@ export async function getChallengeFeed(
       }),
       courtLat: court.latitude,
       courtLng: court.longitude,
+      courtVerified: court.verified === YesNo.YES,
     };
   });
 
-  // 11. Aplicar filtro de distancia
-  if (geoFilter?.userLocation && geoFilter?.radiusKm) {
+  // 11. Calcular distancias si hay ubicación del usuario (sin filtrar por radio)
+  if (geoFilter?.userLocation) {
     const withCoords = feedItems.filter(
       (p) => p.courtLat !== undefined && p.courtLng !== undefined,
     );
@@ -244,19 +255,34 @@ export async function getChallengeFeed(
       })),
       geoFilter.userLocation,
     );
-    feedItems = withDistance
-      .filter((p) => p.distance <= geoFilter.radiusKm!)
-      .map(({ latitude, longitude, distance, ...rest }) => ({
-        ...rest,
-        distance,
-      })) as typeof feedItems;
+    feedItems = withDistance.map(({ latitude, longitude, distance, ...rest }) => ({
+      ...rest,
+      distance,
+    })) as typeof feedItems;
   }
 
-  // 12. Ordenar: no expirados primero, luego por fecha más cercana
+  // 12. Ordenar por múltiples criterios:
+  // 1. No expirados primero
+  // 2. Canchas verificadas primero
+  // 3. Por cercanía (si hay ubicación del usuario)
+  // 4. Por fecha más cercana
   feedItems.sort((a, b) => {
+    // Primero: no expirados
     if (a.isExpired !== b.isExpired) {
       return a.isExpired ? 1 : -1;
     }
+    
+    // Segundo: canchas verificadas primero
+    if (a.courtVerified !== b.courtVerified) {
+      return a.courtVerified ? -1 : 1; // Verificadas primero
+    }
+    
+    // Tercero: por cercanía (si existe)
+    if (a.distance !== undefined && b.distance !== undefined) {
+      return a.distance - b.distance;
+    }
+    
+    // Cuarto: por fecha más cercana
     return new Date(a.date).getTime() - new Date(b.date).getTime();
   });
 
@@ -267,9 +293,9 @@ export async function getChallengeFeed(
   const paginatedItems = feedItems.slice(startIndex, endIndex);
   const hasMore = endIndex < total;
 
-  // 14. Limpiar coords internos
+  // 14. Limpiar campos auxiliares
   const cleanItems: ChallengeFeedItemVM[] = paginatedItems.map(
-    ({ courtLat, courtLng, ...rest }) => rest as ChallengeFeedItemVM,
+    ({ courtLat, courtLng, courtVerified, ...rest }) => rest as ChallengeFeedItemVM,
   );
 
   return {

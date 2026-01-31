@@ -30,7 +30,6 @@ import { useChallengeDetail } from "../hooks/useChallengeDetail";
 import { useApplicationMutations } from "../hooks/useApplicationMutations";
 import { useLocation } from "../hooks/useLocation";
 import { ChallengeCard } from "../components/ChallengeCard";
-import { ChallengeFilters } from "../components/ChallengeFilters";
 import {
   ChallengeEmptyState,
   type EmptyStateVariant,
@@ -42,7 +41,7 @@ import {
   SegmentedTabs,
   FadeIn,
   getStaggerDelay,
-  RefreshHeader,
+  FilterChips,
 } from "@/components/ui";
 import type {
   ChallengeFeedItemVM,
@@ -79,15 +78,10 @@ export function RetosScreen() {
   );
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   // Hook de ubicación para filtros geo
-  const {
-    location,
-    permissionStatus,
-    isLoading: locationLoading,
-    requestLocation,
-    isAvailable: locationAvailable,
-  } = useLocation();
+  const { location } = useLocation();
 
   // Mapear tab activo a filtro de estado del hook
   const statusFilterForTab = useMemo((): ChallengeStatusFilter => {
@@ -179,6 +173,13 @@ export function RetosScreen() {
     setShowApplyModal(true);
   }, []);
 
+  // Refresh manual
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
+  }, [refetch]);
+
   // Mostrar instrucciones y abrir lista de canchas
   const handleCreatePress = useCallback(() => {
     Alert.alert(
@@ -194,11 +195,6 @@ export function RetosScreen() {
       ],
     );
   }, [router]);
-
-  // Solicitar ubicación
-  const handleLocationRequest = useCallback(async () => {
-    await requestLocation();
-  }, [requestLocation]);
 
   // Infinite scroll
   const handleEndReached = useCallback(() => {
@@ -314,40 +310,6 @@ export function RetosScreen() {
     ],
   );
 
-  // Header con filtros (solo en tab "Retos")
-  const ListHeaderComponent = useCallback(() => {
-    if (activeTab !== "retos") {
-      return null;
-    }
-    return (
-      <ChallengeFilters
-        selectedSport={filters.sport}
-        selectedDistance={filters.distance}
-        favoritesOnly={filters.favoritesOnly}
-        sports={sports}
-        onSportChange={setSportFilter}
-        onDistanceChange={setDistanceFilter}
-        onFavoritesChange={setFavoritesFilter}
-        onLocationRequest={handleLocationRequest}
-        locationAvailable={locationAvailable && permissionStatus === "granted"}
-        locationLoading={locationLoading}
-        showDistanceFilter={locationAvailable}
-        showFavoritesFilter
-      />
-    );
-  }, [
-    activeTab,
-    filters,
-    sports,
-    setSportFilter,
-    setDistanceFilter,
-    setFavoritesFilter,
-    handleLocationRequest,
-    locationAvailable,
-    permissionStatus,
-    locationLoading,
-  ]);
-
   const ListFooterComponent = useCallback(
     () =>
       isFetchingNextPage ? (
@@ -366,6 +328,16 @@ export function RetosScreen() {
   const expiredCount = useMemo(
     () => challenges.filter((c) => c.isExpired).length,
     [challenges],
+  );
+
+  // Mapear sports a FilterOption format
+  const sportOptions = useMemo(
+    () =>
+      sports.map((sport) => ({
+        id: sport.name,
+        name: sport.name,
+      })),
+    [sports],
   );
 
   return (
@@ -420,17 +392,22 @@ export function RetosScreen() {
           </View>
         )}
 
-        {/* RefreshHeader con mensaje */}
-        <RefreshHeader
-          isRefreshing={isRefetching && !isFetchingNextPage}
-          message="Actualizando retos..."
-          successMessage="¡Retos actualizados!"
-        />
+        {/* Filtros (solo en tab "Retos") */}
+        {activeTab === "retos" && (
+          <FilterChips
+            options={sportOptions}
+            selectedOption={filters.sport === "all" ? null : filters.sport}
+            showFavoritesFilter={true}
+            favoritesActive={filters.favoritesOnly}
+            onSelectOption={(sportId) => setSportFilter(sportId || "all")}
+            onToggleFavorites={() => setFavoritesFilter(!filters.favoritesOnly)}
+            onClearFilters={resetFilters}
+          />
+        )}
 
         {/* Feed de retos con skeleton loader */}
         {isLoading && challenges.length === 0 ? (
           <View style={styles.skeletonContainer}>
-            {activeTab === "retos" && <ListHeaderComponent />}
             <ChallengeCardSkeleton count={4} />
           </View>
         ) : (
@@ -438,7 +415,6 @@ export function RetosScreen() {
             data={filteredChallenges}
             renderItem={renderItem}
             keyExtractor={keyExtractor}
-            ListHeaderComponent={ListHeaderComponent}
             ListEmptyComponent={ListEmptyComponent}
             ListFooterComponent={ListFooterComponent}
             contentContainerStyle={[
@@ -450,8 +426,8 @@ export function RetosScreen() {
             onEndReachedThreshold={0.3}
             refreshControl={
               <RefreshControl
-                refreshing={isRefetching && !isFetchingNextPage}
-                onRefresh={refetch}
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
                 colors={[colors.brand.primary]}
                 tintColor={colors.brand.primary}
               />

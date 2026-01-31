@@ -6,6 +6,8 @@ export { GoogleSignInButton } from "./GoogleSignInButton";
 export { Chip } from "./Chip";
 export { TextField } from "./TextField";
 export { TimePickerField } from "./TimePickerField";
+export { FilterChips } from "./FilterChips";
+export type { FilterOption } from "./FilterChips";
 
 // Display Components
 export { Card } from "./Card";
