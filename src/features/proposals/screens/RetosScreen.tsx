@@ -440,8 +440,8 @@ export function RetosScreen() {
           </View>
         )}
 
-        {/* Filtros (solo en tab "Retos") */}
-        {activeTab === "retos" && (
+        {/* Filtros (solo en tab "Retos" y "Postulados") */}
+        {(activeTab === "retos" || activeTab === "postulados") && (
           <FilterChips
             options={sportOptions}
             selectedOption={filters.sport === "all" ? null : filters.sport}

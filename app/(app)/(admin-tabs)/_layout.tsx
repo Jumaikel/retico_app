@@ -10,6 +10,7 @@ import {
   Bell,
   BarChart3,
   MessageSquare,
+  Users,
 } from "lucide-react-native";
 import { colors, spacing } from "@/styles/theme";
 
@@ -74,6 +75,20 @@ export default function AdminTabsLayout() {
           title: "Reservas",
           tabBarIcon: ({ color, size, focused }) => (
             <Bell
+              size={size - 2}
+              color={color}
+              strokeWidth={focused ? 2.5 : 2}
+            />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="proposals"
+        options={{
+          title: "Retos",
+          tabBarIcon: ({ color, size, focused }) => (
+            <Users
               size={size - 2}
               color={color}
               strokeWidth={focused ? 2.5 : 2}

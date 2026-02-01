@@ -177,7 +177,7 @@ export function useChallengesFeed(
   );
 
   const handleResetFilters = useCallback(() => {
-    setStatusFilter("all");
+    // No reseteamos statusFilter porque está controlado por los tabs
     setSportFilter("all");
     setDistanceFilter(null);
     setFavoritesOnly(false);
