@@ -37,6 +37,8 @@ interface HeaderBarProps {
   title?: string;
   onPressLeft?: () => void;
   onPressSettings?: () => void;
+  onPressRight?: () => void;
+  rightIcon?: LucideIcon;
   style?: ViewProps["style"];
 }
 
@@ -44,6 +46,8 @@ export function HeaderBar({
   title = "",
   onPressLeft,
   onPressSettings,
+  onPressRight,
+  rightIcon: RightIcon,
   style,
 }: HeaderBarProps) {
   return (
@@ -64,7 +68,18 @@ export function HeaderBar({
           <View style={styles.headerButton} />
         )}
         <Text style={styles.headerTitle}>{title}</Text>
-        {onPressSettings ? (
+        {onPressRight && RightIcon ? (
+          <Pressable
+            accessibilityLabel="Abrir opciones"
+            onPress={onPressRight}
+            style={({ pressed }) => [
+              styles.headerButton,
+              pressed && styles.headerButtonPressed,
+            ]}
+          >
+            <RightIcon size={22} color={colors.light.text.tertiary} />
+          </Pressable>
+        ) : onPressSettings ? (
           <Pressable
             accessibilityLabel="Abrir configuración"
             onPress={onPressSettings}

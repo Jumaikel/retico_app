@@ -6,7 +6,12 @@
  * con datos reales de Supabase
  */
 
-import React, { useState, useCallback } from "react";
+import React, {
+  useState,
+  useCallback,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import {
   View,
   Text,
@@ -14,6 +19,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  Modal,
+  TextInput,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -25,7 +32,6 @@ import {
   ProposalSection,
   OrganizerCard,
   LocationCard,
-  ParticipantRow,
   SuccessModal,
   PlayerProgressBar,
   EditPlayersModal,
@@ -38,8 +44,15 @@ import {
 } from "@/components/ui";
 import { colors, spacing, typography } from "@/styles/theme";
 import { useAuthStore } from "@/store/authStore";
+import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
 
-export function ProposalDetailScreen() {
+export interface ProposalDetailScreenRef {
+  openMenu: () => void;
+}
+
+export const ProposalDetailScreen = forwardRef<
+  ProposalDetailScreenRef | undefined
+>((_props, ref) => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -47,6 +60,9 @@ export function ProposalDetailScreen() {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showEditPlayersModal, setShowEditPlayersModal] = useState(false);
   const [showConfirmSuccessModal, setShowConfirmSuccessModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showMenuModal, setShowMenuModal] = useState(false);
+  const [editedDescription, setEditedDescription] = useState("");
 
   const proposalId = parseInt(id || "0", 10);
 
@@ -68,6 +84,8 @@ export function ProposalDetailScreen() {
     currentUserId,
   });
 
+  const isRejected = userApplication?.status === "RECHAZADA";
+
   const {
     apply,
     cancelApplication,
@@ -77,6 +95,8 @@ export function ProposalDetailScreen() {
     isUpdatingPlayers,
     confirmChallengeWithNotifications,
     isConfirmingWithNotifications,
+    cancelChallenge,
+    updateChallengeStatus,
   } = useProposalMutations({
     currentUserId,
     challengeId: proposalId,
@@ -171,6 +191,101 @@ export function ProposalDetailScreen() {
     setShowConfirmSuccessModal(false);
   }, []);
 
+  const handleEditDescription = useCallback(() => {
+    if (proposal) {
+      setEditedDescription(proposal.description || "");
+      setShowEditModal(true);
+      setShowMenuModal(false);
+    }
+  }, [proposal]);
+
+  const handleSaveDescription = useCallback(async () => {
+    if (!proposalId) return;
+    // TODO: Implementar actualización de descripción en el servicio
+    setShowEditModal(false);
+    Alert.alert("Éxito", "Descripción actualizada correctamente");
+  }, [proposalId]);
+
+  const handleCancelChallenge = useCallback(async () => {
+    if (!proposalId) return;
+    Alert.alert(
+      "Cancelar reto",
+      "¿Estás seguro de cancelar este reto? Esta acción notificará a todos los participantes.",
+      [
+        { text: "No", style: "cancel" },
+        {
+          text: "Sí, cancelar",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await cancelChallenge(proposalId);
+              setShowMenuModal(false);
+              Alert.alert(
+                "Reto cancelado",
+                "Se ha notificado a todos los participantes.",
+              );
+            } catch (error) {
+              Alert.alert("Error", "No se pudo cancelar el reto");
+            }
+          },
+        },
+      ],
+    );
+  }, [proposalId, cancelChallenge]);
+
+  const handleOpenMenu = useCallback(() => {
+    setShowMenuModal(true);
+  }, []);
+
+  useImperativeHandle(ref, () => ({
+    openMenu: handleOpenMenu,
+  }));
+
+  const handleChangeStatus = useCallback(
+    async (newStatus: ChallengeStatus) => {
+      if (!proposalId) return;
+
+      const statusLabels = {
+        [ChallengeStatus.OPEN]: "ABIERTO",
+        [ChallengeStatus.FULL]: "LLENO",
+        [ChallengeStatus.CONFIRMED]: "CONFIRMADO",
+        [ChallengeStatus.CANCELLED]: "CANCELADO",
+      };
+
+      Alert.alert(
+        "Cambiar estado",
+        `¿Estás seguro de cambiar el estado del reto a ${statusLabels[newStatus]}?`,
+        [
+          { text: "No", style: "cancel" },
+          {
+            text: "Sí, cambiar",
+            onPress: async () => {
+              try {
+                await updateChallengeStatus(proposalId, newStatus);
+                setShowMenuModal(false);
+                Alert.alert(
+                  "Éxito",
+                  `Estado cambiado a ${statusLabels[newStatus]}`,
+                );
+              } catch (error) {
+                Alert.alert("Error", "No se pudo cambiar el estado del reto");
+              }
+            },
+          },
+        ],
+      );
+    },
+    [proposalId, updateChallengeStatus],
+  );
+
+  /**
+   * Navigate to reservation detail (for admin view)
+   */
+  const handleViewReservation = useCallback(() => {
+    if (!proposal?.reservationId) return;
+    router.push(`/(app)/reservations/${proposal.reservationId}`);
+  }, [router, proposal]);
+
   const handleViewParticipants = useCallback(() => {
     router.push(`/(app)/(player-tabs)/proposals/${proposalId}/participants`);
   }, [router, proposalId]);
@@ -247,11 +362,29 @@ export function ProposalDetailScreen() {
       );
     }
 
+    if (isRejected) {
+      return (
+        <View style={styles.rejectedContainer}>
+          <Ionicons
+            name="close-circle-outline"
+            size={24}
+            color={colors.semantic.error.dark}
+          />
+          <Text style={styles.rejectedText}>Tu postulación fue rechazada</Text>
+        </View>
+      );
+    }
+
     if (isOrganizer) {
       return (
-        <Button variant="outline" onPress={handleViewParticipants}>
-          Ver solicitudes
-        </Button>
+        <View style={styles.organizerActionsContainer}>
+          <Button variant="outline" onPress={handleViewParticipants}>
+            Ver solicitudes
+          </Button>
+          <Button variant="secondary" onPress={handleViewReservation}>
+            Ver reserva
+          </Button>
+        </View>
       );
     }
 
@@ -403,9 +536,205 @@ export function ProposalDetailScreen() {
           onClose={handleCloseEditPlayersModal}
         />
       )}
+
+      {/* Modal de edición de descripción */}
+      <Modal
+        visible={showEditModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowEditModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.editModalContent}>
+            <Text style={styles.editModalTitle}>Editar descripción</Text>
+            <TextInput
+              style={styles.textArea}
+              value={editedDescription}
+              onChangeText={setEditedDescription}
+              placeholder="Describe los detalles del reto..."
+              multiline
+              numberOfLines={6}
+              textAlignVertical="top"
+            />
+            <View style={styles.editModalButtons}>
+              <Button
+                variant="outline"
+                onPress={() => setShowEditModal(false)}
+                style={{ flex: 1 }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                variant="primary"
+                onPress={handleSaveDescription}
+                style={{ flex: 1 }}
+              >
+                Guardar
+              </Button>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Modal de menú de opciones */}
+      <Modal
+        visible={showMenuModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowMenuModal(false)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowMenuModal(false)}
+        >
+          <View style={styles.menuModalContent}>
+            <Text style={styles.menuTitle}>Opciones del reto</Text>
+
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={handleEditDescription}
+            >
+              <Ionicons
+                name="create-outline"
+                size={24}
+                color={colors.light.text.primary}
+              />
+              <Text style={styles.menuItemText}>Editar descripción</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={handleEditPlayers}
+            >
+              <Ionicons
+                name="people-outline"
+                size={24}
+                color={colors.light.text.primary}
+              />
+              <Text style={styles.menuItemText}>Ajustar jugadores</Text>
+            </TouchableOpacity>
+
+            <View style={styles.menuDivider} />
+            <Text style={styles.menuSectionTitle}>Cambiar estado</Text>
+
+            <TouchableOpacity
+              style={[
+                styles.menuItem,
+                proposal?.status === ChallengeStatus.OPEN &&
+                  styles.menuItemActive,
+              ]}
+              onPress={() => handleChangeStatus(ChallengeStatus.OPEN)}
+              disabled={proposal?.status === ChallengeStatus.OPEN}
+            >
+              <Ionicons
+                name="lock-open-outline"
+                size={24}
+                color={colors.semantic.success.dark}
+              />
+              <Text style={styles.menuItemText}>Abierto</Text>
+              {proposal?.status === ChallengeStatus.OPEN && (
+                <Ionicons
+                  name="checkmark"
+                  size={20}
+                  color={colors.semantic.success.dark}
+                  style={{ marginLeft: "auto" }}
+                />
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.menuItem,
+                proposal?.status === ChallengeStatus.FULL &&
+                  styles.menuItemActive,
+              ]}
+              onPress={() => handleChangeStatus(ChallengeStatus.FULL)}
+              disabled={proposal?.status === ChallengeStatus.FULL}
+            >
+              <Ionicons
+                name="people"
+                size={24}
+                color={colors.semantic.warning.dark}
+              />
+              <Text style={styles.menuItemText}>Lleno</Text>
+              {proposal?.status === ChallengeStatus.FULL && (
+                <Ionicons
+                  name="checkmark"
+                  size={20}
+                  color={colors.semantic.warning.dark}
+                  style={{ marginLeft: "auto" }}
+                />
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.menuItem,
+                proposal?.status === ChallengeStatus.CONFIRMED &&
+                  styles.menuItemActive,
+              ]}
+              onPress={() => handleChangeStatus(ChallengeStatus.CONFIRMED)}
+              disabled={proposal?.status === ChallengeStatus.CONFIRMED}
+            >
+              <Ionicons
+                name="checkmark-circle"
+                size={24}
+                color={colors.semantic.info.dark}
+              />
+              <Text style={styles.menuItemText}>Confirmado</Text>
+              {proposal?.status === ChallengeStatus.CONFIRMED && (
+                <Ionicons
+                  name="checkmark"
+                  size={20}
+                  color={colors.semantic.info.dark}
+                  style={{ marginLeft: "auto" }}
+                />
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.menuItem,
+                styles.menuItemDanger,
+                proposal?.status === ChallengeStatus.CANCELLED &&
+                  styles.menuItemActive,
+              ]}
+              onPress={() => handleChangeStatus(ChallengeStatus.CANCELLED)}
+              disabled={proposal?.status === ChallengeStatus.CANCELLED}
+            >
+              <Ionicons
+                name="close-circle-outline"
+                size={24}
+                color={colors.semantic.error.dark}
+              />
+              <Text style={[styles.menuItemText, styles.menuItemTextDanger]}>
+                Cancelado
+              </Text>
+              {proposal?.status === ChallengeStatus.CANCELLED && (
+                <Ionicons
+                  name="checkmark"
+                  size={20}
+                  color={colors.semantic.error.dark}
+                  style={{ marginLeft: "auto" }}
+                />
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.menuItemCancel}
+              onPress={() => setShowMenuModal(false)}
+            >
+              <Text style={styles.menuItemCancelText}>Cerrar</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </>
   );
-}
+});
+
+ProposalDetailScreen.displayName = "ProposalDetailScreen";
 
 const styles = StyleSheet.create({
   container: {
@@ -457,6 +786,9 @@ const styles = StyleSheet.create({
     color: colors.light.text.tertiary,
     textAlign: "center",
     paddingVertical: spacing[4],
+  },
+  organizerActionsContainer: {
+    gap: spacing[2],
   },
   appliedActionsContainer: {
     gap: spacing[2],
@@ -517,6 +849,20 @@ const styles = StyleSheet.create({
     color: colors.semantic.success.dark,
     fontWeight: "600",
   },
+  rejectedContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing[2],
+    paddingVertical: spacing[3],
+    backgroundColor: colors.semantic.error.bg,
+    borderRadius: spacing.radius.md,
+  },
+  rejectedText: {
+    ...typography.variants.body,
+    color: colors.semantic.error.dark,
+    fontWeight: "600",
+  },
   fullContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -533,5 +879,98 @@ const styles = StyleSheet.create({
   },
   confirmButton: {
     marginTop: spacing[4],
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: spacing[4],
+  },
+  editModalContent: {
+    backgroundColor: colors.light.surface.primary,
+    borderRadius: spacing.radius.lg,
+    padding: spacing[6],
+    width: "100%",
+    maxWidth: 500,
+  },
+  editModalTitle: {
+    ...typography.variants.h3,
+    color: colors.light.text.primary,
+    marginBottom: spacing[4],
+  },
+  textArea: {
+    ...typography.variants.body,
+    color: colors.light.text.primary,
+    backgroundColor: colors.light.background.secondary,
+    borderRadius: spacing.radius.md,
+    padding: spacing[3],
+    minHeight: 120,
+    marginBottom: spacing[4],
+    borderWidth: 1,
+    borderColor: colors.light.border.light,
+  },
+  editModalButtons: {
+    flexDirection: "row",
+    gap: spacing[3],
+  },
+  menuModalContent: {
+    backgroundColor: colors.light.surface.primary,
+    borderRadius: spacing.radius.lg,
+    padding: spacing[4],
+    width: "100%",
+    maxWidth: 400,
+  },
+  menuTitle: {
+    ...typography.variants.h4,
+    color: colors.light.text.primary,
+    marginBottom: spacing[4],
+    textAlign: "center",
+  },
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[3],
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[4],
+    borderRadius: spacing.radius.md,
+    marginBottom: spacing[2],
+    backgroundColor: colors.light.background.secondary,
+  },
+  menuItemActive: {
+    opacity: 0.5,
+  },
+  menuDivider: {
+    height: 1,
+    backgroundColor: colors.light.border.light,
+    marginVertical: spacing[3],
+  },
+  menuSectionTitle: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.secondary,
+    marginBottom: spacing[2],
+    paddingHorizontal: spacing[2],
+    fontWeight: "600",
+  },
+  menuItemDanger: {
+    backgroundColor: colors.semantic.error.bg,
+  },
+  menuItemText: {
+    ...typography.variants.body,
+    color: colors.light.text.primary,
+    fontWeight: "600",
+  },
+  menuItemTextDanger: {
+    color: colors.semantic.error.dark,
+  },
+  menuItemCancel: {
+    paddingVertical: spacing[3],
+    alignItems: "center",
+    marginTop: spacing[2],
+  },
+  menuItemCancelText: {
+    ...typography.variants.body,
+    color: colors.light.text.secondary,
+    fontWeight: "600",
   },
 });

@@ -33,6 +33,8 @@ export interface ProposalParticipantVM {
   applicationStatus: MatchStatus;
   appliedAt: string;
   phone: string | null;
+  rating: number | null;
+  myRating: number | null;
 }
 
 export interface ProposalLocationVM {
@@ -104,6 +106,8 @@ export function mapUserToOrganizer(user: User): ProposalOrganizerVM {
 export function mapApplicationToParticipant(
   application: MatchApplication,
   user: User,
+  rating: number | null = null,
+  myRating: number | null = null,
 ): ProposalParticipantVM {
   return {
     id: user.id,
@@ -114,6 +118,8 @@ export function mapApplicationToParticipant(
     applicationStatus: application.status || MatchStatus.PENDING,
     appliedAt: application.date || new Date().toISOString(),
     phone: user.phone || null,
+    rating: rating,
+    myRating: myRating,
   };
 }
 
@@ -163,18 +169,18 @@ export function mapToProposalVM(params: {
   court: Court;
   sport: Sport;
   organizer: User;
-  applications: { application: MatchApplication; user: User }[];
+  applications: { application: MatchApplication; user: User; rating?: number | null; myRating?: number | null }[];
 }): ProposalVM {
   const { challenge, reservation, court, sport, organizer, applications } =
     params;
 
   const confirmedParticipants = applications
     .filter((a) => a.application.status === MatchStatus.ACCEPTED)
-    .map((a) => mapApplicationToParticipant(a.application, a.user));
+    .map((a) => mapApplicationToParticipant(a.application, a.user, a.rating ?? null, a.myRating ?? null));
 
   const pendingParticipants = applications
     .filter((a) => a.application.status === MatchStatus.PENDING)
-    .map((a) => mapApplicationToParticipant(a.application, a.user));
+    .map((a) => mapApplicationToParticipant(a.application, a.user, a.rating ?? null, a.myRating ?? null));
 
   // Usar el valor de la BD directamente
   const confirmedCount = challenge.confirmedPlayers || 0;

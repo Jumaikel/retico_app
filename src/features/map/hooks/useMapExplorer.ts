@@ -11,10 +11,12 @@ import type { ViewMode, CourtMarker } from "../types";
 import type { UserLocation } from "./useUserLocation";
 
 export function useMapExplorer(userLocation: UserLocation | null) {
-  const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [viewMode, setViewMode] = useState<ViewMode>("map");
   const [selectedSport, setSelectedSport] = useState<string | null>(null);
   const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
-  const [favoriteCourtIds, setFavoriteCourtIds] = useState<Set<number>>(new Set());
+  const [favoriteCourtIds, setFavoriteCourtIds] = useState<Set<number>>(
+    new Set(),
+  );
   const { user } = useAuthStore();
 
   // Cargar IDs de canchas favoritas
@@ -25,7 +27,9 @@ export function useMapExplorer(userLocation: UserLocation | null) {
         return;
       }
       try {
-        const favorites = await FavoriteCourtsService.getFavoriteCourts(user.id);
+        const favorites = await FavoriteCourtsService.getFavoriteCourts(
+          user.id,
+        );
         const ids = new Set(favorites.map((f) => f.id));
         setFavoriteCourtIds(ids);
       } catch (err) {

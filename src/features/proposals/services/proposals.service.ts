@@ -10,6 +10,7 @@ import { ReservationsDatasource } from "@/datasources/supabase/reservations.data
 import { CourtsDatasource } from "@/datasources/supabase/courts.datasource";
 import { SportsDatasource } from "@/datasources/supabase/sports.datasource";
 import { UsersDatasource } from "@/datasources/supabase/users.datasource";
+import { PlayerRatingsDatasource } from "@/datasources/supabase/player_ratings.datasource";
 
 import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
 import { MatchStatus } from "@/types/enums/ProposalStatus";
@@ -318,15 +319,32 @@ export const ProposalsService = {
     // 4. Get organizer
     const organizer = await UsersDatasource.getById(reservation.bookerId);
 
-    // 5. Get all applications with users
+    // 5. Get all applications with users and ratings
     const applications =
       await MatchApplicationsDatasource.getByChallengeId(challengeId);
 
-    const applicationsWithUsers = await Promise.all(
-      applications.map(async (app) => ({
-        application: app,
-        user: await UsersDatasource.getById(app.userId),
-      })),
+    const applicationsWithUsersAndRatings = await Promise.all(
+      applications.map(async (app) => {
+        const user = await UsersDatasource.getById(app.userId);
+        const ratings = await PlayerRatingsDatasource.getByUserId(app.userId);
+        const averageRating =
+          ratings.length > 0
+            ? ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length
+            : null;
+
+        // Obtener la calificación que el usuario actual le dio a este participante
+        const myRatingRecord = currentUserId
+          ? ratings.find((r) => r.ratedById === currentUserId)
+          : null;
+        const myRating = myRatingRecord ? myRatingRecord.rating : null;
+
+        return {
+          application: app,
+          user,
+          rating: averageRating,
+          myRating: myRating,
+        };
+      }),
     );
 
     // 6. Get current user's application (if any)
@@ -344,7 +362,7 @@ export const ProposalsService = {
       court,
       sport,
       organizer,
-      applications: applicationsWithUsers,
+      applications: applicationsWithUsersAndRatings,
     });
 
     return { proposal, userApplication };
@@ -738,6 +756,74 @@ export const ProposalsService = {
     }
 
     return updatedApplication;
+  },
+
+  /**
+   * Revert a confirmed application back to pending (organizer only)
+   */
+  async revertApplicationToPending(
+    applicationId: number,
+    currentUserId: number,
+  ): Promise<{
+    application: MatchApplication;
+    challengeStatus: ChallengeStatus;
+  }> {
+    // 1. Get application
+    const application =
+      await MatchApplicationsDatasource.getById(applicationId);
+
+    // 2. Get challenge
+    const challenge = await ChallengesDatasource.getById(
+      application.challengeId,
+    );
+
+    // 3. Verify organizer
+    const allReservations = await ReservationsDatasource.getAll();
+    const reservation = allReservations.find(
+      (r) => r.challengeId === application.challengeId,
+    );
+
+    if (!reservation || reservation.bookerId !== currentUserId) {
+      throw new Error(
+        "Solo el organizador puede revertir confirmaciones",
+      );
+    }
+
+    if (application.status !== MatchStatus.ACCEPTED) {
+      throw new Error("Solo se pueden revertir postulaciones confirmadas");
+    }
+
+    // 4. Revert to pending
+    const updatedApplication = await MatchApplicationsDatasource.updateStatus(
+      applicationId,
+      MatchStatus.PENDING,
+    );
+
+    // 5. Update confirmed players count in challenge
+    const applications = await MatchApplicationsDatasource.getByChallengeId(
+      application.challengeId,
+    );
+    const confirmedCount = applications.filter(
+      (a) => a.status === MatchStatus.ACCEPTED,
+    ).length;
+
+    await ChallengesDatasource.update(challenge.id, {
+      confirmedPlayers: confirmedCount,
+    });
+
+    // 6. If challenge was FULL, revert to OPEN
+    let newStatus = challenge.status;
+    if (
+      challenge.status === ChallengeStatus.FULL &&
+      confirmedCount < challenge.maxPlayers
+    ) {
+      newStatus = ChallengeStatus.OPEN;
+      await ChallengesDatasource.update(challenge.id, {
+        status: ChallengeStatus.OPEN,
+      });
+    }
+
+    return { application: updatedApplication, challengeStatus: newStatus };
   },
 
   /**

@@ -14,6 +14,7 @@ import { UsersDatasource } from "@/datasources/supabase/users.datasource";
 import { MatchApplicationsDatasource } from "@/datasources/supabase/match_applications.datasource";
 import { FavoriteCourtsDatasource } from "@/datasources/supabase/favorite_courts.datasource";
 import { NotificationsDatasource } from "@/datasources/supabase/notifications.datasource";
+import { PlayerRatingsDatasource } from "@/datasources/supabase/player_ratings.datasource";
 
 import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
 import { MatchStatus } from "@/types/enums/ProposalStatus";
@@ -128,10 +129,10 @@ export async function getChallengeFeed(
       // Solo mostrar retos OPEN o FULL
       const isOpenOrFull =
         c.status === ChallengeStatus.OPEN || c.status === ChallengeStatus.FULL;
-      
+
       // Excluir retos vencidos
       const isNotExpired = new Date(c.expiresAt) > new Date();
-      
+
       return isOpenOrFull && isNotExpired;
     });
   }
@@ -213,6 +214,19 @@ export async function getChallengeFeed(
   );
   const organizersMap = new Map(organizers.map((u) => [u.id, u]));
 
+  // 8.1. Obtener ratings de organizadores
+  const organizersRatings = await Promise.all(
+    organizerIds.map((id) => PlayerRatingsDatasource.getByUserId(id)),
+  );
+  const organizersRatingMap = new Map<string, number>();
+  organizersRatings.forEach((ratings, index) => {
+    if (ratings.length > 0) {
+      const avgRating =
+        ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length;
+      organizersRatingMap.set(organizerIds[index], avgRating);
+    }
+  });
+
   // 9. Usar confirmedPlayers de la BD (ya no necesitamos contar manualmente)
   // El campo rto_jugadores_confirmados se actualiza al aceptar/cancelar postulaciones
 
@@ -228,6 +242,8 @@ export async function getChallengeFeed(
     const organizer = organizersMap.get(reservation.bookerId)!;
     // Usar el valor de la BD directamente
     const confirmedCount = challenge.confirmedPlayers || 0;
+    const organizerRating =
+      organizersRatingMap.get(reservation.bookerId) ?? null;
 
     return {
       ...mapToChallengeFeedItem({
@@ -242,6 +258,7 @@ export async function getChallengeFeed(
           profilePicture: organizer.profilePicture || undefined,
         },
         confirmedCount,
+        organizerRating,
       }),
       courtLat: court.latitude,
       courtLng: court.longitude,
@@ -346,7 +363,7 @@ export async function getChallengeFeed(
  */
 export async function getAdminChallengeFeed(
   adminId: number,
-  filters: Omit<ChallengeFiltersState, 'status'>,
+  filters: Omit<ChallengeFiltersState, "status">,
   pagination?: PaginationParams,
   geoFilter?: GeoFilterParams,
 ): Promise<ChallengeFeedResult> {
@@ -355,7 +372,7 @@ export async function getAdminChallengeFeed(
 
   // 1. Obtener canchas del administrador
   const adminCourts = await CourtsDatasource.getByAdminId(adminId);
-  const courtIds = adminCourts.map(c => c.id);
+  const courtIds = adminCourts.map((c) => c.id);
 
   if (courtIds.length === 0) {
     return { challenges: [], total: 0, page, pageSize, hasMore: false };
@@ -364,7 +381,10 @@ export async function getAdminChallengeFeed(
   // 2. Obtener todas las reservas vinculadas a esas canchas con needsOpponent
   const allReservations = await ReservationsDatasource.getAll();
   const adminReservations = allReservations.filter(
-    r => r.challengeId && r.needsOpponent === YesNo.YES && courtIds.includes(r.courtId)
+    (r) =>
+      r.challengeId &&
+      r.needsOpponent === YesNo.YES &&
+      courtIds.includes(r.courtId),
   );
 
   if (adminReservations.length === 0) {
@@ -372,46 +392,62 @@ export async function getAdminChallengeFeed(
   }
 
   // 3. Obtener los retos asociados a esas reservas
-  const challengeIds = adminReservations.map(r => r.challengeId as number);
+  const challengeIds = adminReservations.map((r) => r.challengeId as number);
   const challenges = await Promise.all(
-    challengeIds.map(id => ChallengesDatasource.getById(id))
+    challengeIds.map((id) => ChallengesDatasource.getById(id)),
   );
 
   // 4. Filtrar por estado (solo OPEN, FULL, CONFIRMED)
-  let validChallenges = challenges.filter(c => 
-    c.status === ChallengeStatus.OPEN || 
-    c.status === ChallengeStatus.FULL ||
-    c.status === ChallengeStatus.CONFIRMED
+  let validChallenges = challenges.filter(
+    (c) =>
+      c.status === ChallengeStatus.OPEN ||
+      c.status === ChallengeStatus.FULL ||
+      c.status === ChallengeStatus.CONFIRMED,
   );
 
   // 5. Filtrar por expiración (excluir vencidos)
-  validChallenges = validChallenges.filter(c => new Date(c.expiresAt) > new Date());
+  validChallenges = validChallenges.filter(
+    (c) => new Date(c.expiresAt) > new Date(),
+  );
 
   // 6. Crear mapas de datos relacionados
   const reservationsByChallenge = new Map(
-    adminReservations.map(r => [r.challengeId as number, r])
+    adminReservations.map((r) => [r.challengeId as number, r]),
   );
 
-  const courtsMap = new Map(adminCourts.map(c => [c.id, c]));
+  const courtsMap = new Map(adminCourts.map((c) => [c.id, c]));
 
   // 7. Obtener deportes
-  const sportIds = [...new Set(adminCourts.map(c => c.sportId))];
+  const sportIds = [...new Set(adminCourts.map((c) => c.sportId))];
   const sports = await Promise.all(
-    sportIds.map(id => SportsDatasource.getById(id))
+    sportIds.map((id) => SportsDatasource.getById(id)),
   );
-  const sportsMap = new Map(sports.map(s => [s.id, s]));
+  const sportsMap = new Map(sports.map((s) => [s.id, s]));
 
   // 8. Obtener organizadores (bookers de las reservas)
-  const bookerIds = [...new Set(adminReservations.map(r => r.bookerId))];
+  const bookerIds = [...new Set(adminReservations.map((r) => r.bookerId))];
   const bookers = await Promise.all(
-    bookerIds.map(id => UsersDatasource.getById(id))
+    bookerIds.map((id) => UsersDatasource.getById(id)),
   );
-  const bookersMap = new Map(bookers.map(u => [u.id, u]));
+  const bookersMap = new Map(bookers.map((u) => [u.id, u]));
+
+  // 8.1. Obtener ratings de organizadores
+  const bookersRatings = await Promise.all(
+    bookerIds.map((id) => PlayerRatingsDatasource.getByUserId(id)),
+  );
+  const bookersRatingMap = new Map<string, number>();
+  bookersRatings.forEach((ratings, index) => {
+    if (ratings.length > 0) {
+      const avgRating =
+        ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length;
+      bookersRatingMap.set(bookerIds[index], avgRating);
+    }
+  });
 
   // 9. Obtener postulaciones confirmadas para cada reto
   const allApplications = await MatchApplicationsDatasource.getAll();
   const applicationsByChallenge = new Map<number, number>();
-  
+
   for (const app of allApplications) {
     if (app.status === MatchStatus.CONFIRMED) {
       const count = applicationsByChallenge.get(app.challengeId) || 0;
@@ -420,12 +456,14 @@ export async function getAdminChallengeFeed(
   }
 
   // 10. Aplicar filtro de deporte si está presente
-  if (filters.sport && filters.sport !== 'all') {
-    const sportToFilter = sports.find(s => s.name === filters.sport);
+  if (filters.sport && filters.sport !== "all") {
+    const sportToFilter = sports.find((s) => s.name === filters.sport);
     if (sportToFilter) {
-      const courtsOfSport = adminCourts.filter(c => c.sportId === sportToFilter.id);
-      const courtIdsOfSport = new Set(courtsOfSport.map(c => c.id));
-      validChallenges = validChallenges.filter(c => {
+      const courtsOfSport = adminCourts.filter(
+        (c) => c.sportId === sportToFilter.id,
+      );
+      const courtIdsOfSport = new Set(courtsOfSport.map((c) => c.id));
+      validChallenges = validChallenges.filter((c) => {
         const reservation = reservationsByChallenge.get(c.id);
         return reservation && courtIdsOfSport.has(reservation.courtId);
       });
@@ -440,12 +478,13 @@ export async function getAdminChallengeFeed(
   const hasMore = endIndex < total;
 
   // 12. Mapear a ViewModels
-  const items: ChallengeFeedItemVM[] = paginatedChallenges.map(challenge => {
+  const items: ChallengeFeedItemVM[] = paginatedChallenges.map((challenge) => {
     const reservation = reservationsByChallenge.get(challenge.id)!;
     const court = courtsMap.get(reservation.courtId)!;
     const sport = sportsMap.get(court.sportId)!;
     const organizer = bookersMap.get(reservation.bookerId)!;
     const confirmedPlayers = applicationsByChallenge.get(challenge.id) || 0;
+    const organizerRating = bookersRatingMap.get(reservation.bookerId) ?? null;
 
     return mapToChallengeFeedItem({
       challenge,
@@ -457,6 +496,7 @@ export async function getAdminChallengeFeed(
       courtLat: court.latitude,
       courtLng: court.longitude,
       courtVerified: court.verified,
+      organizerRating,
     });
   });
 

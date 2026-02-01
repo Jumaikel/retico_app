@@ -18,6 +18,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useProposalParticipantsQuery } from "../hooks/useProposalParticipantsQuery";
 import { useProposalMutations } from "../hooks/useProposalMutations";
+import { useParticipantRating } from "../hooks/useParticipantRating";
 import { ParticipantRow } from "../components";
 import {
   Card,
@@ -40,7 +41,6 @@ export function ProposalParticipantsScreen() {
     confirmedParticipants,
     pendingParticipants,
     isOrganizer,
-    maxPlayers,
     confirmedCount,
     pendingCount,
     isLoading,
@@ -50,14 +50,27 @@ export function ProposalParticipantsScreen() {
     currentUserId,
   });
 
-  const { acceptApplication, rejectApplication, isAccepting, isRejecting } =
-    useProposalMutations({
-      currentUserId,
-      challengeId: proposalId,
-      onSuccess: () => {
-        refetch();
-      },
-    });
+  const {
+    acceptApplication,
+    rejectApplication,
+    revertApplication,
+    isAccepting,
+    isRejecting,
+    isReverting,
+  } = useProposalMutations({
+    currentUserId,
+    challengeId: proposalId,
+    onSuccess: () => {
+      refetch();
+    },
+  });
+
+  const { rateParticipant } = useParticipantRating({
+    onSuccess: () => {
+      Alert.alert("Éxito", "Calificación guardada correctamente");
+      refetch();
+    },
+  });
 
   const handleAccept = useCallback(
     async (applicationId: number) => {
@@ -98,6 +111,25 @@ export function ProposalParticipantsScreen() {
     [rejectApplication],
   );
 
+  const handleRevertConfirmation = useCallback(
+    async (applicationId: number) => {
+      Alert.alert(
+        "Revertir confirmación",
+        "¿Deseas volver a marcar este participante como pendiente?",
+        [
+          { text: "No", style: "cancel" },
+          {
+            text: "Sí, revertir",
+            onPress: async () => {
+              await revertApplication(applicationId);
+            },
+          },
+        ],
+      );
+    },
+    [revertApplication],
+  );
+
   /**
    * Navigate to chat with participant
    * Uses applicationId as the chat identifier
@@ -108,6 +140,18 @@ export function ProposalParticipantsScreen() {
       router.push(`/(app)/(player-tabs)/messages/${applicationId}`);
     },
     [router],
+  );
+
+  /**
+   * Rate participant directly
+   */
+  const handleRateParticipant = useCallback(
+    async (userId: number, rating: number) => {
+      if (currentUserId) {
+        await rateParticipant(userId, rating, currentUserId);
+      }
+    },
+    [rateParticipant, currentUserId],
   );
 
   if (isLoading) {
@@ -121,10 +165,9 @@ export function ProposalParticipantsScreen() {
   const summaryStats = [
     { value: confirmedCount, label: "Confirmados" },
     { value: pendingCount, label: "Pendientes" },
-    { value: maxPlayers, label: "Necesarios" },
   ];
 
-  const isProcessing = isAccepting || isRejecting;
+  const isProcessing = isAccepting || isRejecting || isReverting;
 
   return (
     <>
@@ -155,7 +198,17 @@ export function ProposalParticipantsScreen() {
                 participant={participant}
                 showActions={isOrganizer}
                 isOrganizer={isOrganizer}
-                onContact={() => handleContact(participant.applicationId)}
+                onCardPress={() => handleContact(participant.applicationId)}
+                onRatingChange={
+                  isOrganizer
+                    ? (rating) => handleRateParticipant(participant.id, rating)
+                    : undefined
+                }
+                onRevertConfirmation={
+                  isOrganizer
+                    ? () => handleRevertConfirmation(participant.applicationId)
+                    : undefined
+                }
               />
             ))
           ) : (
@@ -182,9 +235,14 @@ export function ProposalParticipantsScreen() {
                 participant={participant}
                 showActions={isOrganizer}
                 isOrganizer={isOrganizer}
+                onCardPress={() => handleContact(participant.applicationId)}
                 onAccept={() => handleAccept(participant.applicationId)}
                 onReject={() => handleReject(participant.applicationId)}
-                onContact={() => handleContact(participant.applicationId)}
+                onRatingChange={
+                  isOrganizer
+                    ? (rating) => handleRateParticipant(participant.id, rating)
+                    : undefined
+                }
               />
             ))
           ) : (

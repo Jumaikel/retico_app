@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/Button";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import type { ChallengeFeedItemVM } from "../shared/types";
 import { ChallengeStatus } from "@/types/enums/ChallengeStatus";
+import { MatchStatus } from "@/types/enums/ProposalStatus";
 
 interface ChallengeCardProps {
   challenge: ChallengeFeedItemVM;
@@ -31,6 +32,7 @@ interface ChallengeCardProps {
   onApplyPress?: () => void;
   onCancelPress?: () => void;
   onMessagePress?: () => void;
+  onViewReservationPress?: () => void;
   showApplyButton?: boolean;
   isCurrentUserOrganizer?: boolean;
 }
@@ -64,6 +66,7 @@ export function ChallengeCard({
   onApplyPress,
   onCancelPress,
   onMessagePress,
+  onViewReservationPress,
   showApplyButton = true,
   isCurrentUserOrganizer = false,
 }: ChallengeCardProps) {
@@ -72,6 +75,7 @@ export function ChallengeCard({
   const isFull = challenge.status === ChallengeStatus.FULL;
   const isCancelled = challenge.status === ChallengeStatus.CANCELLED;
   const isConfirmed = challenge.status === ChallengeStatus.CONFIRMED;
+  const isRejected = challenge.userApplicationStatus === MatchStatus.REJECTED;
 
   const canApply =
     !isExpired &&
@@ -80,9 +84,6 @@ export function ChallengeCard({
     !isFull &&
     !isCancelled &&
     challenge.status === ChallengeStatus.OPEN;
-
-  // Mock rating - en producción vendría del challenge
-  const organizerRating = 4.5;
 
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.95}>
@@ -105,14 +106,18 @@ export function ChallengeCard({
             <View style={styles.userText}>
               <Text style={styles.userName}>{challenge.organizerName}</Text>
               <View style={styles.userMeta}>
-                <Star
-                  size={14}
-                  color={colors.semantic.warning.main}
-                  fill={colors.semantic.warning.main}
-                />
-                <Text style={styles.ratingText}>
-                  {organizerRating.toFixed(1)}
-                </Text>
+                {challenge.organizerRating !== null && (
+                  <>
+                    <Star
+                      size={14}
+                      color={colors.semantic.warning.main}
+                      fill={colors.semantic.warning.main}
+                    />
+                    <Text style={styles.ratingText}>
+                      {challenge.organizerRating.toFixed(1)}
+                    </Text>
+                  </>
+                )}
                 <Text style={styles.subtitle}>• Busca rival</Text>
               </View>
             </View>
@@ -173,10 +178,18 @@ export function ChallengeCard({
         </View>
 
         {/* Estado badges */}
-        {(isExpired || hasApplied || isFull || isConfirmed || isCancelled) && (
+        {(isExpired ||
+          hasApplied ||
+          isFull ||
+          isConfirmed ||
+          isCancelled ||
+          isRejected) && (
           <View style={styles.statusBadges}>
             {isExpired && <Badge variant="error">Expirado</Badge>}
-            {hasApplied && !isExpired && (
+            {isRejected && !isExpired && (
+              <Badge variant="error">Postulación rechazada</Badge>
+            )}
+            {hasApplied && !isExpired && !isRejected && (
               <Badge variant="success">Ya te postulaste</Badge>
             )}
             {isFull && !isExpired && !hasApplied && (
@@ -196,7 +209,9 @@ export function ChallengeCard({
             <Text style={styles.footerText}>
               {isCurrentUserOrganizer
                 ? "Tu reto • Ver postulaciones"
-                : "Postúlate y el organizador te contactará"}
+                : !showApplyButton
+                  ? "Ver detalles de la reserva"
+                  : "Postúlate y el organizador te contactará"}
             </Text>
           </View>
         </View>
@@ -211,6 +226,23 @@ export function ChallengeCard({
                 style={styles.button}
               >
                 Ver postulaciones
+              </Button>
+            ) : !showApplyButton && onViewReservationPress ? (
+              // Vista admin: botón para ver reserva
+              <Button
+                variant="primary"
+                onPress={onViewReservationPress}
+                style={styles.button}
+              >
+                Ver reserva
+              </Button>
+            ) : isRejected ? (
+              <Button
+                variant="secondary"
+                onPress={onPress}
+                style={styles.button}
+              >
+                Ver detalles
               </Button>
             ) : hasApplied ? (
               <View style={{ gap: spacing[2] }}>

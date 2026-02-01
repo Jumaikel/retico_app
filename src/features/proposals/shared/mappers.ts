@@ -136,6 +136,7 @@ interface FeedItemMapperInput {
     profilePicture?: string;
   };
   confirmedCount: number;
+  organizerRating?: number | null;
 }
 
 /**
@@ -144,7 +145,7 @@ interface FeedItemMapperInput {
 export function mapToChallengeFeedItem(
   input: FeedItemMapperInput,
 ): ChallengeFeedItemVM {
-  const { challenge, reservation, court, sport, organizer, confirmedCount } =
+  const { challenge, reservation, court, sport, organizer, confirmedCount, organizerRating } =
     input;
 
   const isExpired = isChallengeExpired(challenge.expiresAt);
@@ -172,6 +173,7 @@ export function mapToChallengeFeedItem(
     organizerId: organizer.id || reservation.bookerId,
     organizerName: `${organizer.firstName} ${organizer.lastName || ""}`.trim(),
     organizerAvatar: organizer.profilePicture || null,
+    organizerRating: organizerRating ?? null,
     description: challenge.message || null,
     hasApplied: false, // Se actualiza en el servicio si corresponde
     userApplicationStatus: null,

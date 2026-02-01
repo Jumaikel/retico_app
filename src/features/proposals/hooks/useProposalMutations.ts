@@ -123,6 +123,31 @@ export function useProposalMutations(
     },
   });
 
+  // Revert confirmed application to pending (organizer)
+  const revertApplicationMutation = useMutation({
+    mutationFn: ({
+      applicationId,
+      userId,
+    }: {
+      applicationId: number;
+      userId?: number;
+    }) => {
+      const userIdToUse = userId ?? currentUserId;
+      if (!userIdToUse) throw new Error("User ID is required");
+      return ProposalsService.revertApplicationToPending(
+        applicationId,
+        userIdToUse,
+      );
+    },
+    onSuccess: () => {
+      invalidateQueries();
+      onSuccess?.();
+    },
+    onError: (error: Error) => {
+      onError?.(error);
+    },
+  });
+
   // Confirm challenge (organizer)
   const confirmChallengeMutation = useMutation({
     mutationFn: ({
@@ -163,6 +188,34 @@ export function useProposalMutations(
       return ProposalsService.updateChallengeStatus(
         targetChallengeId,
         ChallengeStatus.CANCELLED,
+        userIdToUse,
+      );
+    },
+    onSuccess: () => {
+      invalidateQueries();
+      onSuccess?.();
+    },
+    onError: (error: Error) => {
+      onError?.(error);
+    },
+  });
+
+  // Update challenge status (organizer) - generic
+  const updateChallengeStatusMutation = useMutation({
+    mutationFn: ({
+      challengeId: targetChallengeId,
+      status,
+      userId,
+    }: {
+      challengeId: number;
+      status: ChallengeStatus;
+      userId?: number;
+    }) => {
+      const userIdToUse = userId ?? currentUserId;
+      if (!userIdToUse) throw new Error("User ID is required");
+      return ProposalsService.updateChallengeStatus(
+        targetChallengeId,
+        status,
         userIdToUse,
       );
     },
@@ -249,6 +302,12 @@ export function useProposalMutations(
     [rejectApplicationMutation],
   );
 
+  const revertApplication = useCallback(
+    (applicationId: number, userId?: number) =>
+      revertApplicationMutation.mutateAsync({ applicationId, userId }),
+    [revertApplicationMutation],
+  );
+
   const confirmChallenge = useCallback(
     (targetChallengeId: number, userId?: number) =>
       confirmChallengeMutation.mutateAsync({
@@ -286,6 +345,16 @@ export function useProposalMutations(
     [confirmChallengeWithNotificationsMutation],
   );
 
+  const updateChallengeStatus = useCallback(
+    (targetChallengeId: number, status: ChallengeStatus, userId?: number) =>
+      updateChallengeStatusMutation.mutateAsync({
+        challengeId: targetChallengeId,
+        status,
+        userId,
+      }),
+    [updateChallengeStatusMutation],
+  );
+
   return {
     // Apply
     apply,
@@ -306,6 +375,11 @@ export function useProposalMutations(
     rejectApplication,
     isRejecting: rejectApplicationMutation.isPending,
     rejectError: rejectApplicationMutation.error?.message ?? null,
+
+    // Revert application (confirmed -> pending)
+    revertApplication,
+    isReverting: revertApplicationMutation.isPending,
+    revertError: revertApplicationMutation.error?.message ?? null,
 
     // Confirm challenge
     confirmChallenge,
@@ -330,12 +404,18 @@ export function useProposalMutations(
     confirmWithNotificationsError:
       confirmChallengeWithNotificationsMutation.error?.message ?? null,
 
+    // Update challenge status (organizer only)
+    updateChallengeStatus,
+    isUpdatingStatus: updateChallengeStatusMutation.isPending,
+    updateStatusError: updateChallengeStatusMutation.error?.message ?? null,
+
     // General loading state
     isProcessing:
       applyMutation.isPending ||
       cancelApplicationMutation.isPending ||
       acceptApplicationMutation.isPending ||
       rejectApplicationMutation.isPending ||
+      revertApplicationMutation.isPending ||
       confirmChallengeMutation.isPending ||
       cancelChallengeMutation.isPending ||
       updatePlayersMutation.isPending ||

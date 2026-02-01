@@ -7,6 +7,7 @@ type PlayerRatingsRow = {
   clj_puntuacion: number;
   clj_fecha?: string | null;
   clj_usuario: number;
+  clj_calificador?: number;
 };
 
 function mapRowToPlayerRating(row: PlayerRatingsRow): PlayerRating {
@@ -15,6 +16,7 @@ function mapRowToPlayerRating(row: PlayerRatingsRow): PlayerRating {
     rating: row.clj_puntuacion,
     date: row.clj_fecha ?? null,
     userId: row.clj_usuario,
+    ratedById: row.clj_calificador ?? undefined,
   };
 }
 
@@ -27,6 +29,7 @@ function mapPlayerRatingToRow(
   if (rating.rating !== undefined) row.clj_puntuacion = rating.rating;
   if (rating.date !== undefined) row.clj_fecha = rating.date;
   if (rating.userId !== undefined) row.clj_usuario = rating.userId;
+  if (rating.ratedById !== undefined) row.clj_calificador = rating.ratedById;
 
   return row;
 }

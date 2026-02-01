@@ -20,8 +20,10 @@ interface ParticipantRowProps {
   isOrganizer?: boolean;
   onAccept?: () => void;
   onReject?: () => void;
-  onContact?: () => void;
   onRemove?: () => void;
+  onRevertConfirmation?: () => void;
+  onCardPress?: () => void;
+  onRatingChange?: (rating: number) => void;
 }
 
 const statusLabels: Record<MatchStatus, string> = {
@@ -47,14 +49,32 @@ export function ParticipantRow({
   isOrganizer = false,
   onAccept,
   onReject,
-  onContact,
   onRemove,
+  onRevertConfirmation,
+  onCardPress,
+  onRatingChange,
 }: ParticipantRowProps) {
+  const [tempRating, setTempRating] = React.useState<number>(0);
   const isPending = participant.applicationStatus === MatchStatus.PENDING;
   const isConfirmed = participant.applicationStatus === MatchStatus.ACCEPTED;
 
+  const displayRating = participant.rating || 0;
+  const myRating = tempRating || participant.myRating || 0;
+
+  const handleStarPress = (star: number) => {
+    if (!isOrganizer || !onRatingChange) return;
+    setTempRating(star);
+    onRatingChange(star);
+  };
+
+  const CardWrapper = onCardPress ? TouchableOpacity : View;
+
   return (
-    <View style={styles.container}>
+    <CardWrapper
+      style={styles.container}
+      onPress={onCardPress}
+      activeOpacity={onCardPress ? 0.7 : 1}
+    >
       {/* Avatar */}
       {participant.profilePicture ? (
         <Image
@@ -75,6 +95,47 @@ export function ParticipantRow({
         <Text style={styles.name} numberOfLines={1}>
           {participant.firstName} {participant.lastName}
         </Text>
+
+        {/* Average Rating */}
+        {displayRating > 0 && (
+          <View style={styles.ratingContainer}>
+            <Ionicons
+              name="star"
+              size={14}
+              color={colors.semantic.warning.main}
+            />
+            <Text style={styles.ratingText}>
+              {displayRating.toFixed(1)} promedio
+            </Text>
+          </View>
+        )}
+
+        {/* My Rating stars */}
+        <View style={styles.ratingContainer}>
+          <Text style={styles.ratingLabel}>Calificar</Text>
+          {[1, 2, 3, 4, 5].map((star) => (
+            <TouchableOpacity
+              key={star}
+              onPress={() => handleStarPress(star)}
+              disabled={!isOrganizer || !onRatingChange}
+              style={styles.starButton}
+            >
+              <Ionicons
+                name={star <= myRating ? "star" : "star-outline"}
+                size={16}
+                color={
+                  star <= myRating
+                    ? colors.semantic.warning.main
+                    : colors.light.text.tertiary
+                }
+              />
+            </TouchableOpacity>
+          ))}
+          {myRating > 0 && (
+            <Text style={styles.ratingText}>{myRating.toFixed(1)}</Text>
+          )}
+        </View>
+
         {participant.phone && (
           <View style={styles.phoneRow}>
             <Ionicons
@@ -121,33 +182,21 @@ export function ParticipantRow({
               </TouchableOpacity>
             </>
           )}
-          {isConfirmed && (
-            <>
-              <TouchableOpacity
-                style={[styles.actionButton, styles.contactButton]}
-                onPress={onContact}
-              >
-                <Ionicons
-                  name="chatbubble-outline"
-                  size={16}
-                  color={colors.brand.primary}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.actionButton, styles.phoneButton]}
-                onPress={onContact}
-              >
-                <Ionicons
-                  name="call-outline"
-                  size={16}
-                  color={colors.brand.primary}
-                />
-              </TouchableOpacity>
-            </>
+          {isConfirmed && onRevertConfirmation && (
+            <TouchableOpacity
+              style={[styles.actionButton, styles.revertButton]}
+              onPress={onRevertConfirmation}
+            >
+              <Ionicons
+                name="arrow-undo"
+                size={16}
+                color={colors.semantic.warning.dark}
+              />
+            </TouchableOpacity>
           )}
         </View>
       )}
-    </View>
+    </CardWrapper>
   );
 }
 
@@ -196,7 +245,27 @@ const styles = StyleSheet.create({
     ...typography.variants.body,
     color: colors.light.text.primary,
     fontWeight: "600",
-    marginBottom: spacing[0.5],
+    marginBottom: spacing[1],
+  },
+  ratingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    marginBottom: spacing[1],
+  },
+  starButton: {
+    padding: 2,
+  },
+  ratingLabel: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.secondary,
+    marginRight: spacing[1],
+  },
+  ratingText: {
+    ...typography.variants.labelSmall,
+    color: colors.light.text.secondary,
+    marginLeft: spacing[1],
+    fontWeight: "600",
   },
   phoneRow: {
     flexDirection: "row",
@@ -229,14 +298,9 @@ const styles = StyleSheet.create({
   rejectButton: {
     backgroundColor: colors.semantic.error.dark,
   },
-  contactButton: {
+  revertButton: {
     backgroundColor: colors.light.background.tertiary,
     borderWidth: 1,
-    borderColor: colors.brand.primary,
-  },
-  phoneButton: {
-    backgroundColor: colors.light.background.tertiary,
-    borderWidth: 1,
-    borderColor: colors.brand.primary,
+    borderColor: colors.semantic.warning.dark,
   },
 });

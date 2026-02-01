@@ -146,6 +146,14 @@ export function AdminRetosScreen() {
     [router],
   );
 
+  // Navegación a la reserva asociada
+  const handleViewReservationPress = useCallback(
+    (challenge: ChallengeFeedItemVM) => {
+      router.push(`/(app)/reservations/${challenge.reservationId}`);
+    },
+    [router],
+  );
+
   // Refresh manual
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -220,12 +228,13 @@ export function AdminRetosScreen() {
         <ChallengeCard
           challenge={item}
           onPress={() => handleChallengePress(item)}
+          onViewReservationPress={() => handleViewReservationPress(item)}
           showApplyButton={false}
           isCurrentUserOrganizer={item.organizerId === currentUserId}
         />
       </FadeIn>
     ),
-    [handleChallengePress, currentUserId],
+    [handleChallengePress, handleViewReservationPress, currentUserId],
   );
 
   const keyExtractor = useCallback(

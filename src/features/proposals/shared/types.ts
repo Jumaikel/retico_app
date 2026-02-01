@@ -99,6 +99,7 @@ export interface ChallengeFeedItemVM {
   organizerId: number;
   organizerName: string;
   organizerAvatar: string | null;
+  organizerRating: number | null;
 
   // Message/Description from rto_mensaje
   description: string | null;
