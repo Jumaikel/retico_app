@@ -317,64 +317,80 @@ export const MessagesService = {
 
   /**
    * Obtiene la lista de chats de RESERVAS para un usuario
-   * Un "chat" = una reserva donde el usuario participa
+   * Un "chat" = una reserva (reservas) donde el usuario participa
    *
    * Participa si:
    * - Es el reservador (rsv_reservador)
-   * - Es el administrador de la cancha
+   * - Es el administrador de la cancha asociada
    */
   async getReservationChatsForUser(userId: number): Promise<ChatListItem[]> {
-    // 1) Obtener reservas donde el usuario participa (como reservador)
-    const { data: reservasAsBooker, error: bookerError } = await db
+    // 1) Obtener todas las reservas
+    const { data: reservationsRaw, error: reservationsError } = await db
       .from("reservas")
       .select(
-        "rsv_id, rsv_estado, rsv_fecha, rsv_hora_inicio, rsv_reservador, rsv_cancha, canchas (cnc_nombre, cnc_administrador)",
+        "rsv_id, rsv_estado, rsv_reservador, rsv_cancha, rsv_fecha, rsv_hora_inicio, canchas (cnc_nombre, cnc_administrador)",
       )
-      .eq("rsv_reservador", userId)
       .order("rsv_fecha", { ascending: false });
 
-    if (bookerError) throw bookerError;
+    if (reservationsError) throw reservationsError;
 
-    // 2) Obtener reservas donde el usuario es administrador de la cancha
-    const { data: courtsManaged, error: courtsError } = await db
-      .from("canchas")
-      .select("cnc_id")
-      .eq("cnc_administrador", userId);
+    const reservations = (reservationsRaw as any[]) || [];
 
-    if (courtsError) throw courtsError;
+    if (reservations.length === 0) return [];
 
-    const courtIds = (courtsManaged || []).map((c: any) => c.cnc_id);
+    const reservationIds = reservations.map((r) => r.rsv_id);
 
-    let reservasAsAdmin: any[] = [];
-    if (courtIds.length > 0) {
-      const { data, error } = await db
-        .from("reservas")
-        .select(
-          "rsv_id, rsv_estado, rsv_fecha, rsv_hora_inicio, rsv_reservador, rsv_cancha, canchas (cnc_nombre, cnc_administrador)",
-        )
-        .in("rsv_cancha", courtIds)
-        .order("rsv_fecha", { ascending: false });
+    // 2) Obtener solo reservas donde el usuario ha enviado mensajes
+    const { data: userMsgReservations } = await db
+      .from("reserva_mensajes")
+      .select("rsm_reserva")
+      .eq("rsm_usuario", userId)
+      .in("rsm_reserva", reservationIds);
 
-      if (!error) reservasAsAdmin = data || [];
-    }
+    const msgReservationIds = new Set(
+      (userMsgReservations || []).map((m: any) => m.rsm_reserva),
+    );
 
-    // 3) Combinar y eliminar duplicados
-    const allReservations = [
-      ...(reservasAsBooker || []),
-      ...reservasAsAdmin.filter(
-        (r) => !reservasAsBooker?.some((rb: any) => rb.rsv_id === r.rsv_id),
-      ),
-    ];
+    // 3) Filtrar reservas relevantes (soy reservador, soy admin de la cancha o he enviado mensajes)
+    const participatingReservations = reservations.filter((reserva) => {
+      if (reserva.rsv_reservador === userId) return true; // soy reservador
+      const adminId = reserva.canchas?.cnc_administrador;
+      if (adminId === userId) return true; // soy admin de la cancha
+      if (msgReservationIds.has(reserva.rsv_id)) return true; // ya mandé mensajes
+      return false;
+    });
 
-    if (allReservations.length === 0) return [];
+    if (participatingReservations.length === 0) return [];
 
-    const reservationIds = allReservations.map((r) => r.rsv_id);
+    // 4) Obtener reservas que tienen al menos un mensaje
+    const { data: reservationsWithMessages } = await db
+      .from("reserva_mensajes")
+      .select("rsm_reserva")
+      .in(
+        "rsm_reserva",
+        participatingReservations.map((r) => r.rsv_id),
+      )
+      .limit(1);
 
-    // 4) Último mensaje por reserva
+    const reservationIdsWithMessages = new Set(
+      (reservationsWithMessages || []).map((m: any) => m.rsm_reserva),
+    );
+
+    // Filtrar solo reservas con mensajes
+    const reservationsToShow = participatingReservations.filter((r) =>
+      reservationIdsWithMessages.has(r.rsv_id),
+    );
+
+    if (reservationsToShow.length === 0) return [];
+
+    // 5) Último mensaje por reserva (incluye rsm_usuario para detección de remitente)
     const { data: lastMessages, error: lastMsgError } = await db
       .from("reserva_mensajes")
       .select("rsm_reserva, rsm_mensaje, rsm_fecha, rsm_usuario")
-      .in("rsm_reserva", reservationIds)
+      .in(
+        "rsm_reserva",
+        reservationsToShow.map((r) => r.rsv_id),
+      )
       .order("rsm_fecha", { ascending: false });
 
     if (lastMsgError) throw lastMsgError;
@@ -393,11 +409,14 @@ export const MessagesService = {
       }
     }
 
-    // 5) Contar no leídos
+    // 6) Unread counts
     const { data: unreadCounts, error: unreadError } = await db
       .from("reserva_mensajes")
       .select("rsm_reserva")
-      .in("rsm_reserva", reservationIds)
+      .in(
+        "rsm_reserva",
+        reservationsToShow.map((r) => r.rsv_id),
+      )
       .eq("rsm_leido", "NO")
       .neq("rsm_usuario", userId);
 
@@ -409,23 +428,26 @@ export const MessagesService = {
       unreadMap.set(msg.rsm_reserva, current + 1);
     }
 
-    // 6) Determinar otros usuarios
+    // 7) Determinar otros usuarios (collect ids y luego pedirlos en lote)
     const otherUserIds = new Set<number>();
     const tempOtherByReservation = new Map<number, number>();
 
-    for (const reserva of allReservations) {
+    for (const reserva of reservationsToShow) {
       const isBooker = reserva.rsv_reservador === userId;
-      const isAdmin = reserva.canchas?.cnc_administrador === userId;
+      const adminId = reserva.canchas?.cnc_administrador;
 
       let otherId: number | null = null;
 
-      if (isBooker && isAdmin) {
+      if (isBooker && adminId === userId) {
+        // Soy ambos (reservador y admin) -> usar remitente más reciente distinto a mí
         const last = lastMessageMap.get(reserva.rsv_id);
         if (last && last.userId !== userId) otherId = last.userId;
-        else otherId = reserva.rsv_reservador;
+        else otherId = reserva.rsv_reservador; // fallback
       } else if (isBooker) {
-        otherId = reserva.canchas?.cnc_administrador;
+        // Soy reservador -> mostrar admin
+        otherId = adminId;
       } else {
+        // Soy admin -> mostrar reservador
         otherId = reserva.rsv_reservador;
       }
 
@@ -435,7 +457,7 @@ export const MessagesService = {
       }
     }
 
-    // 7) Traer datos de usuarios en lote
+    // 8) Traer datos de usuarios en lote
     const usersById = new Map<number, any>();
     if (otherUserIds.size > 0) {
       const { data: usersRaw, error: usersError } = await db
@@ -447,8 +469,8 @@ export const MessagesService = {
       for (const u of usersRaw || []) usersById.set(u.usr_id, u);
     }
 
-    // 8) Construir lista de chats
-    const chats: ChatListItem[] = allReservations.map((reserva) => {
+    // 9) Construir lista de chats
+    const chats: ChatListItem[] = reservationsToShow.map((reserva) => {
       const otherId =
         tempOtherByReservation.get(reserva.rsv_id) || reserva.rsv_reservador;
       const user = usersById.get(otherId) || null;
@@ -456,7 +478,7 @@ export const MessagesService = {
       const unread = unreadMap.get(reserva.rsv_id) || 0;
 
       const challengeInfo: ChatChallengeInfo | null = {
-        challengeId: 0,
+        challengeId: 0, // No aplica para reservas
         reservationId: reserva.rsv_id,
         courtName: reserva.canchas?.cnc_nombre || null,
         date: reserva.rsv_fecha || null,
@@ -465,7 +487,6 @@ export const MessagesService = {
       };
 
       return {
-        chatType: "reservations" as const,
         chatId: reserva.rsv_id,
         otherUser: {
           id: otherId,
@@ -478,6 +499,7 @@ export const MessagesService = {
         unreadCount: unread,
         challengeInfo,
         applicationStatus: reserva.rsv_estado,
+        chatType: "reservations" as const,
       };
     });
 
@@ -1127,6 +1149,8 @@ export const MessagesService = {
 
     // Determinar con quién chateo
     let otherUser: any;
+    let otherUserId: number;
+    
     if (isBooker) {
       // Soy reservador -> necesito info del admin
       const { data: adminData } = await db
@@ -1135,12 +1159,29 @@ export const MessagesService = {
         .eq("usr_id", adminId)
         .single();
       otherUser = adminData;
+      otherUserId = adminId;
     } else {
       // Soy admin -> info del reservador
       otherUser = (reservation as any).usuarios;
+      otherUserId = reservation.rsv_reservador;
     }
 
     if (!otherUser) return null;
+
+    // Obtener calificación promedio del otro usuario
+    const { data: ratings } = await db
+      .from("calificaciones_jugador")
+      .select("clj_puntuacion")
+      .eq("clj_usuario", otherUserId);
+
+    let averageRating = null;
+    if (ratings && ratings.length > 0) {
+      const sum = ratings.reduce(
+        (acc: number, r: any) => acc + r.clj_puntuacion,
+        0,
+      );
+      averageRating = sum / ratings.length;
+    }
 
     const fullName =
       `${otherUser.usr_nombre} ${otherUser.usr_apellido || ""}`.trim();
@@ -1153,6 +1194,7 @@ export const MessagesService = {
         otherUser.usr_apellido,
       ),
       online: false,
+      rating: averageRating,
     };
   },
 

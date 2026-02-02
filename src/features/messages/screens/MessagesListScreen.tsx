@@ -7,7 +7,6 @@ import React, { useCallback } from "react";
 import {
   View,
   StyleSheet,
-  SafeAreaView,
   RefreshControl,
   Text,
   ActivityIndicator,
@@ -25,10 +24,12 @@ import type { ChatListItem, ChatType } from "../types/chat.types";
 
 interface MessagesListScreenProps {
   chatType?: ChatType;
+  context?: "admin" | "player";
 }
 
 export function MessagesListScreen({
   chatType = "proposals",
+  context = "player",
 }: MessagesListScreenProps) {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
@@ -44,10 +45,16 @@ export function MessagesListScreen({
 
   const handlePressChat = useCallback(
     (chat: ChatListItem) => {
-      // Navegar al chat usando el applicationId (chatId)
-      router.push(`/(app)/(player-tabs)/messages/${chat.chatId}`);
+      // Navegar al chat usando las rutas de cada tab
+      const type =
+        chat.chatType === "reservations" ? "reservation" : "proposal";
+      const path =
+        context === "admin"
+          ? `/(app)/(admin-tabs)/messages/${chat.chatId}?type=${type}`
+          : `/(app)/(player-tabs)/messages/${chat.chatId}?type=${type}`;
+      router.push(path);
     },
-    [router],
+    [router, context],
   );
 
   const handleRetry = useCallback(() => {
@@ -57,19 +64,19 @@ export function MessagesListScreen({
   // Estado de carga inicial
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <View style={styles.safe}>
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.brand.primary} />
           <Text style={styles.loadingText}>Cargando conversaciones...</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   // Estado de error
   if (error) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <View style={styles.safe}>
         <View style={styles.centerContainer}>
           <AlertCircle size={48} color={colors.semantic.error.main} />
           <Text style={styles.errorTitle}>Error al cargar mensajes</Text>
@@ -81,14 +88,14 @@ export function MessagesListScreen({
             <Text style={styles.retryText}>Reintentar</Text>
           </Pressable>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   // Usuario no autenticado
   if (!isAuthenticated) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <View style={styles.safe}>
         <View style={styles.centerContainer}>
           <Text style={styles.errorTitle}>Inicia sesión</Text>
           <Text style={styles.errorMessage}>
@@ -101,12 +108,12 @@ export function MessagesListScreen({
             <Text style={styles.retryText}>Iniciar sesión</Text>
           </Pressable>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.searchWrapper}>
           <SearchInput value={searchQuery} onChangeText={setSearchQuery} />
@@ -129,7 +136,7 @@ export function MessagesListScreen({
           />
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 

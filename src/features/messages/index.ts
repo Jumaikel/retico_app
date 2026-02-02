@@ -14,7 +14,6 @@ export {
   useChat,
   CHAT_MESSAGES_QUERY_KEY,
   CHAT_HEADER_QUERY_KEY,
-  CHAT_ACCESS_QUERY_KEY,
 } from "./hooks/useChat";
 // export { useAttachmentPicker } from "./hooks/useAttachmentPicker"; // Deshabilitado - sin soporte BD
 

@@ -1,6 +1,6 @@
 /**
- * Messages Route (Player)
- * Pantalla de mensajes con toggle entre Propuestas y Reservas
+ * Messages Tab (Player)
+ * Pantalla de mensajes para jugadores
  */
 
 import { useState } from "react";
@@ -11,7 +11,7 @@ import { MessagesListScreen } from "@/features/messages";
 
 type MessageType = "proposals" | "reservations";
 
-export default function MessagesRoute() {
+export default function MessagesTab() {
   const [messageType, setMessageType] = useState<MessageType>("proposals");
 
   return (
@@ -57,7 +57,7 @@ export default function MessagesRoute() {
 
       {/* Contenido según el tipo seleccionado */}
       <View style={styles.content}>
-        <MessagesListScreen chatType={messageType} />
+        <MessagesListScreen chatType={messageType} context="player" />
       </View>
     </View>
   );

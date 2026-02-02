@@ -5,7 +5,7 @@
 
 import React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { ArrowLeft, MoreHorizontal } from "lucide-react-native";
+import { ArrowLeft, MoreHorizontal, Star } from "lucide-react-native";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
 import { Avatar } from "./Avatar";
 
@@ -14,6 +14,7 @@ interface ChatHeaderProps {
   subtitle?: string;
   avatarInitials?: string;
   online?: boolean;
+  rating?: number | null;
   onPressBack?: () => void;
 }
 
@@ -22,6 +23,7 @@ export function ChatHeader({
   subtitle,
   avatarInitials,
   online,
+  rating,
   onPressBack,
 }: ChatHeaderProps) {
   const fallbackInitials =
@@ -42,7 +44,15 @@ export function ChatHeader({
         online={online}
       />
       <View style={styles.info}>
-        <Text style={styles.title}>{title}</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>{title}</Text>
+          {rating !== null && rating !== undefined && rating > 0 && (
+            <View style={styles.ratingContainer}>
+              <Star size={14} color={colors.semantic.warning.main} fill={colors.semantic.warning.main} />
+              <Text style={styles.ratingText}>{rating.toFixed(1)}</Text>
+            </View>
+          )}
+        </View>
         {subtitle ? (
           <View style={styles.subtitleRow}>
             <View
@@ -85,10 +95,29 @@ const styles = StyleSheet.create({
   info: {
     flex: 1,
   },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+  },
   title: {
     fontSize: typography.fontSize.md,
     fontWeight: "700",
     color: colors.light.text.primary,
+  },
+  ratingContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1],
+    paddingHorizontal: spacing[2],
+    paddingVertical: 2,
+    backgroundColor: colors.semantic.warning.light,
+    borderRadius: spacing.radius.sm,
+  },
+  ratingText: {
+    fontSize: typography.fontSize.xs,
+    fontWeight: "600",
+    color: colors.semantic.warning.dark,
   },
   subtitleRow: {
     flexDirection: "row",

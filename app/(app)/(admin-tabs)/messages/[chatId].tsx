@@ -1,6 +1,6 @@
 /**
  * Chat Route (Admin)
- * Pantalla de chat individual con mensajes para administradores
+ * Pantalla de chat individual para administradores
  */
 
 import { useLocalSearchParams } from "expo-router";
@@ -22,7 +22,7 @@ export default function ChatRoute() {
 
   return (
     <View style={styles.container}>
-      <ChatScreen chatId={chatId} chatType={chatType} />
+      <ChatScreen chatId={chatId} chatType={chatType} context="admin" />
     </View>
   );
 }

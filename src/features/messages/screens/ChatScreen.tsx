@@ -6,11 +6,10 @@ import {
   Platform,
   Text,
   ActivityIndicator,
-  Pressable,
   Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { AlertCircle, ShieldAlert } from "lucide-react-native";
+import { AlertCircle } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { ChatHeader } from "../components/ChatHeader";
 import { MessageList } from "../components/MessageList";
@@ -22,11 +21,13 @@ import type { ChatType } from "../types/chat.types";
 interface ChatScreenProps {
   chatId: string;
   chatType?: ChatType;
+  context?: "admin" | "player";
 }
 
 export function ChatScreen({
   chatId,
   chatType = "proposals",
+  context = "player",
 }: ChatScreenProps) {
   const router = useRouter();
   const [messageText, setMessageText] = useState("");
@@ -42,8 +43,6 @@ export function ChatScreen({
     currentUserId,
     chatHeader,
     challengeContext,
-    hasAccess,
-    isCheckingAccess,
     sendTextMessage,
     sendInitialMessage,
     clearSendError,
@@ -61,7 +60,6 @@ export function ChatScreen({
   // Enviar mensaje inicial automático si el chat está vacío
   useEffect(() => {
     if (
-      hasAccess &&
       !isLoading &&
       !hasCheckedInitialMessage &&
       messages.length === 0 &&
@@ -72,7 +70,6 @@ export function ChatScreen({
       sendInitialMessage();
     }
   }, [
-    hasAccess,
     isLoading,
     hasCheckedInitialMessage,
     messages.length,
@@ -90,36 +87,6 @@ export function ChatScreen({
     }
   }, [messageText, isSending, sendTextMessage]);
 
-  // Verificando acceso
-  if (isCheckingAccess) {
-    return (
-      <View style={styles.safe}>
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
-          <Text style={styles.loadingText}>Verificando acceso...</Text>
-        </View>
-      </View>
-    );
-  }
-
-  // Sin acceso al chat
-  if (!hasAccess && !isCheckingAccess) {
-    return (
-      <View style={styles.safe}>
-        <View style={styles.centerContainer}>
-          <ShieldAlert size={64} color={colors.semantic.error.main} />
-          <Text style={styles.errorTitle}>Sin autorización</Text>
-          <Text style={styles.errorMessage}>
-            No tienes permiso para ver esta conversación
-          </Text>
-          <Pressable style={styles.backButton} onPress={() => router.back()}>
-            <Text style={styles.backButtonText}>Volver</Text>
-          </Pressable>
-        </View>
-      </View>
-    );
-  }
-
   // Estado de carga inicial
   if (isLoading) {
     return (
@@ -129,6 +96,7 @@ export function ChatScreen({
             title={chatHeader.title}
             subtitle={chatHeader.subtitle}
             avatarInitials={chatHeader.avatarInitials}
+            rating={chatHeader.rating}
             onPressBack={() => router.back()}
           />
         )}
@@ -149,6 +117,7 @@ export function ChatScreen({
             title={chatHeader.title}
             subtitle={chatHeader.subtitle}
             avatarInitials={chatHeader.avatarInitials}
+            rating={chatHeader.rating}
             onPressBack={() => router.back()}
           />
         )}
@@ -175,6 +144,7 @@ export function ChatScreen({
             title={chatHeader.title}
             subtitle={chatHeader.subtitle}
             avatarInitials={chatHeader.avatarInitials}
+            rating={chatHeader.rating}
             onPressBack={() => router.back()}
           />
         )}

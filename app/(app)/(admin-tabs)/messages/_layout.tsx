@@ -1,6 +1,6 @@
 /**
  * Messages Layout (Admin)
- * Stack navigator para mensajes
+ * Stack navigator para mensajes de administradores
  */
 
 import { Stack } from "expo-router";

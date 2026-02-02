@@ -1,6 +1,6 @@
 /**
  * Messages Layout (Player)
- * Stack navigator para mensajes
+ * Stack navigator para mensajes de jugadores
  */
 
 import { Stack } from "expo-router";

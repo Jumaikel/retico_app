@@ -106,6 +106,7 @@ export interface ChatHeaderData {
   avatarUrl?: string | null;
   applicationStatus?: string | null;
   online?: boolean;
+  rating?: number | null;
 }
 
 /**

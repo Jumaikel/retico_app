@@ -23,7 +23,6 @@ import type { RealtimePostgresInsertPayload } from "@supabase/supabase-js";
 // Query keys
 export const CHAT_MESSAGES_QUERY_KEY = "chat-messages";
 export const CHAT_HEADER_QUERY_KEY = "chat-header";
-export const CHAT_ACCESS_QUERY_KEY = "chat-access";
 export const CHAT_CONTEXT_QUERY_KEY = "chat-context";
 
 interface UseChatReturn {
@@ -43,10 +42,6 @@ interface UseChatReturn {
   chatHeader: ChatHeaderData | null;
   /** Contexto del reto (cancha, fecha, deporte) */
   challengeContext: ChatChallengeInfo | null;
-  /** Si tiene acceso al chat */
-  hasAccess: boolean;
-  /** Si está verificando acceso */
-  isCheckingAccess: boolean;
   /** Enviar mensaje de texto */
   sendTextMessage: (text: string) => Promise<SendMessageResult>;
   /** Enviar mensaje inicial con contexto */
@@ -73,22 +68,6 @@ export function useChat(
   const [hasMore, setHasMore] = useState(false);
   const hasMarkedAsReadRef = useRef(false);
 
-  // Verificar acceso al chat
-  const { data: hasAccess = false, isLoading: isCheckingAccess } =
-    useQuery<boolean>({
-      queryKey: [CHAT_ACCESS_QUERY_KEY, numericChatId, userId, chatType],
-      queryFn: async () => {
-        if (!userId || isNaN(numericChatId)) return false;
-        return MessagesService.canAccessChatByType(
-          numericChatId,
-          userId,
-          chatType,
-        );
-      },
-      enabled: !!userId && !isNaN(numericChatId),
-      staleTime: 1000 * 60 * 5, // 5 minutos
-    });
-
   // Obtener header del chat
   const { data: chatHeader = null } = useQuery<ChatHeaderData | null>({
     queryKey: [CHAT_HEADER_QUERY_KEY, numericChatId, userId, chatType],
@@ -100,7 +79,7 @@ export function useChat(
         chatType,
       );
     },
-    enabled: !!userId && !isNaN(numericChatId) && hasAccess,
+    enabled: !!userId && !isNaN(numericChatId),
     staleTime: 1000 * 60 * 5,
   });
 
@@ -111,7 +90,7 @@ export function useChat(
       if (!userId || isNaN(numericChatId)) return null;
       return MessagesService.getChallengeContext(numericChatId, userId);
     },
-    enabled: !!userId && !isNaN(numericChatId) && hasAccess,
+    enabled: !!userId && !isNaN(numericChatId),
     staleTime: 1000 * 60 * 10, // 10 minutos (no cambia frecuentemente)
   });
 
@@ -129,7 +108,7 @@ export function useChat(
       }
       return MessagesService.getChatMessagesByType(numericChatId, chatType);
     },
-    enabled: !isNaN(numericChatId) && hasAccess,
+    enabled: !isNaN(numericChatId),
     staleTime: 1000 * 10, // 10 segundos
   });
 
@@ -147,7 +126,6 @@ export function useChat(
     if (
       userId &&
       !isNaN(numericChatId) &&
-      hasAccess &&
       !hasMarkedAsReadRef.current &&
       messages.length > 0
     ) {
@@ -163,14 +141,7 @@ export function useChat(
           console.error("Error marking chat as read:", err);
         });
     }
-  }, [
-    userId,
-    numericChatId,
-    hasAccess,
-    messages.length,
-    queryClient,
-    chatType,
-  ]);
+  }, [userId, numericChatId, messages.length, queryClient, chatType]);
 
   // Reset del flag cuando cambia el chat
   useEffect(() => {
@@ -179,7 +150,7 @@ export function useChat(
 
   // Suscripción a Realtime para nuevos mensajes en este chat
   useEffect(() => {
-    if (!userId || isNaN(numericChatId) || !hasAccess) return;
+    if (!userId || isNaN(numericChatId)) return;
 
     // Determinar tabla y filtro según el tipo de chat
     const table =
@@ -258,7 +229,7 @@ export function useChat(
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [userId, numericChatId, hasAccess, queryClient, chatType]);
+  }, [userId, numericChatId, queryClient, chatType]);
 
   // Mutation para enviar mensaje
   const sendMutation = useMutation<SendMessageResult, Error, string>({
@@ -370,8 +341,6 @@ export function useChat(
     currentUserId: userId,
     chatHeader,
     challengeContext,
-    hasAccess,
-    isCheckingAccess,
     sendTextMessage,
     sendInitialMessage,
     loadMore,

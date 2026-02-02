@@ -1,6 +1,6 @@
 /**
- * Chat Route
- * Pantalla de chat individual con mensajes
+ * Chat Route (Player)
+ * Pantalla de chat individual para jugadores
  */
 
 import { useLocalSearchParams } from "expo-router";
@@ -22,7 +22,7 @@ export default function ChatRoute() {
 
   return (
     <View style={styles.container}>
-      <ChatScreen chatId={chatId} chatType={chatType} />
+      <ChatScreen chatId={chatId} chatType={chatType} context="player" />
     </View>
   );
 }
