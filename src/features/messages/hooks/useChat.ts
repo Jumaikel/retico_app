@@ -158,16 +158,16 @@ export function useChat(
         ? "reserva_mensajes"
         : "reto_postulacion_mensajes";
     const filterColumn =
-      chatType === "reservations" ? "rme_reserva" : "rpm_postulacion";
-    const idColumn = chatType === "reservations" ? "rme_id" : "rpm_id";
+      chatType === "reservations" ? "rsm_reserva" : "rpm_postulacion";
+    const idColumn = chatType === "reservations" ? "rsm_id" : "rpm_id";
     const messageColumn =
-      chatType === "reservations" ? "rme_mensaje" : "rpm_mensaje";
-    const dateColumn = chatType === "reservations" ? "rme_fecha" : "rpm_fecha";
-    const readColumn = chatType === "reservations" ? "rme_leido" : "rpm_leido";
+      chatType === "reservations" ? "rsm_mensaje" : "rpm_mensaje";
+    const dateColumn = chatType === "reservations" ? "rsm_fecha" : "rpm_fecha";
+    const readColumn = chatType === "reservations" ? "rsm_leido" : "rpm_leido";
     const userColumn =
-      chatType === "reservations" ? "rme_usuario" : "rpm_usuario";
+      chatType === "reservations" ? "rsm_usuario" : "rpm_usuario";
     const relationColumn =
-      chatType === "reservations" ? "rme_reserva" : "rpm_postulacion";
+      chatType === "reservations" ? "rsm_reserva" : "rpm_postulacion";
 
     const channel = supabase
       .channel(`chat-${chatType}-${numericChatId}`)

@@ -363,20 +363,19 @@ export const MessagesService = {
     if (participatingReservations.length === 0) return [];
 
     // 4) Obtener reservas que tienen al menos un mensaje
-    const { data: reservationsWithMessages } = await db
+    const { data: allReservationMessages } = await db
       .from("reserva_mensajes")
       .select("rsm_reserva")
       .in(
         "rsm_reserva",
         participatingReservations.map((r) => r.rsv_id),
-      )
-      .limit(1);
+      );
 
     const reservationIdsWithMessages = new Set(
-      (reservationsWithMessages || []).map((m: any) => m.rsm_reserva),
+      (allReservationMessages || []).map((m: any) => m.rsm_reserva),
     );
 
-    // Filtrar solo reservas con mensajes
+    // Filtrar solo reservas con al menos un mensaje (cualquier participante puede haberlo enviado)
     const reservationsToShow = participatingReservations.filter((r) =>
       reservationIdsWithMessages.has(r.rsv_id),
     );
