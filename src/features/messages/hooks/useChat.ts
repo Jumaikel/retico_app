@@ -99,30 +99,16 @@ export function useChat(
   });
 
   // Obtener contexto de la reserva (cancha, fecha, horas)
-  const { data: reservationContext = null, error: reservationContextError } = useQuery<ChatReservationInfo | null>({
+  const { data: reservationContext = null } = useQuery<ChatReservationInfo | null>({
     queryKey: [CHAT_CONTEXT_QUERY_KEY, numericChatId, userId, "reservation"],
     queryFn: async () => {
-      console.log("Fetching reservation context:", {
-        userId,
-        numericChatId,
-        chatType,
-      });
       if (!userId || isNaN(numericChatId) || chatType !== "reservations")
         return null;
-      const result = await MessagesService.getReservationContext(numericChatId);
-      console.log("Reservation context result:", result);
-      return result;
+      return MessagesService.getReservationContext(numericChatId);
     },
     enabled: !!userId && !isNaN(numericChatId) && chatType === "reservations",
     staleTime: 1000 * 60 * 10, // 10 minutos (no cambia frecuentemente)
   });
-
-  // Log de errores
-  useEffect(() => {
-    if (reservationContextError) {
-      console.error("Error fetching reservation context:", reservationContextError);
-    }
-  }, [reservationContextError]);
 
   // Query principal para mensajes
   const {

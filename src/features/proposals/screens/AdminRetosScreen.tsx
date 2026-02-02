@@ -55,12 +55,21 @@ const MAIN_TABS: { value: MainTabValue; label: string }[] = [
   { value: "mis_retos", label: "Mis Retos" },
 ];
 
-export function AdminRetosScreen() {
+interface AdminRetosScreenProps {
+  /** Si true, solo muestra "Mis Retos" sin tabs principales */
+  showOnlyMyChallenges?: boolean;
+}
+
+export function AdminRetosScreen({
+  showOnlyMyChallenges = false,
+}: AdminRetosScreenProps) {
   const router = useRouter();
   const currentUserId = useAuthStore((state) => state.user?.id);
 
-  // Estado para tab principal
-  const [activeTab, setActiveTab] = useState<MainTabValue>("retos");
+  // Estado para tab principal (forzar a "mis_retos" si showOnlyMyChallenges es true)
+  const [activeTab, setActiveTab] = useState<MainTabValue>(
+    showOnlyMyChallenges ? "mis_retos" : "retos",
+  );
   // Estado para sub-tab de "Mis Retos"
   const [myRetosSubTab, setMyRetosSubTab] = useState<MyRetosSubTab>("activos");
 
@@ -141,7 +150,7 @@ export function AdminRetosScreen() {
   // Navegación al detalle del reto
   const handleChallengePress = useCallback(
     (challenge: ChallengeFeedItemVM) => {
-      router.push(`/(app)/(admin-tabs)/proposals/${challenge.id}`);
+      router.push(`/(app)/(player-tabs)/proposals/${challenge.id}`);
     },
     [router],
   );
@@ -317,14 +326,16 @@ export function AdminRetosScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Tabs principales */}
-      <View style={styles.tabsContainer}>
-        <SegmentedTabs
-          tabs={MAIN_TABS}
-          value={activeTab}
-          onChange={setActiveTab}
-        />
-      </View>
+      {/* Tabs principales - solo mostrar si no es showOnlyMyChallenges */}
+      {!showOnlyMyChallenges && (
+        <View style={styles.tabsContainer}>
+          <SegmentedTabs
+            tabs={MAIN_TABS}
+            value={activeTab}
+            onChange={setActiveTab}
+          />
+        </View>
+      )}
 
       {/* Sub-tabs para "Mis Retos" */}
       {activeTab === "mis_retos" && (

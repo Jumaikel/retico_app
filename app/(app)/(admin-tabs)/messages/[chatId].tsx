@@ -14,15 +14,11 @@ export default function ChatRoute() {
     type?: string;
   }>();
 
-  console.log("Admin ChatRoute params:", { chatId, type });
-
   if (!chatId) {
     return null;
   }
 
   const chatType = type === "reservation" ? "reservations" : "proposals";
-
-  console.log("Admin ChatRoute chatType:", chatType);
 
   return (
     <View style={styles.container}>

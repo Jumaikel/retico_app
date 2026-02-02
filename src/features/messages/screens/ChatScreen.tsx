@@ -35,8 +35,6 @@ export function ChatScreen({
   const [hasCheckedInitialMessage, setHasCheckedInitialMessage] =
     useState(false);
 
-  console.log("ChatScreen props:", { chatId, chatType, context });
-
   const {
     messages,
     isLoading,
@@ -91,7 +89,6 @@ export function ChatScreen({
     }
   }, [messageText, isSending, sendTextMessage]);
 
-  console.log("Contexts:", { challengeContext, reservationContext });
   // Estado de carga inicial
   if (isLoading) {
     return (

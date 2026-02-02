@@ -8,8 +8,9 @@ import { View, StyleSheet, TouchableOpacity, Text } from "react-native";
 import { colors, spacing } from "@/styles/theme";
 import { Header } from "@/components/layout/Header";
 import { MessagesListScreen } from "@/features/messages";
+import { AdminRetosScreen } from "@/features/proposals/screens/AdminRetosScreen";
 
-type MessageType = "proposals" | "reservations";
+type MessageType = "proposals" | "my_challenges" | "reservations";
 
 export default function MessagesTab() {
   const [messageType, setMessageType] = useState<MessageType>("proposals");
@@ -53,11 +54,37 @@ export default function MessagesTab() {
             Reservas
           </Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.toggleButton,
+            messageType === "my_challenges" && styles.toggleButtonActive,
+          ]}
+          onPress={() => setMessageType("my_challenges")}
+        >
+          <Text
+            style={[
+              styles.toggleText,
+              messageType === "my_challenges" && styles.toggleTextActive,
+            ]}
+          >
+            Mis Retos
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {/* Contenido según el tipo seleccionado */}
       <View style={styles.content}>
-        <MessagesListScreen chatType={messageType} context="admin" />
+        {messageType === "my_challenges" ? (
+          <AdminRetosScreen showOnlyMyChallenges />
+        ) : (
+          <MessagesListScreen
+            chatType={
+              messageType === "proposals" ? "proposals" : "reservations"
+            }
+            context="admin"
+          />
+        )}
       </View>
     </View>
   );
