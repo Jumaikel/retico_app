@@ -15,6 +15,7 @@ import { ChatHeader } from "../components/ChatHeader";
 import { MessageList } from "../components/MessageList";
 import { ChatComposerSimple } from "../components/ChatComposerSimple";
 import { ChallengeContextCard } from "../components/ChallengeContextCard";
+import { ReservationContextCard } from "../components/ReservationContextCard";
 import { useChat } from "../hooks/useChat";
 import type { ChatType } from "../types/chat.types";
 
@@ -34,6 +35,8 @@ export function ChatScreen({
   const [hasCheckedInitialMessage, setHasCheckedInitialMessage] =
     useState(false);
 
+  console.log("ChatScreen props:", { chatId, chatType, context });
+
   const {
     messages,
     isLoading,
@@ -43,6 +46,7 @@ export function ChatScreen({
     currentUserId,
     chatHeader,
     challengeContext,
+    reservationContext,
     sendTextMessage,
     sendInitialMessage,
     clearSendError,
@@ -87,6 +91,7 @@ export function ChatScreen({
     }
   }, [messageText, isSending, sendTextMessage]);
 
+  console.log("Contexts:", { challengeContext, reservationContext });
   // Estado de carga inicial
   if (isLoading) {
     return (
@@ -96,6 +101,7 @@ export function ChatScreen({
             title={chatHeader.title}
             subtitle={chatHeader.subtitle}
             avatarInitials={chatHeader.avatarInitials}
+            avatarUrl={chatHeader.avatarUrl}
             rating={chatHeader.rating}
             onPressBack={() => router.back()}
           />
@@ -117,6 +123,7 @@ export function ChatScreen({
             title={chatHeader.title}
             subtitle={chatHeader.subtitle}
             avatarInitials={chatHeader.avatarInitials}
+            avatarUrl={chatHeader.avatarUrl}
             rating={chatHeader.rating}
             onPressBack={() => router.back()}
           />
@@ -144,19 +151,34 @@ export function ChatScreen({
             title={chatHeader.title}
             subtitle={chatHeader.subtitle}
             avatarInitials={chatHeader.avatarInitials}
+            avatarUrl={chatHeader.avatarUrl}
             rating={chatHeader.rating}
             onPressBack={() => router.back()}
           />
         )}
 
         {/* Card de contexto del reto al inicio del chat */}
-        {challengeContext && (
+        {chatType === "proposals" && challengeContext && (
           <ChallengeContextCard
             challengeId={challengeContext.challengeId}
             courtName={challengeContext.courtName}
             date={challengeContext.date}
             sportName={challengeContext.sportName}
             applicationStatus={chatHeader?.applicationStatus}
+          />
+        )}
+
+        {/* Card de contexto de la reserva al inicio del chat */}
+        {chatType === "reservations" && reservationContext && (
+          <ReservationContextCard
+            reservationId={reservationContext.reservationId}
+            courtName={reservationContext.courtName}
+            date={reservationContext.date}
+            startTime={reservationContext.startTime}
+            endTime={reservationContext.endTime}
+            sportName={reservationContext.sportName}
+            reservationStatus={reservationContext.reservationStatus}
+            context={context}
           />
         )}
 

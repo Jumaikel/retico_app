@@ -13,6 +13,7 @@ interface ChatHeaderProps {
   title: string;
   subtitle?: string;
   avatarInitials?: string;
+  avatarUrl?: string | null;
   online?: boolean;
   rating?: number | null;
   onPressBack?: () => void;
@@ -22,6 +23,7 @@ export function ChatHeader({
   title,
   subtitle,
   avatarInitials,
+  avatarUrl,
   online,
   rating,
   onPressBack,
@@ -40,6 +42,7 @@ export function ChatHeader({
       </Pressable>
       <Avatar
         initials={avatarInitials ?? fallbackInitials}
+        imageUrl={avatarUrl || undefined}
         size={44}
         online={online}
       />

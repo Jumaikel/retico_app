@@ -19,6 +19,7 @@ import type {
   MessagesPaginationParams,
   SendMessageResult,
   ChatChallengeInfo,
+  ChatReservationInfo,
 } from "../types/chat.types";
 import type { YesNo } from "@/types/enums/UserRole";
 import { YesNo as YesNoEnum } from "@/types/enums/UserRole";
@@ -566,6 +567,7 @@ export const MessagesService = {
     let subtitle: string | undefined;
     let avatarInitials: string;
     let avatarUrl: string | null = null;
+    let averageRating: number | null = null;
 
     if (isApplicant) {
       // Mostrar info del organizador/cancha si hay reserva
@@ -573,6 +575,22 @@ export const MessagesService = {
         title = reserva.canchas?.cnc_nombre || "Organizador";
         subtitle = "Conversación sobre tu postulación";
         avatarInitials = title.substring(0, 2).toUpperCase();
+        
+        // Obtener calificación promedio del reservador
+        if (reserva.rsv_reservador) {
+          const { data: ratings } = await db
+            .from("calificaciones_jugador")
+            .select("clj_puntuacion")
+            .eq("clj_usuario", reserva.rsv_reservador);
+
+          if (ratings && ratings.length > 0) {
+            const sum = ratings.reduce(
+              (acc: number, r: any) => acc + r.clj_puntuacion,
+              0,
+            );
+            averageRating = sum / ratings.length;
+          }
+        }
       } else if (otherUserId) {
         const { data: userRaw } = await db
           .from("usuarios")
@@ -588,6 +606,20 @@ export const MessagesService = {
           user?.usr_apellido,
         );
         avatarUrl = user?.usr_foto_perfil || null;
+        
+        // Obtener calificación promedio del otro usuario
+        const { data: ratings } = await db
+          .from("calificaciones_jugador")
+          .select("clj_puntuacion")
+          .eq("clj_usuario", otherUserId);
+
+        if (ratings && ratings.length > 0) {
+          const sum = ratings.reduce(
+            (acc: number, r: any) => acc + r.clj_puntuacion,
+            0,
+          );
+          averageRating = sum / ratings.length;
+        }
       } else {
         title = "Organizador";
         subtitle = "Conversación sobre tu postulación";
@@ -609,6 +641,20 @@ export const MessagesService = {
         user?.usr_apellido,
       );
       avatarUrl = user?.usr_foto_perfil || null;
+      
+      // Obtener calificación promedio del postulante
+      const { data: ratings } = await db
+        .from("calificaciones_jugador")
+        .select("clj_puntuacion")
+        .eq("clj_usuario", app.rtp_usuario);
+
+      if (ratings && ratings.length > 0) {
+        const sum = ratings.reduce(
+          (acc: number, r: any) => acc + r.clj_puntuacion,
+          0,
+        );
+        averageRating = sum / ratings.length;
+      }
     }
 
     return {
@@ -616,6 +662,7 @@ export const MessagesService = {
       subtitle,
       avatarInitials,
       avatarUrl,
+      rating: averageRating,
       applicationStatus: app.rtp_estado,
     };
   },
@@ -843,6 +890,52 @@ export const MessagesService = {
       startTime: reserva?.rsv_hora_inicio || null,
       sportName: reserva?.deportes?.dpt_nombre || null,
       message: reto?.rto_mensaje || null,
+    };
+  },
+
+  /**
+   * Obtiene información completa del contexto de la reserva para un chat
+   * Incluye: cancha, fecha, hora inicio y fin, deporte, estado
+   */
+  async getReservationContext(
+    reservationId: number,
+  ): Promise<ChatReservationInfo | null> {
+    // Obtener datos de la reserva
+    const { data: reservaRaw, error: reservaError } = await db
+      .from("reservas")
+      .select(
+        `
+        rsv_id,
+        rsv_fecha,
+        rsv_hora_inicio,
+        rsv_hora_fin,
+        rsv_estado,
+        canchas (
+          cnc_id,
+          cnc_nombre,
+          cnc_deporte,
+          deportes:cnc_deporte (dpr_id, dpr_nombre)
+        )
+      `,
+      )
+      .eq("rsv_id", reservationId)
+      .single();
+
+    if (reservaError || !reservaRaw) {
+      console.error("Error fetching reservation context:", reservaError);
+      return null;
+    }
+
+    const reserva = reservaRaw as any;
+
+    return {
+      reservationId: reserva.rsv_id,
+      courtName: reserva.canchas?.cnc_nombre || null,
+      date: reserva.rsv_fecha || null,
+      startTime: reserva.rsv_hora_inicio || null,
+      endTime: reserva.rsv_hora_fin || null,
+      sportName: reserva.canchas?.deportes?.dpr_nombre || null,
+      reservationStatus: reserva.rsv_estado || null,
     };
   },
 
@@ -1192,6 +1285,7 @@ export const MessagesService = {
         otherUser.usr_nombre,
         otherUser.usr_apellido,
       ),
+      avatarUrl: otherUser.usr_foto_perfil || null,
       online: false,
       rating: averageRating,
     };

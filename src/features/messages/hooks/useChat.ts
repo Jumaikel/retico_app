@@ -15,6 +15,7 @@ import type {
   PaginatedMessages,
   SendMessageResult,
   ChatChallengeInfo,
+  ChatReservationInfo,
   ChatType,
 } from "../types/chat.types";
 import { YesNo } from "@/types/enums/UserRole";
@@ -40,8 +41,10 @@ interface UseChatReturn {
   currentUserId: number | null;
   /** Header del chat */
   chatHeader: ChatHeaderData | null;
-  /** Contexto del reto (cancha, fecha, deporte) */
+  /** Contexto del reto (cancha, fecha, deporte) - solo para proposals */
   challengeContext: ChatChallengeInfo | null;
+  /** Contexto de la reserva (cancha, fecha, horas) - solo para reservations */
+  reservationContext: ChatReservationInfo | null;
   /** Enviar mensaje de texto */
   sendTextMessage: (text: string) => Promise<SendMessageResult>;
   /** Enviar mensaje inicial con contexto */
@@ -85,14 +88,41 @@ export function useChat(
 
   // Obtener contexto del reto (cancha, fecha, deporte)
   const { data: challengeContext = null } = useQuery<ChatChallengeInfo | null>({
-    queryKey: [CHAT_CONTEXT_QUERY_KEY, numericChatId, userId],
+    queryKey: [CHAT_CONTEXT_QUERY_KEY, numericChatId, userId, "challenge"],
     queryFn: async () => {
-      if (!userId || isNaN(numericChatId)) return null;
+      if (!userId || isNaN(numericChatId) || chatType !== "proposals")
+        return null;
       return MessagesService.getChallengeContext(numericChatId, userId);
     },
-    enabled: !!userId && !isNaN(numericChatId),
+    enabled: !!userId && !isNaN(numericChatId) && chatType === "proposals",
     staleTime: 1000 * 60 * 10, // 10 minutos (no cambia frecuentemente)
   });
+
+  // Obtener contexto de la reserva (cancha, fecha, horas)
+  const { data: reservationContext = null, error: reservationContextError } = useQuery<ChatReservationInfo | null>({
+    queryKey: [CHAT_CONTEXT_QUERY_KEY, numericChatId, userId, "reservation"],
+    queryFn: async () => {
+      console.log("Fetching reservation context:", {
+        userId,
+        numericChatId,
+        chatType,
+      });
+      if (!userId || isNaN(numericChatId) || chatType !== "reservations")
+        return null;
+      const result = await MessagesService.getReservationContext(numericChatId);
+      console.log("Reservation context result:", result);
+      return result;
+    },
+    enabled: !!userId && !isNaN(numericChatId) && chatType === "reservations",
+    staleTime: 1000 * 60 * 10, // 10 minutos (no cambia frecuentemente)
+  });
+
+  // Log de errores
+  useEffect(() => {
+    if (reservationContextError) {
+      console.error("Error fetching reservation context:", reservationContextError);
+    }
+  }, [reservationContextError]);
 
   // Query principal para mensajes
   const {
@@ -341,6 +371,7 @@ export function useChat(
     currentUserId: userId,
     chatHeader,
     challengeContext,
+    reservationContext,
     sendTextMessage,
     sendInitialMessage,
     loadMore,

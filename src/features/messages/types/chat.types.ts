@@ -58,6 +58,19 @@ export interface ChatChallengeInfo {
 }
 
 /**
+ * Información de la reserva para el contexto del chat
+ */
+export interface ChatReservationInfo {
+  reservationId: number;
+  courtName?: string | null;
+  date?: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  sportName?: string | null;
+  reservationStatus?: string | null;
+}
+
+/**
  * Item de la lista de chats
  */
 export interface ChatListItem {

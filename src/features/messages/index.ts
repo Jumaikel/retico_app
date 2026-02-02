@@ -31,6 +31,7 @@ export type {
   ChatMessage,
   ChatParticipant,
   ChatChallengeInfo,
+  ChatReservationInfo,
   ChatListItem as ChatListItemType, // Renombrado para evitar conflicto con componente
   MessagesPaginationParams,
   PaginatedMessages,

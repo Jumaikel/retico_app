@@ -15,3 +15,4 @@ export { ChatComposerSimple } from "./ChatComposerSimple";
 export { SendButton } from "./SendButton";
 export { EmptyInboxState } from "./EmptyInboxState";
 export { ChallengeContextCard } from "./ChallengeContextCard";
+export { ReservationContextCard } from "./ReservationContextCard";
