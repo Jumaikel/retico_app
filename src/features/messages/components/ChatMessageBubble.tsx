@@ -62,16 +62,16 @@ export function ChatMessageBubble({
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: "row",
     marginVertical: spacing[2],
     paddingHorizontal: spacing[2],
   },
   rowMine: {
     justifyContent: "flex-end",
+    alignItems: "flex-end",
   },
   rowOther: {
     justifyContent: "flex-start",
-    alignItems: "flex-end",
+    alignItems: "flex-start",
   },
   avatarContainer: {
     marginRight: spacing[2],
@@ -86,6 +86,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[3],
     borderRadius: spacing.radius.lg,
+    shadowColor: "***REMOVED***000",
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 1.41,
+    elevation: 2,
   },
   bubbleMine: {
     backgroundColor: colors.brand.primary,
@@ -96,6 +104,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.light.border.light,
     borderBottomLeftRadius: 4,
+    alignSelf: "flex-start",
   },
   messageText: {
     fontSize: typography.fontSize.sm,
