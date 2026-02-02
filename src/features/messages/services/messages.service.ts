@@ -108,25 +108,57 @@ export const MessagesService = {
     const applicationIds = applications.map((a) => a.rtp_id);
     const retoIds = Array.from(new Set(applications.map((a) => a.rtp_reto)));
 
-    // 2) Incluir postulaciones donde el usuario ya envió mensajes (asegura que veas chats donde participaste)
+    // 2) Obtener información de los retos para verificar expiración
+    const { data: retosRaw, error: retosError } = await db
+      .from("retos")
+      .select("rto_id, rto_expira_en")
+      .in("rto_id", retoIds);
+
+    if (retosError) throw retosError;
+
+    const retosByIdMap = new Map<number, any>();
+    const now = new Date();
+
+    for (const reto of retosRaw || []) {
+      retosByIdMap.set(reto.rto_id, reto);
+    }
+
+    // Filtrar aplicaciones de retos no expirados
+    const nonExpiredApplications = applications.filter((app) => {
+      const reto = retosByIdMap.get(app.rtp_reto);
+      if (!reto || !reto.rto_expira_en) return false;
+
+      // Verificar si el reto no ha expirado
+      const expirationDate = new Date(reto.rto_expira_en);
+      return expirationDate > now;
+    });
+
+    if (nonExpiredApplications.length === 0) return [];
+
+    const nonExpiredAppIds = nonExpiredApplications.map((a) => a.rtp_id);
+    const nonExpiredRetoIds = Array.from(
+      new Set(nonExpiredApplications.map((a) => a.rtp_reto)),
+    );
+
+    // 3) Incluir postulaciones donde el usuario ya envió mensajes (asegura que veas chats donde participaste)
     const { data: userMsgApps } = await db
       .from("reto_postulacion_mensajes")
       .select("rpm_postulacion")
       .eq("rpm_usuario", userId)
-      .in("rpm_postulacion", applicationIds);
+      .in("rpm_postulacion", nonExpiredAppIds);
 
     const msgAppIds = new Set(
       (userMsgApps || []).map((m: any) => m.rpm_postulacion),
     );
 
-    // 3) Filtrar aplicaciones relevantes (soy postulante, soy reservador o he enviado mensajes)
+    // 4) Filtrar aplicaciones relevantes (soy postulante, soy reservador o he enviado mensajes)
     // Para chequear reservador necesitaremos traer reservas por reto
     const { data: reservasRaw, error: reservasError } = await db
       .from("reservas")
       .select(
         "rsv_id, rsv_reto, rsv_reservador, rsv_fecha, canchas (cnc_nombre)",
       )
-      .in("rsv_reto", retoIds);
+      .in("rsv_reto", nonExpiredRetoIds);
 
     if (reservasError) throw reservasError;
 
@@ -134,7 +166,7 @@ export const MessagesService = {
     const reservasByReto = new Map<number, any>();
     for (const r of reservas) reservasByReto.set(r.rsv_reto, r);
 
-    const participatingApps = applications.filter((app) => {
+    const participatingApps = nonExpiredApplications.filter((app) => {
       if (app.rtp_usuario === userId) return true; // soy postulante
       const reserva = reservasByReto.get(app.rtp_reto);
       if (reserva && reserva.rsv_reservador === userId) return true; // soy dueño/reservador
@@ -144,7 +176,7 @@ export const MessagesService = {
 
     if (participatingApps.length === 0) return [];
 
-    // 4) Último mensaje por postulación (incluye rpm_usuario para detección de remitente)
+    // 5) Último mensaje por postulación (incluye rpm_usuario para detección de remitente)
     const { data: lastMessages, error: lastMsgError } = await db
       .from("reto_postulacion_mensajes")
       .select("rpm_postulacion, rpm_mensaje, rpm_fecha, rpm_usuario")
@@ -170,7 +202,7 @@ export const MessagesService = {
       }
     }
 
-    // 5) Unread counts (como antes)
+    // 6) Unread counts
     const { data: unreadCounts, error: unreadError } = await db
       .from("reto_postulacion_mensajes")
       .select("rpm_postulacion")
@@ -189,7 +221,7 @@ export const MessagesService = {
       unreadMap.set(msg.rpm_postulacion, current + 1);
     }
 
-    // 6) Determinar otros usuarios (collect ids y luego pedirlos en lote)
+    // 7) Determinar otros usuarios (collect ids y luego pedirlos en lote)
     const otherUserIds = new Set<number>();
     const tempOtherByApp = new Map<number, number>();
 
@@ -217,7 +249,7 @@ export const MessagesService = {
       }
     }
 
-    // 7) Traer datos de usuarios en lote
+    // 8) Traer datos de usuarios en lote
     const usersById = new Map<number, any>();
     if (otherUserIds.size > 0) {
       const { data: usersRaw, error: usersError } = await db
@@ -229,7 +261,7 @@ export const MessagesService = {
       for (const u of usersRaw || []) usersById.set(u.usr_id, u);
     }
 
-    // 8) Construir lista de chats
+    // 9) Construir lista de chats
     const chats: ChatListItem[] = participatingApps.map((app) => {
       const otherId = tempOtherByApp.get(app.rtp_id) || app.rtp_usuario;
       const user = usersById.get(otherId) || null;

@@ -50,6 +50,10 @@ export function MessagesListScreen({
     [router],
   );
 
+  const handleRetry = useCallback(() => {
+    refresh();
+  }, [refresh]);
+
   // Estado de carga inicial
   if (isLoading) {
     return (
@@ -72,7 +76,7 @@ export function MessagesListScreen({
           <Text style={styles.errorMessage}>
             {error.message || "Ocurrió un error inesperado"}
           </Text>
-          <Pressable style={styles.retryButton} onPress={refresh}>
+          <Pressable style={styles.retryButton} onPress={handleRetry}>
             <RefreshCw size={18} color={colors.light.background.primary} />
             <Text style={styles.retryText}>Reintentar</Text>
           </Pressable>

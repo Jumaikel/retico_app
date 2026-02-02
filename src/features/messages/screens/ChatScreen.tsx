@@ -90,10 +90,6 @@ export function ChatScreen({
     }
   }, [messageText, isSending, sendTextMessage]);
 
-  const handleBack = useCallback(() => {
-    router.push({ pathname: "/(app)/(admin-tabs)/messages" });
-  }, [router]);
-
   // Verificando acceso
   if (isCheckingAccess) {
     return (
@@ -116,7 +112,7 @@ export function ChatScreen({
           <Text style={styles.errorMessage}>
             No tienes permiso para ver esta conversación
           </Text>
-          <Pressable style={styles.backButton} onPress={handleBack}>
+          <Pressable style={styles.backButton} onPress={() => router.back()}>
             <Text style={styles.backButtonText}>Volver</Text>
           </Pressable>
         </View>
@@ -133,7 +129,7 @@ export function ChatScreen({
             title={chatHeader.title}
             subtitle={chatHeader.subtitle}
             avatarInitials={chatHeader.avatarInitials}
-            onPressBack={handleBack}
+            onPressBack={() => router.back()}
           />
         )}
         <View style={styles.centerContainer}>
@@ -153,7 +149,7 @@ export function ChatScreen({
             title={chatHeader.title}
             subtitle={chatHeader.subtitle}
             avatarInitials={chatHeader.avatarInitials}
-            onPressBack={handleBack}
+            onPressBack={() => router.back()}
           />
         )}
         <View style={styles.centerContainer}>
@@ -179,7 +175,7 @@ export function ChatScreen({
             title={chatHeader.title}
             subtitle={chatHeader.subtitle}
             avatarInitials={chatHeader.avatarInitials}
-            onPressBack={handleBack}
+            onPressBack={() => router.back()}
           />
         )}
 

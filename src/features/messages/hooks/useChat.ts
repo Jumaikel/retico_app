@@ -127,10 +127,7 @@ export function useChat(
       if (isNaN(numericChatId)) {
         return { messages: [], nextCursor: null, hasMore: false };
       }
-      return MessagesService.getChatMessagesByType(
-        numericChatId,
-        chatType,
-      );
+      return MessagesService.getChatMessagesByType(numericChatId, chatType);
     },
     enabled: !isNaN(numericChatId) && hasAccess,
     staleTime: 1000 * 10, // 10 segundos
@@ -155,11 +152,7 @@ export function useChat(
       messages.length > 0
     ) {
       hasMarkedAsReadRef.current = true;
-      MessagesService.markMessagesAsReadByType(
-        numericChatId,
-        userId,
-        chatType,
-      )
+      MessagesService.markMessagesAsReadByType(numericChatId, userId, chatType)
         .then(() => {
           // Invalidar lista de chats para actualizar unread count
           queryClient.invalidateQueries({
@@ -170,7 +163,14 @@ export function useChat(
           console.error("Error marking chat as read:", err);
         });
     }
-  }, [userId, numericChatId, hasAccess, messages.length, queryClient, chatType]);
+  }, [
+    userId,
+    numericChatId,
+    hasAccess,
+    messages.length,
+    queryClient,
+    chatType,
+  ]);
 
   // Reset del flag cuando cambia el chat
   useEffect(() => {
@@ -182,30 +182,21 @@ export function useChat(
     if (!userId || isNaN(numericChatId) || !hasAccess) return;
 
     // Determinar tabla y filtro según el tipo de chat
-    const table = chatType === "reservations" 
-      ? "reserva_mensajes" 
-      : "reto_postulacion_mensajes";
-    const filterColumn = chatType === "reservations"
-      ? "rme_reserva"
-      : "rpm_postulacion";
-    const idColumn = chatType === "reservations"
-      ? "rme_id"
-      : "rpm_id";
-    const messageColumn = chatType === "reservations"
-      ? "rme_mensaje"
-      : "rpm_mensaje";
-    const dateColumn = chatType === "reservations"
-      ? "rme_fecha"
-      : "rpm_fecha";
-    const readColumn = chatType === "reservations"
-      ? "rme_leido"
-      : "rpm_leido";
-    const userColumn = chatType === "reservations"
-      ? "rme_usuario"
-      : "rpm_usuario";
-    const relationColumn = chatType === "reservations"
-      ? "rme_reserva"
-      : "rpm_postulacion";
+    const table =
+      chatType === "reservations"
+        ? "reserva_mensajes"
+        : "reto_postulacion_mensajes";
+    const filterColumn =
+      chatType === "reservations" ? "rme_reserva" : "rpm_postulacion";
+    const idColumn = chatType === "reservations" ? "rme_id" : "rpm_id";
+    const messageColumn =
+      chatType === "reservations" ? "rme_mensaje" : "rpm_mensaje";
+    const dateColumn = chatType === "reservations" ? "rme_fecha" : "rpm_fecha";
+    const readColumn = chatType === "reservations" ? "rme_leido" : "rpm_leido";
+    const userColumn =
+      chatType === "reservations" ? "rme_usuario" : "rpm_usuario";
+    const relationColumn =
+      chatType === "reservations" ? "rme_reserva" : "rpm_postulacion";
 
     const channel = supabase
       .channel(`chat-${chatType}-${numericChatId}`)
@@ -327,7 +318,10 @@ export function useChat(
   }> => {
     // Solo aplicable para propuestas, no para reservas
     if (chatType === "reservations") {
-      return { sent: false, error: "No aplica para conversaciones de reservas" };
+      return {
+        sent: false,
+        error: "No aplica para conversaciones de reservas",
+      };
     }
 
     if (!userId || isNaN(numericChatId) || !challengeContext) {
