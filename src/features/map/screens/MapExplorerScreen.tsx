@@ -14,9 +14,11 @@ import { MapTab } from "../components/MapTab";
 import { ListTab } from "../components/ListTab";
 import { useMapExplorer } from "../hooks/useMapExplorer";
 import { useUserLocation } from "../hooks/useUserLocation";
+import { BANNER_HEIGHT, TAB_BAR_HEIGHT, useAds } from "@/features/ads";
 
 export function MapExplorerScreen() {
   const router = useRouter();
+  const { canShowAds } = useAds();
 
   const { location: userLocation, isLoading: isLoadingLocation } =
     useUserLocation();
@@ -90,7 +92,7 @@ export function MapExplorerScreen() {
         onClearFilters={clearFilters}
       />
 
-      <View style={styles.content}>
+      <View style={[styles.content, canShowAds && { paddingBottom: BANNER_HEIGHT }]}>
         {viewMode === "map" ? (
           <MapTab
             markers={courtMarkers}

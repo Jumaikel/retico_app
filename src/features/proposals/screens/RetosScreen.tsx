@@ -47,6 +47,7 @@ import type {
 } from "../shared/types";
 import { colors, spacing, typography } from "@/styles/theme";
 import { useAuthStore } from "@/store/authStore";
+import { BANNER_HEIGHT, TAB_BAR_HEIGHT, useAds } from "@/features/ads";
 
 // Tipo para los tabs principales
 type MainTabValue = "retos" | "mis_retos" | "postulados";
@@ -64,6 +65,7 @@ const MAIN_TABS: { value: MainTabValue; label: string }[] = [
 export function RetosScreen() {
   const router = useRouter();
   const currentUserId = useAuthStore((state) => state.user?.id);
+  const { canShowAds } = useAds();
 
   // Estado para tab principal
   const [activeTab, setActiveTab] = useState<MainTabValue>("retos");
@@ -468,6 +470,7 @@ export function RetosScreen() {
             contentContainerStyle={[
               styles.listContent,
               filteredChallenges.length === 0 && styles.listEmpty,
+              canShowAds && { paddingBottom: BANNER_HEIGHT },
             ]}
             showsVerticalScrollIndicator={false}
             onEndReached={handleEndReached}

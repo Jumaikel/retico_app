@@ -9,10 +9,13 @@ import { View, StyleSheet } from "react-native";
 import { colors } from "@/styles/theme";
 import { Header } from "@/components/layout/Header";
 import { RetosScreen } from "@/features/proposals/screens/RetosScreen";
+import { BANNER_HEIGHT, TAB_BAR_HEIGHT, useAds } from "@/features/ads";
 
 export default function RetosIndex() {
+  const { canShowAds } = useAds();
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, canShowAds && { paddingBottom: BANNER_HEIGHT }]}>
       <Header title="Retos" context="player" />
       <RetosScreen />
     </View>

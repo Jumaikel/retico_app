@@ -8,11 +8,13 @@ import { View, StyleSheet, TouchableOpacity, Text } from "react-native";
 import { colors, spacing } from "@/styles/theme";
 import { Header } from "@/components/layout/Header";
 import { MessagesListScreen } from "@/features/messages";
+import { BANNER_HEIGHT, TAB_BAR_HEIGHT, useAds } from "@/features/ads";
 
 type MessageType = "proposals" | "reservations";
 
 export default function MessagesTab() {
   const [messageType, setMessageType] = useState<MessageType>("proposals");
+  const { canShowAds } = useAds();
 
   return (
     <View style={styles.container}>
@@ -56,7 +58,7 @@ export default function MessagesTab() {
       </View>
 
       {/* Contenido según el tipo seleccionado */}
-      <View style={styles.content}>
+      <View style={[styles.content, canShowAds && { paddingBottom: BANNER_HEIGHT }]}>
         <MessagesListScreen chatType={messageType} context="player" />
       </View>
     </View>

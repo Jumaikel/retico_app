@@ -21,6 +21,7 @@ import { SearchInput } from "../components/SearchInput";
 import { EmptyInboxState } from "../components/EmptyInboxState";
 import { useChats } from "../hooks/useChats";
 import type { ChatListItem, ChatType } from "../types/chat.types";
+import { BANNER_HEIGHT } from "@/features/ads";
 
 interface MessagesListScreenProps {
   chatType?: ChatType;

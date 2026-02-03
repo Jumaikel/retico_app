@@ -22,6 +22,7 @@ import {
 } from "../components/BookingsComponents";
 import { useBookingsFilters } from "../hooks/useBookingsFilters";
 import { Booking } from "../types";
+import { BANNER_HEIGHT, TAB_BAR_HEIGHT, useAds } from "@/features/ads";
 
 interface PlayerBookingsScreenProps {
   bookings: Booking[];
@@ -45,6 +46,7 @@ export default function PlayerBookingsScreen({
   onRefresh,
 }: PlayerBookingsScreenProps) {
   const [showFilters, setShowFilters] = useState(false);
+  const { canShowAds } = useAds();
 
   const {
     filterStatus,
@@ -95,7 +97,10 @@ export default function PlayerBookingsScreen({
     <View style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          canShowAds && { paddingBottom: BANNER_HEIGHT },
+        ]}
         refreshControl={
           onRefresh ? (
             <RefreshControl
