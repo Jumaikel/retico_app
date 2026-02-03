@@ -14,6 +14,7 @@ import {
   Linking,
   AppState,
 } from "react-native";
+import { router } from "expo-router";
 import {
   MapPin,
   Lock,
@@ -306,20 +307,14 @@ export default function PrivacyScreen() {
               icon={Info}
               label="Política de privacidad completa"
               onPress={() => {
-                Alert.alert(
-                  "Próximamente",
-                  "La política de privacidad completa estará disponible próximamente.",
-                );
+                router.push("/legal/privacy-policy");
               }}
             />
             <ProfileMenuItem
               icon={ShieldCheck}
               label="Términos y condiciones"
               onPress={() => {
-                Alert.alert(
-                  "Próximamente",
-                  "Los términos y condiciones estarán disponibles próximamente.",
-                );
+                router.push("/legal/terms");
               }}
             />
           </View>

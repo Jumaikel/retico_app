@@ -5,6 +5,7 @@
 
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { router } from "expo-router";
 import { colors, spacing, typography } from "@/styles/theme";
 import { TextLink } from "./TextLink";
 
@@ -13,11 +14,19 @@ interface AuthFooterProps {
 }
 
 export function AuthFooter({ onPressTerms }: AuthFooterProps) {
+  const handlePressTerms = () => {
+    if (onPressTerms) {
+      onPressTerms();
+    } else {
+      router.push("/legal/terms");
+    }
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.text}>
         Al continuar, aceptas los{" "}
-        <TextLink onPress={onPressTerms} inline>
+        <TextLink onPress={handlePressTerms} inline>
           Términos y Condiciones
         </TextLink>
       </Text>
