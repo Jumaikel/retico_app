@@ -73,13 +73,13 @@ function RootNavigator() {
       <Stack.Screen name="(onboarding)" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(app)" />
-      <Stack.Screen name="auth" />
+      <Stack.Screen name="auth/callback" />
+      <Stack.Screen name="auth/reset-password" />
+      <Stack.Screen name="auth/select-role" />
       <Stack.Screen name="plans" />
       <Stack.Screen name="courts" />
-      <Stack.Screen name="proposals" />
-      <Stack.Screen name="reservations" />
-      <Stack.Screen name="messages" />
-      <Stack.Screen name="teams" />
+      <Stack.Screen name="legal" />
+      <Stack.Screen name="new-reservation" />
     </Stack>
   );
 }
