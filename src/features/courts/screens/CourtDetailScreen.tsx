@@ -341,32 +341,41 @@ export default function CourtDetailScreen() {
 
           {/* Mostrar elementos de reserva solo si no están bloqueadas */}
           {court.blockReservations !== "SI" && (
-            <>
-              <DateSelector
-                selectedISO={selectedDate}
-                onSelect={setSelectedDate}
-              />
+            <View style={styles.reservationCard}>
+              <View style={styles.reservationHeader}>
+                <Text style={styles.reservationTitle}>Reservar cancha</Text>
+                <Text style={styles.reservationSubtitle}>
+                  Selecciona fecha y horarios disponibles
+                </Text>
+              </View>
 
-              <TimeSlotsGrid
-                schedules={schedules}
-                selectedDate={selectedDate}
-                selectedTimes={selectedTimes}
-                onSelect={setSelectedTimes}
-                getReservationsByDate={getReservationsByDate}
-              />
+              <View style={styles.reservationContent}>
+                <DateSelector
+                  selectedISO={selectedDate}
+                  onSelect={setSelectedDate}
+                />
 
-              <ReservationCommentCard
-                value={reservationComment}
-                onChange={setReservationComment}
-                disabled={selectedTimes.length === 0}
-              />
+                <TimeSlotsGrid
+                  schedules={schedules}
+                  selectedDate={selectedDate}
+                  selectedTimes={selectedTimes}
+                  onSelect={setSelectedTimes}
+                  getReservationsByDate={getReservationsByDate}
+                />
 
-              <NeedsRivalCard
-                value={needsRival}
-                onToggle={() => setNeedsRival((p) => !p)}
-                disabled={selectedTimes.length === 0}
-              />
-            </>
+                <ReservationCommentCard
+                  value={reservationComment}
+                  onChange={setReservationComment}
+                  disabled={selectedTimes.length === 0}
+                />
+
+                <NeedsRivalCard
+                  value={needsRival}
+                  onToggle={() => setNeedsRival((p) => !p)}
+                  disabled={selectedTimes.length === 0}
+                />
+              </View>
+            </View>
           )}
 
           {needsRival && selectedTimes.length > 0 && (
@@ -534,6 +543,37 @@ const styles = StyleSheet.create({
     ...typography.variants.body,
     color: colors.light.text.secondary,
     textAlign: "center",
+  },
+
+  // Reservation Card
+  reservationCard: {
+    backgroundColor: colors.light.background.secondary,
+    borderRadius: 12,
+    overflow: "hidden",
+    borderWidth: 2,
+    borderColor: colors.brand.primary + "20",
+  },
+  reservationHeader: {
+    backgroundColor: colors.brand.primary + "10",
+    padding: spacing[4],
+    borderBottomWidth: 1,
+    borderBottomColor: colors.brand.primary + "20",
+  },
+  reservationTitle: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: "700",
+    color: colors.brand.primary,
+    marginBottom: spacing[1],
+    textAlign: "center",
+  },
+  reservationSubtitle: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
+    textAlign: "center",
+  },
+  reservationContent: {
+    padding: spacing[4],
+    gap: spacing[4],
   },
 
   // Floating Comment Button

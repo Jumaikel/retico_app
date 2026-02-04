@@ -510,16 +510,30 @@ export function DateSelector({ selectedISO, onSelect }: DateSelectorProps) {
     return date.toLocaleDateString("es-ES", { weekday: "long" });
   }, [selectedISO]);
 
+  const formattedDate = useMemo(() => {
+    const date = new Date(selectedISO);
+    return date.toLocaleDateString("es-ES", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  }, [selectedISO]);
+
   return (
-    <View>
-      <DatePickerField
-        label="Fecha de reserva"
-        value={selectedISO}
-        onChange={onSelect}
-        placeholder="Seleccionar fecha"
-        minimumDate={new Date()}
-      />
-      <Text style={styles.selectedDayName}>{dayName}</Text>
+    <View style={styles.dateSelectorContainer}>
+      <Text style={styles.dateSelectorLabel}>📅 Seleccionar fecha</Text>
+      <View style={styles.dateSelectorCard}>
+        <View style={styles.dateSelectorInfo}>
+          <Text style={styles.selectedDayName}>{dayName}</Text>
+          <Text style={styles.selectedDateFormatted}>{formattedDate}</Text>
+        </View>
+        <DatePickerField
+          value={selectedISO}
+          onChange={onSelect}
+          placeholder="Seleccionar fecha"
+          minimumDate={new Date()}
+        />
+      </View>
     </View>
   );
 }
@@ -1609,12 +1623,34 @@ const styles = StyleSheet.create({
   },
 
   // Date Selector
-  selectedDayName: {
+  dateSelectorContainer: {
+    gap: spacing[2],
+  },
+  dateSelectorLabel: {
     fontSize: typography.fontSize.base,
     fontWeight: "600",
+    color: colors.light.text.primary,
+  },
+  dateSelectorCard: {
+    backgroundColor: colors.light.background.primary,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.brand.primary + "30",
+    padding: spacing[4],
+    gap: spacing[3],
+  },
+  dateSelectorInfo: {
+    gap: spacing[1],
+  },
+  selectedDayName: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: "700",
     color: colors.brand.primary,
     textTransform: "capitalize",
-    marginTop: spacing[2],
+  },
+  selectedDateFormatted: {
+    fontSize: typography.fontSize.sm,
+    color: colors.light.text.secondary,
   },
 
   // Time Slots
