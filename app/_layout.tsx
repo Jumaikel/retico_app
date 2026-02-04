@@ -11,7 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { usePasswordRecovery } from "@/features/auth/hooks/usePasswordRecovery";
 import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
 import { colors } from "@/styles/theme";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuthStore } from "@/store/authStore";
 
 // Importar notificationHandler para configurar el comportamiento
@@ -31,10 +31,23 @@ const queryClient = new QueryClient({
 
 function RootNavigator() {
   const { isProcessing, error } = usePasswordRecovery();
-  const { user } = useAuthStore();
+  const { user, isInitialized, initialize } = useAuthStore();
+  const [isReady, setIsReady] = useState(false);
 
   // Hook para manejar la navegación de notificaciones
   useNotificationRouting();
+
+  // Inicializar el store al montar la app
+  useEffect(() => {
+    const initAuth = async () => {
+      if (!isInitialized) {
+        await initialize();
+      }
+      setIsReady(true);
+    };
+
+    initAuth();
+  }, []);
 
   // Sincronizar token push cuando hay usuario autenticado
   useEffect(() => {
@@ -45,6 +58,16 @@ function RootNavigator() {
       });
     }
   }, [user?.id]);
+
+  // Mostrar loading mientras se inicializa el store
+  if (!isReady) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.brand.primary} />
+        <Text style={styles.loadingText}>Cargando...</Text>
+      </View>
+    );
+  }
 
   // Mostrar loading mientras se procesa un link de recuperación
   if (isProcessing) {

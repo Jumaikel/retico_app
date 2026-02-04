@@ -11,12 +11,14 @@ import { colors } from "@/styles/theme";
 
 export default function Index() {
   const router = useRouter();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, isInitialized } = useAuthStore();
 
   useEffect(() => {
     const redirectUser = async () => {
-      // Esperar un momento para que el store se inicialice
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      // Esperar a que el store esté inicializado
+      if (!isInitialized) {
+        return;
+      }
 
       if (!isAuthenticated || !user) {
         router.replace("/(auth)/login");
@@ -65,7 +67,7 @@ export default function Index() {
     };
 
     redirectUser();
-  }, [isAuthenticated, user, router]);
+  }, [isAuthenticated, user, router, isInitialized]);
 
   return (
     <View style={styles.container}>
