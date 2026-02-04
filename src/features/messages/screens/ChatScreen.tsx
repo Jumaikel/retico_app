@@ -11,6 +11,7 @@ import {
 import { useRouter } from "expo-router";
 import { AlertCircle } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
+import { useCensorText } from "@/hooks/useCensorText";
 import { ChatHeader } from "../components/ChatHeader";
 import { MessageList } from "../components/MessageList";
 import { ChatComposerSimple } from "../components/ChatComposerSimple";
@@ -34,6 +35,12 @@ export function ChatScreen({
   const [messageText, setMessageText] = useState("");
   const [hasCheckedInitialMessage, setHasCheckedInitialMessage] =
     useState(false);
+
+  // Sistema de moderación de texto
+  const { censor, containsOffensive, ready, loading } = useCensorText({
+    autoLoad: true,
+    languages: ["es", "en"],
+  });
 
   const {
     messages,
@@ -83,11 +90,44 @@ export function ChatScreen({
     const text = messageText.trim();
     if (!text || isSending) return;
 
-    const result = await sendTextMessage(text);
-    if (result.success) {
-      setMessageText("");
+    // Verificar si el sistema de moderación está listo
+    if (!ready) {
+      Alert.alert(
+        "Procesando",
+        "El sistema de moderación está inicializando. Intenta en un momento.",
+      );
+      return;
     }
-  }, [messageText, isSending, sendTextMessage]);
+
+    // Censurar el texto antes de enviar
+    const { censored, matches } = censor(text);
+
+    // Si hay palabras ofensivas, mostrar confirmación
+    if (matches.length > 0) {
+      Alert.alert(
+        "Contenido Moderado",
+        `Se detectaron ${matches.length} palabra(s) inapropiada(s) que serán censuradas automáticamente.\n\n¿Deseas continuar?`,
+        [
+          { text: "Cancelar", style: "cancel" },
+          {
+            text: "Enviar de todas formas",
+            onPress: async () => {
+              const result = await sendTextMessage(censored);
+              if (result.success) {
+                setMessageText("");
+              }
+            },
+          },
+        ],
+      );
+    } else {
+      // Sin contenido ofensivo, enviar normalmente
+      const result = await sendTextMessage(censored);
+      if (result.success) {
+        setMessageText("");
+      }
+    }
+  }, [messageText, isSending, sendTextMessage, censor, ready]);
 
   // Estado de carga inicial
   if (isLoading) {
@@ -187,6 +227,10 @@ export function ChatScreen({
           onSend={handleSend}
           isSending={isSending}
           placeholder="Escribe un mensaje..."
+          hasOffensive={
+            ready && messageText.trim() !== "" && containsOffensive(messageText)
+          }
+          moderationLoading={loading}
         />
       </KeyboardAvoidingView>
     </View>

@@ -1,0 +1,228 @@
+***REMOVED*** Diccionario de palabras ofensivas - Español
+***REMOVED*** 
+***REMOVED*** Formato:
+***REMOVED*** - Una palabra por línea
+***REMOVED*** - Líneas que empiezan con ***REMOVED*** son comentarios
+***REMOVED*** - Palabras que empiezan con ! son "agresivas" (se censuran incluso en substrings)
+***REMOVED*** - El sistema detecta automáticamente variaciones: tildes, leetspeak, separadores, etc.
+***REMOVED***
+***REMOVED*** NOTA: Este es un diccionario básico y debe mantenerse actualizado según sea necesario.
+***REMOVED*** Las palabras incluidas son comunes en contextos ofensivos de habla hispana.
+
+***REMOVED*** Insultos generales
+idiota
+imbecil
+estupido
+pendejo
+baboso
+tarado
+tonto
+gil
+boludo
+pelotudo
+gilipollas
+subnormal
+retrasado
+
+***REMOVED*** Palabras ofensivas sexuales (agresivas)
+!puta
+!puto
+!zorra
+!zorro
+!perra
+!perro
+!ramera
+verga
+pija
+polla
+!concha
+!cono
+!choch
+conchudo
+cabrón
+cabron
+!culero
+!joder
+!mierda
+cagada
+cagar
+mear
+!coño
+!carajo
+
+***REMOVED*** Términos raciales/étnicos ofensivos
+!negro (cuando es usado como insulto)
+sudaca
+!chino (contexto ofensivo)
+
+***REMOVED*** Vulgaridades y expresiones groseras
+maldito
+maldita
+!hijo de puta
+!hijodeputa
+!hdp
+!hijo de perra
+!hijo puta
+desgraciado
+miserable
+bastardo
+maricon
+marica
+!maricón
+trolo
+puto
+!joto
+!culiao
+!culero
+chupavergas
+chupapijas
+mamaguevo
+!mamon
+pelotudo
+reverendo
+!chingar
+!chingado
+chingada
+!pinche
+!piche
+!güey (cuando es ofensivo)
+wey
+guevón
+huevón
+!culero
+ojete
+pendejo
+pendejos
+!culo
+!chingon
+
+***REMOVED*** Expresiones de odio
+odio
+matar
+asesino
+!muere
+!muerto
+!morir
+suicida
+!suicidate
+
+***REMOVED*** Drogas (contexto ofensivo)
+drogadicto
+drogado
+marihuano
+cocainomano
+adicto
+
+***REMOVED*** Términos sexuales explícitos
+sexo
+!sexual (cuando es inapropiado)
+!porn
+!porno
+pornografia
+!xxx
+masturbacion
+!masturbar
+follar
+!coger (contexto sexual)
+culear
+tetas
+!vagina
+!pene
+!ano
+!prostituta
+prostituto
+escort
+putero
+
+***REMOVED*** Descalificaciones y humillaciones
+fracasado
+perdedor
+loser
+mediocre
+inutil
+incompetente
+ignorante
+analfabeto
+!feo
+!gorda
+!gordo
+!flaco
+!flaca
+enano
+deforme
+
+***REMOVED*** Expresiones violentas
+violar
+violador
+golpear
+!matar
+asesinar
+tortura
+torturar
+!sangre (contexto violento)
+
+***REMOVED*** Palabras ofensivas a grupos
+feminazi
+machista
+racista
+homofóbico
+xenofobo
+
+***REMOVED*** Abreviaciones y modismos
+!hp
+!ctm
+!ptm
+!lpm
+!qliao
+!qlo
+!ctmr
+!tmr
+!csm
+!vrg
+
+***REMOVED*** Costarriqueñismos ofensivos
+!picha
+!pichama
+!pichaseca
+!pichamuerta
+!hijueputa
+!hijuepucha
+!jueputa
+!juepucha
+!malparido
+!carepicha
+!careverga
+!careculo
+!caremiers
+!caremierda
+!comemierda
+!mamapichas
+!mamapinga
+!mamaverga
+!pichazo
+!pichasear
+!pichaseado
+bruto
+animal
+caballo
+bestia
+retardado
+mongolo
+inutil
+cagado
+pinga
+!chupapijas
+!chupapichas
+!chupaverga
+!chupapingas
+rata
+ladron
+polo
+tierroso
+limpio
+
+***REMOVED*** Variaciones comunes que el sistema debe detectar automáticamente:
+***REMOVED*** - Con tildes: idióta, imbécil, cabrón, etc.
+***REMOVED*** - Con separadores: i.d.i.o.t.a, p u t o, etc.
+***REMOVED*** - Con leetspeak: 1d10t4, put0, etc.
+***REMOVED*** - Con repeticiones: idiotaaaaa, putoooo, etc.

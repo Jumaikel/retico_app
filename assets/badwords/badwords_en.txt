@@ -1,0 +1,205 @@
+***REMOVED*** Bad Words Dictionary - English
+***REMOVED***
+***REMOVED*** Format:
+***REMOVED*** - One word per line
+***REMOVED*** - Lines starting with ***REMOVED*** are comments
+***REMOVED*** - Words starting with ! are "aggressive" (censored even in substrings)
+***REMOVED*** - System automatically detects variations: leetspeak, separators, etc.
+***REMOVED***
+***REMOVED*** NOTE: This is a basic dictionary and should be maintained as needed.
+***REMOVED*** Words included are common in English offensive contexts.
+
+***REMOVED*** General insults
+idiot
+stupid
+dumb
+moron
+imbecile
+fool
+loser
+jerk
+dummy
+dumbass
+!ass
+!asshole
+bastard
+bitch
+!dick
+douche
+douchebag
+!prick
+scumbag
+!shit
+!shitty
+!crap
+crappy
+!damn
+!fuck
+!fucking
+fucker
+!motherfucker
+!bullshit
+
+***REMOVED*** Sexual offensive words (aggressive)
+!whore
+!slut
+!cunt
+!pussy
+!cock
+!penis
+!vagina
+!sex
+!porn
+!porno
+pornography
+!xxx
+!anal
+!blowjob
+!handjob
+masturbate
+masturbation
+!orgasm
+!erection
+!boobs
+!tits
+!breast
+prostitute
+hooker
+!rape
+rapist
+
+***REMOVED*** Racial/ethnic slurs (aggressive)
+!nigger
+!nigga
+!spic
+!chink
+!kike
+!wetback
+!beaner
+!gook
+!raghead
+!towelhead
+cracker
+
+***REMOVED*** Homophobic slurs
+!fag
+!faggot
+!dyke
+!queer (when used offensively)
+homo
+!tranny
+
+***REMOVED*** Vulgar expressions
+!piss
+pissed
+pisser
+!suck
+sucks
+!balls
+!testicle
+!anus
+!rectum
+!butt
+butthole
+!turd
+shithead
+dipshit
+!bullshit
+horseshit
+!hell
+
+***REMOVED*** Hate speech
+hate
+nazi
+!kill
+killer
+murder
+murderer
+terrorist
+die
+death
+dead
+suicide
+!kys (kill yourself)
+
+***REMOVED*** Drugs (offensive context)
+druggie
+junkie
+crackhead
+pothead
+stoner
+addict
+
+***REMOVED*** Derogatory terms
+ugly
+fat
+fatass
+skinny
+short
+midget
+dwarf
+retard
+retarded
+handicap
+cripple
+gimp
+
+***REMOVED*** Sexual explicit
+horny
+!nude
+naked
+!strip
+stripper
+!cumshot
+!cum
+ejaculate
+!dildo
+!vibrator
+!bondage
+fetish
+kinky
+!orgy
+
+***REMOVED*** Violent expressions
+!torture
+!blood (violent context)
+violent
+brutality
+!gore
+!gory
+mutilate
+!dismember
+stab
+shoot
+
+***REMOVED*** Body shaming
+obese
+anorexic
+bulimic
+ugly
+hideous
+
+***REMOVED*** Offensive to groups
+sexist
+misogynist
+homophobe
+transphobe
+xenophobe
+bigot
+
+***REMOVED*** Abbreviations and slang
+!wtf
+!stfu
+!gtfo
+!lmao
+!omfg
+!fml
+!pos (piece of shit)
+!sob (son of a bitch)
+!milf
+!dilf
+
+***REMOVED*** Common variations that the system will detect automatically:
+***REMOVED*** - With leetspeak: 1d10t, fvck, sh1t, etc.
+***REMOVED*** - With separators: f.u.c.k, s h i t, etc.
+***REMOVED*** - With repetitions: stupidddd, asssss, etc.

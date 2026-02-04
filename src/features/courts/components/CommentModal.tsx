@@ -16,11 +16,13 @@ import {
   Platform,
   ScrollView,
   Alert,
+  ActivityIndicator,
 } from "react-native";
-import { X, Star } from "lucide-react-native";
+import { X, Star, AlertTriangle } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import { YesNo } from "@/types/enums/UserRole";
+import { useCensorText } from "@/hooks/useCensorText";
 
 interface CommentModalProps {
   visible: boolean;
@@ -53,6 +55,12 @@ export function CommentModal({
   const [anonymous, setAnonymous] = useState(false);
   const [rating, setRating] = useState(5);
 
+  // Sistema de moderación de texto
+  const { censor, containsOffensive, ready, loading } = useCensorText({
+    autoLoad: true,
+    languages: ["es", "en"],
+  });
+
   // Inicializar con datos si es edición
   useEffect(() => {
     if (initialData) {
@@ -73,11 +81,45 @@ export function CommentModal({
       return;
     }
 
-    onSubmit({
-      text: text.trim(),
-      anonymous: anonymous ? YesNo.YES : YesNo.NO,
-      rating,
-    });
+    // Verificar si hay sistema de moderación listo
+    if (!ready) {
+      Alert.alert(
+        "Procesando",
+        "El sistema de moderación está inicializando. Intenta en un momento.",
+      );
+      return;
+    }
+
+    // Censurar el texto antes de enviar
+    const { censored, matches } = censor(text);
+
+    // Si hay palabras ofensivas, mostrar confirmación
+    if (matches.length > 0) {
+      Alert.alert(
+        "Contenido Moderado",
+        `Se detectaron ${matches.length} palabra(s) inapropiada(s) que serán censuradas automáticamente.\n\n¿Deseas continuar?`,
+        [
+          { text: "Cancelar", style: "cancel" },
+          {
+            text: "Enviar de todas formas",
+            onPress: () => {
+              onSubmit({
+                text: censored.trim(),
+                anonymous: anonymous ? YesNo.YES : YesNo.NO,
+                rating,
+              });
+            },
+          },
+        ],
+      );
+    } else {
+      // Sin contenido ofensivo, enviar normalmente
+      onSubmit({
+        text: censored.trim(),
+        anonymous: anonymous ? YesNo.YES : YesNo.NO,
+        rating,
+      });
+    }
   };
 
   const handleCancel = () => {
@@ -159,7 +201,10 @@ export function CommentModal({
             <View style={styles.section}>
               <Text style={styles.sectionLabel}>Comentario</Text>
               <TextInput
-                style={styles.textInput}
+                style={[
+                  styles.textInput,
+                  ready && containsOffensive(text) && styles.textInputWarning,
+                ]}
                 value={text}
                 onChangeText={setText}
                 placeholder="Escribe tu comentario aquí..."
@@ -169,7 +214,36 @@ export function CommentModal({
                 maxLength={500}
                 textAlignVertical="top"
               />
-              <Text style={styles.charCount}>{text.length}/500 caracteres</Text>
+              <View style={styles.inputFooter}>
+                <Text style={styles.charCount}>
+                  {text.length}/500 caracteres
+                </Text>
+                {loading && (
+                  <View style={styles.loadingIndicator}>
+                    <ActivityIndicator
+                      size="small"
+                      color={colors.brand.primary}
+                    />
+                    <Text style={styles.loadingText}>
+                      Cargando moderación...
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              {/* Advertencia de contenido ofensivo */}
+              {ready && text.trim() && containsOffensive(text) && (
+                <View style={styles.warningBox}>
+                  <AlertTriangle
+                    size={20}
+                    color={colors.semantic.warning.main}
+                  />
+                  <Text style={styles.warningText}>
+                    Se detectó lenguaje inapropiado. Las palabras ofensivas
+                    serán censuradas automáticamente al publicar.
+                  </Text>
+                </View>
+              )}
             </View>
 
             {/* Anonymous Toggle */}
@@ -206,12 +280,14 @@ export function CommentModal({
               </Button>
             </View>
             <View style={styles.buttonContainer}>
-              <Button onPress={handleSubmit} disabled={submitting}>
+              <Button onPress={handleSubmit} disabled={submitting || !ready}>
                 {submitting
                   ? "Guardando..."
-                  : isEditing
-                    ? "Actualizar"
-                    : "Publicar"}
+                  : !ready
+                    ? "Cargando..."
+                    : isEditing
+                      ? "Actualizar"
+                      : "Publicar"}
               </Button>
             </View>
           </View>
@@ -282,11 +358,45 @@ const styles = StyleSheet.create({
     color: colors.light.text.primary,
     minHeight: 120,
   },
+  textInputWarning: {
+    borderColor: colors.semantic.warning.main,
+    borderWidth: 2,
+  },
+  inputFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: spacing[1],
+  },
   charCount: {
     fontSize: typography.fontSize.xs,
     color: colors.light.text.tertiary,
-    textAlign: "right",
-    marginTop: spacing[1],
+  },
+  loadingIndicator: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  loadingText: {
+    fontSize: typography.fontSize.xs,
+    color: colors.light.text.secondary,
+  },
+  warningBox: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    backgroundColor: colors.semantic.warning.light,
+    borderWidth: 1,
+    borderColor: colors.semantic.warning.main,
+    borderRadius: 8,
+    padding: spacing[3],
+    marginTop: spacing[2],
+    gap: spacing[2],
+  },
+  warningText: {
+    flex: 1,
+    fontSize: typography.fontSize.sm,
+    color: colors.semantic.warning.dark,
+    lineHeight: 18,
   },
   toggleRow: {
     flexDirection: "row",

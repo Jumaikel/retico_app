@@ -28,6 +28,7 @@ import {
   Star,
   User,
   ChevronDown,
+  AlertTriangle,
   Phone,
   Users,
   Calendar,
@@ -768,12 +769,16 @@ interface ReservationCommentCardProps {
   value: string;
   onChange: (text: string) => void;
   disabled?: boolean;
+  hasOffensive?: boolean;
+  moderationLoading?: boolean;
 }
 
 export function ReservationCommentCard({
   value,
   onChange,
   disabled = false,
+  hasOffensive = false,
+  moderationLoading = false,
 }: ReservationCommentCardProps) {
   return (
     <Card style={[styles.commentCard, disabled && styles.disabledCard]}>
@@ -787,8 +792,23 @@ export function ReservationCommentCard({
           ? "Selecciona un horario primero"
           : "Agrega un mensaje adicional para tu reserva"}
       </Text>
+      
+      {/* Advertencia de contenido ofensivo */}
+      {hasOffensive && (
+        <View style={styles.warningBanner}>
+          <AlertTriangle size={16} color={colors.semantic.warning.main} />
+          <Text style={styles.warningText}>
+            Lenguaje inapropiado detectado. Se censurará automáticamente.
+          </Text>
+        </View>
+      )}
+      
       <View
-        style={[styles.commentInputContainer, disabled && styles.disabledInput]}
+        style={[
+          styles.commentInputContainer,
+          disabled && styles.disabledInput,
+          hasOffensive && styles.commentInputWarning,
+        ]}
       >
         <TextInput
           style={styles.commentInputText}
@@ -805,6 +825,13 @@ export function ReservationCommentCard({
           textAlignVertical="top"
           editable={!disabled}
         />
+        {moderationLoading && (
+          <ActivityIndicator
+            size="small"
+            color={colors.light.text.tertiary}
+            style={styles.moderationLoader}
+          />
+        )}
       </View>
     </Card>
   );
@@ -872,6 +899,8 @@ interface ChallengeInfoCardProps {
   userAvatar?: string;
   reservationDate?: string;
   reservationTime?: string;
+  hasOffensive?: boolean;
+  moderationLoading?: boolean;
 }
 
 export function ChallengeInfoCard({
@@ -885,6 +914,8 @@ export function ChallengeInfoCard({
   userAvatar,
   reservationDate,
   reservationTime,
+  hasOffensive = false,
+  moderationLoading = false,
 }: ChallengeInfoCardProps) {
   const getInitials = (name: string) => {
     const parts = name.split(" ");
@@ -918,16 +949,35 @@ export function ChallengeInfoCard({
 
       {/* Mensaje del reto */}
       <View style={styles.postContent}>
-        <TextInput
-          style={styles.postMessageInput}
-          value={message}
-          onChangeText={onMessageChange}
-          placeholder="¿Qué tipo de rival buscas? Cuéntale a la comunidad sobre tu reto..."
-          placeholderTextColor={colors.light.text.tertiary}
-          multiline
-          numberOfLines={4}
-          textAlignVertical="top"
-        />
+        {/* Advertencia de contenido ofensivo */}
+        {hasOffensive && (
+          <View style={styles.warningBanner}>
+            <AlertTriangle size={16} color={colors.semantic.warning.main} />
+            <Text style={styles.warningText}>
+              Lenguaje inapropiado detectado. Se censurará automáticamente.
+            </Text>
+          </View>
+        )}
+        
+        <View style={styles.postMessageContainer}>
+          <TextInput
+            style={[styles.postMessageInput, hasOffensive && styles.postMessageWarning]}
+            value={message}
+            onChangeText={onMessageChange}
+            placeholder="¿Qué tipo de rival buscas? Cuéntale a la comunidad sobre tu reto..."
+            placeholderTextColor={colors.light.text.tertiary}
+            multiline
+            numberOfLines={4}
+            textAlignVertical="top"
+          />
+          {moderationLoading && (
+            <ActivityIndicator
+              size="small"
+              color={colors.light.text.tertiary}
+              style={styles.moderationLoader}
+            />
+          )}
+        </View>
       </View>
 
       {/* Metadata del reto */}
@@ -1733,11 +1783,36 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.background.secondary,
     minHeight: 80,
   },
+  commentInputWarning: {
+    borderColor: colors.semantic.warning.main,
+    borderWidth: 2,
+  },
   commentInputText: {
     fontSize: typography.fontSize.base,
     color: colors.light.text.primary,
     padding: spacing[3],
     minHeight: 80,
+  },
+  warningBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[2],
+    backgroundColor: colors.semantic.warning.light,
+    borderRadius: 8,
+    marginBottom: spacing[2],
+  },
+  warningText: {
+    flex: 1,
+    fontSize: typography.fontSize.xs,
+    color: colors.semantic.warning.dark,
+    lineHeight: 16,
+  },
+  moderationLoader: {
+    position: "absolute",
+    right: spacing[3],
+    top: spacing[3],
   },
 
   // Needs Rival Card
@@ -1862,12 +1937,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     paddingBottom: spacing[3],
   },
+  postMessageContainer: {
+    position: "relative",
+  },
   postMessageInput: {
     fontSize: typography.fontSize.base,
     lineHeight: 22,
     color: colors.light.text.primary,
     minHeight: 100,
     textAlignVertical: "top",
+  },
+  postMessageWarning: {
+    borderWidth: 2,
+    borderColor: colors.semantic.warning.main,
+    borderRadius: 8,
+    padding: spacing[3],
+    backgroundColor: colors.semantic.warning.light + "20",
   },
   postMetadata: {
     paddingHorizontal: spacing[4],

@@ -39,6 +39,7 @@ import { useCourtFavorite } from "../hooks/useCourtFavorite";
 import { useCreateReservation } from "../hooks/useCreateReservation";
 import { useAuthStore } from "@/store/authStore";
 import { toISODate } from "../utils/date";
+import { useCensorText } from "@/hooks/useCensorText";
 
 export default function CourtDetailScreen() {
   const router = useRouter();
@@ -78,6 +79,17 @@ export default function CourtDetailScreen() {
   const { createReservation, creating: creatingReservation } =
     useCreateReservation();
 
+  // Sistema de moderación de texto
+  const {
+    censor,
+    containsOffensive,
+    ready: moderationReady,
+    loading: moderationLoading,
+  } = useCensorText({
+    autoLoad: true,
+    languages: ["es", "en"],
+  });
+
   // State
   const [selectedDate, setSelectedDate] = useState(() => toISODate(new Date()));
   const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
@@ -114,6 +126,15 @@ export default function CourtDetailScreen() {
       return;
     }
 
+    // Verificar si el sistema de moderación está listo
+    if (!moderationReady) {
+      Alert.alert(
+        "Procesando",
+        "El sistema de moderación está inicializando. Intenta en un momento.",
+      );
+      return;
+    }
+
     if (!currentUser) {
       Alert.alert(
         "Inicia sesión",
@@ -127,6 +148,60 @@ export default function CourtDetailScreen() {
       return;
     }
 
+    // Censurar textos antes de enviar
+    let censoredComment = reservationComment;
+    let censoredChallengeMessage = challengeData.message;
+    const offensiveWords: string[] = [];
+
+    // Censurar comentario de reserva si existe
+    if (reservationComment.trim()) {
+      const commentResult = censor(reservationComment);
+      censoredComment = commentResult.censored;
+      if (commentResult.matches.length > 0) {
+        offensiveWords.push(...commentResult.matches.map((m) => m.word));
+      }
+    }
+
+    // Censurar mensaje del reto si existe
+    if (needsRival && challengeData.message.trim()) {
+      const messageResult = censor(challengeData.message);
+      censoredChallengeMessage = messageResult.censored;
+      if (messageResult.matches.length > 0) {
+        offensiveWords.push(...messageResult.matches.map((m) => m.word));
+      }
+    }
+
+    // Si hay palabras ofensivas, mostrar confirmación
+    if (offensiveWords.length > 0) {
+      Alert.alert(
+        "Contenido Moderado",
+        `Se detectaron ${offensiveWords.length} palabra(s) inapropiada(s) que serán censuradas automáticamente.\n\n¿Deseas continuar con la reserva?`,
+        [
+          { text: "Cancelar", style: "cancel" },
+          {
+            text: "Continuar",
+            onPress: async () => {
+              await proceedWithReservation(
+                censoredComment,
+                censoredChallengeMessage,
+              );
+            },
+          },
+        ],
+      );
+      return;
+    }
+
+    // Sin contenido ofensivo, proceder normalmente
+    await proceedWithReservation(censoredComment, censoredChallengeMessage);
+  };
+
+  const proceedWithReservation = async (
+    censoredComment: string,
+    censoredChallengeMessage: string,
+  ) => {
+    if (!currentUser || !court) return;
+
     // Calcular hora de inicio y fin
     const sortedTimes = [...selectedTimes].sort();
     const startTime = sortedTimes[0];
@@ -136,7 +211,7 @@ export default function CourtDetailScreen() {
     const endTime = `${(lastHour + 1).toString().padStart(2, "0")}:00`;
     const totalHours = sortedTimes.length;
 
-    // Crear la reserva
+    // Crear la reserva con textos censurados
     const result = await createReservation({
       courtId: court.id,
       bookerId: currentUser.id,
@@ -144,9 +219,11 @@ export default function CourtDetailScreen() {
       startTime,
       endTime,
       pricePerHour: court.pricePerHour,
-      comment: reservationComment || undefined,
+      comment: censoredComment || undefined,
       needsRival,
-      challengeData: needsRival ? challengeData : undefined,
+      challengeData: needsRival
+        ? { ...challengeData, message: censoredChallengeMessage }
+        : undefined,
     });
 
     if (result) {
@@ -367,6 +444,12 @@ export default function CourtDetailScreen() {
                   value={reservationComment}
                   onChange={setReservationComment}
                   disabled={selectedTimes.length === 0}
+                  hasOffensive={
+                    moderationReady &&
+                    reservationComment.trim() !== "" &&
+                    containsOffensive(reservationComment)
+                  }
+                  moderationLoading={moderationLoading}
                 />
 
                 <NeedsRivalCard
@@ -395,6 +478,12 @@ export default function CourtDetailScreen() {
                   confirmedPlayers: value,
                 }))
               }
+              hasOffensive={
+                moderationReady &&
+                challengeData.message.trim() !== "" &&
+                containsOffensive(challengeData.message)
+              }
+              moderationLoading={moderationLoading}
               userName={
                 currentUser
                   ? `${currentUser.firstName || ""} ${currentUser.lastName || ""}`.trim() ||

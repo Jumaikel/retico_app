@@ -71,6 +71,56 @@ npm start
 - ✅ Calificaciones y comentarios
 - ✅ Planes de suscripción
 - ✅ Procesamiento de pagos
+- ✅ **Moderación de texto con IA** (nuevo)
+
+***REMOVED******REMOVED*** 🛡️ Sistema de Moderación de Texto
+
+El proyecto incluye un sistema completo de censura de lenguaje ofensivo implementado en el frontend.
+
+***REMOVED******REMOVED******REMOVED*** Quick Start
+
+```typescript
+import { useCensorText } from '@/hooks/useCensorText';
+
+function MyComponent() {
+  const { censor } = useCensorText();
+  
+  const handleSubmit = (text: string) => {
+    const { censored } = censor(text);
+    // Guardar texto censurado
+  };
+}
+```
+
+***REMOVED******REMOVED******REMOVED*** Características
+
+- ✅ Censura automática de palabras ofensivas (ES/EN)
+- ✅ Detección de variaciones (leetspeak, tildes, separadores)
+- ✅ Cache local con AsyncStorage
+- ✅ Actualización remota de diccionarios
+- ✅ Performance optimizada (< 5ms por censura)
+- ✅ Preview en tiempo real con debounce
+
+***REMOVED******REMOVED******REMOVED*** Documentación Completa
+
+- [📖 Guía Principal](../docs/TEXT_MODERATION.md)
+- [⚙️ Setup e Instalación](../docs/TEXT_MODERATION_SETUP.md)
+- [📝 Resumen Ejecutivo](../docs/TEXT_MODERATION_SUMMARY.md)
+
+***REMOVED******REMOVED******REMOVED*** Archivos Principales
+
+- `utils/textModeration.ts` - Core del sistema
+- `hooks/useCensorText.ts` - Hook React
+- `components/CensoredInputExample.tsx` - Ejemplo completo
+- `assets/badwords/` - Diccionarios ES/EN
+
+***REMOVED******REMOVED******REMOVED*** Uso Rápido
+
+```bash
+***REMOVED*** Test rápido en consola
+import { quickTest } from '@/utils/textModerationQuickTest';
+await quickTest();
+```
 
 ***REMOVED******REMOVED*** 📝 Convenciones de Código
 
