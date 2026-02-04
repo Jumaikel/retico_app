@@ -12,7 +12,6 @@ export default function AvailableCourtsRoute() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <Header
-        title="Canchas Disponibles"
         context="player"
         showBack
         showLogo={false}

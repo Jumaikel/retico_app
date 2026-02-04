@@ -21,7 +21,6 @@ import { useUnreadNotificationsCount } from "@/features/notifications/hooks/useN
 import { NotificationBadge } from "@/components/ui/NotificationBadge";
 
 export interface HeaderProps {
-  title: string;
   showLogo?: boolean;
   showProfile?: boolean;
   showBack?: boolean;
@@ -34,7 +33,6 @@ export interface HeaderProps {
 }
 
 export function Header({
-  title,
   showLogo = true,
   showProfile = true,
   showNotifications = true,
@@ -112,7 +110,7 @@ export function Header({
         <View style={styles.leftSection}>
           {showBack ? (
             <Pressable onPress={handleBackPress} style={styles.backButton}>
-              <ArrowLeft size={24} color={colors.light.text.primary} />
+              <ArrowLeft size={26} color={colors.light.text.primary} />
             </Pressable>
           ) : showLogo ? (
             <Pressable onPress={handleLogoPress} style={styles.logoContainer}>
@@ -125,31 +123,25 @@ export function Header({
           ) : (
             <View style={styles.leftSpacer} />
           )}
-
-          {showFavorites && !showBack && (
-            <Pressable
-              onPress={handleFavoritesPress}
-              style={styles.favoritesButton}
-            >
-              <Heart
-                size={22}
-                color={colors.light.text.primary}
-                strokeWidth={2}
-              />
-            </Pressable>
-          )}
-        </View>
-
-        <View style={styles.titleContainer}>
-          <Text style={styles.title} numberOfLines={1}>
-            {title}
-          </Text>
         </View>
 
         {rightElement ? (
           rightElement
         ) : (
           <View style={styles.rightActions}>
+            {showFavorites && !showBack && (
+              <Pressable
+                onPress={handleFavoritesPress}
+                style={styles.favoritesButton}
+              >
+                <Heart
+                  size={24}
+                  color={colors.light.brand.primary}
+                  strokeWidth={2}
+                  fill="none"
+                />
+              </Pressable>
+            )}
             {showNotifications && (
               <Pressable
                 onPress={handleNotificationsPress}
@@ -157,7 +149,7 @@ export function Header({
               >
                 <Bell
                   size={24}
-                  color={colors.light.text.primary}
+                  color={colors.light.border.strong}
                   strokeWidth={2}
                 />
                 {unreadCount > 0 && (
@@ -195,9 +187,9 @@ export function Header({
                     </LinearGradient>
                   ) : (
                     <User
-                      size={24}
-                      color={colors.light.text.primary}
-                      strokeWidth={2}
+                      size={22}
+                      color={colors.light.text.secondary}
+                      strokeWidth={1.8}
                     />
                   )}
                 </View>

@@ -12,7 +12,6 @@ export default function NewReservationFiltersRoute() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <Header
-        title="Nueva Reserva"
         context="player"
         showBack
         showLogo={false}

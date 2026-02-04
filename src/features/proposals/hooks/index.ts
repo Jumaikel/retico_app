@@ -13,5 +13,5 @@ export { useLocation } from "./useLocation";
 export { useProposalDetailQuery } from "./useProposalDetailQuery";
 export { useProposalParticipantsQuery } from "./useProposalParticipantsQuery";
 export { useProposalMutations } from "./useProposalMutations";
-export { useCreateProposalMutation } from "./useCreateProposalMutation";
+//export { useCreateProposalMutation } from "./useCreateProposalMutation";
 export { useParticipantRating } from "./useParticipantRating";
