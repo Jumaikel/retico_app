@@ -14,6 +14,7 @@ export function useMapExplorer(userLocation: UserLocation | null) {
   const [viewMode, setViewMode] = useState<ViewMode>("map");
   const [selectedSport, setSelectedSport] = useState<string | null>(null);
   const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [favoriteCourtIds, setFavoriteCourtIds] = useState<Set<number>>(
     new Set(),
   );
@@ -65,7 +66,7 @@ export function useMapExplorer(userLocation: UserLocation | null) {
     }));
   }, [courts, selectedSport]);
 
-  // Filtrar canchas por deporte seleccionado y favoritos
+  // Filtrar canchas por deporte seleccionado, favoritos y búsqueda
   const filteredCourts = useMemo(() => {
     let result = courts;
 
@@ -77,6 +78,28 @@ export function useMapExplorer(userLocation: UserLocation | null) {
     // Filtrar por deporte
     if (selectedSport) {
       result = result.filter((court) => court.sportName === selectedSport);
+    }
+
+    // Filtrar por búsqueda
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase().trim();
+      result = result.filter((court) => {
+        // Buscar en nombre
+        const matchesName = court.name.toLowerCase().includes(query);
+        
+        // Buscar en descripción si existe
+        const matchesDescription = court.description
+          ?.toLowerCase()
+          .includes(query);
+        
+        // Buscar en dirección
+        const matchesAddress = court.address.toLowerCase().includes(query);
+        
+        // Buscar en deporte
+        const matchesSport = court.sportName?.toLowerCase().includes(query);
+
+        return matchesName || matchesDescription || matchesAddress || matchesSport;
+      });
     }
 
     // Ordenar por distancia (si está disponible) y luego por reputación
@@ -97,7 +120,7 @@ export function useMapExplorer(userLocation: UserLocation | null) {
     });
 
     return result;
-  }, [courts, selectedSport, showOnlyFavorites, favoriteCourtIds]);
+  }, [courts, selectedSport, showOnlyFavorites, searchQuery, favoriteCourtIds]);
 
   // Convertir canchas a marcadores para el mapa
   const courtMarkers: CourtMarker[] = useMemo(() => {
@@ -130,6 +153,11 @@ export function useMapExplorer(userLocation: UserLocation | null) {
   const clearFilters = () => {
     setSelectedSport(null);
     setShowOnlyFavorites(false);
+    setSearchQuery("");
+  };
+
+  const updateSearchQuery = (query: string) => {
+    setSearchQuery(query);
   };
 
   return {
@@ -139,12 +167,14 @@ export function useMapExplorer(userLocation: UserLocation | null) {
     sports,
     selectedSport,
     showOnlyFavorites,
+    searchQuery,
     isLoading,
     error,
     toggleViewMode,
     selectSport,
     toggleFavorites,
     clearFilters,
+    updateSearchQuery,
     refetch,
   };
 }

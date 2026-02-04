@@ -8,6 +8,7 @@ export { TextField } from "./TextField";
 export { TimePickerField } from "./TimePickerField";
 export { FilterChips } from "./FilterChips";
 export type { FilterOption } from "./FilterChips";
+export { SearchBar } from "./SearchBar";
 
 // Display Components
 export { Card } from "./Card";

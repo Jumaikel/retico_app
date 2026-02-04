@@ -6,8 +6,9 @@
 import React, { useMemo, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import { colors } from "@/styles/theme";
+import { colors, spacing } from "@/styles/theme";
 import { Header } from "@/components/layout/Header";
+import { SearchBar } from "@/components/ui/SearchBar";
 import { ViewToggle } from "../components/ViewToggle";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { MapTab } from "../components/MapTab";
@@ -30,11 +31,13 @@ export function MapExplorerScreen() {
     sports,
     selectedSport,
     showOnlyFavorites,
+    searchQuery,
     isLoading,
     toggleViewMode,
     selectSport,
     toggleFavorites,
     clearFilters,
+    updateSearchQuery,
     refetch,
   } = useMapExplorer(userLocation);
 
@@ -73,6 +76,14 @@ export function MapExplorerScreen() {
     <View style={styles.container}>
       <Header title="Canchas" context="player" />
 
+      <View style={styles.searchContainer}>
+        <SearchBar
+          value={searchQuery}
+          onChangeText={updateSearchQuery}
+          placeholder="Buscar por nombre, dirección o deporte..."
+        />
+      </View>
+
       <ViewToggle
         viewMode={viewMode}
         onToggle={(mode) => {
@@ -92,7 +103,9 @@ export function MapExplorerScreen() {
         onClearFilters={clearFilters}
       />
 
-      <View style={[styles.content, canShowAds && { paddingBottom: BANNER_HEIGHT }]}>
+      <View
+        style={[styles.content, canShowAds && { paddingBottom: BANNER_HEIGHT }]}
+      >
         {viewMode === "map" ? (
           <MapTab
             markers={courtMarkers}
@@ -118,6 +131,12 @@ export function MapExplorerScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.light.background.primary,
+  },
+  searchContainer: {
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[3],
+    paddingBottom: spacing[2],
     backgroundColor: colors.light.background.primary,
   },
   content: {
