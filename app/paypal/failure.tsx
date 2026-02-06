@@ -1,8 +1,12 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { colors } from "@/styles/theme/colors";
 import { spacing } from "@/styles/theme/spacing";
+import {
+  getPendingPayment,
+  clearPendingPayment,
+} from "@/features/payments/utils/paymentStorage";
 
 export default function PayPalFailureScreen() {
   const router = useRouter();
@@ -11,6 +15,22 @@ export default function PayPalFailureScreen() {
     subscription_id?: string;
     message?: string;
   }>();
+
+  const [navigationContext, setNavigationContext] = useState<string | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const loadContext = async () => {
+      const pendingPayment = await getPendingPayment();
+      if (pendingPayment?.from) {
+        setNavigationContext(pendingPayment.from);
+      }
+      // Limpiar el pago pendiente ya que falló
+      await clearPendingPayment();
+    };
+    loadContext();
+  }, []);
 
   const getFailureDetails = () => {
     const reason = params.reason?.toLowerCase() || "unknown";
@@ -64,11 +84,21 @@ export default function PayPalFailureScreen() {
   const failureDetails = getFailureDetails();
 
   const handleRetry = () => {
-    router.replace("/plans/select");
+    // Si viene desde gestión de suscripción, volver allí
+    if (navigationContext === "subscription") {
+      router.replace("/(app)/subscription");
+    } else {
+      router.replace("/plans/select");
+    }
   };
 
   const handleGoHome = () => {
-    router.replace("/");
+    // Si viene desde gestión de suscripción, volver allí
+    if (navigationContext === "subscription") {
+      router.replace("/(app)/subscription");
+    } else {
+      router.replace("/");
+    }
   };
 
   const handleContactSupport = () => {

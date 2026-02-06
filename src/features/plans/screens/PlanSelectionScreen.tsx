@@ -7,7 +7,7 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { colors, spacing } from "@/styles/theme";
 import { GradientButton } from "@/components/ui/GradientButton";
 import { PlanCard } from "../components";
@@ -18,17 +18,11 @@ import {
   PlanWithLimits,
 } from "../services";
 import { useAuthStore } from "@/store/authStore";
-import { usePayPalSubscription } from "@/features/payments/hooks";
 
 export default function PlanSelectionScreen() {
   const router = useRouter();
   const { user } = useAuthStore();
-  const {
-    isProcessing: isPayPalProcessing,
-    error: paypalError,
-    initiateSubscription: initiatePayPalSubscription,
-    clearError: clearPayPalError,
-  } = usePayPalSubscription();
+  const params = useLocalSearchParams<{ from?: string }>();
 
   const [plans, setPlans] = useState<PlanWithLimits[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null);
@@ -84,9 +78,6 @@ export default function PlanSelectionScreen() {
       return;
     }
 
-    // Limpiar error previo de PayPal
-    clearPayPalError();
-
     // Verificar si es plan gratuito
     const isFree = isFreePlan(selectedPlan.name) || selectedPlan.price === 0;
 
@@ -123,31 +114,10 @@ export default function PlanSelectionScreen() {
         setIsCreatingSubscription(false);
       }
     } else {
-      // Plan de paga: iniciar flujo de PayPal
-      Alert.alert(
-        "Confirmar pago",
-        `Serás redirigido a PayPal para completar el pago de ₡${selectedPlan.price.toLocaleString("es-CR")} por el plan ${selectedPlan.name}.`,
-        [
-          {
-            text: "Cancelar",
-            style: "cancel",
-          },
-          {
-            text: "Continuar",
-            onPress: async () => {
-              try {
-                await initiatePayPalSubscription(
-                  selectedPlan.id,
-                  selectedPlan.name,
-                  selectedPlan.price,
-                );
-              } catch (error) {
-                console.error("Error iniciando PayPal:", error);
-                // El hook ya maneja el error, solo hacer log
-              }
-            },
-          },
-        ],
+      // Plan de paga: navegar a pantalla de método de pago
+      const fromParam = params.from ? `&from=${params.from}` : '';
+      router.push(
+        `/payment-method?planId=${selectedPlan.id}&planName=${encodeURIComponent(selectedPlan.name)}&price=${selectedPlan.price}${fromParam}`
       );
     }
   };
@@ -169,18 +139,6 @@ export default function PlanSelectionScreen() {
       ? features
       : ["Acceso a funciones básicas de la app"];
   };
-
-  // Mostrar errores de PayPal
-  useEffect(() => {
-    if (paypalError) {
-      Alert.alert("Error en el pago", paypalError, [
-        {
-          text: "OK",
-          onPress: clearPayPalError,
-        },
-      ]);
-    }
-  }, [paypalError, clearPayPalError]);
 
   if (isLoading) {
     return (
@@ -244,11 +202,9 @@ export default function PlanSelectionScreen() {
         <GradientButton
           size="lg"
           onPress={handleConfirmPlan}
-          disabled={
-            !selectedPlanId || isCreatingSubscription || isPayPalProcessing
-          }
+          disabled={!selectedPlanId || isCreatingSubscription}
         >
-          {isCreatingSubscription || isPayPalProcessing
+          {isCreatingSubscription
             ? "Procesando..."
             : "Continuar con este plan"}
         </GradientButton>

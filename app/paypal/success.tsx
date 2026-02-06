@@ -1,9 +1,13 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { colors } from "@/styles/theme/colors";
 import { spacing } from "@/styles/theme/spacing";
 import { useAuthStore } from "@/store/authStore";
+import {
+  getPendingPayment,
+  clearPendingPayment,
+} from "@/features/payments/utils/paymentStorage";
 
 export default function PayPalSuccessScreen() {
   const router = useRouter();
@@ -14,7 +18,31 @@ export default function PayPalSuccessScreen() {
     plan_price?: string;
   }>();
 
-  const handleContinue = () => {
+  const [navigationContext, setNavigationContext] = useState<string | null>(
+    null,
+  );
+
+  useEffect(() => {
+    // Leer el contexto de navegación del pago pendiente
+    const loadContext = async () => {
+      const pendingPayment = await getPendingPayment();
+      if (pendingPayment?.from) {
+        setNavigationContext(pendingPayment.from);
+      }
+    };
+    loadContext();
+  }, []);
+
+  const handleContinue = async () => {
+    // Limpiar el pago pendiente
+    await clearPendingPayment();
+
+    // Si viene desde gestión de suscripción, volver allí
+    if (navigationContext === "subscription") {
+      router.replace("/(app)/subscription");
+      return;
+    }
+
     // Navegar según el rol del usuario
     if (!user) {
       router.replace("/(auth)/login");

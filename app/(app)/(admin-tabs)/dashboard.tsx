@@ -12,11 +12,18 @@ import { LoadingState } from "@/components/ui/LoadingState";
 import { View, Text, StyleSheet } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import type { BookingEvent } from "@/types/entities/booking";
+import { PendingPaymentBanner } from "@/components/ui/PendingPaymentBanner";
+import { useActiveSubscription } from "@/features/profile/hooks";
+import { useAuthStore } from "@/store/authStore";
 
 export default function DashboardScreen() {
   const router = useRouter();
+  const { user } = useAuthStore();
   const { bookings, courts, loading, error, refresh } = useCalendarBookings();
   const [refreshing, setRefreshing] = React.useState(false);
+
+  // Verificar si hay suscripción pendiente
+  const { data: activeSubscription } = useActiveSubscription(user?.id);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -60,6 +67,13 @@ export default function DashboardScreen() {
   return (
     <>
       <Header title="Calendario" context="admin" />
+
+      {/* Banner de pago pendiente */}
+      {activeSubscription &&
+        activeSubscription.subscription.status === "PENDIENTE_PAGO" && (
+          <PendingPaymentBanner subscription={activeSubscription} />
+        )}
+
       <CalendarView
         bookings={bookings}
         courts={courts}

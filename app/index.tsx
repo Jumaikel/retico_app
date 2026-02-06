@@ -29,9 +29,8 @@ export default function Index() {
       try {
         // Si es usuario nuevo de Google (roleId = 1 por defecto)
         if (user.roleId === 1 && user.authProvider === "GOOGLE") {
-          const { hasActiveSubscription } = await import(
-            "@/features/plans/services"
-          );
+          const { hasActiveSubscription } =
+            await import("@/features/plans/services");
           const hasSub = await hasActiveSubscription(user.id);
 
           if (!hasSub) {
@@ -42,9 +41,8 @@ export default function Index() {
         }
 
         // Verificar suscripción
-        const { hasActiveSubscription } = await import(
-          "@/features/plans/services"
-        );
+        const { hasActiveSubscription } =
+          await import("@/features/plans/services");
         const hasSub = await hasActiveSubscription(user.id);
 
         if (!hasSub) {

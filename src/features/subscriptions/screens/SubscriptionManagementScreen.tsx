@@ -23,7 +23,6 @@ import {
   PaymentHistoryList,
   ChangePlanModal,
 } from "../components";
-import { usePayPalSubscription } from "@/features/payments/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function SubscriptionManagementScreen() {
@@ -48,8 +47,6 @@ export default function SubscriptionManagementScreen() {
 
   const { cancelSubscription, reactivateSubscription } =
     useSubscriptionManagement();
-
-  const { initiateSubscription, isProcessing } = usePayPalSubscription();
 
   const handleRefresh = () => {
     refetchSubscription();
@@ -104,7 +101,7 @@ export default function SubscriptionManagementScreen() {
 
     Alert.alert(
       "Cambiar plan",
-      "Se cancelará tu plan actual y se creará uno nuevo. Deberás completar el pago para activarlo.",
+      "Tu plan actual se cancelará y podrás proceder con el nuevo plan. Nota: Este proceso no cancela el pago actual en PayPal automáticamente.",
       [
         { text: "Cancelar", style: "cancel" },
         {
@@ -113,24 +110,32 @@ export default function SubscriptionManagementScreen() {
             setShowChangePlanModal(false);
 
             try {
-              // 1. Cancelar suscripción actual primero
-              await cancelSubscription(subscription.subscription.id);
+              // 1. Cancelar suscripción actual en la base de datos
+              // Nota: Esto NO cancela la suscripción en PayPal
+              await new Promise<void>((resolve, reject) => {
+                cancelSubscription(subscription.subscription.id);
+                // Esperar un momento para que se procese
+                setTimeout(() => resolve(), 500);
+              });
 
-              // 2. Invalidar queries para refrescar datos
+              // 2. Invalidar queries y esperar a que se refresquen
               await queryClient.invalidateQueries({
                 queryKey: ["active-subscription"],
               });
 
-              // 3. Iniciar flujo de pago con PayPal (esto creará la nueva suscripción)
-              await initiateSubscription(
-                newPlanId,
-                newPlan.name,
-                newPlan.price,
+              // Esperar un poco más para asegurar que el estado se actualizó
+              await new Promise((resolve) => setTimeout(resolve, 500));
+
+              // 3. Navegar a pantalla de método de pago
+              router.push(
+                `/payment-method?planId=${newPlanId}&planName=${encodeURIComponent(newPlan.name)}&price=${newPlan.price}&from=subscription`,
               );
             } catch (error: any) {
+              console.error("[ChangePlan] Error al cambiar plan:", error);
               Alert.alert(
                 "Error",
-                error.message || "No se pudo cambiar el plan",
+                error.message ||
+                  "No se pudo cambiar el plan. Por favor, intenta nuevamente.",
               );
             }
           },
@@ -236,7 +241,6 @@ export default function SubscriptionManagementScreen() {
           currentPlanPrice={subscription.plan.price}
           onClose={() => setShowChangePlanModal(false)}
           onSelectPlan={handleChangePlan}
-          isChanging={isProcessing}
         />
       )}
     </View>

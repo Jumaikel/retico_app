@@ -11,6 +11,7 @@ export interface PendingPayment {
   timestamp: number;
   scp_id?: number;
   pgo_id?: number;
+  from?: string; // Contexto de navegación (ej: 'subscription' para cambio de plan)
 }
 
 const PENDING_PAYMENT_KEY = "@retico/pending_payment";

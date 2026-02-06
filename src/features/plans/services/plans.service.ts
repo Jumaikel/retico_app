@@ -37,10 +37,12 @@ export async function getPlansByUserType(
 }
 
 /**
- * Verifica si el usuario tiene una suscripción activa
+ * Verifica si el usuario tiene una suscripción activa o pendiente de pago
+ * Permitimos acceso con PENDIENTE_PAGO para que el usuario pueda completar el pago
  */
 export async function hasActiveSubscription(userId: number): Promise<boolean> {
   const subscription = await subscriptionsRepo.getActiveByUserId(userId);
+  // Permitir acceso si tiene ACTIVA, PENDIENTE_PAGO, o EN_GRACIA
   return subscription !== null;
 }
 

@@ -142,18 +142,50 @@ export async function createPayPalSubscription(
 
       // Intentar leer el body del error si existe
       let errorBody = null;
+      let parsedErrorBody = null;
       try {
         if (error.context && typeof error.context.text === "function") {
           errorBody = await error.context.text();
           console.error("[PayPal] Body del error (text):", errorBody);
           try {
-            const parsedBody = JSON.parse(errorBody);
-            console.error("[PayPal] Body del error (JSON):", parsedBody);
-          } catch {
+            parsedErrorBody = JSON.parse(errorBody);
+            console.error("[PayPal] Body del error (JSON):", parsedErrorBody);
+
+            // Si es un error 409 (suscripción ya existe), lanzar error específico
+            if (
+              error.context?.status === 409 ||
+              parsedErrorBody?.error?.includes("already has")
+            ) {
+              throw new PayPalError(
+                "Ya tienes una suscripción pendiente. Por favor, completa o cancela el pago pendiente antes de crear una nueva suscripción.",
+                "SUBSCRIPTION_ALREADY_EXISTS",
+                parsedErrorBody,
+              );
+            }
+
+            // Si es un error de token inválido de PayPal
+            if (
+              error.context?.status === 400 &&
+              (parsedErrorBody?.error?.includes("invalid_token") ||
+                parsedErrorBody?.error?.includes("PayPal token error"))
+            ) {
+              throw new PayPalError(
+                "Error de configuración de PayPal. Por favor, contacta al soporte técnico. El sistema necesita actualizar sus credenciales de PayPal.",
+                "PAYPAL_TOKEN_ERROR",
+                parsedErrorBody,
+              );
+            }
+          } catch (parseError) {
+            if (parseError instanceof PayPalError) {
+              throw parseError;
+            }
             console.error("[PayPal] No se pudo parsear el body como JSON");
           }
         }
       } catch (e) {
+        if (e instanceof PayPalError) {
+          throw e;
+        }
         console.error("[PayPal] No se pudo leer el body del error:", e);
       }
 

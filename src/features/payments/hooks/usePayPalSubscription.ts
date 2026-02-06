@@ -15,6 +15,7 @@ export interface UsePayPalSubscriptionResult {
     planId: number,
     planName: string,
     planPrice: number,
+    from?: string,
   ) => Promise<void>;
   clearError: () => void;
 }
@@ -32,7 +33,7 @@ export function usePayPalSubscription(): UsePayPalSubscriptionResult {
   }, []);
 
   const initiateSubscription = useCallback(
-    async (planId: number, planName: string, planPrice: number) => {
+    async (planId: number, planName: string, planPrice: number, from?: string) => {
       setIsProcessing(true);
       setError(null);
 
@@ -41,6 +42,7 @@ export function usePayPalSubscription(): UsePayPalSubscriptionResult {
           planId,
           planName,
           planPrice,
+          from,
         });
 
         // 1. Crear la suscripción en el backend
@@ -71,6 +73,7 @@ export function usePayPalSubscription(): UsePayPalSubscriptionResult {
           timestamp: Date.now(),
           scp_id: response.scp_id,
           pgo_id: response.pgo_id,
+          from,
         };
 
         await savePendingPayment(pendingPayment);
@@ -171,12 +174,24 @@ export function usePayPalSubscription(): UsePayPalSubscriptionResult {
             details: error.details,
           });
 
-          if (error.code === "EDGE_FUNCTION_ERROR") {
+          if (error.code === "SUBSCRIPTION_ALREADY_EXISTS") {
+            errorMessage =
+              "Ya tienes una suscripción pendiente de pago. Ve a 'Mi Suscripción' para completar o cancelar el pago pendiente.";
+          } else if (error.code === "PAYPAL_TOKEN_ERROR") {
+            errorMessage =
+              "Error de configuración de PayPal. Por favor, contacta al soporte técnico.";
+            console.error(
+              "[usePayPalSubscription] Error de token PayPal:",
+              error.details,
+            );
+          } else if (error.code === "EDGE_FUNCTION_ERROR") {
             errorMessage =
               "Error de conexión con el servidor. Verifica tu internet.";
           } else if (error.code === "CREATE_FAILED") {
             errorMessage =
               error.message || "No se pudo crear la suscripción en PayPal.";
+          } else if (error.code === "NO_SESSION") {
+            errorMessage = "Tu sesión ha expirado. Por favor, inicia sesión.";
           } else {
             errorMessage = error.message;
           }

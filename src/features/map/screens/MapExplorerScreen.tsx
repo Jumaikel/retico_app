@@ -16,13 +16,20 @@ import { ListTab } from "../components/ListTab";
 import { useMapExplorer } from "../hooks/useMapExplorer";
 import { useUserLocation } from "../hooks/useUserLocation";
 import { BANNER_HEIGHT, TAB_BAR_HEIGHT, useAds } from "@/features/ads";
+import { PendingPaymentBanner } from "@/components/ui/PendingPaymentBanner";
+import { useActiveSubscription } from "@/features/profile/hooks";
+import { useAuthStore } from "@/store/authStore";
 
 export function MapExplorerScreen() {
   const router = useRouter();
   const { canShowAds } = useAds();
+  const { user } = useAuthStore();
 
   const { location: userLocation, isLoading: isLoadingLocation } =
     useUserLocation();
+
+  // Verificar si hay suscripción pendiente
+  const { data: activeSubscription } = useActiveSubscription(user?.id);
 
   const {
     viewMode,
@@ -75,6 +82,12 @@ export function MapExplorerScreen() {
   return (
     <View style={styles.container}>
       <Header title="Canchas" context="player" />
+
+      {/* Banner de pago pendiente */}
+      {activeSubscription &&
+        activeSubscription.subscription.status === "PENDIENTE_PAGO" && (
+          <PendingPaymentBanner subscription={activeSubscription} />
+        )}
 
       <View style={styles.searchContainer}>
         <SearchBar
