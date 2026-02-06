@@ -18,6 +18,7 @@ import { useAuthStore } from "@/store/authStore";
 import "@/features/notifications/notificationHandler";
 import { useNotificationRouting } from "@/features/notifications/useNotificationRouting";
 import { syncPushTokenToSupabase } from "@/features/notifications/syncPushToken";
+import { usePaymentResume } from "@/features/payments/hooks";
 
 // Create QueryClient instance
 const queryClient = new QueryClient({
@@ -36,6 +37,9 @@ function RootNavigator() {
 
   // Hook para manejar la navegación de notificaciones
   useNotificationRouting();
+
+  // Hook para reanudar pagos pendientes
+  usePaymentResume();
 
   // Inicializar el store al montar la app
   useEffect(() => {

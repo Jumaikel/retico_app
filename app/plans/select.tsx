@@ -7,7 +7,7 @@ export default function PlansScreen() {
 
   return (
     <>
-      <HeaderBar title="Planes" onPressLeft={() => router.back()} />
+      <HeaderBar title="Planes" onPressLeft={() => router.push("/login")} />
       <PlanSelectionScreen />
     </>
   );

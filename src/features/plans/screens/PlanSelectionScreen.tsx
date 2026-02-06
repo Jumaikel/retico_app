@@ -18,10 +18,17 @@ import {
   PlanWithLimits,
 } from "../services";
 import { useAuthStore } from "@/store/authStore";
+import { usePayPalSubscription } from "@/features/payments/hooks";
 
 export default function PlanSelectionScreen() {
   const router = useRouter();
   const { user } = useAuthStore();
+  const {
+    isProcessing: isPayPalProcessing,
+    error: paypalError,
+    initiateSubscription: initiatePayPalSubscription,
+    clearError: clearPayPalError,
+  } = usePayPalSubscription();
 
   const [plans, setPlans] = useState<PlanWithLimits[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null);
@@ -77,14 +84,18 @@ export default function PlanSelectionScreen() {
       return;
     }
 
-    try {
-      setIsCreatingSubscription(true);
+    // Limpiar error previo de PayPal
+    clearPayPalError();
 
-      // Crear la suscripción
-      await createSubscription(user.id, selectedPlanId);
+    // Verificar si es plan gratuito
+    const isFree = isFreePlan(selectedPlan.name) || selectedPlan.price === 0;
 
-      // Si es plan gratuito, redirigir a la app
-      if (isFreePlan(selectedPlan.name) || selectedPlan.price === 0) {
+    if (isFree) {
+      // Plan gratuito: crear suscripción directamente sin PayPal
+      try {
+        setIsCreatingSubscription(true);
+        await createSubscription(user.id, selectedPlanId);
+
         Alert.alert(
           "¡Bienvenido! 🎉",
           `Has activado el plan ${selectedPlan.name}. ¡Disfruta de ReTico!`,
@@ -102,50 +113,42 @@ export default function PlanSelectionScreen() {
             },
           ],
         );
-      } else {
-        // Plan de paga - redirigir a pantalla de pago (sin implementar)
+      } catch (error) {
+        console.error("Error creando suscripción gratuita:", error);
         Alert.alert(
-          "Pago requerido",
-          `Para activar el plan ${selectedPlan.name} debes completar el pago de ₡${selectedPlan.price.toLocaleString("es-CR")}.`,
-          [
-            {
-              text: "Proceder al pago",
-              onPress: () => {
-                // TODO: Implementar pantalla de pago
-                Alert.alert(
-                  "Próximamente",
-                  "La funcionalidad de pagos estará disponible próximamente.",
-                  [
-                    {
-                      text: "OK",
-                      onPress: () => {
-                        // Por ahora, redirigir a la app sin pagar
-                        if (user.roleId === 2 || user.roleId === 3) {
-                          router.replace("/(app)/(admin-tabs)/dashboard");
-                        } else {
-                          router.replace("/(app)/(player-tabs)/home");
-                        }
-                      },
-                    },
-                  ],
-                );
-              },
-            },
-            {
-              text: "Cancelar",
-              style: "cancel",
-            },
-          ],
+          "Error",
+          "No se pudo activar el plan. Por favor intenta nuevamente.",
         );
+      } finally {
+        setIsCreatingSubscription(false);
       }
-    } catch (error) {
-      console.error("Error creando suscripción:", error);
+    } else {
+      // Plan de paga: iniciar flujo de PayPal
       Alert.alert(
-        "Error",
-        "No se pudo activar el plan. Por favor intenta nuevamente.",
+        "Confirmar pago",
+        `Serás redirigido a PayPal para completar el pago de ₡${selectedPlan.price.toLocaleString("es-CR")} por el plan ${selectedPlan.name}.`,
+        [
+          {
+            text: "Cancelar",
+            style: "cancel",
+          },
+          {
+            text: "Continuar",
+            onPress: async () => {
+              try {
+                await initiatePayPalSubscription(
+                  selectedPlan.id,
+                  selectedPlan.name,
+                  selectedPlan.price,
+                );
+              } catch (error) {
+                console.error("Error iniciando PayPal:", error);
+                // El hook ya maneja el error, solo hacer log
+              }
+            },
+          },
+        ],
       );
-    } finally {
-      setIsCreatingSubscription(false);
     }
   };
 
@@ -166,6 +169,18 @@ export default function PlanSelectionScreen() {
       ? features
       : ["Acceso a funciones básicas de la app"];
   };
+
+  // Mostrar errores de PayPal
+  useEffect(() => {
+    if (paypalError) {
+      Alert.alert("Error en el pago", paypalError, [
+        {
+          text: "OK",
+          onPress: clearPayPalError,
+        },
+      ]);
+    }
+  }, [paypalError, clearPayPalError]);
 
   if (isLoading) {
     return (
@@ -229,10 +244,12 @@ export default function PlanSelectionScreen() {
         <GradientButton
           size="lg"
           onPress={handleConfirmPlan}
-          disabled={!selectedPlanId || isCreatingSubscription}
+          disabled={
+            !selectedPlanId || isCreatingSubscription || isPayPalProcessing
+          }
         >
-          {isCreatingSubscription
-            ? "Activando plan..."
+          {isCreatingSubscription || isPayPalProcessing
+            ? "Procesando..."
             : "Continuar con este plan"}
         </GradientButton>
       </View>
