@@ -494,6 +494,7 @@ export function useCourtUpsertForm({
     if (court?.id) {
       courtPayload.id = court.id;
       courtPayload.reputation = court.reputation;
+      courtPayload.verified = court.verified;
     }
 
     const imagesPayload = state.images.map((img) => {

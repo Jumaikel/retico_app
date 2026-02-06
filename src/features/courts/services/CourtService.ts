@@ -7,7 +7,7 @@ import { CourtsRepositoryImpl } from "@/datasources/repositories/courts.reposito
 import { CourtImagesRepositoryImpl } from "@/datasources/repositories/court_images.repository.impl";
 import { CourtSchedulesRepositoryImpl } from "@/datasources/repositories/court_schedules.repository.impl";
 import { getPublicCourtImageUrl } from "@/lib/supabase/storage";
-import { canCreateCourt } from "@/features/plans/services/plans.service";
+import { canCreateCourt, canCreateVerifiedCourt } from "@/features/plans/services/plans.service";
 import type { Court } from "@/types/entities/court.entity";
 import type { CourtImage } from "@/types/entities/court_image.entity";
 import type { CourtSchedule } from "@/types/entities/court_schedule.entity";
@@ -56,6 +56,13 @@ export class CourtService {
             payload.court.active = "NO";
           }
         }
+
+        // Verificar si el plan permite crear canchas verificadas
+        const canVerify = await canCreateVerifiedCourt(payload.court.adminId);
+        payload.court.verified = canVerify ? "SI" : "NO";
+      } else {
+        // Si no hay adminId, crear como no verificada
+        payload.court.verified = "NO";
       }
 
       // 1. Crear la cancha

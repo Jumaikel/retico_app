@@ -143,3 +143,22 @@ export async function canActivateCourt(
   const canActivate = currentActiveCourtsCount < limits.maxCourts;
   return { canActivate, maxCourts: limits.maxCourts };
 }
+
+/**
+ * Verifica si el plan del usuario permite crear canchas verificadas
+ * @param userId ID del usuario
+ * @returns true si el plan permite canchas verificadas, false en caso contrario
+ */
+export async function canCreateVerifiedCourt(
+  userId: number,
+): Promise<boolean> {
+  const limits = await getUserPlanLimits(userId);
+
+  // Si no hay límites, no puede crear canchas verificadas
+  if (!limits) {
+    return false;
+  }
+
+  // Verificar si el plan permite canchas verificadas
+  return limits.verifiedCourts === "SI";
+}
