@@ -91,8 +91,24 @@ export const AuthRepositoryImpl: AuthRepository = {
   },
 
   async getCurrentAuthUser(): Promise<AuthUser | null> {
+    // Primero verificamos si hay una sesión activa
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) {
+      console.error("Error al obtener sesión:", sessionError);
+      return null;
+    }
+    
+    // Si no hay sesión, retornamos null sin error
+    if (!sessionData?.session) {
+      return null;
+    }
+
+    // Si hay sesión, obtenemos el usuario
     const { data, error } = await supabase.auth.getUser();
-    if (error) throw error;
+    if (error) {
+      console.error("Error al obtener usuario:", error);
+      return null;
+    }
     if (!data.user) return null;
 
     return mapAuthUser(data.user);
@@ -100,7 +116,10 @@ export const AuthRepositoryImpl: AuthRepository = {
 
   async hasSession(): Promise<boolean> {
     const { data, error } = await supabase.auth.getSession();
-    if (error) throw error;
+    if (error) {
+      console.error("Error al verificar sesión:", error);
+      return false;
+    }
     return !!data.session;
   },
 };

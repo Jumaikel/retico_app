@@ -78,10 +78,12 @@ export const useAuthStore = create<AuthState>()(
       // Inicializa el store con la sesión actual
       initialize: async () => {
         try {
+          console.log("[AuthStore] Iniciando...");
           set({ isLoading: true });
           const authResult = await getCurrentUser();
 
           if (authResult) {
+            console.log("[AuthStore] Usuario encontrado:", authResult.user.email);
             set({
               user: authResult.user,
               authUser: authResult.authUser,
@@ -90,6 +92,7 @@ export const useAuthStore = create<AuthState>()(
               isLoading: false,
             });
           } else {
+            console.log("[AuthStore] No hay sesión activa");
             set({
               user: null,
               authUser: null,
@@ -99,7 +102,7 @@ export const useAuthStore = create<AuthState>()(
             });
           }
         } catch (error) {
-          console.error("Error al inicializar auth:", error);
+          console.error("[AuthStore] Error al inicializar auth:", error);
           set({
             user: null,
             authUser: null,

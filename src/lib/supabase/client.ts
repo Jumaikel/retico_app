@@ -14,6 +14,8 @@ if (supabaseUrl && supabaseAnonKey) {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: false,
+      // Evitar lanzar errores cuando no hay sesión
+      storageKey: "retico-auth-token",
     },
   });
 } else {

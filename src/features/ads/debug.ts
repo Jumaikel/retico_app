@@ -12,7 +12,14 @@ export async function debugAds() {
   console.log("====================================\n");
 
   try {
-    // 1. Usuario autenticado
+    // 1. Verificar sesión activa
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData?.session) {
+      console.log("❌ No hay sesión activa");
+      return;
+    }
+
+    // 2. Usuario autenticado
     const {
       data: { user: authUser },
       error: authError,

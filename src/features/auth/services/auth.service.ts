@@ -379,18 +379,27 @@ export async function logout(): Promise<void> {
 
 export async function getCurrentUser(): Promise<AuthResult | null> {
   try {
+    console.log("[Auth] Obteniendo usuario actual...");
     const authUser = await authRepo.getCurrentAuthUser();
-    if (!authUser) return null;
+    if (!authUser) {
+      console.log("[Auth] No hay usuario autenticado");
+      return null;
+    }
 
+    console.log("[Auth] Usuario autenticado encontrado:", authUser.email);
     const user = await usersRepo.getByEmail(authUser.email);
-    if (!user) return null;
+    if (!user) {
+      console.log("[Auth] Usuario no encontrado en BD:", authUser.email);
+      return null;
+    }
 
+    console.log("[Auth] Usuario completo cargado:", user.email);
     return {
       authUser,
       user,
     };
   } catch (error) {
-    console.error(error);
+    console.error("[Auth] Error al obtener usuario actual:", error);
     return null;
   }
 }

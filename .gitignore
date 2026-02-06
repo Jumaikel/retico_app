@@ -35,6 +35,10 @@ yarn-error.*
 .env
 .env.*
 
+***REMOVED*** Firebase config (contains sensitive data)
+google-services.json
+GoogleService-Info.plist
+
 
 ***REMOVED*** typescript
 *.tsbuildinfo
