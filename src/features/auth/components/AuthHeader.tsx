@@ -1,21 +1,32 @@
 import React from "react";
 import { View, Text, StyleSheet, Image } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
+import { AnimatedLogo } from "./AnimatedLogo";
 
 interface AuthHeaderProps {
   subtitle?: string;
+  mode?: "login" | "register";
 }
 
 export function AuthHeader({
   subtitle = "Tu cancha, tu partido",
+  mode = "login",
 }: AuthHeaderProps) {
   return (
-    <View style={styles.container}>
-      <Image
-        source={require("../../../../assets/icono_completo.png")}
-        style={styles.logo}
-        resizeMode="contain"
-      />
+    <View
+      style={[
+        styles.container,
+        mode === "register" && styles.containerRegister,
+      ]}
+    >
+      <View style={styles.logoContainer}>
+        <AnimatedLogo width={120} height={120} />
+        <Image
+          source={require("../../../../assets/icono_letras.png")}
+          style={styles.logoText}
+          resizeMode="contain"
+        />
+      </View>
       <Text style={styles.subtitle}>{subtitle}</Text>
     </View>
   );
@@ -26,14 +37,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: spacing[8],
   },
-  logo: {
-    width: 175,
-    height: 175,
+  containerRegister: {
+    marginTop: spacing[6],
   },
-  title: {
-    ...typography.variants.h1,
-    color: colors.brand.primary,
-    fontWeight: "800",
+  logoContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  logoText: {
+    width: 175,
+    height: 55,
+    marginTop: spacing[2],
   },
   subtitle: {
     ...typography.variants.body,

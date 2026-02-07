@@ -249,12 +249,12 @@ export default function LoginScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <AnimatedBackground />
+      {/*<AnimatedBackground />*/}
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollContent}
       >
-        <AuthHeader />
+        <AuthHeader mode={mode} />
         <AuthCard>
           <SegmentedTabs tabs={tabs} value={mode} onChange={handleTabChange} />
 
@@ -269,7 +269,14 @@ export default function LoginScreen() {
                   ]}
                   onPress={() => setUserType(1)}
                 >
-                  <User size={32} color={userType === 1 ? colors.brand.primary : colors.light.text.tertiary} />
+                  <User
+                    size={32}
+                    color={
+                      userType === 1
+                        ? colors.brand.primary
+                        : colors.light.text.tertiary
+                    }
+                  />
                   <Text style={styles.userTypeText}>Jugador</Text>
                 </Pressable>
                 <Pressable
@@ -279,7 +286,14 @@ export default function LoginScreen() {
                   ]}
                   onPress={() => setUserType(2)}
                 >
-                  <Building2 size={32} color={userType === 2 ? colors.brand.primary : colors.light.text.tertiary} />
+                  <Building2
+                    size={32}
+                    color={
+                      userType === 2
+                        ? colors.brand.primary
+                        : colors.light.text.tertiary
+                    }
+                  />
                   <Text style={styles.userTypeText}>
                     Administrador de canchas
                   </Text>
