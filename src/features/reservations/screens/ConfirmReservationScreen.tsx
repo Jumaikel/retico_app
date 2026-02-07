@@ -3,7 +3,7 @@
  * Paso 5: Confirmación y creación de reserva
  */
 
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -26,6 +26,7 @@ import {
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { ActionModal } from "@/components/ui/ActionModal";
 import { useCreateReservationStore } from "@/features/reservations/store/createReservationStore";
 import {
   useCreateReservation,
@@ -83,6 +84,7 @@ function SummaryRow({ icon, label, value, highlight }: SummaryRowProps) {
 
 export function ConfirmReservationScreen() {
   const router = useRouter();
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   // Auth
   const user = useAuthStore((s) => s.user);
@@ -117,21 +119,7 @@ export function ConfirmReservationScreen() {
 
     try {
       await createReservation.mutateAsync(createParams);
-
-      // Success - show confirmation and navigate
-      Alert.alert(
-        "¡Reserva creada!",
-        "Tu reserva ha sido registrada exitosamente. El administrador la revisará pronto.",
-        [
-          {
-            text: "Ver mis reservas",
-            onPress: () => {
-              resetFlow();
-              router.replace("/(player)/(tabs)/bookings");
-            },
-          },
-        ],
-      );
+      setShowSuccessModal(true);
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Error al crear la reserva";
@@ -285,6 +273,25 @@ export function ConfirmReservationScreen() {
           <Text style={styles.cancelButtonText}>Cancelar</Text>
         </Pressable>
       </View>
+
+      {/* Success Modal */}
+      <ActionModal
+        visible={showSuccessModal}
+        variant="success"
+        title="Reserva creada"
+        message="Tu reserva ha sido registrada exitosamente. El administrador la revisará pronto."
+        primaryLabel="Ver mis reservas"
+        onPrimary={() => {
+          setShowSuccessModal(false);
+          resetFlow();
+          router.replace("/(app)/(player-tabs)/reservations");
+        }}
+        onClose={() => {
+          setShowSuccessModal(false);
+          resetFlow();
+          router.replace("/(app)/(player-tabs)/reservations");
+        }}
+      />
     </SafeAreaView>
   );
 }

@@ -7,10 +7,10 @@ import React, { useRef } from "react";
 import {
   View,
   StyleSheet,
-  ActivityIndicator,
   Pressable,
   Image,
 } from "react-native";
+import { MapExplorerSkeleton } from "@/components/ui/SkeletonLoaders";
 import MapView, { Marker, Callout, Circle } from "react-native-maps";
 import { Text } from "react-native";
 import { Navigation } from "lucide-react-native";
@@ -79,7 +79,7 @@ export function MapTab({
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.brand.primary} />
+        <MapExplorerSkeleton />
       </View>
     );
   }

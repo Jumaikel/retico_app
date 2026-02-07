@@ -1,12 +1,12 @@
 /**
  * FilterChips Component
  * Componente genérico y reutilizable para filtros con chips horizontales
- * Usado en MapExplorerScreen y RetosScreen
+ * Scroll horizontal estilo apps modernas — chips accesibles por deslizamiento
  */
 
 import React from "react";
 import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
-import { X, Heart } from "lucide-react-native";
+import { X, Heart, SlidersHorizontal } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 
 export interface FilterOption {
@@ -33,51 +33,72 @@ export function FilterChips({
   onToggleFavorites,
   onClearFilters,
 }: FilterChipsProps) {
-  // Mostrar componente si hay opciones O si está habilitado el filtro de favoritos
   if (options.length === 0 && !showFavoritesFilter) return null;
 
   const hasActiveFilters = selectedOption || favoritesActive;
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerText}>Filtros</Text>
-        {hasActiveFilters && (
-          <Pressable onPress={onClearFilters} style={styles.clearButton}>
-            <X size={16} color={colors.brand.primary} />
-            <Text style={styles.clearText}>Limpiar</Text>
-          </Pressable>
-        )}
-      </View>
-
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Botón de Favoritos */}
+        {/* Filter icon indicator */}
+        <View style={styles.filterIconContainer}>
+          <SlidersHorizontal
+            size={16}
+            color={
+              hasActiveFilters
+                ? colors.brand.primary
+                : colors.light.text.tertiary
+            }
+          />
+        </View>
+
+        {/* "Todos" chip */}
+        <Pressable
+          onPress={() => onSelectOption(null)}
+          style={[
+            styles.chip,
+            !selectedOption && !favoritesActive && styles.chipSelected,
+          ]}
+        >
+          <Text
+            style={[
+              styles.chipText,
+              !selectedOption && !favoritesActive && styles.chipTextSelected,
+            ]}
+          >
+            Todos
+          </Text>
+        </Pressable>
+
+        {/* Favorites chip */}
         {showFavoritesFilter && onToggleFavorites && (
           <Pressable
             onPress={onToggleFavorites}
             style={[
-              styles.filterChip,
+              styles.chip,
               styles.favoritesChip,
-              favoritesActive && styles.filterChipSelected,
+              favoritesActive && styles.favoritesChipActive,
             ]}
           >
             <Heart
-              size={16}
+              size={13}
               color={
                 favoritesActive
-                  ? colors.light.background.primary
+                  ? colors.light.text.onPrimary
                   : colors.semantic.error.main
               }
-              fill={favoritesActive ? colors.light.background.primary : "none"}
+              fill={
+                favoritesActive ? colors.light.text.onPrimary : "transparent"
+              }
             />
             <Text
               style={[
-                styles.filterChipText,
-                favoritesActive && styles.filterChipTextSelected,
+                styles.chipText,
+                favoritesActive && styles.chipTextSelected,
               ]}
             >
               Favoritos
@@ -85,22 +106,19 @@ export function FilterChips({
           </Pressable>
         )}
 
-        {/* Opciones de filtro */}
+        {/* Option chips */}
         {options.map((option) => {
           const isSelected = String(selectedOption) === String(option.id);
           return (
             <Pressable
               key={option.id}
               onPress={() => onSelectOption(isSelected ? null : option.id)}
-              style={[
-                styles.filterChip,
-                isSelected && styles.filterChipSelected,
-              ]}
+              style={[styles.chip, isSelected && styles.chipSelected]}
             >
               <Text
                 style={[
-                  styles.filterChipText,
-                  isSelected && styles.filterChipTextSelected,
+                  styles.chipText,
+                  isSelected && styles.chipTextSelected,
                 ]}
               >
                 {option.name}
@@ -108,6 +126,13 @@ export function FilterChips({
             </Pressable>
           );
         })}
+
+        {/* Clear active filter chip */}
+        {hasActiveFilters && (
+          <Pressable onPress={onClearFilters} style={styles.clearChip}>
+            <X size={14} color={colors.brand.primary} />
+          </Pressable>
+        )}
       </ScrollView>
     </View>
   );
@@ -116,60 +141,59 @@ export function FilterChips({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.light.background.primary,
-    paddingVertical: spacing[3],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    marginBottom: spacing[2],
-  },
-  headerText: {
-    ...typography.variants.body,
-    fontWeight: "600",
-    color: colors.light.text.primary,
-  },
-  clearButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[1],
-  },
-  clearText: {
-    fontSize: typography.fontSize.sm,
-    color: colors.brand.primary,
-    fontWeight: "600",
+    paddingVertical: spacing[2],
   },
   scrollContent: {
-    paddingHorizontal: spacing[4],
+    paddingLeft: spacing[4],
+    paddingRight: spacing[2],
     gap: spacing[2],
+    alignItems: "center",
+    flexDirection: "row",
   },
-  filterChip: {
+  filterIconContainer: {
+    paddingRight: spacing[1],
+    justifyContent: "center",
+  },
+  chip: {
     flexDirection: "row",
     alignItems: "center",
+    flexShrink: 0,
     gap: spacing[1],
     paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    borderRadius: 20,
-    backgroundColor: colors.light.background.secondary,
+    paddingVertical: spacing[1.5],
+    borderRadius: spacing.radius.full,
+    backgroundColor: colors.light.background.tertiary,
     borderWidth: 1,
     borderColor: colors.light.border.light,
   },
   favoritesChip: {
-    borderColor: colors.semantic.error.light,
+    borderColor: colors.semantic.error.light + "60",
+    backgroundColor: colors.semantic.error.bg,
   },
-  filterChipSelected: {
+  favoritesChipActive: {
+    backgroundColor: colors.semantic.error.main,
+    borderColor: colors.semantic.error.main,
+  },
+  chipSelected: {
     backgroundColor: colors.brand.primary,
     borderColor: colors.brand.primary,
   },
-  filterChipText: {
+  chipText: {
     fontSize: typography.fontSize.sm,
-    fontWeight: "600",
-    color: colors.light.text.primary,
+    fontWeight: "500",
+    color: colors.light.text.secondary,
   },
-  filterChipTextSelected: {
-    color: colors.light.background.primary,
+  chipTextSelected: {
+    color: colors.light.text.onPrimary,
+    fontWeight: "600",
+  },
+  clearChip: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.brand.primaryLight + "30",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
   },
 });

@@ -12,9 +12,9 @@ import {
   FlatList,
   TextInput,
   Pressable,
-  ActivityIndicator,
   ScrollView,
 } from "react-native";
+import { ListSkeleton } from "@/components/ui/SkeletonLoaders";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -313,10 +313,7 @@ export function SelectCourtScreen() {
 
       {/* Content */}
       {isLoadingCourts ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
-          <Text style={styles.loadingText}>Buscando canchas...</Text>
-        </View>
+        <ListSkeleton count={5} />
       ) : (
         <FlatList
           data={courts}

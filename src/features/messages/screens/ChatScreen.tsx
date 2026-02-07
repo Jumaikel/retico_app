@@ -5,13 +5,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   Text,
-  ActivityIndicator,
   Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { AlertCircle } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { useCensorText } from "@/hooks/useCensorText";
+import { ChatSkeleton } from "@/components/ui/SkeletonLoaders";
 import { ChatHeader } from "../components/ChatHeader";
 import { MessageList } from "../components/MessageList";
 import { ChatComposerSimple } from "../components/ChatComposerSimple";
@@ -143,10 +143,7 @@ export function ChatScreen({
             onPressBack={() => router.back()}
           />
         )}
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
-          <Text style={styles.loadingText}>Cargando mensajes...</Text>
-        </View>
+        <ChatSkeleton />
       </View>
     );
   }

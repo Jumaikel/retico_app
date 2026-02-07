@@ -1,25 +1,21 @@
 /**
  * CourtService
- * Servicio para coordinar la creación/edición de canchas con sus imágenes y horarios
+ * Servicio para coordinar la creaciÃƒÂ³n/ediciÃƒÂ³n de canchas con sus imÃƒÂ¡genes y horarios
  */
 
 import { CourtsRepositoryImpl } from "@/datasources/repositories/courts.repository.impl";
 import { CourtImagesRepositoryImpl } from "@/datasources/repositories/court_images.repository.impl";
 import { CourtSchedulesRepositoryImpl } from "@/datasources/repositories/court_schedules.repository.impl";
 import { getPublicCourtImageUrl } from "@/lib/supabase/storage";
-<<<<<<< HEAD
-import { canCreateCourt } from "@/features/plans/services/plans.service";
-import { YesNo } from "@/types";
-=======
 import { canCreateCourt, canCreateVerifiedCourt } from "@/features/plans/services/plans.service";
->>>>>>> 7384e2c9985e085c6d1418397984c75ce0f73f96
+import { YesNo } from "@/types";
 import type { Court } from "@/types/entities/court.entity";
 import type { CourtImage } from "@/types/entities/court_image.entity";
 import type { CourtSchedule } from "@/types/entities/court_schedule.entity";
 import type { CourtUpsertPayload } from "../utils/courtMappers";
 
 /**
- * Resultado de la operación de crear/editar cancha
+ * Resultado de la operaciÃƒÂ³n de crear/editar cancha
  */
 export interface CourtUpsertResult {
   court: Court;
@@ -33,11 +29,11 @@ export class CourtService {
   private schedulesRepo = new CourtSchedulesRepositoryImpl();
 
   /**
-   * Crear una nueva cancha con sus imágenes y horarios
+   * Crear una nueva cancha con sus imÃƒÂ¡genes y horarios
    */
   async createCourt(payload: CourtUpsertPayload): Promise<CourtUpsertResult> {
     try {
-      // 0. Verificar límites del plan si hay adminId
+      // 0. Verificar lÃƒÂ­mites del plan si hay adminId
       if (payload.court.adminId) {
         const userCourts = await this.courtsRepo.getByAdminId(
           payload.court.adminId,
@@ -49,31 +45,31 @@ export class CourtService {
 
         if (!canCreate) {
           throw new Error(
-            `Has alcanzado el límite de canchas de tu plan (${maxCourts} canchas). Para crear más canchas, actualiza tu suscripción.`,
+            `Has alcanzado el lÃƒÂ­mite de canchas de tu plan (${maxCourts} canchas). Para crear mÃƒÂ¡s canchas, actualiza tu suscripciÃƒÂ³n.`,
           );
         }
 
-        // Si hay límite y el usuario está cerca o en el límite, crear como inactiva
+        // Si hay lÃƒÂ­mite y el usuario estÃƒÂ¡ cerca o en el lÃƒÂ­mite, crear como inactiva
         if (maxCourts !== null) {
           const activeCourts = userCourts.filter((c) => c.active === "SI");
           if (activeCourts.length >= maxCourts) {
-            // Forzar cancha como inactiva si ya alcanzó el límite de activas
+            // Forzar cancha como inactiva si ya alcanzÃƒÂ³ el lÃƒÂ­mite de activas
             payload.court.active = YesNo.NO;
           }
         }
 
         // Verificar si el plan permite crear canchas verificadas
         const canVerify = await canCreateVerifiedCourt(payload.court.adminId);
-        payload.court.verified = canVerify ? "SI" : "NO";
+        payload.court.verified = canVerify ? YesNo.YES : YesNo.NO;
       } else {
         // Si no hay adminId, crear como no verificada
-        payload.court.verified = "NO";
+        payload.court.verified = YesNo.NO;
       }
 
       // 1. Crear la cancha
       const court = await this.courtsRepo.create(payload.court);
 
-      // 2. Subir imágenes locales al storage con el courtId correcto
+      // 2. Subir imÃƒÂ¡genes locales al storage con el courtId correcto
       let images: CourtImage[] = [];
       if (payload.images.length > 0) {
         const uploadedImages = await Promise.all(
@@ -89,7 +85,7 @@ export class CourtService {
             if (isLocalFile) {
               try {
                 console.log(
-                  `📤 [COURT_SERVICE] Subiendo imagen local ${imageNumber}:`,
+                  `Ã°Å¸â€œÂ¤ [COURT_SERVICE] Subiendo imagen local ${imageNumber}:`,
                   img.url,
                 );
 
@@ -122,7 +118,7 @@ export class CourtService {
 
                 if (error) throw error;
 
-                // Obtener URL pública
+                // Obtener URL pÃƒÂºblica
                 const finalUrl = getPublicCourtImageUrl(path);
 
                 return {
@@ -166,12 +162,12 @@ export class CourtService {
     } catch (error: any) {
       console.error("Error creating court:", error);
       
-      // Si el error es sobre límites del plan, re-lanzarlo tal cual
-      if (error.message && error.message.includes("límite de canchas")) {
+      // Si el error es sobre lÃƒÂ­mites del plan, re-lanzarlo tal cual
+      if (error.message && error.message.includes("lÃƒÂ­mite de canchas")) {
         throw error;
       }
       
-      // Para otros errores, lanzar mensaje genérico
+      // Para otros errores, lanzar mensaje genÃƒÂ©rico
       throw new Error("No se pudo crear la cancha. Intente nuevamente.");
     }
   }
@@ -188,7 +184,7 @@ export class CourtService {
   }
 
   /**
-   * Actualizar una cancha existente con sus imágenes y horarios
+   * Actualizar una cancha existente con sus imÃƒÂ¡genes y horarios
    */
   async updateCourt(
     courtId: number,
@@ -198,7 +194,7 @@ export class CourtService {
       // 1. Actualizar la cancha
       const court = await this.courtsRepo.update(courtId, payload.court);
 
-      // 2. Manejar las imágenes
+      // 2. Manejar las imÃƒÂ¡genes
       const images = await this.updateCourtImages(courtId, payload.images);
 
       // 3. Manejar los horarios
@@ -215,19 +211,19 @@ export class CourtService {
   }
 
   /**
-   * Actualizar imágenes de una cancha
-   * - Elimina las imágenes que ya no están en el payload
-   * - Crea las nuevas imágenes
+   * Actualizar imÃƒÂ¡genes de una cancha
+   * - Elimina las imÃƒÂ¡genes que ya no estÃƒÂ¡n en el payload
+   * - Crea las nuevas imÃƒÂ¡genes
    * - Mantiene las existentes
    */
   private async updateCourtImages(
     courtId: number,
     newImages: CourtUpsertPayload["images"],
   ): Promise<CourtImage[]> {
-    // Obtener imágenes actuales
+    // Obtener imÃƒÂ¡genes actuales
     const currentImages = await this.imagesRepo.getByCourtId(courtId);
 
-    // Identificar imágenes a eliminar (las que no están en el nuevo payload)
+    // Identificar imÃƒÂ¡genes a eliminar (las que no estÃƒÂ¡n en el nuevo payload)
     const newImageIds = newImages
       .filter((img) => img.id)
       .map((img) => img.id!.toString());
@@ -235,12 +231,12 @@ export class CourtService {
       (img) => !newImageIds.includes(img.id.toString()),
     );
 
-    // Eliminar imágenes obsoletas
+    // Eliminar imÃƒÂ¡genes obsoletas
     for (const img of imagesToDelete) {
       await this.imagesRepo.delete(img.id);
     }
 
-    // Identificar y crear nuevas imágenes (las que no tienen id)
+    // Identificar y crear nuevas imÃƒÂ¡genes (las que no tienen id)
     const imagesToCreate = newImages.filter((img) => !img.id);
     let createdImages: CourtImage[] = [];
     if (imagesToCreate.length > 0) {
@@ -251,7 +247,7 @@ export class CourtService {
       createdImages = await this.imagesRepo.bulkCreate(imagesWithCourtId);
     }
 
-    // Combinar imágenes existentes que se mantienen con las nuevas
+    // Combinar imÃƒÂ¡genes existentes que se mantienen con las nuevas
     const remainingImages = currentImages.filter((img) =>
       newImageIds.includes(img.id.toString()),
     );
@@ -261,7 +257,7 @@ export class CourtService {
 
   /**
    * Actualizar horarios de una cancha
-   * - Elimina los horarios que ya no están en el payload
+   * - Elimina los horarios que ya no estÃƒÂ¡n en el payload
    * - Crea los nuevos horarios
    * - Actualiza los existentes si hay cambios
    */
@@ -312,7 +308,7 @@ export class CourtService {
   }
 
   /**
-   * Obtener una cancha con sus imágenes y horarios
+   * Obtener una cancha con sus imÃƒÂ¡genes y horarios
    */
   async getCourtWithDetails(courtId: number): Promise<CourtUpsertResult> {
     try {

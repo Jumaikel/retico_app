@@ -16,7 +16,7 @@ import {
   Platform,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import { MessageSquarePlus, Edit2 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { CourtDetailSkeleton } from "@/components/ui";
@@ -344,25 +344,29 @@ export default function CourtDetailScreen() {
   // Loading state
   if (loading) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
-        <ScreenHeader title="Detalle de cancha" onBack={() => router.back()} />
+      <View style={styles.container}>
         <CourtDetailSkeleton />
-      </SafeAreaView>
+      </View>
     );
   }
 
   // Error or not found state
   if (error || !court) {
     return (
-      <SafeAreaView style={styles.container} edges={["top"]}>
+      <View style={styles.container}>
+        <ScreenHeader title="Detalle de cancha" onBack={() => router.back()} />
         <View style={styles.notFoundContainer}>
-          <Text style={styles.notFoundEmoji}>🏟️</Text>
+          <Ionicons
+            name="location-outline"
+            size={64}
+            color={colors.light.text.tertiary}
+          />
           <Text style={styles.notFoundTitle}>Cancha no encontrada</Text>
           <Text style={styles.notFoundDescription}>
             La cancha que buscas no existe o ha sido eliminada
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -618,8 +622,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: spacing[6],
   },
-  notFoundEmoji: {
-    fontSize: 64,
+  notFoundIcon: {
     marginBottom: spacing[4],
   },
   notFoundTitle: {

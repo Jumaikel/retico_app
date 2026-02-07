@@ -4,9 +4,9 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  ActivityIndicator,
   Alert,
 } from "react-native";
+import { ListSkeleton } from "@/components/ui/SkeletonLoaders";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { colors, spacing } from "@/styles/theme";
 import { GradientButton } from "@/components/ui/GradientButton";
@@ -143,8 +143,7 @@ export default function PlanSelectionScreen() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="***REMOVED***6366f1" />
-        <Text style={styles.loadingText}>Cargando planes disponibles...</Text>
+        <ListSkeleton count={3} />
       </View>
     );
   }

@@ -1778,9 +1778,9 @@ const styles = StyleSheet.create({
   },
   commentInputContainer: {
     borderWidth: 1,
-    borderColor: colors.light.border.medium,
-    borderRadius: 12,
-    backgroundColor: colors.light.background.secondary,
+    borderColor: colors.light.border.light,
+    borderRadius: spacing.radius.md,
+    backgroundColor: colors.light.background.primary,
     minHeight: 80,
   },
   commentInputWarning: {
@@ -1790,8 +1790,11 @@ const styles = StyleSheet.create({
   commentInputText: {
     fontSize: typography.fontSize.base,
     color: colors.light.text.primary,
-    padding: spacing[3],
+    paddingHorizontal: spacing[3],
+    paddingTop: spacing[3],
+    paddingBottom: spacing[3],
     minHeight: 80,
+    textAlignVertical: "top",
   },
   warningBanner: {
     flexDirection: "row",

@@ -9,7 +9,6 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  ActivityIndicator,
   Pressable,
   RefreshControl,
   Alert,
@@ -19,12 +18,14 @@ import {
   Share,
   Platform,
   Linking,
+  ActivityIndicator,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Share2 } from "lucide-react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing, typography } from "@/styles/theme";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { ReservationDetailSkeleton } from "@/components/ui/SkeletonLoaders";
+import { ActionModal } from "@/components/ui/ActionModal";
 import { useReservationFullDetail } from "../hooks/useReservationFullDetail";
 import { usePlayerRatingByReservation } from "../hooks/usePlayerRatingByReservation";
 import { ReservationsRepositoryImpl } from "@/datasources/repositories/reservations.repository.impl";
@@ -64,6 +65,8 @@ export default function ReservationDetailScreen() {
   const [selectedStatus, setSelectedStatus] =
     useState<ReservationStatus | null>(null);
   const [paymentAmount, setPaymentAmount] = useState("");
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showCancelSuccessModal, setShowCancelSuccessModal] = useState(false);
 
   // Determinar el rol del usuario (admin si roleId es 2 o 3, player si es 1)
   const userRole: "admin" | "player" =
@@ -134,36 +137,26 @@ export default function ReservationDetailScreen() {
 
   const handleCancel = async () => {
     if (!data?.reservation.id) return;
+    setShowCancelModal(true);
+  };
 
-    Alert.alert(
-      "Cancelar Reserva",
-      "¿Estás seguro de que deseas cancelar esta reserva? Esta acción no se puede deshacer.",
-      [
-        { text: "No", style: "cancel" },
-        {
-          text: "Sí, cancelar",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              setActionLoading(true);
-              await reservationsRepo.updateStatus(
-                data.reservation.id,
-                ReservationStatus.CANCELLED,
-              );
-              await refresh();
-              Alert.alert("Éxito", "Reserva cancelada exitosamente", [
-                { text: "OK", onPress: () => router.back() },
-              ]);
-            } catch (err) {
-              console.error("Error canceling reservation:", err);
-              Alert.alert("Error", "No se pudo cancelar la reserva");
-            } finally {
-              setActionLoading(false);
-            }
-          },
-        },
-      ],
-    );
+  const handleConfirmCancel = async () => {
+    if (!data?.reservation.id) return;
+    try {
+      setActionLoading(true);
+      setShowCancelModal(false);
+      await reservationsRepo.updateStatus(
+        data.reservation.id,
+        ReservationStatus.CANCELLED,
+      );
+      await refresh();
+      setShowCancelSuccessModal(true);
+    } catch (err) {
+      console.error("Error canceling reservation:", err);
+      Alert.alert("Error", "No se pudo cancelar la reserva");
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   const handleChangeStatus = () => {
@@ -326,19 +319,16 @@ export default function ReservationDetailScreen() {
 
   if (isLoading && !data) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <View style={styles.safeArea}>
         <ScreenHeader title="Detalle de Reservación" onBack={() => router.back()} />
-        <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
-          <Text style={styles.loaderText}>Cargando reservación...</Text>
-        </View>
-      </SafeAreaView>
+        <ReservationDetailSkeleton />
+      </View>
     );
   }
 
   if (error || !data) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <View style={styles.safeArea}>
         <ScreenHeader title="Detalle de Reservación" onBack={() => router.back()} />
         <View style={styles.errorContainer}>
           <Text style={styles.errorTitle}>Error</Text>
@@ -349,14 +339,14 @@ export default function ReservationDetailScreen() {
             <Text style={styles.errorButtonText}>Volver</Text>
           </Pressable>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   const { reservation, court, booker, sport, challenge } = data;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+    <View style={styles.safeArea}>
       <ScreenHeader
         title="Detalle de Reservación"
         onBack={() => router.back()}
@@ -561,7 +551,38 @@ export default function ReservationDetailScreen() {
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+
+      {/* Cancel Confirmation Modal */}
+      <ActionModal
+        visible={showCancelModal}
+        variant="warning"
+        title="Cancelar Reserva"
+        message="¿Estás seguro de que deseas cancelar esta reserva? Esta acción no se puede deshacer."
+        primaryLabel="Sí, cancelar"
+        secondaryLabel="No, volver"
+        onPrimary={handleConfirmCancel}
+        onSecondary={() => setShowCancelModal(false)}
+        onClose={() => setShowCancelModal(false)}
+        loading={actionLoading}
+      />
+
+      {/* Cancel Success Modal */}
+      <ActionModal
+        visible={showCancelSuccessModal}
+        variant="success"
+        title="Reserva cancelada"
+        message="La reserva ha sido cancelada exitosamente."
+        primaryLabel="Aceptar"
+        onPrimary={() => {
+          setShowCancelSuccessModal(false);
+          router.back();
+        }}
+        onClose={() => {
+          setShowCancelSuccessModal(false);
+          router.back();
+        }}
+      />
+    </View>
   );
 }
 

@@ -10,8 +10,8 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
-  ActivityIndicator,
 } from "react-native";
+import { ListSkeleton } from "@/components/ui/SkeletonLoaders";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Clock, MapPin, Calendar } from "lucide-react-native";
@@ -180,10 +180,7 @@ export function SelectTimeScreen() {
 
       {/* Content */}
       {isLoading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
-          <Text style={styles.loadingText}>Cargando disponibilidad...</Text>
-        </View>
+        <ListSkeleton count={6} />
       ) : timeSlots.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Clock size={48} color={colors.light.text.tertiary} />

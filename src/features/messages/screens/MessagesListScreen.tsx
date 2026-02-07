@@ -9,7 +9,6 @@ import {
   StyleSheet,
   RefreshControl,
   Text,
-  ActivityIndicator,
   Pressable,
 } from "react-native";
 import { useRouter } from "expo-router";
@@ -19,6 +18,7 @@ import { useAuthStore } from "@/store/authStore";
 import { ChatList } from "../components/ChatList";
 import { SearchInput } from "../components/SearchInput";
 import { EmptyInboxState } from "../components/EmptyInboxState";
+import { MessagesSkeleton } from "@/components/ui/SkeletonLoaders";
 import { useChats } from "../hooks/useChats";
 import type { ChatListItem, ChatType } from "../types/chat.types";
 import { BANNER_HEIGHT } from "@/features/ads";
@@ -66,10 +66,7 @@ export function MessagesListScreen({
   if (isLoading) {
     return (
       <View style={styles.safe}>
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
-          <Text style={styles.loadingText}>Cargando conversaciones...</Text>
-        </View>
+        <MessagesSkeleton />
       </View>
     );
   }

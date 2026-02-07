@@ -11,8 +11,8 @@ import {
   ScrollView,
   Pressable,
   Image,
-  ActivityIndicator,
 } from "react-native";
+import { ListSkeleton } from "@/components/ui/SkeletonLoaders";
 import { useRouter } from "expo-router";
 import { MapPin, Star } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
@@ -54,10 +54,7 @@ export function AvailableCourtsScreen() {
   if (isLoadingCourts) {
     return (
       <View style={styles.container}>
-        <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
-          <Text style={styles.loaderText}>Buscando canchas disponibles...</Text>
-        </View>
+        <ListSkeleton count={4} />
       </View>
     );
   }

@@ -1,15 +1,10 @@
 import { View, StyleSheet } from "react-native";
 import { PlanSelectionScreen } from "@/features/plans/screens";
-<<<<<<< HEAD
-import { ScreenHeader } from "@/components/ui/ScreenHeader";
-import { useRouter } from "expo-router";
-import { colors } from "@/styles/theme";
-=======
 import { HeaderBar } from "@/features/profile";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useAuthStore } from "@/store/authStore";
 import { useActiveSubscription } from "@/features/profile/hooks";
->>>>>>> 7384e2c9985e085c6d1418397984c75ce0f73f96
+import { colors } from "@/styles/theme";
 
 export default function PlansScreen() {
   const router = useRouter();
@@ -46,13 +41,8 @@ export default function PlansScreen() {
   };
 
   return (
-<<<<<<< HEAD
     <View style={styles.container}>
-      <ScreenHeader title="Planes" onBack={() => router.back()} />
-=======
-    <>
       <HeaderBar title="Planes" onPressLeft={handleBack} />
->>>>>>> 7384e2c9985e085c6d1418397984c75ce0f73f96
       <PlanSelectionScreen />
     </View>
   );

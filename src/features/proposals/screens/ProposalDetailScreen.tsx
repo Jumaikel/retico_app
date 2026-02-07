@@ -32,7 +32,6 @@ import {
   ProposalSection,
   OrganizerCard,
   LocationCard,
-  SuccessModal,
   PlayerProgressBar,
   EditPlayersModal,
 } from "../components";
@@ -41,6 +40,7 @@ import {
   LoadingState,
   EmptyState,
   FixedBottomAction,
+  ActionModal,
 } from "@/components/ui";
 import { colors, spacing, typography } from "@/styles/theme";
 import { useAuthStore } from "@/store/authStore";
@@ -510,19 +510,23 @@ export const ProposalDetailScreen = forwardRef<
         <FixedBottomAction>{renderActionButton()}</FixedBottomAction>
       </View>
 
-      <SuccessModal
+      <ActionModal
         visible={showSuccessModal}
+        variant="success"
         title="¡Postulación enviada!"
         message="El organizador revisará tu solicitud y te notificaremos cuando haya una respuesta."
-        buttonText="Entendido"
+        primaryLabel="Entendido"
+        onPrimary={handleCloseModal}
         onClose={handleCloseModal}
       />
 
-      <SuccessModal
+      <ActionModal
         visible={showConfirmSuccessModal}
+        variant="success"
         title="¡Reto confirmado!"
         message="Se ha notificado a todos los participantes y al administrador de la cancha."
-        buttonText="Entendido"
+        primaryLabel="Entendido"
+        onPrimary={handleCloseConfirmSuccessModal}
         onClose={handleCloseConfirmSuccessModal}
       />
 

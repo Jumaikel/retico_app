@@ -10,11 +10,10 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  ActivityIndicator,
   Alert,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ReservationDetailSkeleton } from "@/components/ui/SkeletonLoaders";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -117,17 +116,15 @@ export function EditReservationScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
-        </View>
-      </SafeAreaView>
+      <View style={styles.safeArea}>
+        <ReservationDetailSkeleton />
+      </View>
     );
   }
 
   if (error || !reservation) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <View style={styles.safeArea}>
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>
             {error instanceof Error
@@ -136,26 +133,26 @@ export function EditReservationScreen() {
           </Text>
           <Button onPress={() => router.back()}>Volver</Button>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   // Check if can edit
   if (!canEditReservation(reservation.status)) {
     return (
-      <SafeAreaView style={styles.safeArea}>
+      <View style={styles.safeArea}>
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>
             {getEditBlockedMessage(reservation.status)}
           </Text>
           <Button onPress={() => router.back()}>Volver</Button>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+    <View style={styles.safeArea}>
       <ScreenHeader title="Reprogramar Reserva" onBack={() => router.back()} />
 
       <ScrollView
@@ -241,7 +238,7 @@ export function EditReservationScreen() {
           </Button>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

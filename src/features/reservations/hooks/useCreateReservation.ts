@@ -52,6 +52,9 @@ export function useCreateReservation() {
       // Invalidar cache de reservaciones para refrescar la lista
       queryClient.invalidateQueries({ queryKey: reservationKeys.all });
 
+      // Invalidar cache de retos/challenges para refrescar si se creó un reto
+      queryClient.invalidateQueries({ queryKey: ["challenges"] });
+
       // Reset del store del flujo de creación
       resetFlow();
     },

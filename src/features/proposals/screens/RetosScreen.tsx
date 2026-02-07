@@ -34,7 +34,8 @@ import {
   type EmptyStateVariant,
 } from "../components/ChallengeEmptyState";
 import { ChallengeCardSkeleton } from "../components/ChallengeCardSkeleton";
-import { FAB, SuccessModal } from "../components";
+import { FAB } from "../components";
+import { ActionModal } from "@/components/ui";
 import {
   SegmentedTabs,
   FadeIn,
@@ -490,11 +491,14 @@ export function RetosScreen() {
       </View>
 
       {/* Modal de Éxito */}
-      <SuccessModal
+      <ActionModal
         visible={showSuccessModal}
         onClose={handleCloseSuccessModal}
+        variant="success"
         title="¡Postulación enviada!"
         message="El organizador revisará tu solicitud y te notificaremos cuando haya una respuesta."
+        primaryLabel="Entendido"
+        onPrimary={handleCloseSuccessModal}
       />
     </>
   );
