@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+// @ts-ignore - expo-asset types may not resolve in all environments
 import { Asset } from "expo-asset";
 
 // ============================================================================

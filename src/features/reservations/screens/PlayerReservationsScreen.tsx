@@ -17,6 +17,8 @@ import {
 import { useRouter } from "expo-router";
 import { colors, spacing, typography } from "@/styles/theme";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
+import { ReservationSkeleton } from "@/components/ui";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useMyReservations } from "../hooks/useReservations";
 import {
   useReservationFiltersStore,
@@ -118,40 +120,41 @@ export function PlayerReservationsScreen() {
     if (isLoading) {
       return (
         <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
+          <ReservationSkeleton count={3} />
         </View>
       );
     }
 
     if (error) {
       return (
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyTitle}>Error</Text>
-          <Text style={styles.emptyDescription}>
-            {error instanceof Error
+        <EmptyState
+          icon="alert-circle-outline"
+          title="Error"
+          message={
+            error instanceof Error
               ? error.message
-              : "No se pudieron cargar las reservaciones"}
-          </Text>
-          <Pressable style={styles.retryButton} onPress={() => refetch()}>
-            <Text style={styles.retryText}>Reintentar</Text>
-          </Pressable>
-        </View>
+              : "No se pudieron cargar las reservaciones"
+          }
+          actionLabel="Reintentar"
+          onAction={() => refetch()}
+        />
       );
     }
 
     return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.emptyTitle}>
-          {activeTab === "upcoming"
+      <EmptyState
+        icon={activeTab === "upcoming" ? "calendar-outline" : "time-outline"}
+        title={
+          activeTab === "upcoming"
             ? "No tienes reservas próximas"
-            : "No tienes reservas en historial"}
-        </Text>
-        <Text style={styles.emptyDescription}>
-          {activeTab === "upcoming"
+            : "No tienes reservas en historial"
+        }
+        message={
+          activeTab === "upcoming"
             ? "¡Haz tu primera reserva ahora!"
-            : "Tus reservas pasadas aparecerán aquí"}
-        </Text>
-      </View>
+            : "Tus reservas pasadas aparecerán aquí"
+        }
+      />
     );
   };
 

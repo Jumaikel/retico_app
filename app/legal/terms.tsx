@@ -6,15 +6,15 @@
 import React from "react";
 import { ScrollView, View, Text, StyleSheet } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
-import { HeaderBar } from "@/features/profile";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { router } from "expo-router";
 
 export default function TermsScreen() {
   return (
     <View style={styles.container}>
-      <HeaderBar
+      <ScreenHeader
         title="Términos y Condiciones"
-        onPressLeft={() => router.back()}
+        onBack={() => router.back()}
       />
       <ScrollView
         style={styles.scrollView}

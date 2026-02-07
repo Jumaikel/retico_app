@@ -1,6 +1,6 @@
 /**
  * Notifications Screen
- * Centro de notificaciones in-app
+ * Centro de notificaciones in-app — diseño minimalista estilo Instagram
  */
 
 import React, { useState } from "react";
@@ -10,11 +10,11 @@ import {
   FlatList,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   RefreshControl,
+  Pressable,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { Bell, BellOff, Check, CheckCheck } from "lucide-react-native";
+import { Bell, BellOff, CheckCheck } from "lucide-react-native";
 import { useAuthStore } from "@/store/authStore";
 import {
   useNotifications,
@@ -25,7 +25,9 @@ import {
 import { useNotificationsRealtime } from "@/features/notifications/hooks/useNotificationsRealtime";
 import { colors, spacing, typography } from "@/styles/theme";
 import type { Notification } from "@/types/entities/notification.entity";
-import { HeaderBar } from "@/features/profile";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { NotificationSkeleton } from "@/components/ui/SkeletonLoaders";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 /**
  * Formatea una fecha relativa (ej: "hace 5 minutos")
@@ -132,7 +134,19 @@ export default function NotificationsScreen() {
     }
   };
 
-  // Renderizado
+  // ─── Mark-all right action ──────────────────────────────
+  const markAllAction =
+    unreadCount > 0 ? (
+      <Pressable
+        onPress={handleMarkAllAsRead}
+        disabled={markAllAsReadMutation.isPending}
+        style={({ pressed }) => [pressed && { opacity: 0.5 }]}
+      >
+        <CheckCheck size={22} color={colors.brand.primary} />
+      </Pressable>
+    ) : undefined;
+
+  // ─── Notification Item ──────────────────────────────────
   const renderNotificationItem = ({ item }: { item: Notification }) => {
     const isUnread = !item.readAt;
 
@@ -143,16 +157,29 @@ export default function NotificationsScreen() {
           isUnread && styles.notificationItemUnread,
         ]}
         onPress={() => handleNotificationPress(item)}
-        activeOpacity={0.7}
+        activeOpacity={0.6}
       >
-        <View style={styles.notificationIconContainer}>
-          {isUnread ? (
-            <Bell size={20} color={colors.brand.primary} />
-          ) : (
-            <BellOff size={20} color={colors.light.text.tertiary} />
-          )}
+        {/* Indicator dot */}
+        <View style={styles.dotColumn}>
+          {isUnread && <View style={styles.unreadDot} />}
         </View>
 
+        {/* Icon */}
+        <View
+          style={[
+            styles.iconCircle,
+            isUnread ? styles.iconCircleActive : styles.iconCircleInactive,
+          ]}
+        >
+          <Bell
+            size={18}
+            color={
+              isUnread ? colors.brand.primary : colors.light.text.tertiary
+            }
+          />
+        </View>
+
+        {/* Content */}
         <View style={styles.notificationContent}>
           <Text
             style={[
@@ -171,63 +198,47 @@ export default function NotificationsScreen() {
           )}
 
           <Text style={styles.notificationTime}>
-            {formatRelativeTime(item.createdAt)}
+            {formatRelativeTime(item.createdAt ?? "")}
           </Text>
         </View>
-
-        {isUnread && <View style={styles.unreadDot} />}
       </TouchableOpacity>
     );
   };
 
-  // Loading state
+  // ─── Loading ───────────────────────────────────────────────
   if (isLoading) {
     return (
-      <>
-        <HeaderBar title="Notificaciones" onPressLeft={() => router.back()} />
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
-        </View>
-      </>
+      <View style={styles.container}>
+        <ScreenHeader title="Notificaciones" onBack={() => router.back()} />
+        <NotificationSkeleton count={8} />
+      </View>
     );
   }
 
-  // Empty state
+  // ─── Empty ─────────────────────────────────────────────────
   if (notifications.length === 0) {
     return (
-      <>
-        <HeaderBar title="Notificaciones" onPressLeft={() => router.back()} />
-        <View style={styles.emptyContainer}>
-          <BellOff size={64} color={colors.light.text.tertiary} />
-          <Text style={styles.emptyTitle}>No hay notificaciones</Text>
-          <Text style={styles.emptyDescription}>
-            Te notificaremos cuando haya novedades
-          </Text>
-        </View>
-      </>
+      <View style={styles.container}>
+        <ScreenHeader title="Notificaciones" onBack={() => router.back()} />
+        <EmptyState
+          icon="notifications-off-outline"
+          title="Sin notificaciones"
+          message="Te notificaremos cuando haya novedades"
+        />
+      </View>
     );
   }
 
+  // ─── Main ──────────────────────────────────────────────────
   return (
     <View style={styles.container}>
-      <HeaderBar title="Notificaciones" onPressLeft={() => router.back()} />
-      <View style={styles.header}>
-        {unreadCount > 0 && (
-          <Text style={styles.headerSubtitle}>{unreadCount} sin leer</Text>
-        )}
-        {unreadCount > 0 && (
-          <TouchableOpacity
-            style={styles.markAllButton}
-            onPress={handleMarkAllAsRead}
-            disabled={markAllAsReadMutation.isPending}
-          >
-            <CheckCheck size={20} color={colors.brand.primary} />
-            <Text style={styles.markAllButtonText}>Marcar todas</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      <ScreenHeader
+        title="Notificaciones"
+        subtitle={unreadCount > 0 ? `${unreadCount} sin leer` : undefined}
+        onBack={() => router.back()}
+        rightAction={markAllAction}
+      />
 
-      {/* Lista */}
       <FlatList
         data={notifications}
         renderItem={renderNotificationItem}
@@ -251,112 +262,77 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.background.primary,
   },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: spacing[4],
-    paddingTop: spacing[6],
-    paddingBottom: spacing[4],
-    backgroundColor: colors.light.surface.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  headerTitle: {
-    ...typography.variants.h2,
-    color: colors.light.text.primary,
-  },
-  headerSubtitle: {
-    ...typography.variants.caption,
-    color: colors.light.text.secondary,
-    marginTop: spacing[1],
-  },
-  markAllButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[2],
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[2],
-    borderRadius: 8,
-    backgroundColor: colors.light.background.secondary,
-  },
-  markAllButtonText: {
-    ...typography.variants.body,
-    color: colors.brand.primary,
-    fontWeight: "600",
-  },
+
+  // List
   listContent: {
-    paddingVertical: spacing[2],
+    paddingBottom: spacing[4],
   },
+
+  // Notification item — minimal, clean layout
   notificationItem: {
     flexDirection: "row",
     alignItems: "flex-start",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[4],
-    backgroundColor: colors.light.surface.primary,
-    borderBottomWidth: 1,
+    paddingRight: spacing[4],
+    paddingVertical: spacing[3],
+    backgroundColor: colors.light.background.primary,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.light.border.light,
   },
   notificationItemUnread: {
     backgroundColor: colors.light.background.secondary,
   },
-  notificationIconContainer: {
+
+  // Dot column (left margin with unread indicator)
+  dotColumn: {
+    width: spacing[4],
+    alignItems: "center",
+    paddingTop: spacing[4],
+  },
+  unreadDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.brand.primary,
+  },
+
+  // Icon circle
+  iconCircle: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.background.primary,
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
     marginRight: spacing[3],
   },
+  iconCircleActive: {
+    backgroundColor: `${colors.brand.primary}12`,
+  },
+  iconCircleInactive: {
+    backgroundColor: colors.light.background.tertiary,
+  },
+
+  // Content
   notificationContent: {
     flex: 1,
-    gap: spacing[1],
+    gap: 2,
   },
   notificationTitle: {
-    ...typography.variants.body,
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.normal,
     color: colors.light.text.primary,
+    lineHeight: 20,
   },
   notificationTitleUnread: {
-    fontWeight: "700",
+    fontWeight: typography.fontWeight.semibold,
   },
   notificationBody: {
-    ...typography.variants.body,
+    fontSize: typography.fontSize.sm,
     color: colors.light.text.secondary,
+    lineHeight: 18,
   },
   notificationTime: {
-    ...typography.variants.caption,
+    fontSize: typography.fontSize.xs,
     color: colors.light.text.tertiary,
-    marginTop: spacing[1],
-  },
-  unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.brand.primary,
-    marginLeft: spacing[2],
-    marginTop: spacing[2],
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing[6],
-    gap: spacing[3],
-  },
-  emptyTitle: {
-    ...typography.variants.h3,
-    color: colors.light.text.primary,
-    textAlign: "center",
-  },
-  emptyDescription: {
-    ...typography.variants.body,
-    color: colors.light.text.secondary,
-    textAlign: "center",
+    marginTop: 2,
   },
 });

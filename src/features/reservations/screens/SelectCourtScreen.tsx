@@ -16,8 +16,8 @@ import {
   ScrollView,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
-  ArrowLeft,
   Search,
   MapPin,
   DollarSign,
@@ -25,6 +25,7 @@ import {
 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { useSearchCourts, useSports } from "@/features/courts/hooks/useCourts";
 import { useCreateReservationStore } from "@/features/reservations/store/createReservationStore";
 import type { CourtWithDistance } from "@/features/courts/services/courts.service";
@@ -266,15 +267,8 @@ export function SelectCourtScreen() {
   );
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={handleBack} style={styles.backButton}>
-          <ArrowLeft size={24} color={colors.light.text.primary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Seleccionar Cancha</Text>
-        <View style={{ width: 40 }} />
-      </View>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <ScreenHeader title="Seleccionar Cancha" onBack={handleBack} />
 
       {/* Search Bar */}
       <View style={styles.searchContainer}>
@@ -346,7 +340,7 @@ export function SelectCourtScreen() {
           <Button onPress={handleContinue}>Continuar</Button>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -358,29 +352,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light.background.primary,
-  },
-
-  // Header
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 20,
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.semibold as any,
-    color: colors.light.text.primary,
   },
 
   // Search

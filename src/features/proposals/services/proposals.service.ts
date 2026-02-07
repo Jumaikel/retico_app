@@ -812,7 +812,7 @@ export const ProposalsService = {
     });
 
     // 6. If challenge was FULL, revert to OPEN
-    let newStatus = challenge.status;
+    let newStatus: ChallengeStatus = challenge.status || ChallengeStatus.OPEN;
     if (
       challenge.status === ChallengeStatus.FULL &&
       confirmedCount < challenge.maxPlayers

@@ -3,9 +3,14 @@
  * Tipos para el módulo de reservas/bookings
  */
 
-import { ReservationStatus } from "@/types/enums/ReservationStatus";
-
-export type BookingStatus = ReservationStatus;
+export type BookingStatus =
+  | "pending"
+  | "accepted"
+  | "rejected"
+  | "cancelled"
+  | "completed"
+  | "confirmed"
+  | "no-show";
 
 export type BookingSport = string; // Ahora es dinámico
 

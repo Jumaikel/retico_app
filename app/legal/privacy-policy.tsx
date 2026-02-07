@@ -7,14 +7,14 @@ import React from "react";
 import { ScrollView, View, Text, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { colors, spacing, typography } from "@/styles/theme";
-import { HeaderBar } from "@/features/profile";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 
 export default function PrivacyPolicyScreen() {
   return (
     <View style={styles.container}>
-      <HeaderBar
+      <ScreenHeader
         title="Política de Privacidad"
-        onPressLeft={() => router.back()}
+        onBack={() => router.back()}
       />
       <ScrollView
         style={styles.scrollView}

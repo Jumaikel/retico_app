@@ -218,7 +218,7 @@ export async function getChallengeFeed(
   const organizersRatings = await Promise.all(
     organizerIds.map((id) => PlayerRatingsDatasource.getByUserId(id)),
   );
-  const organizersRatingMap = new Map<string, number>();
+  const organizersRatingMap = new Map<number, number>();
   organizersRatings.forEach((ratings, index) => {
     if (ratings.length > 0) {
       const avgRating =
@@ -435,7 +435,7 @@ export async function getAdminChallengeFeed(
   const bookersRatings = await Promise.all(
     bookerIds.map((id) => PlayerRatingsDatasource.getByUserId(id)),
   );
-  const bookersRatingMap = new Map<string, number>();
+  const bookersRatingMap = new Map<number, number>();
   bookersRatings.forEach((ratings, index) => {
     if (ratings.length > 0) {
       const avgRating =
@@ -449,15 +449,15 @@ export async function getAdminChallengeFeed(
   const applicationsByChallenge = new Map<number, number>();
 
   for (const app of allApplications) {
-    if (app.status === MatchStatus.CONFIRMED) {
+    if (app.status === MatchStatus.ACCEPTED) {
       const count = applicationsByChallenge.get(app.challengeId) || 0;
       applicationsByChallenge.set(app.challengeId, count + 1);
     }
   }
 
   // 10. Aplicar filtro de deporte si está presente
-  if (filters.sport && filters.sport !== "all") {
-    const sportToFilter = sports.find((s) => s.name === filters.sport);
+  if (filters.sportName) {
+    const sportToFilter = sports.find((s) => s.name === filters.sportName);
     if (sportToFilter) {
       const courtsOfSport = adminCourts.filter(
         (c) => c.sportId === sportToFilter.id,
@@ -489,13 +489,15 @@ export async function getAdminChallengeFeed(
     return mapToChallengeFeedItem({
       challenge,
       reservation,
-      court,
-      sport,
-      organizer,
-      confirmedPlayers,
-      courtLat: court.latitude,
-      courtLng: court.longitude,
-      courtVerified: court.verified,
+      court: { id: court.id, name: court.name, address: court.address },
+      sport: { id: sport.id, name: sport.name },
+      organizer: {
+        id: organizer.id,
+        firstName: organizer.firstName,
+        lastName: organizer.lastName || undefined,
+        profilePicture: organizer.profilePicture || undefined,
+      },
+      confirmedCount: confirmedPlayers,
       organizerRating,
     });
   });

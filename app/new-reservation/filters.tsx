@@ -2,23 +2,18 @@
  * New Reservation Flow - Step 1: Filters
  */
 
-import { StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View, StyleSheet } from "react-native";
 import { colors } from "@/styles/theme";
-import { Header } from "@/components/layout/Header";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { NewReservationFiltersScreen } from "@/features/reservations";
+import { router } from "expo-router";
 
 export default function NewReservationFiltersRoute() {
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <Header
-        context="player"
-        showBack
-        showLogo={false}
-        showProfile={false}
-      />
+    <View style={styles.container}>
+      <ScreenHeader title="Nueva reserva" onBack={() => router.back()} />
       <NewReservationFiltersScreen />
-    </SafeAreaView>
+    </View>
   );
 }
 

@@ -22,7 +22,6 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, typography, shadows } from "@/styles/theme";
-import type { Sport } from "@/types/entities/sport.entity";
 import type { SportFilterValue } from "../shared/types";
 import {
   DISTANCE_FILTER_OPTIONS,
@@ -77,7 +76,7 @@ interface ChallengeFiltersProps {
   selectedSport: SportFilterValue;
   selectedDistance?: DistanceFilterValue;
   favoritesOnly?: boolean;
-  sports: Sport[];
+  sports: Array<{ id: string | number; name: string }>;
   onSportChange: (sport: SportFilterValue) => void;
   onDistanceChange?: (distance: DistanceFilterValue) => void;
   onFavoritesChange?: (enabled: boolean) => void;
@@ -151,16 +150,16 @@ export function ChallengeFilters({
             key={sport.id}
             style={[
               styles.chipSmall,
-              selectedSport === sport.id && styles.chipSmallSelected,
+              selectedSport === String(sport.id) && styles.chipSmallSelected,
             ]}
-            onPress={() => onSportChange(sport.id)}
+            onPress={() => onSportChange(String(sport.id))}
             activeOpacity={0.7}
           >
             <Ionicons
               name={getSportIcon(sport.name)}
               size={14}
               color={
-                selectedSport === sport.id
+                selectedSport === String(sport.id)
                   ? colors.brand.primary
                   : colors.light.text.secondary
               }
@@ -169,7 +168,7 @@ export function ChallengeFilters({
             <Text
               style={[
                 styles.chipSmallText,
-                selectedSport === sport.id && styles.chipSmallTextSelected,
+                selectedSport === String(sport.id) && styles.chipSmallTextSelected,
               ]}
             >
               {sport.name}

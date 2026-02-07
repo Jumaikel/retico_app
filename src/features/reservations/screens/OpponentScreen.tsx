@@ -17,7 +17,6 @@ import {
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
-  ArrowLeft,
   Users,
   MapPin,
   Calendar,
@@ -29,6 +28,7 @@ import {
 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { useCreateReservationStore } from "@/features/reservations/store/createReservationStore";
 
 // ============================================================================
@@ -116,14 +116,7 @@ export function OpponentScreen() {
         style={styles.keyboardView}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <Pressable onPress={handleBack} style={styles.backButton}>
-            <ArrowLeft size={24} color={colors.light.text.primary} />
-          </Pressable>
-          <Text style={styles.headerTitle}>¿Necesitas rival?</Text>
-          <View style={{ width: 40 }} />
-        </View>
+        <ScreenHeader title="¿Necesitas rival?" onBack={handleBack} />
 
         {/* Progress indicator */}
         <View style={styles.progressContainer}>
@@ -326,29 +319,6 @@ const styles = StyleSheet.create({
   },
   keyboardView: {
     flex: 1,
-  },
-
-  // Header
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 20,
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.semibold as any,
-    color: colors.light.text.primary,
   },
 
   // Progress

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import type { Subscription } from "expo-notifications";
+import { useAuthStore } from "@/store/authStore";
 
 /**
  * Hook que maneja la navegación cuando el usuario toca una notificación
@@ -14,12 +15,12 @@ import type { Subscription } from "expo-notifications";
  */
 export function useNotificationRouting() {
   const router = useRouter();
-  const notificationListener = useRef<Subscription>();
+  const notificationListener = useRef<Subscription | undefined>(undefined);
   const [isReady, setIsReady] = useState(false);
 
-  // Importar el store de auth para verificar si hay usuario
-  const { useAuthStore } = require("@/store/authStore");
-  const { user, isAuthenticated } = useAuthStore();
+  // Zustand con selector reactivo
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   // Esperar a que la app esté lista antes de activar el listener
   useEffect(() => {

@@ -12,7 +12,6 @@ import type {
   SportFilterValue,
   ChallengeFeedItemVM,
 } from "../shared/types";
-import type { Sport } from "@/types/entities/sport.entity";
 
 interface UseAdminChallengesFeedOptions {
   adminId: number;
@@ -22,7 +21,7 @@ interface UseAdminChallengesFeedOptions {
 
 interface UseAdminChallengesFeedReturn {
   challenges: ChallengeFeedItemVM[];
-  sports: Sport[];
+  sports: Array<{ id: string | number; name: string }>;
   filters: {
     sport: SportFilterValue;
   };
@@ -49,7 +48,7 @@ export function useAdminChallengesFeed(
   // Filtros para la query
   const queryFilters = useMemo(
     () => ({
-      sport: sportFilter,
+      sportName: sportFilter === "all" ? null : sportFilter,
     }),
     [sportFilter],
   );

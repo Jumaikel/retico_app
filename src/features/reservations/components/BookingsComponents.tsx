@@ -18,6 +18,7 @@ import { colors, spacing, typography } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { DatePickerField } from "@/components/ui/DatePickerField";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Booking } from "../types";
 import { statusConfig } from "../constants/bookings";
 import { ReservationStatus } from "@/types/enums/ReservationStatus";
@@ -562,14 +563,16 @@ export function EmptyBookingsState({
   hasActiveFilters,
 }: EmptyBookingsStateProps) {
   return (
-    <Card style={styles.emptyState}>
-      <Text style={styles.emptyStateTitle}>No hay reservas</Text>
-      <Text style={styles.emptyStateDescription}>
-        {hasActiveFilters
+    <EmptyState
+      icon={hasActiveFilters ? "search-outline" : "calendar-outline"}
+      title="No hay reservas"
+      message={
+        hasActiveFilters
           ? "No se encontraron reservas con estos filtros"
-          : "Aún no hay reservas pendientes"}
-      </Text>
-    </Card>
+          : "Aún no hay reservas pendientes"
+      }
+      compact
+    />
   );
 }
 

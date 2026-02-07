@@ -28,7 +28,16 @@ export * from "./components/ChallengeDisplayCard";
 // ============================================
 // PLAYER COMPONENTS
 // ============================================
-export * from "./components/PlayerReservationComponents";
+export {
+  PlayerReservationCard,
+  NewReservationCtaCard,
+  ReservationInfoRow,
+  BookingCodeCard,
+  CancellationPolicyCard,
+  RivalSeekingCard,
+  ProgressSteps,
+  OpponentCheckbox,
+} from "./components/PlayerReservationComponents";
 export { FilterButton } from "./components/FilterButton";
 export { ReservationFiltersModal } from "./components/ReservationFiltersModal";
 

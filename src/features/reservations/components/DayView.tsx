@@ -14,7 +14,6 @@ import {
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { colors, spacing, typography } from "@/styles/theme";
-import { ReservationStatus } from "@/types/enums/ReservationStatus";
 import type { BookingEvent } from "@/types/entities/booking";
 
 interface DayViewProps {
@@ -141,9 +140,9 @@ export function DayView({ date, bookings, onBookingPress }: DayViewProps) {
                             </View>
                             <Badge
                               variant={
-                                booking.status === ReservationStatus.ACCEPTED
+                                booking.status === "confirmed"
                                   ? "success"
-                                  : booking.status === ReservationStatus.PENDING
+                                  : booking.status === "pending"
                                     ? "warning"
                                     : "error"
                               }

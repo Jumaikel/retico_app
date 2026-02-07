@@ -41,8 +41,5 @@ export {
   createOffensiveValidator,
 } from './textModerationHelpers';
 
-// Tests (útil para debugging)
-export { default as moderationTests } from './textModerationTests';
-
 // Re-export default helpers
 export { default as moderationHelpers } from './textModerationHelpers';

@@ -19,6 +19,8 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MessageSquarePlus, Edit2 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
+import { CourtDetailSkeleton } from "@/components/ui";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import {
   CourtImageCarousel,
   CourtInfoBlock,
@@ -343,10 +345,8 @@ export default function CourtDetailScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.container} edges={["top"]}>
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={colors.brand.primary} />
-          <Text style={styles.loadingText}>Cargando cancha...</Text>
-        </View>
+        <ScreenHeader title="Detalle de cancha" onBack={() => router.back()} />
+        <CourtDetailSkeleton />
       </SafeAreaView>
     );
   }

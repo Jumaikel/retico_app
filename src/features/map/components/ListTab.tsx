@@ -8,11 +8,11 @@ import {
   View,
   StyleSheet,
   FlatList,
-  ActivityIndicator,
-  Text,
   RefreshControl,
 } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
+import { ListSkeleton } from "@/components/ui/SkeletonLoaders";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { CourtListCard } from "@/features/courts/components/CourtListCard";
 import type { CourtWithDistance } from "@/features/courts/services/courts.service";
 
@@ -32,20 +32,16 @@ export function ListTab({
   onRefresh,
 }: ListTabProps) {
   if (isLoading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.brand.primary} />
-      </View>
-    );
+    return <ListSkeleton count={5} />;
   }
 
   if (courts.length === 0) {
     return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>
-          No hay canchas disponibles con los filtros seleccionados
-        </Text>
-      </View>
+      <EmptyState
+        icon="location-outline"
+        title="Sin canchas"
+        message="No hay canchas disponibles con los filtros seleccionados"
+      />
     );
   }
 
@@ -74,24 +70,6 @@ export function ListTab({
 }
 
 const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.light.background.primary,
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.light.background.primary,
-    padding: spacing[4],
-  },
-  emptyText: {
-    ...typography.variants.body,
-    color: colors.light.text.secondary,
-    textAlign: "center",
-  },
   listContent: {
     padding: spacing[4],
     paddingBottom: spacing[6],

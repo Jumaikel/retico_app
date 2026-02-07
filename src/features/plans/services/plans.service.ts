@@ -111,7 +111,7 @@ export async function canCreateCourt(
   const limits = await getUserPlanLimits(userId);
 
   // Si no hay límites o maxCourts es NULL, puede crear sin límite
-  if (!limits || limits.maxCourts === null) {
+  if (!limits || limits.maxCourts == null) {
     return { canCreate: true, maxCourts: null };
   }
 
@@ -133,7 +133,7 @@ export async function canActivateCourt(
   const limits = await getUserPlanLimits(userId);
 
   // Si no hay límites o maxCourts es NULL, puede activar sin límite
-  if (!limits || limits.maxCourts === null) {
+  if (!limits || limits.maxCourts == null) {
     return { canActivate: true, maxCourts: null };
   }
 

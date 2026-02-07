@@ -8,6 +8,7 @@ import { CourtImagesRepositoryImpl } from "@/datasources/repositories/court_imag
 import { CourtSchedulesRepositoryImpl } from "@/datasources/repositories/court_schedules.repository.impl";
 import { getPublicCourtImageUrl } from "@/lib/supabase/storage";
 import { canCreateCourt } from "@/features/plans/services/plans.service";
+import { YesNo } from "@/types";
 import type { Court } from "@/types/entities/court.entity";
 import type { CourtImage } from "@/types/entities/court_image.entity";
 import type { CourtSchedule } from "@/types/entities/court_schedule.entity";
@@ -53,7 +54,7 @@ export class CourtService {
           const activeCourts = userCourts.filter((c) => c.active === "SI");
           if (activeCourts.length >= maxCourts) {
             // Forzar cancha como inactiva si ya alcanzó el límite de activas
-            payload.court.active = "NO";
+            payload.court.active = YesNo.NO;
           }
         }
       }

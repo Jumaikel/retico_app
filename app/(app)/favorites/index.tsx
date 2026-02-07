@@ -4,10 +4,10 @@
  */
 
 import { View, StyleSheet } from "react-native";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { colors } from "@/styles/theme";
 import { FavoriteCourtsScreen } from "@/features/courts";
-import { HeaderBar } from "@/features/profile";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 
 export default function FavoritesScreen() {
   const router = useRouter();
@@ -18,7 +18,7 @@ export default function FavoritesScreen() {
 
   return (
     <View style={styles.container}>
-      <HeaderBar title="Mis Favoritos" onPressLeft={() => router.back()} />
+      <ScreenHeader title="Mis Favoritos" onBack={() => router.back()} />
       <FavoriteCourtsScreen onCourtPress={handleCourtPress} />
     </View>
   );

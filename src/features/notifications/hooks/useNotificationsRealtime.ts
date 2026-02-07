@@ -36,7 +36,7 @@ export function useNotificationsRealtime(
             table: "notificaciones",
             filter: `ntf_usuario=eq.${userId}`,
           },
-          (payload) => {
+          (payload: any) => {
             console.log("Nueva notificación recibida:", payload);
 
             // Invalidar queries para refrescar datos
@@ -59,7 +59,7 @@ export function useNotificationsRealtime(
             table: "notificaciones",
             filter: `ntf_usuario=eq.${userId}`,
           },
-          (payload) => {
+          (payload: any) => {
             console.log("Notificación actualizada:", payload);
 
             // Invalidar queries
@@ -71,7 +71,7 @@ export function useNotificationsRealtime(
             });
           },
         )
-        .subscribe((status) => {
+        .subscribe((status: any) => {
           console.log("Estado del canal de notificaciones:", status);
         });
 

@@ -2,15 +2,16 @@
  * New Reservation Flow - Step 3: Confirmation
  */
 
-import { BookingConfirmationScreen } from "@/features/reservations";
 import { View, StyleSheet } from "react-native";
 import { colors } from "@/styles/theme";
-import { Header } from "@/components/layout/Header";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { BookingConfirmationScreen } from "@/features/reservations";
+import { router } from "expo-router";
 
 export default function BookingConfirmationRoute() {
   return (
     <View style={styles.container}>
-      <Header title="Retos" context="player" />
+      <ScreenHeader title="Confirmar reserva" onBack={() => router.back()} />
       <BookingConfirmationScreen />
     </View>
   );

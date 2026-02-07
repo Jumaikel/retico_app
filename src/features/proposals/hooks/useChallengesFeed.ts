@@ -13,7 +13,6 @@ import type {
   SportFilterValue,
   ChallengeFeedItemVM,
 } from "../shared/types";
-import type { Sport } from "@/types/entities/sport.entity";
 import {
   DISTANCE_FILTER_OPTIONS,
   type Coordinates,
@@ -28,7 +27,7 @@ interface UseChallengesFeedOptions {
 
 interface UseChallengesFeedReturn {
   challenges: ChallengeFeedItemVM[];
-  sports: Sport[];
+  sports: Array<{ id: string; name: string }>;
   filters: {
     status: ChallengeStatusFilter;
     sport: SportFilterValue;

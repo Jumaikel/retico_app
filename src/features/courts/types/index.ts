@@ -24,6 +24,7 @@ export interface Court {
   status?: CourtStatus | null;
   visibleOnMap?: YesNo | null;
   blockReservations?: YesNo | null;
+  verified?: YesNo | null;
   sportId: number;
   adminId?: number | null;
   firstImageUrl?: string | null;

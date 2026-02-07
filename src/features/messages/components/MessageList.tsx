@@ -6,6 +6,7 @@
 import React, { useRef, useEffect } from "react";
 import { FlatList, StyleSheet, View, Text } from "react-native";
 import { spacing, colors, typography } from "@/styles/theme";
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { ChatMessage } from "../types/chat.types";
 import { ChatMessageBubble } from "./ChatMessageBubble";
 import { formatDateSeparator } from "../utils/formatTime";
@@ -49,10 +50,11 @@ export function MessageList({ messages, currentUserId }: MessageListProps) {
 
   if (messages.length === 0) {
     return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>No hay mensajes aún</Text>
-        <Text style={styles.emptySubtext}>¡Envía el primer mensaje!</Text>
-      </View>
+      <EmptyState
+        icon="chatbubble-ellipses-outline"
+        title="No hay mensajes aún"
+        message="¡Envía el primer mensaje!"
+      />
     );
   }
 

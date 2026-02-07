@@ -6,8 +6,8 @@
 import React, { useCallback, useState } from "react";
 import { View, Text, StyleSheet, Pressable, Platform } from "react-native";
 import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
-  ArrowLeft,
   Calendar,
   MapPin,
   ChevronLeft,
@@ -16,6 +16,7 @@ import {
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { useCreateReservationStore } from "@/features/reservations/store/createReservationStore";
 
 // ============================================================================
@@ -109,7 +110,9 @@ export function SelectDateScreen() {
   }, [prevStep, router]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <ScreenHeader title="Seleccionar Fecha" onBack={handleBack} />
+
       {/* Progress indicator */}
       <View style={styles.progressContainer}>
         <View style={styles.progressBar}>
@@ -172,7 +175,7 @@ export function SelectDateScreen() {
           Continuar
         </Button>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -184,29 +187,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light.background.primary,
-  },
-
-  // Header
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 20,
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.semibold as any,
-    color: colors.light.text.primary,
   },
 
   // Progress

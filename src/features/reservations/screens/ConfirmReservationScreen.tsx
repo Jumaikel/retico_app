@@ -15,7 +15,6 @@ import {
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
-  ArrowLeft,
   MapPin,
   Calendar,
   Clock,
@@ -26,6 +25,7 @@ import {
 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { useCreateReservationStore } from "@/features/reservations/store/createReservationStore";
 import {
   useCreateReservation,
@@ -164,14 +164,7 @@ export function ConfirmReservationScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={handleBack} style={styles.backButton}>
-          <ArrowLeft size={24} color={colors.light.text.primary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Confirmar Reserva</Text>
-        <View style={{ width: 40 }} />
-      </View>
+      <ScreenHeader title="Confirmar Reserva" onBack={handleBack} />
 
       {/* Progress indicator */}
       <View style={styles.progressContainer}>
@@ -304,30 +297,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light.background.secondary,
-  },
-
-  // Header
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    backgroundColor: colors.light.background.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 20,
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.semibold as any,
-    color: colors.light.text.primary,
   },
 
   // Progress

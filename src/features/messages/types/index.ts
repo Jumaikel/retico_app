@@ -17,6 +17,7 @@ export type {
   ChatMessage,
   ChatParticipant,
   ChatChallengeInfo,
+  ChatReservationInfo,
   ChatListItem,
   MessagesPaginationParams,
   PaginatedMessages,

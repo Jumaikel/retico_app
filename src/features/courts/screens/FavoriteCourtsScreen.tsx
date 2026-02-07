@@ -8,12 +8,11 @@ import {
   View,
   StyleSheet,
   FlatList,
-  ActivityIndicator,
-  Text,
   RefreshControl,
 } from "react-native";
-import { Heart } from "lucide-react-native";
-import { colors, spacing, typography } from "@/styles/theme";
+import { colors, spacing } from "@/styles/theme";
+import { ListSkeleton } from "@/components/ui";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { CourtListCard } from "../components/CourtListCard";
 import { useFavoriteCourts } from "../hooks/useFavoriteCourts";
 import { useAuthStore } from "@/store/authStore";
@@ -35,33 +34,28 @@ export function FavoriteCourtsScreen({
   if (isLoading && courts.length === 0) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.brand.primary} />
-        <Text style={styles.loadingText}>Cargando favoritos...</Text>
+        <ListSkeleton count={4} />
       </View>
     );
   }
 
   if (error) {
     return (
-      <View style={styles.emptyContainer}>
-        <Heart size={48} color={colors.light.text.tertiary} />
-        <Text style={styles.emptyTitle}>Error al cargar favoritos</Text>
-        <Text style={styles.emptyText}>
-          {error.message || "Ocurrió un error inesperado"}
-        </Text>
-      </View>
+      <EmptyState
+        icon="heart-outline"
+        title="Error al cargar favoritos"
+        message={error.message || "Ocurrió un error inesperado"}
+      />
     );
   }
 
   if (courts.length === 0) {
     return (
-      <View style={styles.emptyContainer}>
-        <Heart size={48} color={colors.light.text.tertiary} />
-        <Text style={styles.emptyTitle}>Sin canchas favoritas</Text>
-        <Text style={styles.emptyText}>
-          Agrega canchas a favoritos para verlas aquí
-        </Text>
-      </View>
+      <EmptyState
+        icon="heart-outline"
+        title="Sin canchas favoritas"
+        message="Agrega canchas a favoritos para verlas aquí"
+      />
     );
   }
 
@@ -92,33 +86,8 @@ export function FavoriteCourtsScreen({
 const styles = StyleSheet.create({
   loadingContainer: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
     backgroundColor: colors.light.background.primary,
-    gap: spacing[4],
-  },
-  loadingText: {
-    ...typography.variants.body,
-    color: colors.light.text.secondary,
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.light.background.primary,
-    padding: spacing[6],
-    gap: spacing[3],
-  },
-  emptyTitle: {
-    ...typography.variants.h3,
-    color: colors.light.text.primary,
-    fontWeight: "700",
-    textAlign: "center",
-  },
-  emptyText: {
-    ...typography.variants.body,
-    color: colors.light.text.secondary,
-    textAlign: "center",
+    padding: spacing[4],
   },
   listContent: {
     padding: spacing[4],

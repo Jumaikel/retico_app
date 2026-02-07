@@ -8,7 +8,7 @@ import { useRouter } from "expo-router";
 import { Header } from "@/components/layout/Header";
 import { CalendarView } from "@/features/reservations/components/CalendarView";
 import { useCalendarBookings } from "@/features/reservations/hooks/useCalendarBookings";
-import { LoadingState } from "@/components/ui/LoadingState";
+import { DashboardSkeleton } from "@/components/ui/SkeletonLoaders";
 import { View, Text, StyleSheet } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import type { BookingEvent } from "@/types/entities/booking";
@@ -40,7 +40,7 @@ export default function DashboardScreen() {
     return (
       <>
         <Header title="Calendario" context="admin" />
-        <LoadingState />
+        <DashboardSkeleton />
       </>
     );
   }

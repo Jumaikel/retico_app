@@ -13,9 +13,11 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { ArrowLeft, Clock, MapPin, Calendar } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Clock, MapPin, Calendar } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import {
   useCreateReservationStore,
   type TimeSlot,
@@ -148,15 +150,8 @@ export function SelectTimeScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={handleBack} style={styles.backButton}>
-          <ArrowLeft size={24} color={colors.light.text.primary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Seleccionar Horario</Text>
-        <View style={{ width: 40 }} />
-      </View>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <ScreenHeader title="Seleccionar Horario" onBack={handleBack} />
 
       {/* Progress indicator */}
       <View style={styles.progressContainer}>
@@ -229,7 +224,7 @@ export function SelectTimeScreen() {
           <Button onPress={handleContinue}>Continuar</Button>
         </View>
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -241,29 +236,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light.background.primary,
-  },
-
-  // Header
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 20,
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.semibold as any,
-    color: colors.light.text.primary,
   },
 
   // Progress

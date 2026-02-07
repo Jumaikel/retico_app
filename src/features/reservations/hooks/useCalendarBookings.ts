@@ -22,7 +22,7 @@ const usersRepo = new UsersRepositoryImpl();
  */
 function mapReservationStatus(
   status: string | null | undefined,
-): "confirmed" | "pending" | "cancelled" | "completed" | "no-show" {
+): "confirmed" | "pending" | "cancelled" | "completed" | "no-show" | "rejected" {
   switch (status) {
     case "ACEPTADA":
     case "PAGADA":
@@ -32,6 +32,8 @@ function mapReservationStatus(
     case "CANCELADA":
       return "cancelled";
     case "RECHAZADA":
+      return "rejected";
+    case "NO_PRESENTE":
       return "no-show";
     default:
       return "pending";

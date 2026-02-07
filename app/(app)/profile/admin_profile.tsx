@@ -3,9 +3,11 @@
  * Perfil del administrador
  */
 
+import { View, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import ProfileScreen from "@/features/profile/screens/ProfileScreen";
-import { HeaderBar } from "@/features/profile";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { colors } from "@/styles/theme";
 
 export default function AdminProfileScreen() {
   const router = useRouter();
@@ -15,12 +17,19 @@ export default function AdminProfileScreen() {
   };
 
   return (
-    <>
-      <HeaderBar title="Mi Perfil" onPressLeft={() => router.back()} />
+    <View style={styles.container}>
+      <ScreenHeader title="Mi Perfil" onBack={() => router.back()} />
       <ProfileScreen
         onPressLogout={() => router.push("/(app)/logout")}
         onPressFavorites={handlePressFavorites}
       />
-    </>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.light.background.primary,
+  },
+});

@@ -1,14 +1,13 @@
 /**
  * Challenge Detail Route
- * Detalle de un reto específico
+ * Detalle de un reto específico — header unificado
  */
 
 import { View, StyleSheet } from "react-native";
 import { colors } from "@/styles/theme";
-
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { ProposalDetailScreen } from "@/features/proposals/screens/ProposalDetailScreen";
 import React from "react";
-import { HeaderBar } from "@/features/profile";
 import { router, useLocalSearchParams } from "expo-router";
 import { MoreVertical } from "lucide-react-native";
 import { useProposalDetailQuery } from "@/features/proposals/hooks/useProposalDetailQuery";
@@ -26,13 +25,13 @@ export default function ChallengeDetail() {
 
   return (
     <View style={styles.container}>
-      <HeaderBar
+      <ScreenHeader
         title="Detalle Reto"
-        onPressLeft={() => router.back()}
-        onPressRight={
+        onBack={() => router.back()}
+        rightIcon={isOrganizer ? MoreVertical : undefined}
+        onRightPress={
           isOrganizer ? () => screenRef.current?.openMenu() : undefined
         }
-        rightIcon={isOrganizer ? MoreVertical : undefined}
       />
       <ProposalDetailScreen ref={screenRef} />
     </View>

@@ -10,7 +10,7 @@ import { CourtsRepositoryImpl } from "@/datasources/repositories/courts.reposito
 import { SportsRepositoryImpl } from "@/datasources/repositories/sports.repository.impl";
 import type { Court } from "@/types/entities/court.entity";
 import type { Sport } from "@/types/entities/sport.entity";
-import { Booking } from "../types";
+import { Booking, BookingStatus } from "../types";
 import { ReservationStatus } from "@/types/enums/ReservationStatus";
 import { YesNo } from "@/types/enums/UserRole";
 import { useAuthStore } from "@/store/authStore";
@@ -24,11 +24,22 @@ const sportsRepo = new SportsRepositoryImpl();
  */
 function mapReservationStatus(
   status: ReservationStatus | null | undefined,
-): ReservationStatus {
-  if (!status) {
-    return ReservationStatus.PENDING;
+): BookingStatus {
+  switch (status) {
+    case ReservationStatus.ACCEPTED:
+      return "accepted";
+    case ReservationStatus.REJECTED:
+      return "rejected";
+    case ReservationStatus.CANCELLED:
+      return "cancelled";
+    case ReservationStatus.NO_SHOW:
+      return "no-show";
+    case ReservationStatus.PAID:
+      return "confirmed";
+    case ReservationStatus.PENDING:
+    default:
+      return "pending";
   }
-  return status;
 }
 
 /**

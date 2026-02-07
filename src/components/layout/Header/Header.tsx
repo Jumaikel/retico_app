@@ -21,6 +21,8 @@ import { useUnreadNotificationsCount } from "@/features/notifications/hooks/useN
 import { NotificationBadge } from "@/components/ui/NotificationBadge";
 
 export interface HeaderProps {
+  /** @deprecated title is not rendered but kept for backwards compat */
+  title?: string;
   showLogo?: boolean;
   showProfile?: boolean;
   showBack?: boolean;

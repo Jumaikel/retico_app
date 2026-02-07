@@ -21,8 +21,10 @@ import {
   Linking,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ArrowLeft, Share2 } from "lucide-react-native";
+import { Share2 } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing, typography } from "@/styles/theme";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { useReservationFullDetail } from "../hooks/useReservationFullDetail";
 import { usePlayerRatingByReservation } from "../hooks/usePlayerRatingByReservation";
 import { ReservationsRepositoryImpl } from "@/datasources/repositories/reservations.repository.impl";
@@ -324,18 +326,20 @@ export default function ReservationDetailScreen() {
 
   if (isLoading && !data) {
     return (
-      <View style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={["top"]}>
+        <ScreenHeader title="Detalle de Reservación" onBack={() => router.back()} />
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={colors.brand.primary} />
           <Text style={styles.loaderText}>Cargando reservación...</Text>
         </View>
-      </View>
+      </SafeAreaView>
     );
   }
 
   if (error || !data) {
     return (
-      <View style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={["top"]}>
+        <ScreenHeader title="Detalle de Reservación" onBack={() => router.back()} />
         <View style={styles.errorContainer}>
           <Text style={styles.errorTitle}>Error</Text>
           <Text style={styles.errorText}>
@@ -345,24 +349,20 @@ export default function ReservationDetailScreen() {
             <Text style={styles.errorButtonText}>Volver</Text>
           </Pressable>
         </View>
-      </View>
+      </SafeAreaView>
     );
   }
 
   const { reservation, court, booker, sport, challenge } = data;
 
   return (
-    <View style={styles.safeArea}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <ArrowLeft size={24} color={colors.light.text.primary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Detalle de Reservación</Text>
-        <Pressable onPress={handleShare} style={styles.shareButton}>
-          <Share2 size={22} color={colors.brand.primary} />
-        </Pressable>
-      </View>
+    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <ScreenHeader
+        title="Detalle de Reservación"
+        onBack={() => router.back()}
+        rightIcon={Share2}
+        onRightPress={handleShare}
+      />
 
       <ScrollView
         style={styles.scrollView}
@@ -561,7 +561,7 @@ export default function ReservationDetailScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -569,41 +569,6 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.light.surface.primary,
-  },
-
-  // Header
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    backgroundColor: colors.light.surface.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-    elevation: 2,
-    shadowColor: "***REMOVED***000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-  },
-  backButton: {
-    padding: spacing[2],
-    marginLeft: -spacing[2],
-  },
-  headerTitle: {
-    ...typography.variants.h2,
-    color: colors.light.text.primary,
-    fontWeight: typography.fontWeight.semibold,
-    flex: 1,
-    textAlign: "center",
-  },
-  shareButton: {
-    padding: spacing[2],
-    marginRight: -spacing[2],
-  },
-  headerSpacer: {
-    width: 40,
   },
 
   // ScrollView

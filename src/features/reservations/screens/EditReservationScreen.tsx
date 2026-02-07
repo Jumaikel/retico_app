@@ -11,15 +11,14 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
-  Pressable,
   Alert,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { ArrowLeft } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { DatePickerField } from "@/components/ui/DatePickerField";
 import { TimePickerField, TextField } from "@/components/ui";
 import {
@@ -157,14 +156,7 @@ export function EditReservationScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <ArrowLeft size={24} color={colors.light.text.primary} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Reprogramar Reserva</Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title="Reprogramar Reserva" onBack={() => router.back()} />
 
       <ScrollView
         style={styles.scrollView}
@@ -257,28 +249,6 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.light.background.secondary,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
-    backgroundColor: colors.light.background.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.light.border.light,
-  },
-  backButton: {
-    padding: spacing[2],
-    marginLeft: -spacing[2],
-  },
-  headerTitle: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: "700",
-    color: colors.light.text.primary,
-  },
-  headerSpacer: {
-    width: 40,
   },
   scrollView: {
     flex: 1,

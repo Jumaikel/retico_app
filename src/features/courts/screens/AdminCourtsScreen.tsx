@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { colors, spacing, typography } from "@/styles/theme";
+import { EmptyState } from "@/components/ui/EmptyState";
 import {
   CreateCourtCTA,
   CourtsStats,
@@ -127,16 +128,13 @@ export default function AdminCourtsScreen() {
 
   const renderEmpty = useCallback(
     () => (
-      <View style={styles.emptyState}>
-        <Text style={styles.emptyIcon}>🏟️</Text>
-        <Text style={styles.emptyTitle}>No tienes canchas</Text>
-        <Text style={styles.emptyDescription}>
-          Crea tu primera cancha para comenzar a recibir reservas
-        </Text>
-        <Pressable onPress={goToNew} style={styles.emptyButton}>
-          <Text style={styles.emptyButtonText}>Crear cancha</Text>
-        </Pressable>
-      </View>
+      <EmptyState
+        emoji="🏟️"
+        title="No tienes canchas"
+        message="Crea tu primera cancha para comenzar a recibir reservas"
+        actionLabel="Crear cancha"
+        onAction={goToNew}
+      />
     ),
     [goToNew],
   );

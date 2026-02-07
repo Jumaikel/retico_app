@@ -5,14 +5,20 @@
 
 import { View, Text, StyleSheet } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import { useRouter } from "expo-router";
 
 export default function PaywallScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Mejora tu Plan</Text>
-      <Text style={styles.description}>
-        Planes de suscripción - Por implementar
-      </Text>
+      <ScreenHeader title="Mejora tu Plan" onBack={() => router.back()} />
+      <View style={styles.content}>
+        <Text style={styles.description}>
+          Planes de suscripción - Por implementar
+        </Text>
+      </View>
     </View>
   );
 }
@@ -21,13 +27,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.light.background.primary,
-    paddingHorizontal: spacing.screen.horizontal,
-    paddingTop: spacing[8],
   },
-  title: {
-    ...typography.variants.h2,
-    color: colors.light.text.primary,
-    marginBottom: spacing[4],
+  content: {
+    flex: 1,
+    paddingHorizontal: spacing.screen.horizontal,
+    paddingTop: spacing[6],
   },
   description: {
     ...typography.variants.body,

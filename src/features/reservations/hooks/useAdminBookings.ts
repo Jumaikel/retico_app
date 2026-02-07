@@ -37,6 +37,8 @@ function mapReservationStatus(
       return "rejected";
     case ReservationStatus.CANCELLED:
       return "cancelled";
+    case ReservationStatus.NO_SHOW:
+      return "no-show";
     case ReservationStatus.PAID:
       return "completed";
     default:

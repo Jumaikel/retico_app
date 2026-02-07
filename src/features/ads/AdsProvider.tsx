@@ -50,7 +50,7 @@ export function AdsProvider({
   // Refs para tracking de acciones e interstitial
   const actionCountRef = useRef(0);
   const lastShownAtRef = useRef<number>(0);
-  const interstitialRef = useRef<InterstitialAd | null>(null);
+  const interstitialRef = useRef<any>(null);
   const isInterstitialLoadedRef = useRef(false);
 
   const pathname = usePathname();
@@ -123,7 +123,7 @@ export function AdsProvider({
 
       const unsubscribeError = interstitial.addAdEventListener(
         AdEventType.ERROR,
-        (error) => {
+        (error: any) => {
           console.warn("[AdsProvider] Interstitial error:", error);
           isInterstitialLoadedRef.current = false;
         },

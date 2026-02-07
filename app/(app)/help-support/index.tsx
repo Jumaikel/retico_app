@@ -3,16 +3,25 @@
  * Ruta para la pantalla de ayuda y soporte
  */
 
+import { View, StyleSheet } from "react-native";
 import HelpSupportScreen from "@/features/profile/screens/HelpSupportScreen";
+import { ScreenHeader } from "@/components/ui/ScreenHeader";
 import { useRouter } from "expo-router";
-import { HeaderBar } from "@/features/profile";
+import { colors } from "@/styles/theme";
 
 export default function HelpSupportRoute() {
   const router = useRouter();
   return (
-    <>
-      <HeaderBar title="Ayuda y soporte" onPressLeft={() => router.back()} />
+    <View style={styles.container}>
+      <ScreenHeader title="Ayuda y soporte" onBack={() => router.back()} />
       <HelpSupportScreen />
-    </>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.light.background.primary,
+  },
+});

@@ -18,6 +18,7 @@ import { MapPin, Star } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { TimeSlotSelector } from "@/components/ui/TimeSlotSelector";
 import { useNewReservationFlow } from "../hooks/useNewReservationFlow";
 import { ProgressSteps } from "../components/PlayerReservationComponents";
@@ -64,15 +65,13 @@ export function AvailableCourtsScreen() {
   if (availableCourts.length === 0) {
     return (
       <View style={styles.container}>
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyTitle}>
-            No se encontraron canchas disponibles
-          </Text>
-          <Text style={styles.emptyDescription}>
-            Intenta modificar tus filtros de búsqueda
-          </Text>
-          <Button onPress={() => router.back()}>Modificar Filtros</Button>
-        </View>
+        <EmptyState
+          icon="location-outline"
+          title="No se encontraron canchas disponibles"
+          message="Intenta modificar tus filtros de búsqueda"
+          actionLabel="Modificar Filtros"
+          onAction={() => router.back()}
+        />
       </View>
     );
   }
