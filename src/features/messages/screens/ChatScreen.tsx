@@ -12,6 +12,7 @@ import { AlertCircle } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { useCensorText } from "@/hooks/useCensorText";
 import { ChatSkeleton } from "@/components/ui/SkeletonLoaders";
+import { BANNER_HEIGHT, useAds } from "@/features/ads";
 import { ChatHeader } from "../components/ChatHeader";
 import { MessageList } from "../components/MessageList";
 import { ChatComposerSimple } from "../components/ChatComposerSimple";
@@ -35,6 +36,7 @@ export function ChatScreen({
   const [messageText, setMessageText] = useState("");
   const [hasCheckedInitialMessage, setHasCheckedInitialMessage] =
     useState(false);
+  const { canShowAds } = useAds();
 
   // Sistema de moderación de texto
   const { censor, containsOffensive, ready, loading } = useCensorText({
@@ -174,7 +176,7 @@ export function ChatScreen({
   }
 
   return (
-    <View style={styles.safe}>
+    <View style={[styles.safe, canShowAds && { paddingBottom: BANNER_HEIGHT }]}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
