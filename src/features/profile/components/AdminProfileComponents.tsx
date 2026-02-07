@@ -337,7 +337,7 @@ export function DangerOutlineButton({
 }
 
 // SubscriptionCard Component
-export type SubscriptionCardVariant = "admin" | "player";
+export type SubscriptionCardVariant = "ADMIN" | "PLAYER";
 
 interface SubscriptionCardProps {
   planName: string;
@@ -354,12 +354,12 @@ type PlanTier = "premium" | "pro" | "basic";
 
 // Colores para admin (naranja) y player (azul)
 const VARIANT_COLORS = {
-  admin: {
+  ADMIN: {
     premium: { gradient: ["***REMOVED***f97316", "***REMOVED***ea580c"], badge: "***REMOVED***f97316" },
     pro: { gradient: ["***REMOVED***94a3b8", "***REMOVED***64748b"], badge: "***REMOVED***64748b" },
     basic: { gradient: ["***REMOVED***64748b", "***REMOVED***475569"], badge: "***REMOVED***475569" },
   },
-  player: {
+  PLAYER: {
     premium: { gradient: ["***REMOVED***59a5d8", "***REMOVED***386fa4"], badge: "***REMOVED***386fa4" },
     pro: { gradient: ["***REMOVED***84d2f6", "***REMOVED***59a5d8"], badge: "***REMOVED***59a5d8" },
     basic: { gradient: ["***REMOVED***64748b", "***REMOVED***475569"], badge: "***REMOVED***475569" },
@@ -373,7 +373,7 @@ export function SubscriptionCard({
   features,
   endDate,
   onManagePlan,
-  variant = "admin",
+  variant = "ADMIN",
   style,
 }: SubscriptionCardProps) {
   const formatEndDate = () => {

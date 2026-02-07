@@ -72,7 +72,9 @@ export const SubscriptionsDatasource = {
       .from("suscripciones")
       .select("*")
       .eq("scp_usuario", userId)
-      .eq("scp_estado", "ACTIVA")
+      .in("scp_estado", ["ACTIVA", "PENDIENTE_PAGO", "EN_GRACIA"])
+      .order("scp_fecha_inicio", { ascending: false })
+      .limit(1)
       .maybeSingle();
     if (error) throw error;
     return data ? mapRowToSubscription(data as SubscriptionsRow) : null;

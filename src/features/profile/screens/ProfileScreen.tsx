@@ -5,7 +5,14 @@
 
 import React, { useState } from "react";
 import { ScrollView, View, Text, StyleSheet, Alert } from "react-native";
-import { Bell, Shield, Lock, HelpCircle, Heart } from "lucide-react-native";
+import {
+  Bell,
+  Shield,
+  Lock,
+  HelpCircle,
+  Heart,
+  CreditCard,
+} from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { colors, spacing, typography } from "@/styles/theme";
 import {
@@ -309,13 +316,8 @@ export default function ProfileScreen({
             statusLabel={subscriptionData.subscription.status}
             features={getPlanFeatures(subscriptionData.plan)}
             endDate={subscriptionData.subscription.endDate}
-            onManagePlan={() => {
-              Alert.alert(
-                "Administrar Plan",
-                "Esta funcionalidad estará disponible próximamente",
-              );
-            }}
-            variant={user.roleId === 2 ? "admin" : "player"}
+            onManagePlan={() => router.push("/(app)/subscription")}
+            variant={user.roleId === 2 ? "ADMIN" : "PLAYER"}
           />
         ) : null}
 

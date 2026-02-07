@@ -37,10 +37,12 @@ export async function getPlansByUserType(
 }
 
 /**
- * Verifica si el usuario tiene una suscripción activa
+ * Verifica si el usuario tiene una suscripción activa o pendiente de pago
+ * Permitimos acceso con PENDIENTE_PAGO para que el usuario pueda completar el pago
  */
 export async function hasActiveSubscription(userId: number): Promise<boolean> {
   const subscription = await subscriptionsRepo.getActiveByUserId(userId);
+  // Permitir acceso si tiene ACTIVA, PENDIENTE_PAGO, o EN_GRACIA
   return subscription !== null;
 }
 
@@ -140,4 +142,23 @@ export async function canActivateCourt(
   // Verificar si ha alcanzado el límite de canchas activas
   const canActivate = currentActiveCourtsCount < limits.maxCourts;
   return { canActivate, maxCourts: limits.maxCourts };
+}
+
+/**
+ * Verifica si el plan del usuario permite crear canchas verificadas
+ * @param userId ID del usuario
+ * @returns true si el plan permite canchas verificadas, false en caso contrario
+ */
+export async function canCreateVerifiedCourt(
+  userId: number,
+): Promise<boolean> {
+  const limits = await getUserPlanLimits(userId);
+
+  // Si no hay límites, no puede crear canchas verificadas
+  if (!limits) {
+    return false;
+  }
+
+  // Verificar si el plan permite canchas verificadas
+  return limits.verifiedCourts === "SI";
 }

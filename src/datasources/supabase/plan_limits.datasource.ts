@@ -6,6 +6,7 @@ type PlanLimitsRow = {
   pll_max_equipos?: number | null;
   pll_mostrar_ads: string;
   pll_max_canchas?: number | null;
+  pll_canchas_verificadas?: string | null;
   pll_plan: number;
 };
 
@@ -14,6 +15,7 @@ function mapRowToPlanLimit(row: PlanLimitsRow): PlanLimit {
     maxTeams: row.pll_max_equipos ?? null,
     showAds: row.pll_mostrar_ads as any,
     maxCourts: row.pll_max_canchas ?? null,
+    verifiedCourts: (row.pll_canchas_verificadas as any) ?? null,
     planId: row.pll_plan,
   };
 }
@@ -24,6 +26,7 @@ function mapPlanLimitToRow(limit: Partial<PlanLimit>): Partial<PlanLimitsRow> {
   if (limit.maxTeams !== undefined) row.pll_max_equipos = limit.maxTeams;
   if (limit.showAds !== undefined) row.pll_mostrar_ads = limit.showAds;
   if (limit.maxCourts !== undefined) row.pll_max_canchas = limit.maxCourts;
+  if (limit.verifiedCourts !== undefined) row.pll_canchas_verificadas = limit.verifiedCourts;
   if (limit.planId !== undefined) row.pll_plan = limit.planId;
 
   return row;

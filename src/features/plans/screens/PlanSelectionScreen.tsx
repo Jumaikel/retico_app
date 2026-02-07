@@ -7,7 +7,7 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { colors, spacing } from "@/styles/theme";
 import { GradientButton } from "@/components/ui/GradientButton";
 import { PlanCard } from "../components";
@@ -22,6 +22,7 @@ import { useAuthStore } from "@/store/authStore";
 export default function PlanSelectionScreen() {
   const router = useRouter();
   const { user } = useAuthStore();
+  const params = useLocalSearchParams<{ from?: string }>();
 
   const [plans, setPlans] = useState<PlanWithLimits[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null);
@@ -77,14 +78,15 @@ export default function PlanSelectionScreen() {
       return;
     }
 
-    try {
-      setIsCreatingSubscription(true);
+    // Verificar si es plan gratuito
+    const isFree = isFreePlan(selectedPlan.name) || selectedPlan.price === 0;
 
-      // Crear la suscripción
-      await createSubscription(user.id, selectedPlanId);
+    if (isFree) {
+      // Plan gratuito: crear suscripción directamente sin PayPal
+      try {
+        setIsCreatingSubscription(true);
+        await createSubscription(user.id, selectedPlanId);
 
-      // Si es plan gratuito, redirigir a la app
-      if (isFreePlan(selectedPlan.name) || selectedPlan.price === 0) {
         Alert.alert(
           "¡Bienvenido! 🎉",
           `Has activado el plan ${selectedPlan.name}. ¡Disfruta de ReTico!`,
@@ -102,50 +104,21 @@ export default function PlanSelectionScreen() {
             },
           ],
         );
-      } else {
-        // Plan de paga - redirigir a pantalla de pago (sin implementar)
+      } catch (error) {
+        console.error("Error creando suscripción gratuita:", error);
         Alert.alert(
-          "Pago requerido",
-          `Para activar el plan ${selectedPlan.name} debes completar el pago de ₡${selectedPlan.price.toLocaleString("es-CR")}.`,
-          [
-            {
-              text: "Proceder al pago",
-              onPress: () => {
-                // TODO: Implementar pantalla de pago
-                Alert.alert(
-                  "Próximamente",
-                  "La funcionalidad de pagos estará disponible próximamente.",
-                  [
-                    {
-                      text: "OK",
-                      onPress: () => {
-                        // Por ahora, redirigir a la app sin pagar
-                        if (user.roleId === 2 || user.roleId === 3) {
-                          router.replace("/(app)/(admin-tabs)/dashboard");
-                        } else {
-                          router.replace("/(app)/(player-tabs)/home");
-                        }
-                      },
-                    },
-                  ],
-                );
-              },
-            },
-            {
-              text: "Cancelar",
-              style: "cancel",
-            },
-          ],
+          "Error",
+          "No se pudo activar el plan. Por favor intenta nuevamente.",
         );
+      } finally {
+        setIsCreatingSubscription(false);
       }
-    } catch (error) {
-      console.error("Error creando suscripción:", error);
-      Alert.alert(
-        "Error",
-        "No se pudo activar el plan. Por favor intenta nuevamente.",
+    } else {
+      // Plan de paga: navegar a pantalla de método de pago
+      const fromParam = params.from ? `&from=${params.from}` : '';
+      router.push(
+        `/payment-method?planId=${selectedPlan.id}&planName=${encodeURIComponent(selectedPlan.name)}&price=${selectedPlan.price}${fromParam}`
       );
-    } finally {
-      setIsCreatingSubscription(false);
     }
   };
 
@@ -232,7 +205,7 @@ export default function PlanSelectionScreen() {
           disabled={!selectedPlanId || isCreatingSubscription}
         >
           {isCreatingSubscription
-            ? "Activando plan..."
+            ? "Procesando..."
             : "Continuar con este plan"}
         </GradientButton>
       </View>

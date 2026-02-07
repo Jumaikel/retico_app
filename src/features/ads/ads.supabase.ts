@@ -14,7 +14,14 @@ import type { UserAdsPermissions } from "./ads.types";
  */
 export async function getUserAdsPermissions(): Promise<UserAdsPermissions | null> {
   try {
-    // 1. Obtener usuario actual de Supabase Auth
+    // 1. Verificar si hay una sesión activa
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData?.session) {
+      console.warn("[Ads] No active session");
+      return null;
+    }
+
+    // 2. Obtener usuario actual de Supabase Auth
     const {
       data: { user: authUser },
       error: authError,
