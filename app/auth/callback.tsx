@@ -106,7 +106,7 @@ export default function OAuthCallbackScreen() {
         // Esto pasa cuando se hace login desde el callback directo
         if (!user) {
           console.log("Usuario nuevo, creando en BD...");
-          
+
           const firstName =
             (authData.user.user_metadata?.name as string) ||
             (authData.user.user_metadata?.given_name as string) ||
@@ -160,28 +160,25 @@ export default function OAuthCallbackScreen() {
         await new Promise((resolve) => setTimeout(resolve, 500));
 
         // Verificar si es un usuario nuevo de Google que necesita seleccionar rol
-        if (
-          user.roleId === 1 &&
-          authUser.provider === "GOOGLE"
-        ) {
+        if (user.roleId === 1 && authUser.provider === "GOOGLE") {
           // Verificar si ya tiene suscripción (no es primera vez)
-          const { hasActiveSubscription } = await import(
-            "@/features/plans/services"
-          );
+          const { hasActiveSubscription } =
+            await import("@/features/plans/services");
           const hasSub = await hasActiveSubscription(user.id);
 
           if (!hasSub) {
             // Usuario nuevo de Google, redirigir a selección de rol
-            console.log("Usuario nuevo de Google, redirigiendo a selección de rol");
+            console.log(
+              "Usuario nuevo de Google, redirigiendo a selección de rol",
+            );
             router.replace(`/auth/select-role?userId=${user.id}`);
             return;
           }
         }
 
         // Verificar si el usuario tiene una suscripción activa
-        const { hasActiveSubscription } = await import(
-          "@/features/plans/services"
-        );
+        const { hasActiveSubscription } =
+          await import("@/features/plans/services");
         const hasSub = await hasActiveSubscription(user.id);
 
         if (!hasSub) {

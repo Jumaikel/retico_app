@@ -1,22 +1,13 @@
-/**
- * AuthHeader Component
- * Header visual para pantallas de autenticación
- */
-
 import React from "react";
 import { View, Text, StyleSheet, Image } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 
 interface AuthHeaderProps {
-  title?: string;
   subtitle?: string;
-  emoji?: string;
 }
 
 export function AuthHeader({
-  title = "ReTico",
   subtitle = "Tu cancha, tu partido",
-  emoji = "⚽",
 }: AuthHeaderProps) {
   return (
     <View style={styles.container}>
