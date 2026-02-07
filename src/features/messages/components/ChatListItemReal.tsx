@@ -6,6 +6,7 @@
 import React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { colors, spacing, typography } from "@/styles/theme";
+import { MapPin } from "lucide-react-native";
 import type { ChatListItem } from "../types/chat.types";
 import { Avatar } from "./Avatar";
 import { UnreadBadge } from "./UnreadBadge";
@@ -59,9 +60,12 @@ export function ChatListItemReal({ chat, onPress }: ChatListItemRealProps) {
         </View>
 
         {chat.challengeInfo?.courtName && (
-          <Text style={styles.courtName} numberOfLines={1}>
-            📍 {chat.challengeInfo.courtName}
-          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+            <MapPin size={12} color={colors.light.text.tertiary} />
+            <Text style={styles.courtName} numberOfLines={1}>
+              {chat.challengeInfo.courtName}
+            </Text>
+          </View>
         )}
       </View>
     </Pressable>

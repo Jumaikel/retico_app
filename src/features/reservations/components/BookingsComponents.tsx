@@ -13,6 +13,7 @@ import {
   User,
   CheckCircle,
   XCircle,
+  Search,
 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
@@ -458,8 +459,9 @@ export function BookingCard({
         {/* Needs Rival */}
         {booking.needsRival && (
           <View style={styles.needsRivalBanner}>
+            <Search size={14} color={colors.semantic.warning.dark} />
             <Text style={styles.needsRivalText}>
-              🔍 El usuario busca rival para este partido
+              El usuario busca rival para este partido
             </Text>
           </View>
         )}
@@ -721,6 +723,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   needsRivalBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
     marginBottom: spacing[3],
     padding: spacing[3],
     borderRadius: spacing.radius.md,

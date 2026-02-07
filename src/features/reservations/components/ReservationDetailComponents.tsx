@@ -25,6 +25,7 @@ import {
   XCircle,
   Star,
   MessageCircle,
+  Wallet,
 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Card } from "@/components/ui/Card";
@@ -329,7 +330,10 @@ export function PriceInfoCard({
   return (
     <Card style={styles.card}>
       <View style={styles.cardHeader}>
-        <Text style={styles.cardTitle}>💰 Información de Pago</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[2] }}>
+          <Wallet size={18} color={colors.light.text.primary} />
+          <Text style={styles.cardTitle}>Información de Pago</Text>
+        </View>
       </View>
 
       <View style={styles.cardContent}>

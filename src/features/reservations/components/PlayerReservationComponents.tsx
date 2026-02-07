@@ -13,6 +13,7 @@ import {
   ChevronRight,
   AlertCircle,
   Check,
+  Search,
 } from "lucide-react-native";
 import {
   colors,
@@ -33,10 +34,10 @@ const statusConfig: Record<
   ReservationStatus,
   { label: string; variant: "success" | "warning" | "info" | "neutral" }
 > = {
-  confirmed: { label: "✅ Confirmada", variant: "success" },
-  pending: { label: "⏳ Pendiente", variant: "warning" },
-  completed: { label: "🏁 Completada", variant: "info" },
-  cancelled: { label: "❌ Cancelada", variant: "neutral" },
+  confirmed: { label: "Confirmada", variant: "success" },
+  pending: { label: "Pendiente", variant: "warning" },
+  completed: { label: "Completada", variant: "info" },
+  cancelled: { label: "Cancelada", variant: "neutral" },
 };
 
 export function ReservationStatusBadge({
@@ -106,8 +107,9 @@ export function PlayerReservationCard({
           <Text style={cardStyles.price}>{formattedPrice}</Text>
           {reservation.needsRival && (
             <View style={cardStyles.rivalBadge}>
+              <Search size={12} color={colors.semantic.warning.dark} />
               <Text style={cardStyles.rivalText}>
-                🔍 {reservation.interestedTeamsCount || 0} interesados
+                {reservation.interestedTeamsCount || 0} interesados
               </Text>
             </View>
           )}
@@ -173,6 +175,9 @@ const cardStyles = StyleSheet.create({
     color: colors.brand.primary,
   },
   rivalBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1],
     backgroundColor: colors.semantic.warning.bg,
     paddingHorizontal: spacing[3],
     paddingVertical: spacing[1],
@@ -447,7 +452,10 @@ export function RivalSeekingCard({
   return (
     <Card style={rivalStyles.card}>
       <View style={rivalStyles.content}>
-        <Text style={rivalStyles.title}>🔍 Buscando rival</Text>
+        <View style={rivalStyles.titleRow}>
+          <Search size={14} color={colors.semantic.warning.dark} />
+          <Text style={rivalStyles.title}>Buscando rival</Text>
+        </View>
         <Text style={rivalStyles.subtitle}>
           Tu reserva está visible para otros equipos
         </Text>
@@ -477,6 +485,11 @@ const rivalStyles = StyleSheet.create({
   },
   content: {
     marginBottom: spacing[3],
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1],
   },
   title: {
     fontSize: typography.fontSize.sm,

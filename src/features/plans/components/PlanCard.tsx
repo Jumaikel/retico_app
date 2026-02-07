@@ -95,7 +95,8 @@ export function PlanCard({
       >
         {isRecommended && (
           <View style={styles.recommendedBadge}>
-            <Text style={styles.recommendedText}>⭐ Recomendado</Text>
+            <Star size={14} color="***REMOVED***f59e0b" fill="***REMOVED***f59e0b" />
+            <Text style={styles.recommendedText}>Recomendado</Text>
           </View>
         )}
 
@@ -105,9 +106,9 @@ export function PlanCard({
           end={{ x: 1, y: 1 }}
           style={styles.planGradient}
         >
-          {/* Emoji de fondo para Premium */}
+          {/* Crown background icon for Premium */}
           {planTier === "premium" && (
-            <Text style={styles.planCrownEmoji}>👑</Text>
+            <Crown size={120} color="***REMOVED***ffffff" style={styles.planCrownIcon} />
           )}
 
           {/* Header */}
@@ -184,6 +185,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 12,
     right: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
     backgroundColor: "***REMOVED***f59e0b",
     paddingHorizontal: spacing[3],
     paddingVertical: spacing[1],
@@ -200,9 +204,8 @@ const styles = StyleSheet.create({
     padding: spacing[5],
     position: "relative",
   },
-  planCrownEmoji: {
+  planCrownIcon: {
     position: "absolute",
-    fontSize: 120,
     opacity: 0.1,
     right: -20,
     bottom: -20,

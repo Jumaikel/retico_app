@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { Users } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import type { BookingEvent } from "@/types/entities/booking";
 
@@ -152,8 +153,9 @@ export function DayView({ date, bookings, onBookingPress }: DayViewProps) {
                           </View>
                           {booking.needsRival && (
                             <View style={styles.rivalBadge}>
+                              <Users size={12} color={colors.semantic.warning.dark} />
                               <Text style={styles.rivalText}>
-                                👥 Busca rival
+                                Busca rival
                               </Text>
                             </View>
                           )}
@@ -240,6 +242,9 @@ const styles = StyleSheet.create({
     color: colors.light.text.secondary,
   },
   rivalBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1],
     marginTop: spacing[2],
   },
   rivalText: {

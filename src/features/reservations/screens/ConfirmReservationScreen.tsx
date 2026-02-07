@@ -22,6 +22,7 @@ import {
   DollarSign,
   CheckCircle,
   Info,
+  Trophy,
 } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { Button } from "@/components/ui/Button";
@@ -187,11 +188,7 @@ export function ConfirmReservationScreen() {
 
           <SummaryRow
             icon={
-              <View style={styles.sportBadge}>
-                <Text style={styles.sportEmoji}>
-                  {selectedSport?.name === "Fútbol" ? "⚽" : "🎾"}
-                </Text>
-              </View>
+              <Trophy size={18} color={colors.brand.primary} />
             }
             label="Deporte"
             value={selectedSport?.name ?? "Sin seleccionar"}
@@ -409,16 +406,6 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.bold as any,
     color: colors.semantic.success.dark,
   },
-  sportBadge: {
-    width: 20,
-    height: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  sportEmoji: {
-    fontSize: 16,
-  },
-
   // Divider
   divider: {
     height: 1,

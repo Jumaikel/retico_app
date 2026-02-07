@@ -7,6 +7,7 @@ import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { Filter } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import type { Court } from "@/types/entities/booking";
 
@@ -26,7 +27,10 @@ export function CalendarFilters({
   return (
     <Card style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>🔍 Filtros</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[2] }}>
+          <Filter size={16} color={colors.light.text.primary} />
+          <Text style={styles.title}>Filtros</Text>
+        </View>
         <TouchableOpacity onPress={() => setShowFilters(!showFilters)}>
           <Text style={styles.toggleText}>
             {showFilters ? "Ocultar" : "Mostrar"}

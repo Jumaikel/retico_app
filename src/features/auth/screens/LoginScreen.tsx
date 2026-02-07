@@ -11,8 +11,9 @@ import {
 } from "react-native";
 import { GoogleSignInButton } from "@/components/ui";
 import { useRouter } from "expo-router";
-import { Mail, Lock, User } from "lucide-react-native";
+import { Mail, Lock, User, Building2 } from "lucide-react-native";
 import { colors, spacing } from "@/styles/theme";
+import { AnimatedBackground } from "../components/AnimatedBackground";
 import { Input } from "@/components/ui/Input";
 import { SegmentedTabs, SegmentedTab } from "@/components/ui/SegmentedTabs";
 import { GradientButton } from "@/components/ui/GradientButton";
@@ -248,6 +249,7 @@ export default function LoginScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
+      <AnimatedBackground />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollContent}
@@ -267,7 +269,7 @@ export default function LoginScreen() {
                   ]}
                   onPress={() => setUserType(1)}
                 >
-                  <Text style={styles.userTypeEmoji}>👤</Text>
+                  <User size={32} color={userType === 1 ? colors.brand.primary : colors.light.text.tertiary} />
                   <Text style={styles.userTypeText}>Jugador</Text>
                 </Pressable>
                 <Pressable
@@ -277,7 +279,7 @@ export default function LoginScreen() {
                   ]}
                   onPress={() => setUserType(2)}
                 >
-                  <Text style={styles.userTypeEmoji}>🏟️</Text>
+                  <Building2 size={32} color={userType === 2 ? colors.brand.primary : colors.light.text.tertiary} />
                   <Text style={styles.userTypeText}>
                     Administrador de canchas
                   </Text>
@@ -442,11 +444,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   userTypeButtonActive: {
-    borderColor: colors.light.border.strong,
-    backgroundColor: "***REMOVED***e0f2fe",
+    borderColor: colors.brand.primary,
+    backgroundColor: colors.light.background.tertiary,
   },
-  userTypeEmoji: {
-    fontSize: 32,
+  userTypeIcon: {
     marginBottom: spacing[2],
   },
   userTypeText: {
