@@ -84,20 +84,6 @@ export default function AdminTabsLayout() {
       />
 
       <Tabs.Screen
-        name="proposals"
-        options={{
-          title: "Retos",
-          tabBarIcon: ({ color, size, focused }) => (
-            <Users
-              size={size - 2}
-              color={color}
-              strokeWidth={focused ? 2.5 : 2}
-            />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
         name="messages"
         options={{
           title: "Mensajes",
