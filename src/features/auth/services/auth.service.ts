@@ -1,4 +1,5 @@
-import * as Crypto from "expo-crypto";
+import * as bcrypt from "bcryptjs";
+import sha256 from "crypto-js/sha256";
 import { AuthRepositoryImpl } from "@/datasources/repositories/auth.repository.impl";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
 import { OAuthAccountsRepositoryImpl } from "@/datasources/repositories/oauth_accounts.repository.impl";
@@ -12,20 +13,40 @@ const usersRepo = new UsersRepositoryImpl();
 const oauthAccountsRepo = new OAuthAccountsRepositoryImpl();
 const oauthProvidersRepo = new OAuthProvidersRepositoryImpl();
 
+/**
+ * Hash a password using bcryptjs (más confiable en producción que expo-crypto)
+ * @param password - Contraseña en texto plano
+ * @returns Hash bcrypt
+ */
 async function hashPassword(password: string): Promise<string> {
-  const hash = await Crypto.digestStringAsync(
-    Crypto.CryptoDigestAlgorithm.SHA256,
-    password,
-  );
+  const saltRounds = 10;
+  const hash = await bcrypt.hash(password, saltRounds);
   return hash;
 }
 
+/**
+ * Verifica una contraseña contra su hash
+ * @param password - Contraseña en texto plano
+ * @param hash - Hash almacenado (puede ser SHA256 antiguo o bcrypt)
+ * @returns true si coincide
+ */
 async function verifyPassword(
   password: string,
   hash: string,
 ): Promise<boolean> {
-  const passwordHash = await hashPassword(password);
-  return passwordHash === hash;
+  try {
+    // Si el hash comienza con $2a$ o $2b$, es bcrypt
+    if (hash.startsWith("$2a$") || hash.startsWith("$2b$")) {
+      return await bcrypt.compare(password, hash);
+    }
+    
+    // Si no es bcrypt, asumir que es SHA256 antiguo (compatibilidad retroactiva)
+    const sha256Hash = sha256(password).toString();
+    return sha256Hash === hash;
+  } catch (error) {
+    console.error("Error verificando contraseña:", error);
+    return false;
+  }
 }
 
 export interface RegisterData {

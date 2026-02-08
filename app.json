@@ -1,8 +1,10 @@
 {
   "expo": {
-    "name": "retico_app",
+    "name": "ReTico",
     "slug": "retico_app",
     "version": "1.0.0",
+    "description": "Aplicación de reserva de canchas deportivas",
+    "owner": "retico",
     "orientation": "portrait",
     "icon": "./assets/icono_app.png",
     "userInterfaceStyle": "light",
@@ -19,7 +21,8 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.retico.reticoapp"
+      "bundleIdentifier": "com.retico.reticoapp",
+      "buildNumber": "1"
     },
     "android": {
       "config": {
@@ -34,7 +37,16 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.retico.retico_app",
-      "googleServicesFile": "./google-services.json"
+      "versionCode": 1,
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "NOTIFICATIONS"
+      ]
     },
     "web": {
       "favicon": "./assets/icono_app.png"
@@ -55,8 +67,7 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-XXXXXXXXXX~XXXXXXXXXX",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+          "androidAppId": "ca-app-pub-XXXXXXXXXX~XXXXXXXXXX"
         }
       ]
     ],
@@ -68,7 +79,6 @@
     }
   },
   "react-native-google-mobile-ads": {
-    "android_app_id": "ca-app-pub-XXXXXXXXXX~XXXXXXXXXX",
-    "ios_app_id": "ca-app-pub-3940256099942544~1458002511"
+    "android_app_id": "ca-app-pub-XXXXXXXXXX~XXXXXXXXXX"
   }
 }

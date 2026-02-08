@@ -34,9 +34,9 @@
 -keep class expo.modules.** { *; }
 -keepclassmembers class expo.modules.** { *; }
 
-***REMOVED*** Expo Crypto - ⚠️ CRÍTICO PARA EVITAR "undefined is not a function"
--keep class expo.modules.crypto.** { *; }
--keepclassmembers class expo.modules.crypto.** { *; }
+***REMOVED*** Expo Crypto - DESACTIVADO, usando bcryptjs y crypto-js en su lugar
+***REMOVED*** -keep class expo.modules.crypto.** { *; }
+***REMOVED*** -keepclassmembers class expo.modules.crypto.** { *; }
 
 ***REMOVED*** Expo Constants
 -keep class expo.modules.constants.** { *; }
@@ -58,6 +58,18 @@
 
 ***REMOVED*** Expo Web Browser
 -keep class expo.modules.webbrowser.** { *; }
+
+***REMOVED*** =====================================================
+***REMOVED*** JAVASCRIPT CRYPTO LIBRARIES
+***REMOVED*** =====================================================
+***REMOVED*** bcryptjs - Librería JavaScript pura para hashing
+-keep class bcryptjs.** { *; }
+-keepclassmembers class bcryptjs.** { *; }
+
+***REMOVED*** crypto-js - Librería JavaScript para crypto operations
+-keep class CryptoJS.** { *; }
+-keepclassmembers class CryptoJS.** { *; }
+-keepnames class * extends CryptoJS.**
 
 ***REMOVED*** =====================================================
 ***REMOVED*** SUPABASE
