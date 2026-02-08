@@ -35,14 +35,25 @@ yarn-error.*
 .env
 .env.*
 
-***REMOVED*** Firebase config (contains sensitive data)
-google-services.json
-GoogleService-Info.plist
+***REMOVED*** Firebase config - COMENTADO PARA PERMITIR EAS BUILD
+***REMOVED*** Si tu repo es privado, google-services.json puede estar en Git
+***REMOVED*** google-services.json
+***REMOVED*** GoogleService-Info.plist
 
 
 ***REMOVED*** typescript
 *.tsbuildinfo
 
-***REMOVED*** generated native folders
-/ios
-/android
+***REMOVED*** generated native folders - COMENTADO para permitir configuraciones personalizadas
+***REMOVED*** /ios
+***REMOVED*** /android
+
+***REMOVED*** Excluir solo builds de Android, pero permitir configuración
+/android/app/build/
+/android/build/
+/android/.gradle/
+/android/local.properties
+
+***REMOVED*** ⚠️ NUNCA incluir keystores en Git
+*.keystore
+!android/app/debug.keystore

@@ -1,0 +1,16 @@
+***REMOVED*** OSX
+***REMOVED***
+.DS_Store
+
+***REMOVED*** Android/IntelliJ
+***REMOVED***
+build/
+.idea
+.gradle
+local.properties
+*.iml
+*.hprof
+.cxx/
+
+***REMOVED*** Bundle artifacts
+*.jsbundle
