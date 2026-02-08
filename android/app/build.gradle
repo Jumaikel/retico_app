@@ -66,8 +66,11 @@ react {
 
 /**
  * Set this to true in release builds to optimize the app using [R8](https://developer.android.com/topic/performance/app-optimization/enable-app-optimization).
+ * 
+ * ⚠️ IMPORTANTE: Desactivado para evitar problemas con expo-crypto y otros módulos
+ * Si necesitas optimización, usa enableProguardInReleaseBuilds=false pero shrinkResources=true
  */
-def enableMinifyInReleaseBuilds = (findProperty('android.enableMinifyInReleaseBuilds') ?: false).toBoolean()
+def enableMinifyInReleaseBuilds = false
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -114,7 +117,7 @@ android {
             storePassword 'RetiCo2026'
             
             // 3. Alias usado al generar el keystore (retico-key-alias)
-            keyAlias 'ReTico'
+            keyAlias 'retico-key-alias'
             
             // 4. COLOCA AQUÍ la contraseña del alias (generalmente la misma que storePassword)
             keyPassword 'RetiCo2026'
