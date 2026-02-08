@@ -75,7 +75,9 @@
       "router": {},
       "eas": {
         "projectId": "0bf822c9-13d0-43a7-adc2-fcde6003a122"
-      }
+      },
+      "supabaseUrl": "https://YOUR_PROJECT_REF.supabase.co",
+      "supabaseAnonKey": "SUPABASE_ANON_KEY_REMOVED"
     }
   },
   "react-native-google-mobile-ads": {

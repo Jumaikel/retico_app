@@ -1,9 +1,16 @@
 import "react-native-url-polyfill/auto";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
+import Constants from "expo-constants";
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+// Intentar obtener variables de process.env primero, luego de Constants
+const supabaseUrl =
+  process.env.EXPO_PUBLIC_SUPABASE_URL ||
+  Constants.expoConfig?.extra?.supabaseUrl;
+
+const supabaseAnonKey =
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
+  Constants.expoConfig?.extra?.supabaseAnonKey;
 
 let supabase: any;
 
@@ -19,6 +26,13 @@ if (supabaseUrl && supabaseAnonKey) {
     },
   });
 } else {
+  console.error(
+    "⚠️ Supabase credentials not found. URL:",
+    supabaseUrl,
+    "Key:",
+    supabaseAnonKey ? "present" : "missing",
+  );
+
   const makeNoop = () => {
     const handler: ProxyHandler<any> = {
       get() {

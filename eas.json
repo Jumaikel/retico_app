@@ -7,7 +7,14 @@
     "preview": {
       "distribution": "internal"
     },
-    "production": {}
+    "production": {
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://YOUR_PROJECT_REF.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "SUPABASE_ANON_KEY_REMOVED",
+        "EXPO_PUBLIC_ADMOB_BANNER_ID": "ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_BANNER",
+        "EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID": "ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_INTERSTITIAL"
+      }
+    }
   },
   "submit": {
     "production": {}
