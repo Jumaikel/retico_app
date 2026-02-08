@@ -14,12 +14,14 @@ import { TestIds } from "react-native-google-mobile-ads";
 // Banner Ad Unit ID
 export const bannerAdUnitId = __DEV__
   ? TestIds.BANNER
-  : Platform.OS === "android"
-  ? process.env.EXPO_PUBLIC_ADMOB_BANNER_ID || "ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_BANNER"
-  : TestIds.BANNER; // iOS no implementado aún
+  : (Platform.OS === "android"
+      ? (process.env.EXPO_PUBLIC_ADMOB_BANNER_ID || "ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_BANNER")
+      : TestIds.BANNER);
 
 // Interstitial Ad Unit ID
 export const interstitialAdUnitId = __DEV__
   ? TestIds.INTERSTITIAL
-  : Platform.OS === "android"
-  ? process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID || "ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_INTERSTITIAL"
+  : (Platform.OS === "android"
+      ? (process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID || "ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_INTERSTITIAL")
+      : TestIds.INTERSTITIAL);
+
