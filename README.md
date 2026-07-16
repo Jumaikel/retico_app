@@ -1,296 +1,173 @@
-***REMOVED*** ReTico App
+<div align="center">
+  <img src="./assets/icono_completo_v2.png" alt="ReTico App" width="400" />
 
-Aplicación móvil de reserva de canchas deportivas.
+  <h1>ReTico App</h1>
 
-***REMOVED******REMOVED*** Documentación
+  <p>
+    <strong>Aplicación móvil para la reserva y gestión de canchas deportivas.</strong>
+  </p>
 
-📖 **[Ver Guía de Estándares y Arquitectura](./docs/ESTANDARES.md)**
+  <p>
+    <a href="***REMOVED***sobre-el-proyecto">Proyecto</a> •
+    <a href="***REMOVED***características-principales">Características</a> •
+    <a href="***REMOVED***stack-tecnológico">Stack</a> •
+    <a href="***REMOVED***instalación-y-configuración">Instalación</a> •
+    <a href="***REMOVED***documentación">Documentación</a>
+  </p>
+</div>
 
-Documento único que contiene:
+---
 
-- Arquitectura completa del proyecto
-- Sistema de navegación con Expo Router
-- Sistema de diseño (colores, tipografía, espaciado)
-- Gestión de estado (Zustand + React Query)
-- Autenticación y autorización
-- Servicios y APIs con Supabase
-- Componentes UI
-- Estándares de código TypeScript
-- Estructura de base de datos
-- Testing
+***REMOVED******REMOVED*** Sobre el Proyecto
+
+ReTico App es una solución integral desarrollada en React Native con Expo, diseñada para conectar a jugadores con administradores de canchas deportivas. Facilita la búsqueda, reserva y gestión de espacios deportivos, además de integrar funcionalidades sociales para la creación de equipos y retos.
+
+<div align="center">
+  <img src="./assets/icono_app.png" alt="Icono App" width="100" />
+</div>
+
+***REMOVED******REMOVED*** Características Principales
+
+***REMOVED******REMOVED******REMOVED*** Perfil de Jugador
+* **Búsqueda Inteligente:** Localización de canchas basada en ubicación geográfica.
+* **Gestión de Reservas:** Sistema de agendamiento por fecha y hora.
+* **Administración de Equipos:** Creación y gestión integral de equipos deportivos.
+* **Sistema de Retos:** Plataforma de desafíos competitivos entre equipos.
+* **Sistema de Reputación:** Calificación y reseñas cruzadas.
+* **Comunicación Directa:** Chat integrado para coordinación.
+
+***REMOVED******REMOVED******REMOVED*** Perfil de Administrador
+* **Control de Espacios:** Publicación detallada y administración de canchas.
+* **Gestión de Disponibilidad:** Configuración avanzada de horarios y fechas de operación.
+* **Configuración Comercial:** Establecimiento de tarifas y opciones de pago.
+* **Flujo de Reservas:** Sistema de aprobación, modificación y rechazo de solicitudes.
+* **Analítica:** Panel de estadísticas de ocupación y rendimiento.
+* **Gestión Multimedia:** Galería de imágenes e instalaciones.
+
+<div align="center">
+  <img src="./assets/icono_completo.png" alt="Icono Completo" width="300" />
+</div>
 
 ***REMOVED******REMOVED*** Stack Tecnológico
 
-- **React Native** + **Expo** 54
-- **TypeScript** (strict mode)
-- **Expo Router** (file-based routing)
-- **Supabase** (backend, auth, database)
-- **Zustand** (client state)
-- **React Query** (server state)
-- **Lucide React Native** (iconos)
-
-***REMOVED******REMOVED*** Instalación
-
-```bash
-***REMOVED*** Instalar dependencias
-npm install
-
-***REMOVED*** Iniciar desarrollo
-npx expo start
-
-***REMOVED*** Abrir en Android
-npx expo start --android
-
-***REMOVED*** Abrir en iOS
-npx expo start --ios
-
-***REMOVED*** Abrir en web
-npx expo start --web
-```
+| Capa | Tecnología |
+|---|---|
+| **Framework Base** | React Native + Expo (v54) |
+| **Lenguaje** | TypeScript (Strict Mode) |
+| **Enrutamiento** | Expo Router (File-based routing) |
+| **Gestión de Estado Local**| Zustand |
+| **Gestión de Estado Remoto**| React Query |
+| **Backend & Datos** | Supabase (PostgreSQL, Storage, Auth) |
+| **Servicios Adicionales** | React Native Maps, Lucide React Native |
 
 ***REMOVED******REMOVED*** Estructura del Proyecto
 
-```
+El proyecto sigue una arquitectura basada en características (feature-driven) para mantener un alto nivel de escalabilidad y separación de responsabilidades.
+
+```text
 retico_app/
-├── app/                    ***REMOVED*** Expo Router (navegación)
-├── src/
-│   ├── components/        ***REMOVED*** Componentes compartidos
-│   ├── features/          ***REMOVED*** Features por módulo
-│   ├── store/             ***REMOVED*** Zustand stores
-│   ├── lib/               ***REMOVED*** Configuraciones
-│   ├── types/             ***REMOVED*** TypeScript types
-│   ├── styles/            ***REMOVED*** Sistema de diseño
-│   └── utils/             ***REMOVED*** Utilidades
-├── assets/                ***REMOVED*** Recursos estáticos
-└── docs/                  ***REMOVED*** Documentación
+├── app/                    ***REMOVED*** Rutas de la aplicación (Expo Router)
+├── src/                    ***REMOVED*** Código fuente principal
+│   ├── components/         ***REMOVED*** Componentes UI reutilizables
+│   ├── features/           ***REMOVED*** Módulos por dominio (auth, courts, etc.)
+│   ├── hooks/              ***REMOVED*** Hooks personalizados
+│   ├── lib/                ***REMOVED*** Configuraciones y clientes externos
+│   ├── services/           ***REMOVED*** Capa de acceso a datos y APIs
+│   ├── store/              ***REMOVED*** Estado global (Zustand)
+│   ├── styles/             ***REMOVED*** Sistema de diseño centralizado
+│   ├── types/              ***REMOVED*** Definiciones e interfaces de TypeScript
+│   └── utils/              ***REMOVED*** Funciones auxiliares y formateadores
+├── assets/                 ***REMOVED*** Recursos multimedia estáticos
+└── docs/                   ***REMOVED*** Documentación técnica
 ```
 
-***REMOVED******REMOVED*** Variables de Entorno
+<div align="center">
+  <img src="./assets/icono_logo.png" alt="Logo" width="80" />
+</div>
 
-Crear archivo `.env` con:
+***REMOVED******REMOVED*** Instalación y Configuración
 
+1. **Clonar el repositorio:**
+   ```bash
+   git clone <repositorio>
+   cd retico_app
+   ```
+
+2. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
+
+3. **Configuración de entorno:**
+   Crear un archivo `.env` en el directorio raíz con los accesos al entorno de Supabase:
+   ```env
+   EXPO_PUBLIC_SUPABASE_URL=tu_supabase_url
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=tu_supabase_anon_key
+   ```
+
+4. **Ejecución del entorno de desarrollo:**
+   ```bash
+   npx expo start
+   ```
+   * Utilice `a` para emulador Android, `i` para simulador iOS, o `w` para la versión Web.
+
+***REMOVED******REMOVED*** Despliegue
+
+La compilación y publicación se gestiona a través de Expo Application Services (EAS).
+
+**Generación de compilaciones (Build):**
 ```bash
-EXPO_PUBLIC_SUPABASE_URL=tu_supabase_url
-EXPO_PUBLIC_SUPABASE_ANON_KEY=tu_supabase_anon_key
-```
-
-***REMOVED******REMOVED*** Comandos Útiles
-
-```bash
-***REMOVED*** Limpiar caché
-npx expo start -c
-
-***REMOVED*** Verificar tipos TypeScript
-npx tsc --noEmit
-
-***REMOVED*** Testing
-npm test
-
-***REMOVED*** Build
-eas build --platform android
-eas build --platform ios
-```
-
-***REMOVED******REMOVED*** Licencia
-
-Privado - Todos los derechos reservados
-
-- **[Gestión de Imágenes](./docs/06_IMAGENES.md)** - Supabase Storage
-- **[Comandos Útiles](./docs/COMANDOS.md)** - Referencia rápida
-
-👉 **[Ver Documentación Completa](./docs/README.md)**
-
----
-
-***REMOVED******REMOVED*** 🏗️ Arquitectura
-
-```
-retico_app/
-├── app/                    ***REMOVED*** Expo Router (file-based routing)
-│   ├── (auth)/            ***REMOVED*** Rutas de autenticación
-│   ├── (app)/             ***REMOVED*** Rutas de la app
-│   └── _layout.tsx        ***REMOVED*** Layout raíz
-│
-├── src/                    ***REMOVED*** Código fuente
-│   ├── features/          ***REMOVED*** Features por dominio
-│   │   ├── auth/         ***REMOVED*** Autenticación
-│   │   ├── courts/       ***REMOVED*** Canchas
-│   │   ├── reservations/ ***REMOVED*** Reservas
-│   │   ├── teams/        ***REMOVED*** Equipos
-│   │   └── ...
-│   │
-│   ├── components/        ***REMOVED*** Componentes UI globales
-│   │   ├── ui/           ***REMOVED*** Button, Input, Card, etc.
-│   │   └── layout/       ***REMOVED*** Header, BottomNav, etc.
-│   │
-│   ├── store/             ***REMOVED*** Zustand stores
-│   │   ├── authStore.ts
-│   │   ├── themeStore.ts
-│   │   └── ...
-│   │
-│   ├── hooks/             ***REMOVED*** Custom hooks
-│   ├── lib/               ***REMOVED*** Configuraciones externas
-│   ├── services/          ***REMOVED*** API services
-│   ├── types/             ***REMOVED*** TypeScript types
-│   ├── styles/            ***REMOVED*** Sistema de diseño
-│   └── utils/             ***REMOVED*** Utilidades
-│
-└── docs/                   ***REMOVED*** Documentación completa
-```
-
----
-
-***REMOVED******REMOVED*** 🎯 Features Principales
-
-***REMOVED******REMOVED******REMOVED*** ✅ Para Jugadores
-
-- 🔍 Buscar canchas por ubicación
-- 📅 Reservar canchas por fecha/hora
-- 👥 Crear y gestionar equipos
-- 🏆 Postular a retos/desafíos
-- ⭐ Calificar canchas y equipos
-- 💬 Chat con postulantes
-
-***REMOVED******REMOVED******REMOVED*** ✅ Para Administradores de Canchas
-
-- 🏟️ Publicar y gestionar canchas
-- 📸 Galería de imágenes
-- ⏰ Configurar horarios disponibles
-- 💰 Establecer precios
-- ✅ Aprobar/rechazar reservas
-- 📊 Ver estadísticas
-
-***REMOVED******REMOVED******REMOVED*** ✅ Para Todos
-
-- 🌓 Dark Mode
-- 🔐 Auth con Email + OAuth (Google, Facebook)
-- 📱 Responsive (iOS, Android, Web)
-- 💳 Sistema de suscripciones
-
----
-
-***REMOVED******REMOVED*** 🛠️ Stack Tecnológico
-
-- **Framework**: React Native + Expo
-- **Routing**: Expo Router (File-based)
-- **Estado Global**: Zustand
-- **Data Fetching**: React Query
-- **Backend**: Supabase (PostgreSQL + Storage + Auth)
-- **TypeScript**: Strict mode
-- **Autenticación**: Supabase Auth + OAuth
-- **Mapas**: React Native Maps
-- **Iconos**: Lucide React Native (opcional)
-
----
-
-***REMOVED******REMOVED*** 📱 Capturas de Pantalla
-
-_Próximamente_
-
----
-
-***REMOVED******REMOVED*** 🧪 Testing
-
-```bash
-***REMOVED*** Unit tests
-npm test
-
-***REMOVED*** E2E tests
-npm run test:e2e
-
-***REMOVED*** Coverage
-npm test -- --coverage
-```
-
----
-
-***REMOVED******REMOVED*** 🚀 Deployment
-
-***REMOVED******REMOVED******REMOVED*** Build Producción
-
-```bash
-***REMOVED*** Android
 eas build --platform android --profile production
-
-***REMOVED*** iOS
 eas build --platform ios --profile production
-
-***REMOVED*** Ambos
-eas build --platform all --profile production
 ```
 
-***REMOVED******REMOVED******REMOVED*** Publicar en Stores
-
+**Distribución a tiendas de aplicaciones:**
 ```bash
-***REMOVED*** Google Play
 eas submit --platform android
-
-***REMOVED*** App Store
 eas submit --platform ios
 ```
 
----
+***REMOVED******REMOVED*** Documentación
 
-***REMOVED******REMOVED*** 🤝 Contribuir
+El directorio `/docs` contiene la información detallada sobre la arquitectura y directrices de desarrollo. Su revisión es obligatoria previo a cualquier modificación.
 
-1. Fork el proyecto
-2. Crea tu feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit tus cambios (`git commit -m 'feat: Add some AmazingFeature'`)
-4. Push al branch (`git push origin feature/AmazingFeature`)
-5. Abre un Pull Request
+* [Guía de Estándares y Arquitectura](./docs/ESTANDARES.md)
+* [Estándares Específicos](./docs/01_ESTANDARES.md)
+* [Gestión de Imágenes](./docs/06_IMAGENES.md)
+* [Comandos Útiles](./docs/COMANDOS.md)
+* [Documentación Completa](./docs/README.md)
 
-**Importante:** Lee [ESTANDARES.md](./docs/01_ESTANDARES.md) antes de contribuir.
+***REMOVED******REMOVED*** Contribución
 
----
+El flujo de trabajo requiere el uso de ramas específicas y Pull Requests para revisión de código.
 
-***REMOVED******REMOVED*** 📝 Convenciones de Código
+1. Crear un fork del proyecto.
+2. Generar una rama para la tarea (`git checkout -b feature/NombreDeLaTarea`).
+3. Realizar los commits con mensajes descriptivos (`git commit -m 'feat: Agregar nueva funcionalidad'`).
+4. Empujar los cambios (`git push origin feature/NombreDeLaTarea`).
+5. Solicitar la revisión mediante un Pull Request.
 
-- ✅ Imports con alias `@/`
-- ✅ Colores del theme (NO hardcoded)
-- ✅ TypeScript strict
-- ✅ Componentes con `memo()`
-- ✅ Named exports para componentes
-- ✅ Default export para screens
+Se exige el cumplimiento estricto de las directrices documentadas en [ESTANDARES.md](./docs/01_ESTANDARES.md) (uso de alias `@/`, TypeScript estricto, exportaciones adecuadas, entre otros).
 
-Ver [01_ESTANDARES.md](./docs/01_ESTANDARES.md) para detalles completos.
+***REMOVED******REMOVED*** Estado del Proyecto (Roadmap)
 
----
-
-***REMOVED******REMOVED*** 📄 Licencia
-
-Privado y confidencial.
-
----
-
-***REMOVED******REMOVED*** 👥 Equipo
-
-**ReTico Team**
+- [x] Configuración de arquitectura base
+- [x] Integración de sistema de autenticación
+- [x] Soporte para modo oscuro
+- [x] Módulo de gestión y CRUD de canchas
+- [x] Motor de reservas y calendarios
+- [x] Módulo de chat en tiempo real
+- [ ] Gestión integral de equipos deportivos
+- [ ] Plataforma interactiva de retos
+- [ ] Pasarela de pagos y transacciones
+- [ ] Sistema de notificaciones push
 
 ---
 
-***REMOVED******REMOVED*** 📞 Soporte
-
-Para dudas técnicas:
-
-- Revisa la [documentación](./docs/README.md)
-- Consulta los [comandos útiles](./docs/COMANDOS.md)
-- Verifica las [políticas RLS en Supabase](https://supabase.com/dashboard)
-
----
-
-***REMOVED******REMOVED*** 🗺️ Roadmap
-
-- [x] Arquitectura base
-- [x] Sistema de autenticación
-- [x] Dark Mode
-- [ ] CRUD de canchas
-- [ ] Sistema de reservas
-- [ ] Gestión de equipos
-- [ ] Retos y postulaciones
-- [ ] Sistema de pagos
-- [ ] Notificaciones push
-- [ ] Chat en tiempo real
-
----
-
-**Made with ❤️ by ReTico Team**
+<div align="center">
+  <img src="./assets/icono_letras.png" alt="ReTico Team" width="180" />
+  <p>
+    <strong>ReTico Team</strong><br>
+    Privado y Confidencial. Todos los derechos reservados.
+  </p>
+</div>
