@@ -5,8 +5,8 @@
 ***REMOVED******REMOVED******REMOVED*** 1. ✅ AdMob IDs - CONFIGURADO PARA ANDROID
 
 **✅ IDs Oficiales de Producción (Android):**
-- Banner: `ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_BANNER`
-- Interstitial: `ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_INTERSTITIAL`
+- Banner: `ca-app-pub-XXXXXXXXXX/XXXXXXXXXX`
+- Interstitial: `ca-app-pub-XXXXXXXXXX/XXXXXXXXXX`
 - App ID: `ca-app-pub-XXXXXXXXXX~XXXXXXXXXX`
 
 **📱 Solo funciona en Android** (iOS no implementado)

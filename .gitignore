@@ -30,15 +30,22 @@ yarn-error.*
 .DS_Store
 *.pem
 
-***REMOVED*** local env files
-.env*.local
+***REMOVED*** ============================================================
+***REMOVED*** 🔐 SEGURIDAD — Archivos con credenciales
+***REMOVED*** ============================================================
+
+***REMOVED*** Variables de entorno — NUNCA en Git
 .env
 .env.*
+!.env.example
 
-***REMOVED*** Firebase config - COMENTADO PARA PERMITIR EAS BUILD
-***REMOVED*** Si tu repo es privado, google-services.json puede estar en Git
-***REMOVED*** google-services.json
-***REMOVED*** GoogleService-Info.plist
+***REMOVED*** Firebase — contiene API Keys de Google
+***REMOVED*** ⚠️ Para EAS Build, usa: eas secret:create --type file --name GOOGLE_SERVICES_JSON
+google-services.json
+GoogleService-Info.plist
+
+***REMOVED*** Duplicado en android/app también
+android/app/google-services.json
 
 
 ***REMOVED*** typescript

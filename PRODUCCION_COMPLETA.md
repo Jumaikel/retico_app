@@ -33,13 +33,13 @@
 **Ubicación:** `c:\Users\JUMAIKEL\Documents\Repositorios\retico_app\.env`
 
 ```env
-***REMOVED*** ✅ Supabase - Configurado
+***REMOVED*** ✅ Supabase - Configurar en EAS Secrets (expo.dev) o en .env local
 EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=SUPABASE_ANON_KEY_REMOVED
+EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
 
-***REMOVED*** ✅ AdMob Android - IDs OFICIALES DE PRODUCCIÓN
-EXPO_PUBLIC_ADMOB_BANNER_ID=ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_BANNER
-EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_INTERSTITIAL
+***REMOVED*** ✅ AdMob Android - Configurar en EAS Secrets
+EXPO_PUBLIC_ADMOB_BANNER_ID=ca-app-pub-XXXXXXXXXX/XXXXXXXXXX
+EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID=ca-app-pub-XXXXXXXXXX/XXXXXXXXXX
 ```
 
 **✅ Todo configurado para Android. iOS no está implementado.**

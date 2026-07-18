@@ -28,8 +28,8 @@
 
 **Todo configurado para Android:**
 - ✅ Android App ID: `ca-app-pub-XXXXXXXXXX~XXXXXXXXXX`
-- ✅ Banner Ad Unit: `ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_BANNER`
-- ✅ Interstitial Ad Unit: `ca-app-pub-XXXXXXXXXX/XXXXXXXXXX_INTERSTITIAL`
+- ✅ Banner Ad Unit: `ca-app-pub-XXXXXXXXXX/XXXXXXXXXX`
+- ✅ Interstitial Ad Unit: `ca-app-pub-XXXXXXXXXX/XXXXXXXXXX`
 
 **📱 La app funciona solo en Android.** iOS no está implementado.
 

@@ -25,11 +25,6 @@
       "buildNumber": "1"
     },
     "android": {
-      "config": {
-        "googleMaps": {
-          "apiKey": "GOOGLE_MAPS_API_KEY_REMOVED"
-        }
-      },
       "adaptiveIcon": {
         "foregroundImage": "./assets/icono_app.png",
         "backgroundColor": "***REMOVED***ffffff"
@@ -64,23 +59,13 @@
           "color": "***REMOVED***14B8A6"
         }
       ],
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-XXXXXXXXXX~XXXXXXXXXX"
-        }
-      ]
+      "react-native-google-mobile-ads"
     ],
     "extra": {
       "router": {},
       "eas": {
         "projectId": "0bf822c9-13d0-43a7-adc2-fcde6003a122"
-      },
-      "supabaseUrl": "https://YOUR_PROJECT_REF.supabase.co",
-      "supabaseAnonKey": "SUPABASE_ANON_KEY_REMOVED"
+      }
     }
   },
-  "react-native-google-mobile-ads": {
-    "android_app_id": "ca-app-pub-XXXXXXXXXX~XXXXXXXXXX"
-  }
 }
