@@ -102,17 +102,17 @@ git filter-repo --replace-text $ReplacementsFile --force
 
 Write-Step "Historial reescrito exitosamente"
 
-***REMOVED*** ============================================================
-***REMOVED*** PASO 4 — VERIFICACIÓN LOCAL
-***REMOVED*** ============================================================
+# ============================================================
+# PASO 4 — VERIFICACIÓN LOCAL
+# ============================================================
 Write-Host "`n[4/7] Verificando que no quedan secretos en el historial..." -ForegroundColor Blue
 
 $secrets = @(
-    "GOOGLE_MAPS_API_KEY_REMOVED",
-    "FIREBASE_API_KEY_REMOVED",
-    "SUPABASE_ANON_KEY_REMOVED",
-    "YOUR_PROJECT_REF",
-    "YOUR_ADMOB_PUBLISHER_ID"
+    "GOOGLE_MAPS_API_KEY_REMOVED",   # placeholder — clave ya reemplazada
+    "FIREBASE_API_KEY_REMOVED",       # placeholder — clave ya reemplazada
+    "SUPABASE_ANON_KEY_REMOVED",      # placeholder — clave ya reemplazada
+    "YOUR_PROJECT_REF",               # placeholder — ref ya sustituido
+    "YOUR_PROJECT_NUMBER"             # placeholder — número ya sustituido
 )
 
 $foundSecrets = $false
