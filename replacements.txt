@@ -61,3 +61,13 @@ supabase link --project-ref YOUR_PROJECT_REF==>supabase link --project-ref YOUR_
 ***REMOVED***
 ***REMOVED***
 FIREBASE_PROJECT_NUMBER==>FIREBASE_PROJECT_NUMBER
+
+***REMOVED***
+***REMOVED***
+***REMOVED***
+    "YOUR_PROJECT_REF",==>    "YOUR_PROJECT_REF",
+
+***REMOVED***
+***REMOVED***
+***REMOVED***
+    "YOUR_ADMOB_PUBLISHER_ID"==>    "YOUR_ADMOB_PUBLISHER_ID"
