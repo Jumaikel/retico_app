@@ -1,27 +1,27 @@
-***REMOVED*** Reservations Feature
+# Reservations Feature
 
 Módulo de gestión de reservas/bookings para administradores en ReTico App.
 
-***REMOVED******REMOVED*** Estructura
+## Estructura
 
 ```
 reservations/
 ├── components/
-│   └── BookingsComponents.tsx        ***REMOVED*** Todos los componentes de bookings
+│   └── BookingsComponents.tsx        # Todos los componentes de bookings
 ├── constants/
-│   └── bookings.ts                   ***REMOVED*** Configuración de estados y deportes
+│   └── bookings.ts                   # Configuración de estados y deportes
 ├── hooks/
-│   └── useBookingsFilters.ts         ***REMOVED*** Hook para filtrado de reservas
+│   └── useBookingsFilters.ts         # Hook para filtrado de reservas
 ├── screens/
-│   └── AdminBookingsScreen.tsx       ***REMOVED*** Pantalla principal admin
+│   └── AdminBookingsScreen.tsx       # Pantalla principal admin
 ├── types/
-│   └── index.ts                      ***REMOVED*** Tipos TypeScript
-└── index.ts                          ***REMOVED*** API pública
+│   └── index.ts                      # Tipos TypeScript
+└── index.ts                          # API pública
 ```
 
-***REMOVED******REMOVED*** Componentes
+## Componentes
 
-***REMOVED******REMOVED******REMOVED*** Componentes Principales
+### Componentes Principales
 
 - **AdminBookingsHeader**: Header con botón de filtros
 - **BookingsStatsRow**: Fila de estadísticas (pendientes, aceptadas, completadas)
@@ -30,13 +30,13 @@ reservations/
 - **BookingsList**: Lista de tarjetas de reservas
 - **EmptyBookingsState**: Estado vacío con mensaje contextual
 
-***REMOVED******REMOVED******REMOVED*** Componentes Auxiliares
+### Componentes Auxiliares
 
 - **StatCard**: Mini card de estadística con color
 - **FilterSelect**: Selector de filtros tipo chip
 - **DetailRow**: Fila de detalle con icono y texto
 
-***REMOVED******REMOVED*** Uso
+## Uso
 
 ```tsx
 import AdminBookingsScreen from "@/features/reservations/screens/AdminBookingsScreen";
@@ -55,7 +55,7 @@ export default function ReservationsRoute() {
 }
 ```
 
-***REMOVED******REMOVED*** Estilos
+## Estilos
 
 Todos los componentes utilizan el sistema de diseño de ReTico:
 
@@ -64,7 +64,7 @@ Todos los componentes utilizan el sistema de diseño de ReTico:
 - **typography**: Variantes predefinidas
 - **shadows**: Elevación de cards
 
-***REMOVED******REMOVED*** Tipos
+## Tipos
 
 ```typescript
 type Booking = {
@@ -81,7 +81,7 @@ type Booking = {
 };
 ```
 
-***REMOVED******REMOVED*** Hook useBookingsFilters
+## Hook useBookingsFilters
 
 Maneja el estado y lógica de filtrado:
 
@@ -100,7 +100,7 @@ const {
 } = useBookingsFilters(bookings);
 ```
 
-***REMOVED******REMOVED*** Features
+## Features
 
 ✅ Filtrado por estado (pending, accepted, completed, etc.)  
 ✅ Filtrado por deporte (Fútbol, Baloncesto, Tenis)  
@@ -111,14 +111,14 @@ const {
 ✅ Estado vacío contextual  
 ✅ Badge de sport con colores del theme
 
-***REMOVED******REMOVED*** Integración
+## Integración
 
 - **Ruta**: `app/(app)/(admin-tabs)/reservations.tsx`
 - **Tab**: Admin tabs (2º tab)
 - **Navegación**: Expo Router
 - **Mock Data**: Datos de ejemplo incluidos
 
-***REMOVED******REMOVED*** Futuras Mejoras
+## Futuras Mejoras
 
 - [ ] Conectar con backend/Supabase
 - [ ] Implementar navegación a detalle de reserva

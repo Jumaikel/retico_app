@@ -1,58 +1,58 @@
-***REMOVED*** ReTico - Sistema de Reservas de Canchas Deportivas
+# ReTico - Sistema de Reservas de Canchas Deportivas
 
 App móvil para reservar canchas deportivas, gestionar equipos y organizar partidos.
 
-***REMOVED******REMOVED*** 🏗️ Arquitectura
+## 🏗️ Arquitectura
 
 Este proyecto sigue una arquitectura **feature-first** donde cada funcionalidad está encapsulada en su propio módulo con componentes, pantallas, hooks y servicios.
 
 Para detalles completos de la arquitectura, ver [ARCHITECTURE.md](./ARCHITECTURE.md)
 
-***REMOVED******REMOVED*** 📁 Estructura del Proyecto
+## 📁 Estructura del Proyecto
 
 ```
 src/
-├── features/          ***REMOVED*** Features organizados por dominio
-│   ├── auth/         ***REMOVED*** Autenticación
-│   ├── courts/       ***REMOVED*** Canchas
-│   ├── reservations/ ***REMOVED*** Reservas
-│   ├── teams/        ***REMOVED*** Equipos
-│   ├── plans/        ***REMOVED*** Planes
-│   ├── payments/     ***REMOVED*** Pagos
-│   ├── ratings/      ***REMOVED*** Calificaciones
-│   ├── comments/     ***REMOVED*** Comentarios
-│   ├── challenges/   ***REMOVED*** Retos
-│   └── sports/       ***REMOVED*** Deportes
+├── features/          # Features organizados por dominio
+│   ├── auth/         # Autenticación
+│   ├── courts/       # Canchas
+│   ├── reservations/ # Reservas
+│   ├── teams/        # Equipos
+│   ├── plans/        # Planes
+│   ├── payments/     # Pagos
+│   ├── ratings/      # Calificaciones
+│   ├── comments/     # Comentarios
+│   ├── challenges/   # Retos
+│   └── sports/       # Deportes
 │
-├── components/       ***REMOVED*** Componentes UI globales
-├── store/           ***REMOVED*** Estado global (Zustand)
-├── hooks/           ***REMOVED*** Hooks compartidos
-├── lib/             ***REMOVED*** Configuraciones externas
-├── services/        ***REMOVED*** Servicios compartidos
-├── types/           ***REMOVED*** TypeScript types
-├── styles/          ***REMOVED*** Sistema de diseño
-└── utils/           ***REMOVED*** Utilidades
+├── components/       # Componentes UI globales
+├── store/           # Estado global (Zustand)
+├── hooks/           # Hooks compartidos
+├── lib/             # Configuraciones externas
+├── services/        # Servicios compartidos
+├── types/           # TypeScript types
+├── styles/          # Sistema de diseño
+└── utils/           # Utilidades
 ```
 
-***REMOVED******REMOVED*** 🚀 Comenzar
+## 🚀 Comenzar
 
-***REMOVED******REMOVED******REMOVED*** Prerrequisitos
+### Prerrequisitos
 
 - Node.js 18+
 - npm o yarn
 - Expo CLI
 
-***REMOVED******REMOVED******REMOVED*** Instalación
+### Instalación
 
 ```bash
-***REMOVED*** Instalar dependencias
+# Instalar dependencias
 npm install
 
-***REMOVED*** Iniciar desarrollo
+# Iniciar desarrollo
 npm start
 ```
 
-***REMOVED******REMOVED*** 📦 Tecnologías
+## 📦 Tecnologías
 
 - **Framework**: React Native + Expo
 - **Routing**: Expo Router
@@ -61,7 +61,7 @@ npm start
 - **Queries**: React Query
 - **TypeScript**: Strict mode
 
-***REMOVED******REMOVED*** 🎯 Features Principales
+## 🎯 Features Principales
 
 - ✅ Autenticación (Email + OAuth)
 - ✅ Búsqueda de canchas por ubicación
@@ -73,11 +73,11 @@ npm start
 - ✅ Procesamiento de pagos
 - ✅ **Moderación de texto con IA** (nuevo)
 
-***REMOVED******REMOVED*** 🛡️ Sistema de Moderación de Texto
+## 🛡️ Sistema de Moderación de Texto
 
 El proyecto incluye un sistema completo de censura de lenguaje ofensivo implementado en el frontend.
 
-***REMOVED******REMOVED******REMOVED*** Quick Start
+### Quick Start
 
 ```typescript
 import { useCensorText } from '@/hooks/useCensorText';
@@ -92,7 +92,7 @@ function MyComponent() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Características
+### Características
 
 - ✅ Censura automática de palabras ofensivas (ES/EN)
 - ✅ Detección de variaciones (leetspeak, tildes, separadores)
@@ -101,35 +101,35 @@ function MyComponent() {
 - ✅ Performance optimizada (< 5ms por censura)
 - ✅ Preview en tiempo real con debounce
 
-***REMOVED******REMOVED******REMOVED*** Documentación Completa
+### Documentación Completa
 
 - [📖 Guía Principal](../docs/TEXT_MODERATION.md)
 - [⚙️ Setup e Instalación](../docs/TEXT_MODERATION_SETUP.md)
 - [📝 Resumen Ejecutivo](../docs/TEXT_MODERATION_SUMMARY.md)
 
-***REMOVED******REMOVED******REMOVED*** Archivos Principales
+### Archivos Principales
 
 - `utils/textModeration.ts` - Core del sistema
 - `hooks/useCensorText.ts` - Hook React
 - `components/CensoredInputExample.tsx` - Ejemplo completo
 - `assets/badwords/` - Diccionarios ES/EN
 
-***REMOVED******REMOVED******REMOVED*** Uso Rápido
+### Uso Rápido
 
 ```bash
-***REMOVED*** Test rápido en consola
+# Test rápido en consola
 import { quickTest } from '@/utils/textModerationQuickTest';
 await quickTest();
 ```
 
-***REMOVED******REMOVED*** 📝 Convenciones de Código
+## 📝 Convenciones de Código
 
 - **Componentes**: PascalCase (`CourtCard.tsx`)
 - **Hooks**: camelCase con `use` (`useAuth.ts`)
 - **Services**: camelCase con `.service` (`courts.service.ts`)
 - **Types**: PascalCase (`User.ts`)
 
-***REMOVED******REMOVED*** 🤝 Contribuir
+## 🤝 Contribuir
 
 1. Fork el proyecto
 2. Crea tu feature branch (`git checkout -b feature/AmazingFeature`)
@@ -137,6 +137,6 @@ await quickTest();
 4. Push al branch (`git push origin feature/AmazingFeature`)
 5. Abre un Pull Request
 
-***REMOVED******REMOVED*** 📄 Licencia
+## 📄 Licencia
 
 Este proyecto es privado y confidencial.

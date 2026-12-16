@@ -215,7 +215,7 @@ export default function PaymentMethodScreen() {
           >
             <View style={styles.methodContent}>
               <View style={styles.methodIconContainer}>
-                <Ionicons name="logo-paypal" size={32} color="***REMOVED***0070BA" />
+                <Ionicons name="logo-paypal" size={32} color="#0070BA" />
               </View>
               <View style={styles.methodInfo}>
                 <Text style={styles.methodName}>PayPal</Text>

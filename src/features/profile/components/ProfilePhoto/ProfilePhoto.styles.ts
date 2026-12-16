@@ -38,7 +38,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.brand.primary,
   },
   avatarPlaceholderAdmin: {
-    backgroundColor: "***REMOVED***f97316", // Naranja admin
+    backgroundColor: "#f97316", // Naranja admin
   },
   avatarInitials: {
     fontSize: typography.fontSize["3xl"],
@@ -61,7 +61,7 @@ export const styles = StyleSheet.create({
     borderColor: colors.light.surface.primary,
   },
   cameraButtonAdmin: {
-    backgroundColor: "***REMOVED***f97316",
+    backgroundColor: "#f97316",
   },
 
   // Progress overlay

@@ -1,12 +1,12 @@
-***REMOVED*** Sistema de Notificaciones Push - ReTico App
+# Sistema de Notificaciones Push - ReTico App
 
-***REMOVED******REMOVED*** Descripción General
+## Descripción General
 
 Sistema completo de notificaciones push usando Expo Notifications + Centro de notificaciones in-app integrado con Supabase.
 
-***REMOVED******REMOVED*** Arquitectura
+## Arquitectura
 
-***REMOVED******REMOVED******REMOVED*** Base de Datos (Supabase)
+### Base de Datos (Supabase)
 
 - **`notificaciones`**: Tabla principal de notificaciones in-app
   - `ntf_id`: ID único
@@ -26,9 +26,9 @@ Sistema completo de notificaciones push usando Expo Notifications + Centro de no
 - **`push_queue`**: Cola de notificaciones push para Edge Function
   - Auto-populate con trigger al insertar en `notificaciones`
 
-***REMOVED******REMOVED******REMOVED*** Módulos en la App
+### Módulos en la App
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** 1. Core Notifications (`src/features/notifications/`)
+#### 1. Core Notifications (`src/features/notifications/`)
 
 **`notificationHandler.ts`**
 - Configura el comportamiento de notificaciones en foreground
@@ -54,7 +54,7 @@ Sistema completo de notificaciones push usando Expo Notifications + Centro de no
   - `mensaje` → `/messages/:id`
   - Fallback → `/notifications`
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** 2. Hooks React Query (`src/features/notifications/hooks/`)
+#### 2. Hooks React Query (`src/features/notifications/hooks/`)
 
 **`useNotifications.ts`**
 - `useNotifications(userId, options)`: Obtiene notificaciones paginadas
@@ -68,7 +68,7 @@ Sistema completo de notificaciones push usando Expo Notifications + Centro de no
 - Invalida queries cuando llega una nueva notificación
 - Auto-cleanup al desmontar
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** 3. Centro de Notificaciones
+#### 3. Centro de Notificaciones
 
 **Pantalla: `app/(app)/notifications/index.tsx`**
 - Lista todas las notificaciones del usuario
@@ -79,14 +79,14 @@ Sistema completo de notificaciones push usando Expo Notifications + Centro de no
   - Se marca como leída automáticamente
   - Navega al detalle según entidad
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** 4. Integración UI
+#### 4. Integración UI
 
 **Badge en ProfileScreen**
 - Muestra contador de notificaciones no leídas en el item "Notificaciones"
 - Componente: `NotificationBadge`
 - Se actualiza en tiempo real
 
-***REMOVED******REMOVED******REMOVED*** Datasources y Repositorios
+### Datasources y Repositorios
 
 **`notifications.datasource.ts`**
 - `getByUserIdPaginated(userId, { limit, offset })`
@@ -102,16 +102,16 @@ Sistema completo de notificaciones push usando Expo Notifications + Centro de no
 - CRUD para tokens push
 - Método `upsert` para evitar duplicados
 
-***REMOVED******REMOVED*** Integración en el Layout Principal
+## Integración en el Layout Principal
 
 **`app/_layout.tsx`**
 1. Importa `notificationHandler` (se ejecuta al inicio)
 2. Usa `useNotificationRouting()` para escuchar toques en notificaciones
 3. Al detectar `user.id`, sincroniza el push token con `syncPushTokenToSupabase(user.id)`
 
-***REMOVED******REMOVED*** Flujo de Funcionamiento
+## Flujo de Funcionamiento
 
-***REMOVED******REMOVED******REMOVED*** 1. Registro del Token Push
+### 1. Registro del Token Push
 
 ```
 Usuario inicia sesión
@@ -124,7 +124,7 @@ Usuario inicia sesión
     → Upsert en push_tokens (Supabase)
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. Envío de Notificación Push (Backend)
+### 2. Envío de Notificación Push (Backend)
 
 ```
 Sistema crea notificación
@@ -136,7 +136,7 @@ Sistema crea notificación
     → Actualiza estado en push_queue
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Recepción en App
+### 3. Recepción en App
 
 **Foreground (app abierta):**
 ```
@@ -158,23 +158,23 @@ Usuario toca notificación
   → Navega a la pantalla correcta
 ```
 
-***REMOVED******REMOVED*** Pruebas Manuales
+## Pruebas Manuales
 
-***REMOVED******REMOVED******REMOVED*** Requisitos
+### Requisitos
 
 1. **Dispositivo real**: Push notifications no funcionan en simulador
 2. **Build con dev-client o EAS**: 
    ```bash
    npx expo run:ios
-   ***REMOVED*** o
+   # o
    npx expo run:android
-   ***REMOVED*** o usar EAS Build
+   # o usar EAS Build
    ```
 3. **Project ID configurado**: Ya está en `app.json` → `extra.eas.projectId`
 
-***REMOVED******REMOVED******REMOVED*** Pasos de Prueba
+### Pasos de Prueba
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** A) Verificar Registro de Token
+#### A) Verificar Registro de Token
 
 1. Inicia sesión en la app
 2. Revisa logs:
@@ -186,7 +186,7 @@ Usuario toca notificación
    SELECT * FROM public.push_tokens WHERE ptk_usuario = [USER_ID];
    ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** B) Crear Notificación Manual
+#### B) Crear Notificación Manual
 
 En Supabase SQL Editor:
 ```sql
@@ -211,7 +211,7 @@ INSERT INTO public.notificaciones (
 - En la app (si está abierta): Badge incrementa, aparece en centro de notificaciones
 - Si Edge Function está activa: Recibes push notification
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** C) Probar Centro de Notificaciones
+#### C) Probar Centro de Notificaciones
 
 1. Navega a Perfil → Notificaciones
 2. Verifica que aparece la notificación creada
@@ -222,14 +222,14 @@ INSERT INTO public.notificaciones (
    - Badge desaparece
    - Todas pierden el indicador azul
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** D) Probar Deep-Linking
+#### D) Probar Deep-Linking
 
 Con la app cerrada:
 1. Envía una notificación push (con Edge Function)
 2. Toca la notificación en el drawer
 3. App debe abrir directamente en la pantalla correspondiente
 
-***REMOVED******REMOVED******REMOVED*** Edge Function (Opcional)
+### Edge Function (Opcional)
 
 Si quieres probar el envío real de push, necesitas crear una Edge Function en Supabase:
 
@@ -252,31 +252,31 @@ serve(async (req) => {
 
 Ejecutar con cron cada minuto o triggereada por webhook.
 
-***REMOVED******REMOVED*** Troubleshooting
+## Troubleshooting
 
-***REMOVED******REMOVED******REMOVED*** No se registra el token
+### No se registra el token
 
 - **Causa**: No es dispositivo real
 - **Solución**: Usa dispositivo físico o build con expo-dev-client
 
-***REMOVED******REMOVED******REMOVED*** No llega push notification
+### No llega push notification
 
 - **Causa 1**: Edge Function no está corriendo
 - **Solución**: Implementar Edge Function
 - **Causa 2**: Token expirado o inválido
 - **Solución**: Limpiar `push_tokens` y volver a registrar
 
-***REMOVED******REMOVED******REMOVED*** Badge no se actualiza
+### Badge no se actualiza
 
 - **Causa**: Realtime no conectado
 - **Solución**: Verifica logs, confirma que Supabase Realtime esté habilitado en el proyecto
 
-***REMOVED******REMOVED******REMOVED*** Error de navegación
+### Error de navegación
 
 - **Causa**: Rutas no existen
 - **Solución**: Verificar que las rutas en `useNotificationRouting` coincidan con tu estructura
 
-***REMOVED******REMOVED*** Extensiones Futuras
+## Extensiones Futuras
 
 - [ ] Agregar preferencias de notificaciones (silenciar, tipos)
 - [ ] Soporte para notificaciones programadas
@@ -286,7 +286,7 @@ Ejecutar con cron cada minuto o triggereada por webhook.
 - [ ] Notificaciones agrupadas
 - [ ] Analytics de engagement
 
-***REMOVED******REMOVED*** Dependencias Agregadas
+## Dependencias Agregadas
 
 ```json
 {
@@ -295,18 +295,18 @@ Ejecutar con cron cada minuto o triggereada por webhook.
 }
 ```
 
-***REMOVED******REMOVED*** Configuración en app.json
+## Configuración en app.json
 
 ```json
 {
   "notification": {
     "icon": "./assets/icono_app.png",
-    "color": "***REMOVED***14B8A6"
+    "color": "#14B8A6"
   },
   "plugins": [
     ["expo-notifications", {
       "icon": "./assets/icono_app.png",
-      "color": "***REMOVED***14B8A6"
+      "color": "#14B8A6"
     }]
   ],
   "extra": {
@@ -317,21 +317,21 @@ Ejecutar con cron cada minuto o triggereada por webhook.
 }
 ```
 
-***REMOVED******REMOVED*** Comandos para Instalar
+## Comandos para Instalar
 
 ```bash
-***REMOVED*** Instalar nuevas dependencias
+# Instalar nuevas dependencias
 npm install
 
-***REMOVED*** O con yarn
+# O con yarn
 yarn install
 
-***REMOVED*** Rebuild del proyecto
+# Rebuild del proyecto
 npx expo prebuild --clean
 
-***REMOVED*** Correr en dispositivo
+# Correr en dispositivo
 npx expo run:ios
-***REMOVED*** o
+# o
 npx expo run:android
 ```
 

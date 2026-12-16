@@ -1,11 +1,11 @@
-***REMOVED*** POLÍTICA DE PRIVACIDAD
-***REMOVED******REMOVED*** APLICACIÓN MÓVIL RETICO
+# POLÍTICA DE PRIVACIDAD
+## APLICACIÓN MÓVIL RETICO
 
 **Fecha de última actualización:** 3 de febrero de 2026
 
 ---
 
-***REMOVED******REMOVED*** 1. INTRODUCCIÓN
+## 1. INTRODUCCIÓN
 
 La presente Política de Privacidad (en adelante, la "Política") describe cómo [NOMBRE DE LA EMPRESA/RESPONSABLE], con domicilio en [DIRECCIÓN EN COSTA RICA], cédula jurídica [NÚMERO] (en adelante, "ReTico", "nosotros" o "nuestro"), recopila, utiliza, almacena, comparte y protege la información personal de los usuarios (en adelante, "Usuario" o "usted") de la aplicación móvil ReTico (en adelante, la "Aplicación").
 
@@ -15,7 +15,7 @@ Al utilizar ReTico, usted consiente expresamente el tratamiento de sus datos per
 
 ---
 
-***REMOVED******REMOVED*** 2. RESPONSABLE DEL TRATAMIENTO DE DATOS
+## 2. RESPONSABLE DEL TRATAMIENTO DE DATOS
 
 **Responsable:**  
 [NOMBRE DE LA EMPRESA/RESPONSABLE]
@@ -34,7 +34,7 @@ Al utilizar ReTico, usted consiente expresamente el tratamiento de sus datos per
 
 ---
 
-***REMOVED******REMOVED*** 3. BASE LEGAL PARA EL TRATAMIENTO DE DATOS
+## 3. BASE LEGAL PARA EL TRATAMIENTO DE DATOS
 
 El tratamiento de sus datos personales se fundamenta en:
 
@@ -45,9 +45,9 @@ El tratamiento de sus datos personales se fundamenta en:
 
 ---
 
-***REMOVED******REMOVED*** 4. DATOS PERSONALES QUE RECOPILAMOS
+## 4. DATOS PERSONALES QUE RECOPILAMOS
 
-***REMOVED******REMOVED******REMOVED*** 4.1 Datos Proporcionados Directamente por el Usuario
+### 4.1 Datos Proporcionados Directamente por el Usuario
 
 **Durante el registro:**
 - Nombre completo
@@ -64,7 +64,7 @@ El tratamiento de sus datos personales se fundamenta en:
 - Valoraciones y comentarios
 - Información de reservas
 
-***REMOVED******REMOVED******REMOVED*** 4.2 Datos Recopilados Automáticamente
+### 4.2 Datos Recopilados Automáticamente
 
 **Datos de ubicación:**
 - Ubicación geográfica aproximada (ciudad, región)
@@ -88,7 +88,7 @@ El tratamiento de sus datos personales se fundamenta en:
 - IDFA (Identifier for Advertisers) - iOS
 - Finalidad: Mostrar anuncios personalizados o no personalizados
 
-***REMOVED******REMOVED******REMOVED*** 4.3 Datos Recopilados a Través de Terceros
+### 4.3 Datos Recopilados a Través de Terceros
 
 **Proveedores de autenticación:**
 - Si utiliza inicio de sesión con Google, Facebook u otros servicios, recopilaremos información básica de perfil según los permisos otorgados.
@@ -102,11 +102,11 @@ El tratamiento de sus datos personales se fundamenta en:
 
 ---
 
-***REMOVED******REMOVED*** 5. FINALIDAD DEL TRATAMIENTO DE DATOS
+## 5. FINALIDAD DEL TRATAMIENTO DE DATOS
 
 Utilizamos sus datos personales para:
 
-***REMOVED******REMOVED******REMOVED*** 5.1 Provisión de Servicios
+### 5.1 Provisión de Servicios
 - Crear y gestionar su cuenta de usuario
 - Procesar reservas de canchas deportivas
 - Facilitar comunicación entre Jugadores y Administradores
@@ -114,25 +114,25 @@ Utilizamos sus datos personales para:
 - Procesar pagos y suscripciones
 - Enviar notificaciones sobre reservas, mensajes y actualizaciones
 
-***REMOVED******REMOVED******REMOVED*** 5.2 Mejora del Servicio
+### 5.2 Mejora del Servicio
 - Analizar el uso de la Aplicación
 - Identificar y corregir errores
 - Desarrollar nuevas funcionalidades
 - Realizar estudios de mercado y análisis de tendencias
 - Personalizar la experiencia del usuario
 
-***REMOVED******REMOVED******REMOVED*** 5.3 Publicidad
+### 5.3 Publicidad
 - Mostrar anuncios relevantes (usuarios con plan gratuito)
 - Medir efectividad de campañas publicitarias
 - Generar perfiles de interés (con consentimiento)
 
-***REMOVED******REMOVED******REMOVED*** 5.4 Seguridad y Prevención de Fraude
+### 5.4 Seguridad y Prevención de Fraude
 - Detectar y prevenir actividades fraudulentas
 - Proteger la seguridad de la Aplicación y sus usuarios
 - Cumplir con obligaciones legales
 - Resolver disputas
 
-***REMOVED******REMOVED******REMOVED*** 5.5 Comunicaciones
+### 5.5 Comunicaciones
 - Enviar confirmaciones de reservas
 - Notificar cambios en los servicios
 - Responder consultas y solicitudes de soporte
@@ -140,9 +140,9 @@ Utilizamos sus datos personales para:
 
 ---
 
-***REMOVED******REMOVED*** 6. COMPARTICIÓN DE DATOS CON TERCEROS
+## 6. COMPARTICIÓN DE DATOS CON TERCEROS
 
-***REMOVED******REMOVED******REMOVED*** 6.1 Cuándo Compartimos Sus Datos
+### 6.1 Cuándo Compartimos Sus Datos
 
 **Con otros usuarios:**
 - Información necesaria para completar reservas (nombre, contacto limitado)
@@ -164,7 +164,7 @@ Utilizamos sus datos personales para:
 **En transacciones corporativas:**
 - En caso de fusión, adquisición o venta de activos (previa notificación)
 
-***REMOVED******REMOVED******REMOVED*** 6.2 Transferencias Internacionales de Datos
+### 6.2 Transferencias Internacionales de Datos
 
 Algunos de nuestros proveedores de servicios pueden estar ubicados fuera de Costa Rica, incluyendo Estados Unidos y la Unión Europea. Al utilizar la Aplicación, usted consiente estas transferencias, que se realizan bajo:
 - Cláusulas contractuales estándar
@@ -173,7 +173,7 @@ Algunos de nuestros proveedores de servicios pueden estar ubicados fuera de Cost
 
 ---
 
-***REMOVED******REMOVED*** 7. PERIODO DE CONSERVACIÓN DE DATOS
+## 7. PERIODO DE CONSERVACIÓN DE DATOS
 
 Conservaremos sus datos personales durante:
 
@@ -190,17 +190,17 @@ Tras estos periodos, sus datos serán eliminados o anonimizados de forma irrever
 
 ---
 
-***REMOVED******REMOVED*** 8. SUS DERECHOS (DERECHOS ARCO)
+## 8. SUS DERECHOS (DERECHOS ARCO)
 
 Conforme a la Ley 8968 de Costa Rica, usted tiene los siguientes derechos:
 
-***REMOVED******REMOVED******REMOVED*** 8.1 Derecho de Acceso
+### 8.1 Derecho de Acceso
 Solicitar información sobre qué datos personales estamos tratando, con qué finalidad y a quién se han comunicado.
 
-***REMOVED******REMOVED******REMOVED*** 8.2 Derecho de Rectificación
+### 8.2 Derecho de Rectificación
 Solicitar la corrección de datos personales inexactos, incompletos o desactualizados.
 
-***REMOVED******REMOVED******REMOVED*** 8.3 Derecho de Cancelación
+### 8.3 Derecho de Cancelación
 Solicitar la eliminación de sus datos personales cuando:
 - Ya no sean necesarios para la finalidad para la que fueron recopilados
 - Se oponga al tratamiento y no exista base legal para continuar
@@ -209,22 +209,22 @@ Solicitar la eliminación de sus datos personales cuando:
 
 **Nota:** Podemos conservar ciertos datos si existe obligación legal o para ejercer o defender reclamaciones.
 
-***REMOVED******REMOVED******REMOVED*** 8.4 Derecho de Oposición
+### 8.4 Derecho de Oposición
 Oponerse al tratamiento de sus datos personales en ciertas circunstancias, incluyendo:
 - Marketing directo
 - Publicidad personalizada
 - Tratamiento basado en interés legítimo
 
-***REMOVED******REMOVED******REMOVED*** 8.5 Derecho a Retirar el Consentimiento
+### 8.5 Derecho a Retirar el Consentimiento
 Retirar el consentimiento en cualquier momento para tratamientos que se basen exclusivamente en su consentimiento.
 
-***REMOVED******REMOVED******REMOVED*** 8.6 Derecho de Portabilidad
+### 8.6 Derecho de Portabilidad
 Solicitar copia de sus datos en formato estructurado, de uso común y lectura mecánica.
 
-***REMOVED******REMOVED******REMOVED*** 8.7 Derecho a No Ser Objeto de Decisiones Automatizadas
+### 8.7 Derecho a No Ser Objeto de Decisiones Automatizadas
 Solicitar revisión humana de decisiones basadas únicamente en tratamiento automatizado que produzcan efectos jurídicos o le afecten significativamente.
 
-***REMOVED******REMOVED******REMOVED*** 8.8 Cómo Ejercer Sus Derechos
+### 8.8 Cómo Ejercer Sus Derechos
 
 Para ejercer cualquiera de estos derechos:
 
@@ -242,11 +242,11 @@ Para ejercer cualquiera de estos derechos:
 
 ---
 
-***REMOVED******REMOVED*** 9. MEDIDAS DE SEGURIDAD
+## 9. MEDIDAS DE SEGURIDAD
 
 Implementamos medidas técnicas y organizativas apropiadas para proteger sus datos personales:
 
-***REMOVED******REMOVED******REMOVED*** 9.1 Medidas Técnicas
+### 9.1 Medidas Técnicas
 - **Cifrado:** Todos los datos sensibles se cifran en tránsito (TLS/SSL) y en reposo
 - **Contraseñas:** Almacenadas con hash seguro (SHA-256) y salted
 - **Autenticación:** Autenticación de dos factores disponible
@@ -254,21 +254,21 @@ Implementamos medidas técnicas y organizativas apropiadas para proteger sus dat
 - **Actualizaciones:** Actualizaciones regulares de seguridad
 - **Respaldos:** Copias de seguridad encriptadas periódicas
 
-***REMOVED******REMOVED******REMOVED*** 9.2 Medidas Organizativas
+### 9.2 Medidas Organizativas
 - Acceso limitado solo a personal autorizado
 - Capacitación en protección de datos
 - Políticas internas de seguridad
 - Auditorías de seguridad periódicas
 - Acuerdos de confidencialidad con empleados y proveedores
 
-***REMOVED******REMOVED******REMOVED*** 9.3 Limitaciones
+### 9.3 Limitaciones
 Ningún sistema es completamente seguro. Aunque implementamos medidas de seguridad razonables, no podemos garantizar seguridad absoluta. El Usuario también es responsable de mantener la confidencialidad de su contraseña.
 
 ---
 
-***REMOVED******REMOVED*** 10. COOKIES, TECNOLOGÍAS DE RASTREO E IDENTIFICADORES
+## 10. COOKIES, TECNOLOGÍAS DE RASTREO E IDENTIFICADORES
 
-***REMOVED******REMOVED******REMOVED*** 10.1 Identificadores de Publicidad
+### 10.1 Identificadores de Publicidad
 Utilizamos identificadores de publicidad de dispositivos móviles:
 - **Android:** Google Advertising ID
 - **iOS:** Identifier for Advertisers (IDFA)
@@ -278,7 +278,7 @@ Estos identificadores se utilizan para:
 - Medir efectividad de anuncios
 - Análisis de uso
 
-***REMOVED******REMOVED******REMOVED*** 10.2 Control de Identificadores Publicitarios
+### 10.2 Control de Identificadores Publicitarios
 
 **Android:**
 1. Abra Configuración
@@ -291,7 +291,7 @@ Estos identificadores se utilizan para:
 2. Vaya a Privacidad > Apple Advertising
 3. Desactive "Anuncios personalizados"
 
-***REMOVED******REMOVED******REMOVED*** 10.3 Tecnologías de Análisis
+### 10.3 Tecnologías de Análisis
 Utilizamos herramientas de análisis como:
 - Google Analytics para aplicaciones móviles
 - Firebase Analytics
@@ -299,25 +299,25 @@ Utilizamos herramientas de análisis como:
 
 Estas herramientas recopilan datos de uso agregados y anónimos para mejorar la Aplicación.
 
-***REMOVED******REMOVED******REMOVED*** 10.4 Pixel de Seguimiento
+### 10.4 Pixel de Seguimiento
 Podemos utilizar pixels de seguimiento en correos electrónicos para medir tasas de apertura y clics.
 
 ---
 
-***REMOVED******REMOVED*** 11. PUBLICIDAD Y GOOGLE ADMOB
+## 11. PUBLICIDAD Y GOOGLE ADMOB
 
-***REMOVED******REMOVED******REMOVED*** 11.1 Uso de Google AdMob
+### 11.1 Uso de Google AdMob
 Los Usuarios con plan gratuito visualizan anuncios proporcionados por Google AdMob. Para más información sobre cómo AdMob utiliza sus datos, consulte:
 - [Política de Privacidad de Google](https://policies.google.com/privacy)
 - [Cómo usa Google los datos cuando utiliza sitios o aplicaciones de nuestros partners](https://policies.google.com/technologies/partner-sites)
 
-***REMOVED******REMOVED******REMOVED*** 11.2 Anuncios Personalizados vs. No Personalizados
+### 11.2 Anuncios Personalizados vs. No Personalizados
 - **Anuncios personalizados:** Basados en sus intereses y comportamiento
 - **Anuncios no personalizados:** No basados en su comportamiento
 
 Puede optar por no recibir anuncios personalizados según se indica en la sección 10.2.
 
-***REMOVED******REMOVED******REMOVED*** 11.3 Socios Publicitarios
+### 11.3 Socios Publicitarios
 Google AdMob puede trabajar con múltiples socios publicitarios. Puede consultar la lista completa en:
 [https://support.google.com/admob/answer/9012903](https://support.google.com/admob/answer/9012903)
 
@@ -325,7 +325,7 @@ Para más detalles, consulte nuestra **Política de Publicidad y Uso de Anuncios
 
 ---
 
-***REMOVED******REMOVED*** 12. PRIVACIDAD DE MENORES DE EDAD
+## 12. PRIVACIDAD DE MENORES DE EDAD
 
 ReTico no está dirigida a menores de 18 años. No recopilamos intencionadamente datos de menores.
 
@@ -335,7 +335,7 @@ Si descubrimos que hemos recopilado datos de menores sin consentimiento parental
 
 ---
 
-***REMOVED******REMOVED*** 13. CAMBIOS A ESTA POLÍTICA DE PRIVACIDAD
+## 13. CAMBIOS A ESTA POLÍTICA DE PRIVACIDAD
 
 Podemos actualizar esta Política periódicamente. Los cambios significativos serán notificados mediante:
 - Notificación en la Aplicación
@@ -350,7 +350,7 @@ Le recomendamos revisar esta Política periódicamente.
 
 ---
 
-***REMOVED******REMOVED*** 14. LINKS A SITIOS DE TERCEROS
+## 14. LINKS A SITIOS DE TERCEROS
 
 La Aplicación puede contener enlaces a sitios web o servicios de terceros. No somos responsables de las prácticas de privacidad de estos terceros.
 
@@ -358,7 +358,7 @@ Le recomendamos leer las políticas de privacidad de cualquier sitio web de terc
 
 ---
 
-***REMOVED******REMOVED*** 15. COMUNICACIONES DE MARKETING
+## 15. COMUNICACIONES DE MARKETING
 
 Con su consentimiento, podemos enviarle:
 - Noticias y actualizaciones sobre ReTico
@@ -375,7 +375,7 @@ Con su consentimiento, podemos enviarle:
 
 ---
 
-***REMOVED******REMOVED*** 16. CUMPLIMIENTO CON LA LEY 8968 DE COSTA RICA
+## 16. CUMPLIMIENTO CON LA LEY 8968 DE COSTA RICA
 
 Esta Política cumple con los requisitos de la **Ley N.º 8968 - Ley de Protección de la Persona frente al Tratamiento de sus Datos Personales** de Costa Rica, incluyendo:
 
@@ -388,7 +388,7 @@ Esta Política cumple con los requisitos de la **Ley N.º 8968 - Ley de Protecci
 
 ---
 
-***REMOVED******REMOVED*** 17. CONTACTO Y CONSULTAS
+## 17. CONTACTO Y CONSULTAS
 
 Para cualquier pregunta, consulta o ejercicio de derechos relacionados con esta Política de Privacidad:
 
@@ -409,7 +409,7 @@ Para cualquier pregunta, consulta o ejercicio de derechos relacionados con esta 
 
 ---
 
-***REMOVED******REMOVED*** 18. AUTORIDAD DE CONTROL
+## 18. AUTORIDAD DE CONTROL
 
 Si considera que el tratamiento de sus datos personales vulnera sus derechos, puede presentar una reclamación ante:
 
@@ -420,13 +420,13 @@ Si considera que el tratamiento de sus datos personales vulnera sus derechos, pu
 
 ---
 
-***REMOVED******REMOVED*** CONSENTIMIENTO
+## CONSENTIMIENTO
 
 Al hacer clic en "Acepto" o al utilizar la Aplicación ReTico, usted reconoce que ha leído, entendido y aceptado esta Política de Privacidad en su totalidad, y consiente expresamente el tratamiento de sus datos personales conforme a lo establecido en este documento.
 
 ---
 
-***REMOVED******REMOVED*** AVISO LEGAL
+## AVISO LEGAL
 
 **ESTE DOCUMENTO HA SIDO PREPARADO CON FINES INFORMATIVOS Y SIGUIENDO BUENAS PRÁCTICAS LEGALES ACTUALES, EN PARTICULAR LA LEY 8968 DE COSTA RICA. NO CONSTITUYE ASESORÍA LEGAL PROFESIONAL. SE RECOMIENDA ENFÁTICAMENTE CONSULTAR CON UN ABOGADO ESPECIALIZADO EN PROTECCIÓN DE DATOS DE COSTA RICA ANTES DE IMPLEMENTAR ESTA POLÍTICA EN UN ENTORNO DE PRODUCCIÓN.**
 

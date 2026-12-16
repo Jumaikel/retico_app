@@ -107,7 +107,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   profileInitials: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: 14,
     fontWeight: "700",
     textTransform: "uppercase",

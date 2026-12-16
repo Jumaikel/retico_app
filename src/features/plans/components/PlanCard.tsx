@@ -26,14 +26,14 @@ interface PlanCardProps {
 // Colores para admin (naranja) y player (azul) - idénticos a SubscriptionCard
 const VARIANT_COLORS = {
   admin: {
-    premium: { gradient: ["***REMOVED***f97316", "***REMOVED***ea580c"], badge: "***REMOVED***f97316" },
-    pro: { gradient: ["***REMOVED***94a3b8", "***REMOVED***64748b"], badge: "***REMOVED***64748b" },
-    basic: { gradient: ["***REMOVED***64748b", "***REMOVED***475569"], badge: "***REMOVED***475569" },
+    premium: { gradient: ["#f97316", "#ea580c"], badge: "#f97316" },
+    pro: { gradient: ["#94a3b8", "#64748b"], badge: "#64748b" },
+    basic: { gradient: ["#64748b", "#475569"], badge: "#475569" },
   },
   player: {
-    premium: { gradient: ["***REMOVED***59a5d8", "***REMOVED***386fa4"], badge: "***REMOVED***386fa4" },
-    pro: { gradient: ["***REMOVED***84d2f6", "***REMOVED***59a5d8"], badge: "***REMOVED***59a5d8" },
-    basic: { gradient: ["***REMOVED***64748b", "***REMOVED***475569"], badge: "***REMOVED***475569" },
+    premium: { gradient: ["#59a5d8", "#386fa4"], badge: "#386fa4" },
+    pro: { gradient: ["#84d2f6", "#59a5d8"], badge: "#59a5d8" },
+    basic: { gradient: ["#64748b", "#475569"], badge: "#475569" },
   },
 } as const;
 
@@ -69,11 +69,11 @@ export function PlanCard({
   const getTierIcon = () => {
     switch (planTier) {
       case "premium":
-        return <Crown size={32} color="***REMOVED***ffffff" strokeWidth={2} />;
+        return <Crown size={32} color="#ffffff" strokeWidth={2} />;
       case "pro":
-        return <Zap size={32} color="***REMOVED***ffffff" strokeWidth={2} />;
+        return <Zap size={32} color="#ffffff" strokeWidth={2} />;
       default:
-        return <Star size={32} color="***REMOVED***ffffff" strokeWidth={2} />;
+        return <Star size={32} color="#ffffff" strokeWidth={2} />;
     }
   };
 
@@ -95,7 +95,7 @@ export function PlanCard({
       >
         {isRecommended && (
           <View style={styles.recommendedBadge}>
-            <Star size={14} color="***REMOVED***f59e0b" fill="***REMOVED***f59e0b" />
+            <Star size={14} color="#f59e0b" fill="#f59e0b" />
             <Text style={styles.recommendedText}>Recomendado</Text>
           </View>
         )}
@@ -108,7 +108,7 @@ export function PlanCard({
         >
           {/* Crown background icon for Premium */}
           {planTier === "premium" && (
-            <Crown size={120} color="***REMOVED***ffffff" style={styles.planCrownIcon} />
+            <Crown size={120} color="#ffffff" style={styles.planCrownIcon} />
           )}
 
           {/* Header */}
@@ -142,7 +142,7 @@ export function PlanCard({
           <View style={styles.featuresContainer}>
             {features.map((feature, idx) => (
               <View key={idx} style={styles.featureItem}>
-                <CheckCircle size={16} color="***REMOVED***ffffff" strokeWidth={2.5} />
+                <CheckCircle size={16} color="#ffffff" strokeWidth={2.5} />
                 <Text style={styles.featureText}>{feature}</Text>
               </View>
             ))}
@@ -151,7 +151,7 @@ export function PlanCard({
           {/* Select indicator */}
           {isSelected && (
             <View style={styles.selectedIndicator}>
-              <CheckCircle size={24} color="***REMOVED***10b981" fill="***REMOVED***10b981" />
+              <CheckCircle size={24} color="#10b981" fill="#10b981" />
               <Text style={styles.selectedText}>Plan seleccionado</Text>
             </View>
           )}
@@ -175,11 +175,11 @@ const styles = StyleSheet.create({
     borderColor: "transparent",
   },
   planCardSelected: {
-    borderColor: "***REMOVED***10b981",
+    borderColor: "#10b981",
     ...getShadow("lg"),
   },
   planCardRecommended: {
-    borderColor: "***REMOVED***f59e0b",
+    borderColor: "#f59e0b",
   },
   recommendedBadge: {
     position: "absolute",
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "***REMOVED***f59e0b",
+    backgroundColor: "#f59e0b",
     paddingHorizontal: spacing[3],
     paddingVertical: spacing[1],
     borderRadius: 20,
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     ...getShadow("sm"),
   },
   recommendedText: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: 12,
     fontWeight: "700",
   },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   planName: {
     fontSize: 22,
     fontWeight: "700",
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     marginBottom: spacing[1],
   },
   planDescription: {
@@ -251,14 +251,14 @@ const styles = StyleSheet.create({
   currencySymbol: {
     fontSize: 24,
     fontWeight: "700",
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     marginTop: 4,
     marginRight: 2,
   },
   priceText: {
     fontSize: 40,
     fontWeight: "800",
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     letterSpacing: -1,
   },
   pricePeriod: {
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   },
   featureText: {
     fontSize: 14,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: "500",
     flex: 1,
   },
@@ -295,6 +295,6 @@ const styles = StyleSheet.create({
   selectedText: {
     fontSize: 14,
     fontWeight: "700",
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
   },
 });

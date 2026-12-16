@@ -1,8 +1,8 @@
-***REMOVED*** Instalación y Configuración del Sistema de Moderación
+# Instalación y Configuración del Sistema de Moderación
 
-***REMOVED******REMOVED*** 📋 Pasos de Instalación
+## 📋 Pasos de Instalación
 
-***REMOVED******REMOVED******REMOVED*** 1. Verificar Dependencias
+### 1. Verificar Dependencias
 
 El sistema ya está configurado con las dependencias necesarias:
 - ✅ `@react-native-async-storage/async-storage` (ya instalado)
@@ -10,24 +10,24 @@ El sistema ya está configurado con las dependencias necesarias:
 
 No se requieren instalaciones adicionales.
 
-***REMOVED******REMOVED******REMOVED*** 2. Reiniciar Metro Bundler
+### 2. Reiniciar Metro Bundler
 
 Después de agregar los archivos, reinicia Metro para que reconozca los nuevos assets `.txt`:
 
 ```bash
-***REMOVED*** Detener el servidor actual (Ctrl+C)
-***REMOVED*** Limpiar cache y reiniciar
+# Detener el servidor actual (Ctrl+C)
+# Limpiar cache y reiniciar
 npm start -- --reset-cache
 ```
 
 O en Windows PowerShell:
 ```powershell
-***REMOVED*** Detener el servidor actual (Ctrl+C)
-***REMOVED*** Limpiar cache y reiniciar
+# Detener el servidor actual (Ctrl+C)
+# Limpiar cache y reiniciar
 npm start -- --reset-cache
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Verificar Configuración
+### 3. Verificar Configuración
 
 Los siguientes archivos deben estar presentes:
 
@@ -43,9 +43,9 @@ Los siguientes archivos deben estar presentes:
 ✅ docs/TEXT_MODERATION.md
 ```
 
-***REMOVED******REMOVED*** 🧪 Testing
+## 🧪 Testing
 
-***REMOVED******REMOVED******REMOVED*** Test 1: Prueba Básica en Consola
+### Test 1: Prueba Básica en Consola
 
 Crea un archivo de prueba temporal:
 
@@ -84,7 +84,7 @@ async function testModeration() {
 testModeration();
 ```
 
-***REMOVED******REMOVED******REMOVED*** Test 2: Componente de Prueba
+### Test 2: Componente de Prueba
 
 Crea una pantalla de prueba:
 
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
 
 Navega a `/test-moderation` para probar.
 
-***REMOVED******REMOVED******REMOVED*** Test 3: Pruebas de Variaciones
+### Test 3: Pruebas de Variaciones
 
 ```typescript
 const tests = [
@@ -148,7 +148,7 @@ tests.forEach(({ input, expected }) => {
 });
 ```
 
-***REMOVED******REMOVED******REMOVED*** Test 4: Performance Test
+### Test 4: Performance Test
 
 ```typescript
 async function performanceTest() {
@@ -169,9 +169,9 @@ async function performanceTest() {
 }
 ```
 
-***REMOVED******REMOVED*** 🚀 Integración en la App
+## 🚀 Integración en la App
 
-***REMOVED******REMOVED******REMOVED*** Paso 1: Inicializar al Inicio de la App
+### Paso 1: Inicializar al Inicio de la App
 
 En `app/_layout.tsx`:
 
@@ -193,7 +193,7 @@ function RootNavigator() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Paso 2: Usar en Formularios
+### Paso 2: Usar en Formularios
 
 Ejemplo en comentario de cancha:
 
@@ -224,9 +224,9 @@ function CourtCommentForm({ courtId }) {
 }
 ```
 
-***REMOVED******REMOVED*** 🔍 Debugging
+## 🔍 Debugging
 
-***REMOVED******REMOVED******REMOVED*** Habilitar Logs Detallados
+### Habilitar Logs Detallados
 
 Puedes agregar logs adicionales en `textModeration.ts`:
 
@@ -242,7 +242,7 @@ console.log('Resultado:', censored);
 console.log('Matches:', matches);
 ```
 
-***REMOVED******REMOVED******REMOVED*** Verificar Cache
+### Verificar Cache
 
 ```typescript
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -265,7 +265,7 @@ async function checkCache() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Limpiar Cache
+### Limpiar Cache
 
 ```typescript
 import { clearCache } from '@/utils/textModeration';
@@ -275,37 +275,37 @@ await clearCache();
 await loadBadWords({ languages: ['es', 'en'], forceRemote: true });
 ```
 
-***REMOVED******REMOVED*** ⚠️ Troubleshooting
+## ⚠️ Troubleshooting
 
-***REMOVED******REMOVED******REMOVED*** Error: "Cannot find module '../../assets/badwords/badwords_es.txt'"
+### Error: "Cannot find module '../../assets/badwords/badwords_es.txt'"
 
 **Solución:**
 1. Verifica que los archivos existen en `assets/badwords/`
 2. Reinicia Metro con cache limpio: `npm start -- --reset-cache`
 3. Verifica que `metro.config.js` incluye `.txt` en `assetExts`
 
-***REMOVED******REMOVED******REMOVED*** Error: "Diccionarios no cargados"
+### Error: "Diccionarios no cargados"
 
 **Solución:**
 1. Asegúrate de llamar `loadBadWords()` antes de usar `censorText()`
 2. Verifica que el hook `useCensorText({ autoLoad: true })` está configurado
 3. Espera a que `ready` sea `true` antes de censurar
 
-***REMOVED******REMOVED******REMOVED*** Performance lenta
+### Performance lenta
 
 **Solución:**
 1. Asegúrate de cargar los diccionarios solo una vez
 2. Usa `useCensorText` con debounce para inputs en tiempo real
 3. Verifica que no estás recreando el hook en cada render
 
-***REMOVED******REMOVED******REMOVED*** Palabras no se censuran
+### Palabras no se censuran
 
 **Solución:**
 1. Verifica que la palabra está en el diccionario correspondiente
 2. Prueba agregar `!` al inicio si es una palabra agresiva
 3. Revisa que la normalización está funcionando correctamente
 
-***REMOVED******REMOVED*** 📊 Estadísticas
+## 📊 Estadísticas
 
 Para monitorear el uso del sistema:
 
@@ -323,14 +323,14 @@ censorCount++;
 console.log(`Censuras: ${censorCount}, Con ofensas: ${offensiveCount}`);
 ```
 
-***REMOVED******REMOVED*** 🔄 Actualización de Diccionarios
+## 🔄 Actualización de Diccionarios
 
-***REMOVED******REMOVED******REMOVED*** Opción 1: Actualización Local
+### Opción 1: Actualización Local
 
 1. Edita `assets/badwords/badwords_es.txt` o `badwords_en.txt`
 2. Reinicia la app para cargar los nuevos diccionarios
 
-***REMOVED******REMOVED******REMOVED*** Opción 2: Actualización Remota
+### Opción 2: Actualización Remota
 
 1. Hospeda los archivos en un servidor público:
    ```
@@ -349,7 +349,7 @@ console.log(`Censuras: ${censorCount}, Con ofensas: ${offensiveCount}`);
 
 3. Los diccionarios se actualizarán automáticamente cada 7 días
 
-***REMOVED******REMOVED*** ✅ Checklist de Implementación
+## ✅ Checklist de Implementación
 
 - [ ] Todos los archivos creados y en su lugar
 - [ ] Metro bundler reiniciado con cache limpio
@@ -361,7 +361,7 @@ console.log(`Censuras: ${censorCount}, Con ofensas: ${offensiveCount}`);
 - [ ] Notificaciones de censura implementadas
 - [ ] Sistema documentado para el equipo
 
-***REMOVED******REMOVED*** 📝 Próximos Pasos
+## 📝 Próximos Pasos
 
 1. **Integrar en todos los formularios de texto** (comentarios, mensajes, reviews)
 2. **Agregar analytics** para monitorear uso y efectividad
@@ -369,7 +369,7 @@ console.log(`Censuras: ${censorCount}, Con ofensas: ${offensiveCount}`);
 4. **Actualizar diccionarios** periódicamente según feedback
 5. **Implementar sistema de reportes** para contenido que evada el filtro
 
-***REMOVED******REMOVED*** 🤝 Soporte
+## 🤝 Soporte
 
 Si tienes problemas:
 1. Revisa este documento completo

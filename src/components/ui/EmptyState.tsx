@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   },
   actionLabel: {
     ...typography.variants.bodySmall,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: "600",
   },
 });

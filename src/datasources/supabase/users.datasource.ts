@@ -9,7 +9,6 @@ type UsersRow = {
   usr_nombre: string;
   usr_apellido?: string | null;
   usr_email: string;
-  usr_clave?: string | null;
   usr_auth_provider?: string | null;
   usr_email_verificado?: string | null;
   usr_celular?: string | null;
@@ -20,6 +19,9 @@ type UsersRow = {
   usr_rol: number;
 };
 
+const USER_COLUMNS =
+  "usr_id, usr_auth_uid, usr_nombre, usr_apellido, usr_email, usr_auth_provider, usr_email_verificado, usr_celular, usr_codigo_pais, usr_foto_perfil, usr_fecha_registro, usr_activo, usr_rol";
+
 function mapRowToUser(row: UsersRow): User {
   return {
     id: row.usr_id,
@@ -27,7 +29,6 @@ function mapRowToUser(row: UsersRow): User {
     firstName: row.usr_nombre,
     lastName: row.usr_apellido ?? null,
     email: row.usr_email,
-    password: row.usr_clave ?? null,
     authProvider: (row.usr_auth_provider as AuthProvider) ?? null,
     emailVerified: (row.usr_email_verificado as any) ?? null,
     phone: row.usr_celular ?? null,
@@ -47,7 +48,6 @@ function mapUserToRow(user: Partial<User>): Partial<UsersRow> {
   if (user.firstName !== undefined) row.usr_nombre = user.firstName;
   if (user.lastName !== undefined) row.usr_apellido = user.lastName;
   if (user.email !== undefined) row.usr_email = user.email;
-  if (user.password !== undefined) row.usr_clave = user.password;
   if (user.authProvider !== undefined)
     row.usr_auth_provider = user.authProvider;
   if (user.emailVerified !== undefined)
@@ -68,7 +68,7 @@ export const UsersDatasource = {
   async getById(id: number): Promise<User> {
     const { data, error } = await db
       .from("usuarios")
-      .select("*")
+      .select(USER_COLUMNS)
       .eq("usr_id", id)
       .single();
 
@@ -79,7 +79,7 @@ export const UsersDatasource = {
   async getByEmail(email: string): Promise<User | null> {
     const { data, error } = await db
       .from("usuarios")
-      .select("*")
+      .select(USER_COLUMNS)
       .eq("usr_email", email)
       .maybeSingle();
 
@@ -93,7 +93,7 @@ export const UsersDatasource = {
     const { data, error } = await db
       .from("usuarios")
       .insert(payload)
-      .select("*")
+      .select(USER_COLUMNS)
       .single();
 
     if (error) throw error;
@@ -106,7 +106,7 @@ export const UsersDatasource = {
     const { data, error } = await db
       .from("usuarios")
       .upsert(payload, { onConflict: "usr_id" })
-      .select("*")
+      .select(USER_COLUMNS)
       .single();
 
     if (error) throw error;
@@ -119,7 +119,7 @@ export const UsersDatasource = {
       .from("usuarios")
       .update(payload)
       .eq("usr_id", id)
-      .select("*")
+      .select(USER_COLUMNS)
       .single();
     if (error) throw error;
     return mapRowToUser(data as UsersRow);

@@ -29,9 +29,24 @@ function mapAuthUser(user: any): AuthUser {
 }
 
 export const AuthRepositoryImpl: AuthRepository = {
-  async signUpWithEmail(email: string, password: string): Promise<AuthUser> {
-    const { data, error } = await supabase.auth.signUp({ email, password });
+  async signUpWithEmail(
+    email: string,
+    password: string,
+    metadata?: Record<string, unknown>,
+  ): Promise<AuthUser> {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: metadata },
+    });
     if (error) throw error;
+
+    // Supabase devuelve un usuario sin identidades si el correo ya existe
+    if (data.user?.identities?.length === 0) {
+      throw Object.assign(new Error("User already registered"), {
+        code: "user_already_exists",
+      });
+    }
 
     if (!data.user) {
       return {
@@ -92,12 +107,13 @@ export const AuthRepositoryImpl: AuthRepository = {
 
   async getCurrentAuthUser(): Promise<AuthUser | null> {
     // Primero verificamos si hay una sesión activa
-    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    const { data: sessionData, error: sessionError } =
+      await supabase.auth.getSession();
     if (sessionError) {
       console.error("Error al obtener sesión:", sessionError);
       return null;
     }
-    
+
     // Si no hay sesión, retornamos null sin error
     if (!sessionData?.session) {
       return null;

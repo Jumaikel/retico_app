@@ -1,12 +1,12 @@
-***REMOVED*** Resumen: Google Sign-In Implementation
+# Resumen: Google Sign-In Implementation
 
-***REMOVED******REMOVED*** ✅ Implementación Completada
+## ✅ Implementación Completada
 
 Se ha implementado el sistema completo de autenticación con Google usando Supabase OAuth y almacenamiento en base de datos PostgreSQL.
 
-***REMOVED******REMOVED*** 📁 Archivos Modificados/Creados
+## 📁 Archivos Modificados/Creados
 
-***REMOVED******REMOVED******REMOVED*** Modificados:
+### Modificados:
 1. **[auth.service.ts](../src/features/auth/services/auth.service.ts)**
    - ✅ Importación de repositorios OAuth
    - ✅ Función `loginWithGoogle()` completamente reescrita
@@ -25,7 +25,7 @@ Se ha implementado el sistema completo de autenticación con Google usando Supab
    - ✅ Corrección de firma del método `create()` para excluir `linkedAt`
    - ✅ Generación automática de timestamp en linkedAt
 
-***REMOVED******REMOVED******REMOVED*** Creados:
+### Creados:
 1. **[GOOGLE_SIGNIN_IMPLEMENTATION.md](../docs/GOOGLE_SIGNIN_IMPLEMENTATION.md)**
    - Documentación técnica completa
    - Diagramas de flujo
@@ -38,19 +38,19 @@ Se ha implementado el sistema completo de autenticación con Google usando Supab
    - Consultas útiles para monitoreo
    - Verificación de proveedor GOOGLE
 
-***REMOVED******REMOVED*** 🔄 Flujo Implementado
+## 🔄 Flujo Implementado
 
-***REMOVED******REMOVED******REMOVED*** 1. Usuario Click en Botón
+### 1. Usuario Click en Botón
 ```
 LoginScreen → handleGoogleSignIn()
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. OAuth Flow
+### 2. OAuth Flow
 ```
 signInWithGoogleOAuth() → Google OAuth → Callback → Supabase Session
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Procesamiento de Datos
+### 3. Procesamiento de Datos
 ```
 loginWithGoogle() →
   ↓
@@ -63,14 +63,14 @@ loginWithGoogle() →
   4. Retornar AuthResult
 ```
 
-***REMOVED******REMOVED******REMOVED*** 4. Guardar en Store y Redirigir
+### 4. Guardar en Store y Redirigir
 ```
 setAuth(user, authUser) → Router según rol
 ```
 
-***REMOVED******REMOVED*** 📊 Estructura de Base de Datos
+## 📊 Estructura de Base de Datos
 
-***REMOVED******REMOVED******REMOVED*** Tablas Utilizadas:
+### Tablas Utilizadas:
 
 1. **usuarios** - Usuario principal
    - usr_auth_provider: "GOOGLE"
@@ -85,7 +85,7 @@ setAuth(user, authUser) → Router según rol
 3. **oauth_proveedores** - Catálogo de proveedores
    - Debe existir registro con oap_nombre = "GOOGLE"
 
-***REMOVED******REMOVED*** 🎯 Escenarios Manejados
+## 🎯 Escenarios Manejados
 
 ✅ **Escenario A: Usuario Nuevo**
 - Crea usuario en `usuarios`
@@ -102,28 +102,28 @@ setAuth(user, authUser) → Router según rol
 - Actualiza datos si cambiaron (nombre, foto)
 - Acceso inmediato
 
-***REMOVED******REMOVED*** ⚙️ Configuración Requerida
+## ⚙️ Configuración Requerida
 
-***REMOVED******REMOVED******REMOVED*** 1. Supabase Dashboard
+### 1. Supabase Dashboard
 ```
 Authentication → Providers → Google
 - Habilitar Google provider
 - Configurar Client ID y Secret
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. Google Cloud Console
+### 2. Google Cloud Console
 ```
 OAuth 2.0 Client IDs
 - Redirect URI: https://<project>.supabase.co/auth/v1/callback
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Base de Datos
+### 3. Base de Datos
 ```sql
 -- Ejecutar: docs/setup_google_signin.sql
 INSERT INTO oauth_proveedores (oap_nombre) VALUES ('GOOGLE');
 ```
 
-***REMOVED******REMOVED******REMOVED*** 4. app.json
+### 4. app.json
 ```json
 {
   "expo": {
@@ -132,9 +132,9 @@ INSERT INTO oauth_proveedores (oap_nombre) VALUES ('GOOGLE');
 }
 ```
 
-***REMOVED******REMOVED*** 🧪 Testing Checklist
+## 🧪 Testing Checklist
 
-***REMOVED******REMOVED******REMOVED*** Usuario Nuevo
+### Usuario Nuevo
 - [ ] Click en "Continuar con Google"
 - [ ] Autorizar en Google
 - [ ] Verificar registro en `usuarios`
@@ -142,21 +142,21 @@ INSERT INTO oauth_proveedores (oap_nombre) VALUES ('GOOGLE');
 - [ ] Verificar vinculación correcta
 - [ ] Verificar redirección según rol
 
-***REMOVED******REMOVED******REMOVED*** Usuario Existente LOCAL
+### Usuario Existente LOCAL
 - [ ] Crear usuario con email/password
 - [ ] Login con Google (mismo email)
 - [ ] Verificar cambio de provider
 - [ ] Verificar creación de oauth_cuenta
 - [ ] Verificar datos preservados
 
-***REMOVED******REMOVED******REMOVED*** Login Recurrente
+### Login Recurrente
 - [ ] Login con Google (ya registrado)
 - [ ] Verificar acceso inmediato
 - [ ] Cambiar foto en Google
 - [ ] Login nuevamente
 - [ ] Verificar actualización de foto
 
-***REMOVED******REMOVED*** 🔐 Seguridad
+## 🔐 Seguridad
 
 ✅ Email único por usuario
 ✅ Sesión gestionada por Supabase
@@ -165,21 +165,21 @@ INSERT INTO oauth_proveedores (oap_nombre) VALUES ('GOOGLE');
 ✅ Vinculación segura de cuentas
 ✅ Validación de proveedor en BD
 
-***REMOVED******REMOVED*** 🐛 Manejo de Errores
+## 🐛 Manejo de Errores
 
-***REMOVED******REMOVED******REMOVED*** Errores Implementados:
+### Errores Implementados:
 - **PROVIDER_NOT_FOUND**: Proveedor GOOGLE no existe en BD
 - **USER_NOT_FOUND**: Error al crear/encontrar usuario
 - **GOOGLE_LOGIN_ERROR**: Error genérico de OAuth
 
-***REMOVED******REMOVED******REMOVED*** UI de Errores:
+### UI de Errores:
 - Mensajes claros para el usuario
 - Logging en consola para debugging
 - Estados de loading durante proceso
 
-***REMOVED******REMOVED*** 📝 Código Clave
+## 📝 Código Clave
 
-***REMOVED******REMOVED******REMOVED*** Extracción de Datos de Google
+### Extracción de Datos de Google
 ```typescript
 const firstName = 
   (authUser.metadata?.name as string) ||
@@ -192,7 +192,7 @@ const profilePicture =
   null;
 ```
 
-***REMOVED******REMOVED******REMOVED*** Vinculación de Cuenta OAuth
+### Vinculación de Cuenta OAuth
 ```typescript
 const oauthAccount = await oauthAccountsRepo.create({
   externalId: authUser.authUid,
@@ -205,9 +205,9 @@ const oauthAccount = await oauthAccountsRepo.create({
 });
 ```
 
-***REMOVED******REMOVED*** 📈 Estadísticas Útiles
+## 📈 Estadísticas Útiles
 
-***REMOVED******REMOVED******REMOVED*** Query de Monitoreo
+### Query de Monitoreo
 ```sql
 -- Ver distribución de proveedores
 SELECT 
@@ -217,7 +217,7 @@ FROM usuarios
 GROUP BY usr_auth_provider;
 ```
 
-***REMOVED******REMOVED******REMOVED*** Query de Cuentas OAuth
+### Query de Cuentas OAuth
 ```sql
 -- Ver todas las cuentas OAuth de Google
 SELECT * FROM oauth_cuentas oac
@@ -225,7 +225,7 @@ JOIN oauth_proveedores op ON oac.oac_oauth_proveedor = op.oap_id
 WHERE op.oap_nombre = 'GOOGLE';
 ```
 
-***REMOVED******REMOVED*** 🚀 Próximos Pasos Sugeridos
+## 🚀 Próximos Pasos Sugeridos
 
 1. **Testing Completo**
    - Probar los 3 escenarios en desarrollo
@@ -243,7 +243,7 @@ WHERE op.oap_nombre = 'GOOGLE';
    - Agregar desvinculación de cuentas
    - Dashboard de cuentas vinculadas
 
-***REMOVED******REMOVED*** ✨ Características Implementadas
+## ✨ Características Implementadas
 
 ✅ OAuth flow completo con Supabase
 ✅ Almacenamiento en tablas `usuarios` y `oauth_cuentas`

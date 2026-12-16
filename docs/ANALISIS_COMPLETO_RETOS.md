@@ -1,4 +1,4 @@
-***REMOVED*** Análisis Completo del Módulo de Retos y Postulaciones
+# Análisis Completo del Módulo de Retos y Postulaciones
 
 **Fecha de Análisis:** 24 de enero de 2026  
 **Última Actualización:** 27 de enero de 2026  
@@ -7,11 +7,11 @@
 
 ---
 
-***REMOVED******REMOVED*** 📌 Resumen Ejecutivo
+## 📌 Resumen Ejecutivo
 
 El módulo de **Retos y Postulaciones** permite a los usuarios crear retos deportivos (cuando necesitan contrincante en una reserva) y a otros jugadores postularse a esos retos. El sistema actual está funcional pero requiere mejoras significativas en UX, filtros, gestión de jugadores y visualización de estados.
 
-***REMOVED******REMOVED******REMOVED*** Conceptos Clave
+### Conceptos Clave
 
 - **RETO (Challenge):** Se crea automáticamente cuando una reserva tiene `rsv_necesita_rival = 'SI'`. Almacenado en tabla `retos` vinculado por `reservas.rsv_reto → retos.rto_id`.
 - **POSTULACIÓN (Application):** Cuando un usuario aplica a un reto. Almacenado en tabla `reto_postulaciones`.
@@ -20,59 +20,59 @@ El módulo de **Retos y Postulaciones** permite a los usuarios crear retos depor
 
 ---
 
-***REMOVED******REMOVED*** 📂 Estructura del Módulo
+## 📂 Estructura del Módulo
 
 ```
 src/features/proposals/
-├── applications/                ***REMOVED*** Lógica de postulaciones
-│   └── applications.service.ts  ***REMOVED*** CRUD de postulaciones
-├── challenges/                  ***REMOVED*** Lógica de retos
-│   └── challenges.service.ts    ***REMOVED*** Feed, detalle, creación de retos
-├── components/                  ***REMOVED*** Componentes UI reutilizables
-│   ├── ApplyModal.tsx          ***REMOVED*** Modal para postularse (con stepper de jugadores)
-│   ├── ChallengeCard.tsx       ***REMOVED*** Tarjeta de reto en el feed
-│   ├── ChallengeCardSkeleton.tsx ***REMOVED*** Skeleton loader para cards
-│   ├── ChallengeFilters.tsx    ***REMOVED*** Filtros del feed (estado, deporte, distancia, favoritas)
-│   ├── ChallengeEmptyState.tsx ***REMOVED*** Estado vacío con variantes contextuales
-│   ├── EditPlayersModal.tsx    ***REMOVED*** Modal para editar jugadores confirmados
-│   ├── FAB.tsx                 ***REMOVED*** Botón flotante "Crear"
-│   ├── ProposalDetailHeader.tsx ***REMOVED*** Header del detalle
-│   ├── ParticipantRow.tsx      ***REMOVED*** Fila de participante con acciones
-│   ├── PlayerProgressBar.tsx   ***REMOVED*** Barra de progreso de jugadores
-│   ├── OrganizerCard.tsx       ***REMOVED*** Tarjeta del organizador
-│   ├── LocationCard.tsx        ***REMOVED*** Tarjeta de ubicación (cancha)
-│   ├── ProposalSection.tsx     ***REMOVED*** Sección genérica
-│   ├── SuccessModal.tsx        ***REMOVED*** Modal de éxito
-│   └── index.ts                ***REMOVED*** Exports públicos
-├── hooks/                       ***REMOVED*** React Query hooks
-│   ├── useChallengesFeed.ts    ***REMOVED*** Feed infinito con filtros
-│   ├── useChallengeDetail.ts   ***REMOVED*** Detalle de un reto
-│   ├── useApplicationMutations.ts ***REMOVED*** Mutations: apply, cancel
-│   ├── useLocation.ts          ***REMOVED*** Geolocalización para filtros
-│   ├── useProposalMutations.ts ***REMOVED*** Mutations de propuestas
-│   └── index.ts                ***REMOVED*** Exports públicos
-├── screens/                     ***REMOVED*** Pantallas principales
-│   ├── RetosScreen.tsx         ***REMOVED*** 🎯 PRINCIPAL: Feed de retos con tabs
-│   ├── ProposalDetailScreen.tsx ***REMOVED*** Detalle de reto/propuesta
-│   ├── ProposalParticipantsScreen.tsx ***REMOVED*** Gestión de postulantes
-│   ├── CreateProposalScreen.tsx ***REMOVED*** Crear nueva propuesta/reto
-│   └── index.ts                ***REMOVED*** Exports públicos
+├── applications/                # Lógica de postulaciones
+│   └── applications.service.ts  # CRUD de postulaciones
+├── challenges/                  # Lógica de retos
+│   └── challenges.service.ts    # Feed, detalle, creación de retos
+├── components/                  # Componentes UI reutilizables
+│   ├── ApplyModal.tsx          # Modal para postularse (con stepper de jugadores)
+│   ├── ChallengeCard.tsx       # Tarjeta de reto en el feed
+│   ├── ChallengeCardSkeleton.tsx # Skeleton loader para cards
+│   ├── ChallengeFilters.tsx    # Filtros del feed (estado, deporte, distancia, favoritas)
+│   ├── ChallengeEmptyState.tsx # Estado vacío con variantes contextuales
+│   ├── EditPlayersModal.tsx    # Modal para editar jugadores confirmados
+│   ├── FAB.tsx                 # Botón flotante "Crear"
+│   ├── ProposalDetailHeader.tsx # Header del detalle
+│   ├── ParticipantRow.tsx      # Fila de participante con acciones
+│   ├── PlayerProgressBar.tsx   # Barra de progreso de jugadores
+│   ├── OrganizerCard.tsx       # Tarjeta del organizador
+│   ├── LocationCard.tsx        # Tarjeta de ubicación (cancha)
+│   ├── ProposalSection.tsx     # Sección genérica
+│   ├── SuccessModal.tsx        # Modal de éxito
+│   └── index.ts                # Exports públicos
+├── hooks/                       # React Query hooks
+│   ├── useChallengesFeed.ts    # Feed infinito con filtros
+│   ├── useChallengeDetail.ts   # Detalle de un reto
+│   ├── useApplicationMutations.ts # Mutations: apply, cancel
+│   ├── useLocation.ts          # Geolocalización para filtros
+│   ├── useProposalMutations.ts # Mutations de propuestas
+│   └── index.ts                # Exports públicos
+├── screens/                     # Pantallas principales
+│   ├── RetosScreen.tsx         # 🎯 PRINCIPAL: Feed de retos con tabs
+│   ├── ProposalDetailScreen.tsx # Detalle de reto/propuesta
+│   ├── ProposalParticipantsScreen.tsx # Gestión de postulantes
+│   ├── CreateProposalScreen.tsx # Crear nueva propuesta/reto
+│   └── index.ts                # Exports públicos
 ├── services/
-│   └── notifications.service.ts ***REMOVED*** Notificaciones push
-├── shared/                      ***REMOVED*** Código compartido
-│   ├── types.ts                ***REMOVED*** ViewModels, filtros, enums
-│   ├── mappers.ts              ***REMOVED*** Entity → ViewModel
-│   └── rules.ts                ***REMOVED*** Reglas de negocio
+│   └── notifications.service.ts # Notificaciones push
+├── shared/                      # Código compartido
+│   ├── types.ts                # ViewModels, filtros, enums
+│   ├── mappers.ts              # Entity → ViewModel
+│   └── rules.ts                # Reglas de negocio
 └── utils/
-    ├── geo.ts                  ***REMOVED*** Cálculo de distancias
-    └── proposalMappers.ts      ***REMOVED*** Mappers (deprecated)
+    ├── geo.ts                  # Cálculo de distancias
+    └── proposalMappers.ts      # Mappers (deprecated)
 ```
 
 ---
 
-***REMOVED******REMOVED*** 🖼️ Pantallas del Módulo
+## 🖼️ Pantallas del Módulo
 
-***REMOVED******REMOVED******REMOVED*** 1. **RetosScreen.tsx** - Pantalla Principal del Feed
+### 1. **RetosScreen.tsx** - Pantalla Principal del Feed
 
 **Ubicación:** `src/features/proposals/screens/RetosScreen.tsx`
 
@@ -119,7 +119,7 @@ Pantalla principal donde los usuarios ven todos los retos disponibles cerca de s
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 2. **ProposalDetailScreen.tsx** - Detalle de Reto
+### 2. **ProposalDetailScreen.tsx** - Detalle de Reto
 
 **Ubicación:** `src/features/proposals/screens/ProposalDetailScreen.tsx`
 
@@ -176,7 +176,7 @@ Muestra todos los detalles de un reto específico y permite postularse o gestion
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 3. **ProposalParticipantsScreen.tsx** - Gestión de Postulantes
+### 3. **ProposalParticipantsScreen.tsx** - Gestión de Postulantes
 
 **Ubicación:** `src/features/proposals/screens/ProposalParticipantsScreen.tsx`
 
@@ -221,7 +221,7 @@ Permite al organizador gestionar las postulaciones a su reto (aceptar/rechazar).
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 4. **CreateProposalScreen.tsx** - Crear Reto
+### 4. **CreateProposalScreen.tsx** - Crear Reto
 
 **Ubicación:** `src/features/proposals/screens/CreateProposalScreen.tsx`
 
@@ -263,7 +263,7 @@ Permite crear una nueva propuesta/reto desde cero.
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 5. **ProposalsScreen.tsx** - Feed Legacy
+### 5. **ProposalsScreen.tsx** - Feed Legacy
 
 **Ubicación:** `src/features/proposals/screens/ProposalsScreen.tsx`
 
@@ -274,9 +274,9 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED*** 🔧 Componentes Principales
+## 🔧 Componentes Principales
 
-***REMOVED******REMOVED******REMOVED*** **ChallengeCard.tsx** - Tarjeta de Reto en el Feed
+### **ChallengeCard.tsx** - Tarjeta de Reto en el Feed
 
 **Propósito:** Muestra un reto en el feed de manera compacta.
 
@@ -303,7 +303,7 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **ChallengeFilters.tsx** - Sistema de Filtros
+### **ChallengeFilters.tsx** - Sistema de Filtros
 
 **Propósito:** Barra de filtros horizontales para el feed.
 
@@ -336,7 +336,7 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **ApplyModal.tsx** - Modal de Postulación
+### **ApplyModal.tsx** - Modal de Postulación
 
 **Propósito:** Permite al usuario especificar cuántos jugadores trae al postularse.
 
@@ -361,9 +361,9 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED*** 🪝 Hooks Principales
+## 🪝 Hooks Principales
 
-***REMOVED******REMOVED******REMOVED*** **useChallengesFeed.ts** - Feed Infinito con Filtros
+### **useChallengesFeed.ts** - Feed Infinito con Filtros
 
 **Propósito:** Hook principal para el feed de retos con paginación infinita.
 
@@ -400,7 +400,7 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **useApplicationMutations.ts** - Mutaciones de Postulación
+### **useApplicationMutations.ts** - Mutaciones de Postulación
 
 **Propósito:** Gestiona las mutaciones de postulaciones (aplicar, cancelar).
 
@@ -426,15 +426,15 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED*** 🎯 Servicios (Business Logic)
+## 🎯 Servicios (Business Logic)
 
-***REMOVED******REMOVED******REMOVED*** **ChallengesService** - Lógica de Retos
+### **ChallengesService** - Lógica de Retos
 
 **Ubicación:** `src/features/proposals/challenges/challenges.service.ts`
 
 **Funciones Principales:**
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `getChallengeFeed(filters, currentUserId, pagination, geoFilter)`
+#### `getChallengeFeed(filters, currentUserId, pagination, geoFilter)`
 
 **Propósito:** Obtiene el feed de retos con filtros complejos.
 
@@ -491,7 +491,7 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `getChallengeDetail(challengeId, currentUserId)`
+#### `getChallengeDetail(challengeId, currentUserId)`
 
 **Propósito:** Obtiene el detalle completo de un reto.
 
@@ -522,13 +522,13 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **ApplicationsService** - Lógica de Postulaciones
+### **ApplicationsService** - Lógica de Postulaciones
 
 **Ubicación:** `src/features/proposals/applications/applications.service.ts`
 
 **Funciones Principales:**
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `applyToChallenge(input: ApplyToChallengeInput)`
+#### `applyToChallenge(input: ApplyToChallengeInput)`
 
 **Parámetros:**
 ```typescript
@@ -563,7 +563,7 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `acceptApplication(applicationId)`
+#### `acceptApplication(applicationId)`
 
 **Lógica:**
 
@@ -587,7 +587,7 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `rejectApplication(applicationId)`
+#### `rejectApplication(applicationId)`
 
 **Lógica:**
 
@@ -599,7 +599,7 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `cancelApplication(applicationId)`
+#### `cancelApplication(applicationId)`
 
 **Lógica:**
 
@@ -612,9 +612,9 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED*** 📊 ViewModels y Tipos
+## 📊 ViewModels y Tipos
 
-***REMOVED******REMOVED******REMOVED*** **ChallengeFeedItemVM** - Item del Feed
+### **ChallengeFeedItemVM** - Item del Feed
 
 ```typescript
 {
@@ -644,7 +644,7 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **ChallengeDetailVM** - Detalle Completo
+### **ChallengeDetailVM** - Detalle Completo
 
 ```typescript
 {
@@ -672,7 +672,7 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **ApplicationVM** - Postulación
+### **ApplicationVM** - Postulación
 
 ```typescript
 {
@@ -691,11 +691,11 @@ Versión legacy del feed de propuestas. Similar a `RetosScreen` pero con nomencl
 
 ---
 
-***REMOVED******REMOVED*** 🔍 Reglas de Negocio (Business Rules)
+## 🔍 Reglas de Negocio (Business Rules)
 
 **Ubicación:** `src/features/proposals/shared/rules.ts`
 
-***REMOVED******REMOVED******REMOVED*** **canUserApply()**
+### **canUserApply()**
 
 Valida si un usuario puede postularse a un reto.
 
@@ -716,7 +716,7 @@ Valida si un usuario puede postularse a un reto.
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **canAcceptApplication()**
+### **canAcceptApplication()**
 
 Valida si un organizador puede aceptar una postulación.
 
@@ -727,7 +727,7 @@ Valida si un organizador puede aceptar una postulación.
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **getStatusAfterAccept()**
+### **getStatusAfterAccept()**
 
 Determina el nuevo estado del reto después de aceptar una postulación.
 
@@ -745,7 +745,7 @@ return currentStatus; // Mantiene OPEN
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **isExpired(expiresAt: string)**
+### **isExpired(expiresAt: string)**
 
 Verifica si un reto expiró.
 
@@ -755,7 +755,7 @@ return new Date() > new Date(expiresAt);
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **calculateDefaultExpiration(date: string, time: string)**
+### **calculateDefaultExpiration(date: string, time: string)**
 
 Calcula la fecha de expiración por defecto (24h antes del partido).
 
@@ -767,11 +767,11 @@ return expirationDate.toISOString();
 
 ---
 
-***REMOVED******REMOVED*** 🗺️ Utilidades Geo
+## 🗺️ Utilidades Geo
 
 **Ubicación:** `src/features/proposals/utils/geo.ts`
 
-***REMOVED******REMOVED******REMOVED*** **calculateDistance()**
+### **calculateDistance()**
 
 Calcula distancia entre dos coordenadas usando fórmula Haversine.
 
@@ -789,7 +789,7 @@ Calcula distancia entre dos coordenadas usando fórmula Haversine.
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** **DISTANCE_FILTER_OPTIONS**
+### **DISTANCE_FILTER_OPTIONS**
 
 Constante con opciones de filtro de distancia:
 ```typescript
@@ -803,11 +803,11 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED*** 🔔 Sistema de Notificaciones
+## 🔔 Sistema de Notificaciones
 
 **Ubicación:** `src/features/proposals/services/notifications.service.ts`
 
-***REMOVED******REMOVED******REMOVED*** Funciones Disponibles:
+### Funciones Disponibles:
 
 1. **notifyNewApplication(organizerId, applicantName)**
    - Envía: "Nueva postulación de [nombre]"
@@ -825,14 +825,14 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED*** 🐛 Problemas Identificados (Antes de Mejoras)
+## 🐛 Problemas Identificados (Antes de Mejoras)
 
-***REMOVED******REMOVED******REMOVED*** 1. **Base de Datos**
+### 1. **Base de Datos**
 
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 2. **Feed de Retos**
+### 2. **Feed de Retos**
 
 ❌ **Contador "0/2 jugadores" en ChallengeCard está deprecated**
 - Impacto: Confunde al usuario, ya que la gestión será manual
@@ -848,7 +848,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 3. **Filtros**
+### 3. **Filtros**
 
 ❌ **UI de filtros es básica y poco atractiva**
 - Impacto: Mala experiencia de usuario
@@ -864,7 +864,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 4. **Gestión de Jugadores**
+### 4. **Gestión de Jugadores**
 
 ❌ **Contador de jugadores es automático, debería ser manual**
 - Impacto: Organizador no puede actualizar manualmente cuántos jugadores ya tiene
@@ -880,7 +880,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 5. **Experiencia de Usuario**
+### 5. **Experiencia de Usuario**
 
 ❌ **Modal de postulación no tiene mensaje recordatorio**
 - Impacto: Usuario no sabe que debe coordinar con el organizador
@@ -896,7 +896,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 6. **Estados del Reto**
+### 6. **Estados del Reto**
 
 ❌ **Retos expirados siguen apareciendo en feed "Todos"**
 - Impacto: Feed con retos obsoletos
@@ -908,13 +908,13 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED*** 📝 MEJORAS PENDIENTES (LISTA DEL USUARIO)
+## 📝 MEJORAS PENDIENTES (LISTA DEL USUARIO)
 
 > **Actualizado:** 24 de enero de 2026 - Implementaciones completadas ✅
 > 
 > **Última actualización UI:** 25 de enero de 2026 - Rediseño de tabs y colores ✅
 
-***REMOVED******REMOVED******REMOVED*** 🎨 1. Mejora de Filtros
+### 🎨 1. Mejora de Filtros
 
 **Objetivo:** Rediseñar sistema de filtros con UI atractiva y funcional.
 
@@ -946,7 +946,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 📑 2. Sistema de Tabs en RetosScreen
+### 📑 2. Sistema de Tabs en RetosScreen
 
 **Objetivo:** Separar el feed en tabs deslizables para mejor organización.
 
@@ -976,7 +976,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 🃏 3. Mejoras en ChallengeCard
+### 🃏 3. Mejoras en ChallengeCard
 
 **Objetivo:** Hacer el card más atractivo y claro para motivar interacción.
 
@@ -1021,7 +1021,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 👥 4. Gestión Manual de Jugadores
+### 👥 4. Gestión Manual de Jugadores
 
 **Objetivo:** Permitir al organizador editar manualmente la cantidad de jugadores confirmados.
 
@@ -1053,7 +1053,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 🔒 5. Cierre Automático de Retos
+### 🔒 5. Cierre Automático de Retos
 
 **Objetivo:** Cerrar retos cuando se completa el cupo y hacerlos visibles en dashboard.
 
@@ -1083,7 +1083,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 💬 6. Integración Mejorada con Mensajes
+### 💬 6. Integración Mejorada con Mensajes
 
 **Objetivo:** Facilitar la comunicación entre organizador y postulantes.
 
@@ -1109,7 +1109,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 🎭 7. Diferenciación de Vistas Organizador vs. Postulante
+### 🎭 7. Diferenciación de Vistas Organizador vs. Postulante
 
 **Objetivo:** Mostrar información relevante según el rol del usuario.
 
@@ -1134,7 +1134,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 🗃️ 8. Mejoras en Base de Datos
+### 🗃️ 8. Mejoras en Base de Datos
 
 **Objetivo:** Agregar columnas faltantes para soportar nuevas funcionalidades.
 
@@ -1155,7 +1155,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 🧹 9. Limpieza y Refactorización
+### 🧹 9. Limpieza y Refactorización
 
 **Objetivo:** Eliminar código legacy y optimizar performance.
 
@@ -1188,7 +1188,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 🎨 10. Mejoras de UX/UI Generales
+### 🎨 10. Mejoras de UX/UI Generales
 
 **Objetivo:** Mejorar la experiencia visual y de interacción.
 
@@ -1238,7 +1238,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED*** 📊 Diagrama de Flujo de Retos
+## 📊 Diagrama de Flujo de Retos
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -1311,30 +1311,30 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED*** 🚀 Próximos Pasos Recomendados
+## 🚀 Próximos Pasos Recomendados
 
-***REMOVED******REMOVED******REMOVED*** **Sprint 1: Fundamentos (Alta Prioridad)**
+### **Sprint 1: Fundamentos (Alta Prioridad)**
 
 1. Agregar columnas faltantes en BD (`rtp_cantidad_jugadores`, `rto_jugadores_confirmados`)
 2. Implementar sistema de tabs en RetosScreen
 3. Mejorar UI de filtros con theme/styles
 4. Eliminar contador "0/2 jugadores" del ChallengeCard
 
-***REMOVED******REMOVED******REMOVED*** **Sprint 2: Gestión de Jugadores (Alta Prioridad)**
+### **Sprint 2: Gestión de Jugadores (Alta Prioridad)**
 
 1. Implementar edición manual de `playersConfirmed` (solo organizador)
 2. Agregar validación de cupo completo
 3. Implementar cierre automático de retos (OPEN → CONFIRMED)
 4. Mostrar mensaje/descripción del reto en el card
 
-***REMOVED******REMOVED******REMOVED*** **Sprint 3: Mejoras de UX (Media Prioridad)**
+### **Sprint 3: Mejoras de UX (Media Prioridad)**
 
 1. Mejorar call-to-action en ChallengeCard
 2. Integración con perfil para filtro de favoritas
 3. Mensaje predispuesto para chat con coordinador
 4. Diferenciación visual organizador vs. postulante
 
-***REMOVED******REMOVED******REMOVED*** **Sprint 4: Optimización y Pulido (Baja Prioridad)**
+### **Sprint 4: Optimización y Pulido (Baja Prioridad)**
 
 1. Optimizar queries de `getChallengeFeed`
 2. Implementar animaciones y skeleton loaders
@@ -1343,7 +1343,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED*** 📚 Documentación Relacionada
+## 📚 Documentación Relacionada
 
 - [RETOS_Y_POSTULACIONES.md](./RETOS_Y_POSTULACIONES.md) - Documentación técnica detallada
 - [PROPOSALS_CHECKLIST.md](./PROPOSALS_CHECKLIST.md) - Checklist de implementación PR1 y PR2
@@ -1351,7 +1351,7 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED*** 🔗 Referencias
+## 🔗 Referencias
 
 **Pantallas:**
 - [RetosScreen.tsx](../src/features/proposals/screens/RetosScreen.tsx)
@@ -1369,9 +1369,9 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED*** 📊 RESUMEN DE IMPLEMENTACIONES
+## 📊 RESUMEN DE IMPLEMENTACIONES
 
-***REMOVED******REMOVED******REMOVED*** ✅ Completado (24/01/2026)
+### ✅ Completado (24/01/2026)
 
 | Componente | Mejora | Descripción |
 |------------|--------|-------------|
@@ -1385,7 +1385,7 @@ Constante con opciones de filtro de distancia:
 | **Types** | Nuevos campos | `description`, `hasApplied`, `userApplicationStatus` en `ChallengeFeedItemVM` |
 | **Mappers** | Actualizado | `mapToChallengeFeedItem` incluye nuevos campos |
 
-***REMOVED******REMOVED******REMOVED*** ✅ Completado (27/01/2026) - Gestión de Jugadores y Notificaciones
+### ✅ Completado (27/01/2026) - Gestión de Jugadores y Notificaciones
 
 | Componente | Mejora | Descripción |
 |------------|--------|-------------|
@@ -1401,7 +1401,7 @@ Constante con opciones de filtro de distancia:
 | **Notificaciones** | A admin cancha | Cuando se confirma el reto |
 | **Notificaciones** | A participantes | Cuando se confirma el reto (a todos los aceptados) |
 
-***REMOVED******REMOVED******REMOVED*** 🚀 Sugerencias Futuras
+### 🚀 Sugerencias Futuras
 
 1. **Slider de distancia**: Reemplazar chips por slider visual más intuitivo
 2. **Multi-select deportes**: Permitir filtrar por varios deportes
@@ -1411,24 +1411,24 @@ Constante con opciones de filtro de distancia:
 
 ---
 
-***REMOVED******REMOVED*** 📁 Nuevos Archivos (27/01/2026)
+## 📁 Nuevos Archivos (27/01/2026)
 
-***REMOVED******REMOVED******REMOVED*** Componentes - Módulo Proposals
+### Componentes - Módulo Proposals
 
 | Archivo | Propósito |
 |---------|-----------|
 | `PlayerProgressBar.tsx` | Barra de progreso visual para jugadores confirmados |
 | `EditPlayersModal.tsx` | Modal para editar cantidad de jugadores (organizador) |
 
-***REMOVED******REMOVED******REMOVED*** Componentes - Módulo Messages
+### Componentes - Módulo Messages
 
 | Archivo | Propósito |
 |---------|-----------|
 | `ChallengeContextCard.tsx` | Card que muestra contexto del reto al inicio del chat |
 
-***REMOVED******REMOVED******REMOVED*** Servicios - Nuevas Funciones
+### Servicios - Nuevas Funciones
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `updateConfirmedPlayers(challengeId, newCount, currentUserId)`
+#### `updateConfirmedPlayers(challengeId, newCount, currentUserId)`
 ```typescript
 // Actualiza la cantidad de jugadores confirmados
 // Auto-cambia a FULL si alcanza maxPlayers
@@ -1436,7 +1436,7 @@ Constante con opciones de filtro de distancia:
 // Retorna: { challenge, isFull, isConfirmed, notificationsSent }
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `confirmChallenge(challengeId, currentUserId)`
+#### `confirmChallenge(challengeId, currentUserId)`
 ```typescript
 // Confirma el reto (cambia a CONFIRMED)
 // Actualiza la reserva asociada a ACCEPTED
@@ -1445,14 +1445,14 @@ Constante con opciones de filtro de distancia:
 // Retorna: { challenge, reservation, notificationsSent }
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `MessagesService.getChallengeContext(chatId, userId)`
+#### `MessagesService.getChallengeContext(chatId, userId)`
 ```typescript
 // Obtiene información completa del contexto del reto para un chat
 // Incluye: cancha, fecha, hora, deporte, estado de postulación
 // Retorna: ChatChallengeInfo | null
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `MessagesService.sendInitialContextMessage(chatId, userId, context)`
+#### `MessagesService.sendInitialContextMessage(chatId, userId, context)`
 ```typescript
 // Envía mensaje automático con contexto del reto
 // Solo se envía si el chat no tiene mensajes previos
@@ -1460,7 +1460,7 @@ Constante con opciones de filtro de distancia:
 // Retorna: { sent: boolean, error?: string }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Utilidades
+### Utilidades
 
 | Archivo | Función | Propósito |
 |---------|---------|-----------|

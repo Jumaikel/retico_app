@@ -1,12 +1,12 @@
-***REMOVED*** Sistema de Calificación de Jugadores por Reserva
+# Sistema de Calificación de Jugadores por Reserva
 
-***REMOVED******REMOVED*** Descripción
+## Descripción
 
 Esta funcionalidad permite a los administradores de canchas calificar a los jugadores que realizan reservas en su cancha. Las calificaciones ayudan a construir un historial de reputación para cada jugador en la plataforma.
 
-***REMOVED******REMOVED*** Características
+## Características
 
-***REMOVED******REMOVED******REMOVED*** Para Administradores
+### Para Administradores
 
 - **Calificar Jugadores**: Los administradores pueden calificar a los jugadores después de una reserva
 - **Sistema de 5 Estrellas**: Calificación intuitiva de 1 a 5 estrellas con etiquetas descriptivas:
@@ -18,14 +18,14 @@ Esta funcionalidad permite a los administradores de canchas calificar a los juga
 - **Modal Intuitivo**: Interfaz limpia y fácil de usar para calificar
 - **Historial de Calificaciones**: Se mantiene un registro de todas las calificaciones
 
-***REMOVED******REMOVED******REMOVED*** Visualización de Calificaciones
+### Visualización de Calificaciones
 
 - **Promedio de Calificaciones**: Se muestra el promedio de todas las calificaciones del jugador
 - **Visible en Detalle de Reserva**: La calificación promedio aparece junto a la información del jugador
 
-***REMOVED******REMOVED*** Componentes Creados
+## Componentes Creados
 
-***REMOVED******REMOVED******REMOVED*** 1. `usePlayerRatingByReservation` Hook
+### 1. `usePlayerRatingByReservation` Hook
 **Ubicación**: `src/features/reservations/hooks/usePlayerRatingByReservation.ts`
 
 Hook personalizado que gestiona:
@@ -44,7 +44,7 @@ const { rating, isLoading, error, createRating } = usePlayerRatingByReservation(
 const success = await createRating(5);
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. `RatePlayerModal` Componente
+### 2. `RatePlayerModal` Componente
 **Ubicación**: `src/features/reservations/components/ReservationDetailComponents.tsx`
 
 Componente modal que muestra:
@@ -64,9 +64,9 @@ interface RatePlayerModalProps {
 }
 ```
 
-***REMOVED******REMOVED*** Integración en ReservationDetailScreen
+## Integración en ReservationDetailScreen
 
-***REMOVED******REMOVED******REMOVED*** Flujo de Calificación
+### Flujo de Calificación
 
 1. **Acceso**: Solo los administradores (roleId 2 o 3) ven el botón "Calificar Jugador"
 2. **Apertura del Modal**: El administrador hace clic en el botón
@@ -74,7 +74,7 @@ interface RatePlayerModalProps {
 4. **Confirmación**: Presiona "Calificar" para guardar
 5. **Actualización**: La calificación se guarda y el promedio se recalcula automáticamente
 
-***REMOVED******REMOVED******REMOVED*** Código de Integración
+### Código de Integración
 
 ```typescript
 // En ReservationDetailScreen.tsx
@@ -121,9 +121,9 @@ const handleRatePlayer = async (rating: number) => {
 </Modal>
 ```
 
-***REMOVED******REMOVED*** Base de Datos
+## Base de Datos
 
-***REMOVED******REMOVED******REMOVED*** Tabla: `calificaciones_jugador`
+### Tabla: `calificaciones_jugador`
 
 ```sql
 CREATE TABLE calificaciones_jugador (
@@ -134,11 +134,11 @@ CREATE TABLE calificaciones_jugador (
 );
 ```
 
-***REMOVED******REMOVED******REMOVED*** Índices
+### Índices
 - `idx_calificaciones_jugador_usuario`: Para búsquedas rápidas por usuario
 - `idx_calificaciones_jugador_usuario_fecha`: Para ordenar por fecha
 
-***REMOVED******REMOVED*** Cálculo del Promedio
+## Cálculo del Promedio
 
 El promedio se calcula en el hook `usePlayerRatingByReservation`:
 
@@ -149,7 +149,7 @@ if (ratings.length > 0) {
 }
 ```
 
-***REMOVED******REMOVED*** Mejoras Futuras Sugeridas
+## Mejoras Futuras Sugeridas
 
 1. **Comentarios Opcionales**: Permitir que el admin agregue un comentario junto con la calificación
 2. **Filtros de Calificación**: Filtrar calificaciones por rango de fechas
@@ -158,7 +158,7 @@ if (ratings.length > 0) {
 5. **Calificación Bidireccional**: Permitir que los jugadores también califiquen a los administradores/canchas
 6. **Estadísticas**: Dashboard con estadísticas de calificaciones
 
-***REMOVED******REMOVED*** Notas de Implementación
+## Notas de Implementación
 
 - Las calificaciones solo pueden ser creadas por administradores
 - No hay restricción de cuántas veces se puede calificar a un mismo usuario
@@ -166,7 +166,7 @@ if (ratings.length > 0) {
 - El cálculo del promedio se hace en tiempo real al cargar los datos
 - La interfaz es responsive y sigue los estándares del design system
 
-***REMOVED******REMOVED*** Testing
+## Testing
 
 Para probar la funcionalidad:
 
@@ -178,6 +178,6 @@ Para probar la funcionalidad:
 6. Verificar que aparece el mensaje de éxito
 7. Recargar la pantalla y verificar que el promedio se actualiza
 
-***REMOVED******REMOVED*** Soporte
+## Soporte
 
 Para preguntas o problemas con esta funcionalidad, contactar al equipo de desarrollo.

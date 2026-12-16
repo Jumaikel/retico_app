@@ -45,7 +45,7 @@ export async function registerForPushNotificationsAsync(): Promise<
         name: "default",
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: "***REMOVED***14B8A6",
+        lightColor: "#14B8A6",
       });
     }
 

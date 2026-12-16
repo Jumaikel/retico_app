@@ -1,4 +1,4 @@
-***REMOVED*** Proposals Module - Implementation Checklist
+# Proposals Module - Implementation Checklist
 
 **Fecha de implementación inicial (PR1):** 2025-01-22  
 **Actualización PR2:** 2025-01-23  
@@ -7,15 +7,15 @@
 
 ---
 
-***REMOVED******REMOVED*** 📋 Resumen de Cambios
+## 📋 Resumen de Cambios
 
 Este documento resume los cambios realizados para implementar las tareas de ALTA PRIORIDAD identificadas en `PROPOSALS_ANALYSIS.md`.
 
 ---
 
-***REMOVED******REMOVED*** ✅ PR1 - Tareas Completadas (Base Supabase)
+## ✅ PR1 - Tareas Completadas (Base Supabase)
 
-***REMOVED******REMOVED******REMOVED*** 1. Reemplazar mocks con integración Supabase
+### 1. Reemplazar mocks con integración Supabase
 
 - [x] Creado `ProposalsService` centralizado (`src/features/proposals/services/proposals.service.ts`)
 - [x] Integración con datasources existentes:
@@ -27,7 +27,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
   - `UsersDatasource`
 - [x] Eliminadas llamadas directas a Supabase desde pantallas
 
-***REMOVED******REMOVED******REMOVED*** 2. Manejo de expiración (`rto_expira_en`)
+### 2. Manejo de expiración (`rto_expira_en`)
 
 - [x] Función `isExpired(expiresAt)` en `proposalRules.ts`
 - [x] Función `isExpiringSoon(expiresAt, thresholdHours)` en `proposalMappers.ts`
@@ -38,20 +38,20 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 - [x] Bloqueo de postulaciones en propuestas expiradas (`canUserApply`)
 - [x] Indicadores visuales en `ProposalCard` (badges "Expirado" y "Expira pronto")
 
-***REMOVED******REMOVED******REMOVED*** 3. Transiciones de estado OPEN → FULL
+### 3. Transiciones de estado OPEN → FULL
 
 - [x] Función `shouldTransitionToFull(maxPlayers, confirmedCount)` en `proposalRules.ts`
 - [x] Función `getStatusAfterAccept(currentStatus, maxPlayers, newConfirmedCount)`
 - [x] Actualización automática en `acceptApplication()` del service
 - [x] Validación de cupos antes de aceptar en `canAcceptApplication()`
 
-***REMOVED******REMOVED******REMOVED*** 4. Validación de cupos al aceptar postulaciones
+### 4. Validación de cupos al aceptar postulaciones
 
 - [x] Verificación de cupos disponibles en `canAcceptApplication()`
 - [x] Función `calculateAvailableSlots(maxPlayers, confirmedCount)`
 - [x] Error descriptivo cuando no hay cupos: "No hay cupos disponibles"
 
-***REMOVED******REMOVED******REMOVED*** 5. Integridad Reservation ↔ Challenge (1:1)
+### 5. Integridad Reservation ↔ Challenge (1:1)
 
 - [x] Creación atómica en `ProposalsService.create()`:
   1. Crear reserva con datos del formulario
@@ -59,7 +59,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
   3. Actualizar reserva con `rsv_reto` (foreign key)
 - [x] Validación de reserva existente en `getDetail()`
 
-***REMOVED******REMOVED******REMOVED*** 6. Limpieza de campos UI sin soporte en BD
+### 6. Limpieza de campos UI sin soporte en BD
 
 - [x] Eliminado `skillLevel` de formularios y componentes
 - [x] Eliminado `format` de formularios (inferido de `maxPlayers`)
@@ -68,18 +68,18 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 
 ---
 
-***REMOVED******REMOVED*** ✅ PR2 - Production Hardening (Completado)
+## ✅ PR2 - Production Hardening (Completado)
 
-***REMOVED******REMOVED******REMOVED*** A. Robustez
+### A. Robustez
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** A.1 Atomicidad y Rollback en `create()`
+#### A.1 Atomicidad y Rollback en `create()`
 
 - [x] `ProposalsService.create()` envuelto en try/catch
 - [x] Rollback automático: si falla la reserva, elimina el challenge creado
 - [x] Función `safeDelete()` para rollback sin excepciones
 - [x] Logging de errores de rollback
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** A.2 Paginación en `getList()`
+#### A.2 Paginación en `getList()`
 
 - [x] Añadidos parámetros `page` y `pageSize` a `ProposalsService.getList()`
 - [x] Interface `PaginationParams` con valores por defecto
@@ -88,9 +88,9 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 - [x] ProposalsScreen con infinite scroll (`onEndReached`)
 - [x] Indicador de carga en footer al paginar
 
-***REMOVED******REMOVED******REMOVED*** B. Integraciones
+### B. Integraciones
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** B.1 Push Notifications (Estado de Postulación)
+#### B.1 Push Notifications (Estado de Postulación)
 
 - [x] Creado `src/features/proposals/services/notifications.service.ts`
 - [x] `notifyApplicationAccepted()` - notifica al postulante cuando es aceptado
@@ -100,7 +100,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 - [x] Usa `NotificationsDatasource.create()` existente
 - [x] Integración en mutations: `apply()`, `cancelApplication()`, `acceptApplication()`, `rejectApplication()`
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** B.2 Filtro por Geolocalización
+#### B.2 Filtro por Geolocalización
 
 - [x] Creado `src/features/proposals/utils/geo.ts`:
   - `calculateDistance()` - Fórmula de Haversine
@@ -123,7 +123,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
   - Loading state mientras obtiene ubicación
 - [x] `ProposalsScreen` integrado con `useLocation`
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** B.3 Integración con Chat
+#### B.3 Integración con Chat
 
 - [x] Navegación a chat usa `applicationId` (rtp_id) como `chatId`
 - [x] `ProposalDetailScreen`:
@@ -136,7 +136,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 
 ---
 
-***REMOVED******REMOVED*** 📁 Archivos Creados en PR2
+## 📁 Archivos Creados en PR2
 
 | Archivo                                                    | Propósito                                          |
 | ---------------------------------------------------------- | -------------------------------------------------- |
@@ -146,7 +146,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 
 ---
 
-***REMOVED******REMOVED*** 📁 Archivos Modificados en PR2
+## 📁 Archivos Modificados en PR2
 
 | Archivo                          | Cambios                                            |
 | -------------------------------- | -------------------------------------------------- |
@@ -161,7 +161,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 
 ---
 
-***REMOVED******REMOVED*** 🏗️ Arquitectura Implementada (PR1 + PR2)
+## 🏗️ Arquitectura Implementada (PR1 + PR2)
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -218,7 +218,7 @@ Este documento resume los cambios realizados para implementar las tareas de ALTA
 
 ---
 
-***REMOVED******REMOVED*** 📐 Schemas Zod Implementados
+## 📐 Schemas Zod Implementados
 
 ```typescript
 // Crear propuesta
@@ -251,9 +251,9 @@ UpdateApplicationStatusSchema {
 
 ---
 
-***REMOVED******REMOVED*** 🔧 ViewModels
+## 🔧 ViewModels
 
-***REMOVED******REMOVED******REMOVED*** ProposalListItemVM
+### ProposalListItemVM
 
 - `id`, `status`, `maxPlayers`, `playersConfirmed`, `playersNeeded`
 - `expiresAt`, `isExpired`, `isExpiringSoon`
@@ -261,7 +261,7 @@ UpdateApplicationStatusSchema {
 - `courtName`, `courtAddress`, `sportName`
 - `organizerName`, `organizerAvatar`
 
-***REMOVED******REMOVED******REMOVED*** ProposalVM (detalle completo)
+### ProposalVM (detalle completo)
 
 - Todos los campos de ListItemVM más:
 - `reservationId`, `description`, `createdAt`, `pricePerHour`
@@ -270,7 +270,7 @@ UpdateApplicationStatusSchema {
 - `organizer: ProposalOrganizerVM`
 - `confirmedParticipants`, `pendingParticipants`
 
-***REMOVED******REMOVED******REMOVED*** ProposalParticipantVM
+### ProposalParticipantVM
 
 - `id`, `applicationId`, `firstName`, `lastName`
 - `profilePicture`, `phone`
@@ -278,7 +278,7 @@ UpdateApplicationStatusSchema {
 
 ---
 
-***REMOVED******REMOVED*** ✨ Reglas de Negocio (`proposalRules.ts`)
+## ✨ Reglas de Negocio (`proposalRules.ts`)
 
 | Función                            | Propósito                              |
 | ---------------------------------- | -------------------------------------- |
@@ -294,21 +294,21 @@ UpdateApplicationStatusSchema {
 
 ---
 
-***REMOVED******REMOVED*** 🧪 Validación
+## 🧪 Validación
 
 ```powershell
-***REMOVED*** Verificar módulo proposals sin errores
+# Verificar módulo proposals sin errores
 npx tsc --noEmit 2>&1 | Select-String -Pattern "proposals"
-***REMOVED*** Resultado: Sin errores en módulo proposals ✅
+# Resultado: Sin errores en módulo proposals ✅
 
-***REMOVED*** Errores restantes son del módulo courts (fuera del alcance)
+# Errores restantes son del módulo courts (fuera del alcance)
 npx tsc --noEmit 2>&1 | Measure-Object -Line
-***REMOVED*** ~20 errores en courts module (preexistentes)
+# ~20 errores en courts module (preexistentes)
 ```
 
 ---
 
-***REMOVED******REMOVED*** 📝 Notas Importantes
+## 📝 Notas Importantes
 
 1. **No se incluyeron los errores del módulo courts** - Son preexistentes y están fuera del alcance de esta tarea.
 
@@ -328,7 +328,7 @@ npx tsc --noEmit 2>&1 | Measure-Object -Line
 
 ---
 
-***REMOVED******REMOVED*** 🚀 Siguientes Pasos (Prioridad Media/Baja)
+## 🚀 Siguientes Pasos (Prioridad Media/Baja)
 
 - [x] ~~Implementar paginación en `getList()`~~ ✅ PR2
 - [x] ~~Implementar notificaciones push cuando cambia estado de postulación~~ ✅ PR2
@@ -340,15 +340,15 @@ npx tsc --noEmit 2>&1 | Measure-Object -Line
 
 ---
 
-***REMOVED******REMOVED*** 📦 Dependencias Opcionales
+## 📦 Dependencias Opcionales
 
 Para habilitar todas las funcionalidades de PR2:
 
 ```bash
-***REMOVED*** Geolocalización
+# Geolocalización
 npx expo install expo-location
 
-***REMOVED*** Push notifications (futuro)
+# Push notifications (futuro)
 npx expo install expo-notifications
 ```
 

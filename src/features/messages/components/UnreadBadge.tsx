@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   text: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize.xs,
     fontWeight: "600",
   },

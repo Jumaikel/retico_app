@@ -1,19 +1,19 @@
-***REMOVED*** Pantalla de Canchas Favoritas
+# Pantalla de Canchas Favoritas
 
-***REMOVED******REMOVED*** Descripción
+## Descripción
 
 La pantalla de canchas favoritas (`FavoriteCourtsScreen`) permite a los usuarios ver todas las canchas que han marcado como favoritas. Utiliza los componentes y servicios existentes para mantener consistencia en la aplicación.
 
-***REMOVED******REMOVED*** Componentes Creados
+## Componentes Creados
 
-***REMOVED******REMOVED******REMOVED*** 1. `CourtListCard` (Componente Reutilizable)
+### 1. `CourtListCard` (Componente Reutilizable)
 - **Ubicación**: `src/features/courts/components/CourtListCard.tsx`
 - **Propósito**: Componente de tarjeta reutilizable para mostrar información de una cancha
 - **Props**:
   - `court: CourtWithDistance` - Datos de la cancha a mostrar
   - `onPress: () => void` - Función a ejecutar al presionar la tarjeta
 
-***REMOVED******REMOVED******REMOVED*** 2. `FavoriteCourtsService` (Servicio)
+### 2. `FavoriteCourtsService` (Servicio)
 - **Ubicación**: `src/features/courts/services/favorite_courts.service.ts`
 - **Métodos**:
   - `getFavoriteCourts(userId: number)`: Obtiene todas las canchas favoritas con información completa
@@ -22,7 +22,7 @@ La pantalla de canchas favoritas (`FavoriteCourtsScreen`) permite a los usuarios
   - `removeFavorite(userId, courtId)`: Elimina una cancha de favoritos
   - `toggleFavorite(userId, courtId)`: Alterna el estado de favorito
 
-***REMOVED******REMOVED******REMOVED*** 3. `useFavoriteCourts` (Hook)
+### 3. `useFavoriteCourts` (Hook)
 - **Ubicación**: `src/features/courts/hooks/useFavoriteCourts.ts`
 - **Retorna**:
   - `courts: CourtWithDistance[]` - Array de canchas favoritas
@@ -30,7 +30,7 @@ La pantalla de canchas favoritas (`FavoriteCourtsScreen`) permite a los usuarios
   - `error: Error | null` - Error si ocurrió alguno
   - `refetch: () => Promise<void>` - Función para recargar los datos
 
-***REMOVED******REMOVED******REMOVED*** 4. `FavoriteCourtsScreen` (Pantalla)
+### 4. `FavoriteCourtsScreen` (Pantalla)
 - **Ubicación**: `src/features/courts/screens/FavoriteCourtsScreen.tsx`
 - **Características**:
   - Lista de canchas favoritas con scroll
@@ -39,9 +39,9 @@ La pantalla de canchas favoritas (`FavoriteCourtsScreen`) permite a los usuarios
   - Pull-to-refresh para recargar datos
   - Navegación a detalle de cancha
 
-***REMOVED******REMOVED*** Uso
+## Uso
 
-***REMOVED******REMOVED******REMOVED*** Ejemplo básico
+### Ejemplo básico
 
 ```tsx
 import { FavoriteCourtsScreen } from "@/features/courts";
@@ -58,7 +58,7 @@ export default function FavoritesPage() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Usar el hook directamente
+### Usar el hook directamente
 
 ```tsx
 import { useFavoriteCourts } from "@/features/courts";
@@ -72,7 +72,7 @@ function MyComponent() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Usar el servicio
+### Usar el servicio
 
 ```tsx
 import { FavoriteCourtsService } from "@/features/courts/services/favorite_courts.service";
@@ -83,11 +83,11 @@ async function toggleFavorite(userId: number, courtId: number) {
 }
 ```
 
-***REMOVED******REMOVED*** Integración en la App
+## Integración en la App
 
 Para agregar esta pantalla a las rutas de tu aplicación:
 
-***REMOVED******REMOVED******REMOVED*** Opción 1: Como ruta independiente
+### Opción 1: Como ruta independiente
 
 Crea un archivo en `app/(app)/favorites/index.tsx`:
 
@@ -115,11 +115,11 @@ export default function FavoritesScreen() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Opción 2: Como tab en el perfil
+### Opción 2: Como tab en el perfil
 
 Dentro de la pantalla de perfil o como una sección adicional.
 
-***REMOVED******REMOVED*** Estructura de Datos
+## Estructura de Datos
 
 La pantalla utiliza el tipo `CourtWithDistance` que incluye:
 
@@ -131,7 +131,7 @@ interface CourtWithDistance extends Court {
 }
 ```
 
-***REMOVED******REMOVED*** Características
+## Características
 
 ✅ **Reutilización**: Usa el mismo componente `CourtListCard` que la vista de lista del mapa  
 ✅ **Optimización**: Carga imágenes y datos solo cuando es necesario  
@@ -139,7 +139,7 @@ interface CourtWithDistance extends Court {
 ✅ **Separación de responsabilidades**: Servicio, hook y componente separados  
 ✅ **Tipado completo**: TypeScript en todos los archivos
 
-***REMOVED******REMOVED*** Notas Técnicas
+## Notas Técnicas
 
 - El servicio carga las canchas favoritas y enriquece los datos con imágenes y nombres de deportes
 - Las imágenes incluyen un timestamp para evitar cache

@@ -1,24 +1,24 @@
-***REMOVED*** Módulo de Perfil - ReTico App
+# Módulo de Perfil - ReTico App
 
 **Última actualización:** Enero 2025
 
 ---
 
-***REMOVED******REMOVED*** 📋 Tabla de Contenidos
+## 📋 Tabla de Contenidos
 
-1. [Resumen](***REMOVED***resumen)
-2. [Estructura del Módulo](***REMOVED***estructura-del-módulo)
-3. [Componentes](***REMOVED***componentes)
-4. [Screens](***REMOVED***screens)
-5. [Hooks](***REMOVED***hooks)
-6. [Flujos de Usuario](***REMOVED***flujos-de-usuario)
-7. [Integración con authStore](***REMOVED***integración-con-authstore)
-8. [Consideraciones Técnicas](***REMOVED***consideraciones-técnicas)
-9. [Pendientes](***REMOVED***pendientes)
+1. [Resumen](#resumen)
+2. [Estructura del Módulo](#estructura-del-módulo)
+3. [Componentes](#componentes)
+4. [Screens](#screens)
+5. [Hooks](#hooks)
+6. [Flujos de Usuario](#flujos-de-usuario)
+7. [Integración con authStore](#integración-con-authstore)
+8. [Consideraciones Técnicas](#consideraciones-técnicas)
+9. [Pendientes](#pendientes)
 
 ---
 
-***REMOVED******REMOVED*** 1. Resumen
+## 1. Resumen
 
 El módulo de perfil gestiona la visualización y edición de información del usuario, incluyendo:
 
@@ -27,14 +27,14 @@ El módulo de perfil gestiona la visualización y edición de información del u
 - **Diferenciación por rol** (Player vs Admin)
 - **OAuth vs Local users** (restricciones de edición)
 
-***REMOVED******REMOVED******REMOVED*** Arquitectura Feature-First
+### Arquitectura Feature-First
 
 ```
 src/features/profile/
 ├── components/
-│   ├── AdminProfileComponents.tsx     ***REMOVED*** Componentes específicos Admin
-│   ├── ProfileSharedComponents.tsx    ***REMOVED*** Componentes compartidos
-│   └── ProfilePhoto/                  ***REMOVED*** Componente unificado de foto
+│   ├── AdminProfileComponents.tsx     # Componentes específicos Admin
+│   ├── ProfileSharedComponents.tsx    # Componentes compartidos
+│   └── ProfilePhoto/                  # Componente unificado de foto
 │       ├── index.ts
 │       ├── ProfilePhoto.tsx
 │       ├── ProfilePhoto.styles.ts
@@ -46,7 +46,7 @@ src/features/profile/
 │   ├── index.ts
 │   ├── useActiveSubscription.ts
 │   ├── usePlayerProfile.ts
-│   └── useUpdateProfilePicture.ts     ***REMOVED*** (legacy, reemplazado por ProfilePhoto)
+│   └── useUpdateProfilePicture.ts     # (legacy, reemplazado por ProfilePhoto)
 ├── screens/
 │   ├── index.ts
 │   ├── PlayerProfileScreen.tsx
@@ -54,37 +54,37 @@ src/features/profile/
 ├── schemas/
 ├── services/
 ├── types/
-└── index.ts                           ***REMOVED*** Barrel exports
+└── index.ts                           # Barrel exports
 ```
 
 ---
 
-***REMOVED******REMOVED*** 2. Estructura del Módulo
+## 2. Estructura del Módulo
 
-***REMOVED******REMOVED******REMOVED*** Rutas (app/)
+### Rutas (app/)
 
 ```
 app/
 ├── (app)/
 │   └── profile/
-│       ├── index.tsx           ***REMOVED*** Wrapper → PlayerProfileScreen (default)
-│       ├── player_profile.tsx  ***REMOVED*** Wrapper → PlayerProfileScreen
-│       └── admin_profile.tsx   ***REMOVED*** Wrapper → ProfileScreenAdmin
+│       ├── index.tsx           # Wrapper → PlayerProfileScreen (default)
+│       ├── player_profile.tsx  # Wrapper → PlayerProfileScreen
+│       └── admin_profile.tsx   # Wrapper → ProfileScreenAdmin
 ```
 
 Las rutas actúan como **wrappers simples** que importan las screens desde `src/features/profile`.
 
 ---
 
-***REMOVED******REMOVED*** 3. Componentes
+## 3. Componentes
 
-***REMOVED******REMOVED******REMOVED*** ProfilePhoto (Componente Unificado)
+### ProfilePhoto (Componente Unificado)
 
 **Ubicación:** `src/features/profile/components/ProfilePhoto/`
 
 Componente reutilizable para mostrar y editar la foto de perfil.
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Props
+#### Props
 
 ```typescript
 interface ProfilePhotoProps {
@@ -96,7 +96,7 @@ interface ProfilePhotoProps {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Uso
+#### Uso
 
 ```tsx
 import { ProfilePhoto } from "@/features/profile";
@@ -110,14 +110,14 @@ import { ProfilePhoto } from "@/features/profile";
 />;
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Variantes
+#### Variantes
 
 | Variante | Avatar Size | Badge Color    | Uso                  |
 | -------- | ----------- | -------------- | -------------------- |
 | `player` | 100px       | Verde primario | Perfil jugador       |
 | `admin`  | 120px       | Azul primario  | Perfil administrador |
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Flujo interno
+#### Flujo interno
 
 1. Usuario presiona el avatar o botón de cámara
 2. Se muestra `ActionSheet` con opciones:
@@ -129,7 +129,7 @@ import { ProfilePhoto } from "@/features/profile";
 5. Se actualiza `profilePicture` en tabla `usuarios`
 6. Se invoca `onUpdated` callback
 
-***REMOVED******REMOVED******REMOVED*** ProfileSharedComponents
+### ProfileSharedComponents
 
 Componentes compartidos entre Admin y Player:
 
@@ -137,7 +137,7 @@ Componentes compartidos entre Admin y Player:
 - `InfoRowItem` - Fila de información (label + value)
 - `EditableInfoRowItem` - Fila editable con Input
 
-***REMOVED******REMOVED******REMOVED*** AdminProfileComponents
+### AdminProfileComponents
 
 Componentes específicos para Admin:
 
@@ -147,22 +147,22 @@ Componentes específicos para Admin:
 
 ---
 
-***REMOVED******REMOVED*** 4. Screens
+## 4. Screens
 
-***REMOVED******REMOVED******REMOVED*** PlayerProfileScreen
+### PlayerProfileScreen
 
 **Ubicación:** `src/features/profile/screens/PlayerProfileScreen.tsx`
 
 Pantalla de perfil para usuarios con rol "Player".
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Secciones
+#### Secciones
 
 1. **Photo Section** - ProfilePhoto + nombre + badge + fecha registro
 2. **Personal Info** - Datos editables (nombre, apellido, teléfono)
 3. **Settings Menu** - Notificaciones, Privacidad, Seguridad, Ayuda
 4. **Logout Button**
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Integración authStore
+#### Integración authStore
 
 ```tsx
 const { user, setUser } = useAuthStore();
@@ -177,13 +177,13 @@ const handlePhotoUpdated = useCallback(
 );
 ```
 
-***REMOVED******REMOVED******REMOVED*** ProfileScreenAdmin
+### ProfileScreenAdmin
 
 **Ubicación:** `src/features/profile/screens/ProfileScreenAdmin.tsx`
 
 Pantalla de perfil para usuarios con rol "Admin" o "SuperAdmin".
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Secciones
+#### Secciones
 
 1. **Photo Section** - ProfilePhoto + nombre + badge admin + fecha registro
 2. **Subscription Card** - Información de plan activo (si aplica)
@@ -194,9 +194,9 @@ Pantalla de perfil para usuarios con rol "Admin" o "SuperAdmin".
 
 ---
 
-***REMOVED******REMOVED*** 5. Hooks
+## 5. Hooks
 
-***REMOVED******REMOVED******REMOVED*** useProfilePhotoUpload
+### useProfilePhotoUpload
 
 **Ubicación:** `src/features/profile/components/ProfilePhoto/hooks/`
 
@@ -217,13 +217,13 @@ const { isUploading, error, pickFromGallery, takePhoto, deletePhoto } =
   });
 ```
 
-***REMOVED******REMOVED******REMOVED*** useUpdateProfilePicture (Legacy)
+### useUpdateProfilePicture (Legacy)
 
 ⚠️ **Deprecado** - Usar `ProfilePhoto` component en su lugar.
 
 Este hook era usado anteriormente para manejar la foto de perfil. Ahora está encapsulado dentro del componente `ProfilePhoto`.
 
-***REMOVED******REMOVED******REMOVED*** useActiveSubscription
+### useActiveSubscription
 
 Hook para obtener la suscripción activa del usuario (Admin).
 
@@ -231,7 +231,7 @@ Hook para obtener la suscripción activa del usuario (Admin).
 const { data: subscriptionData, isLoading } = useActiveSubscription(userId);
 ```
 
-***REMOVED******REMOVED******REMOVED*** usePlayerProfile
+### usePlayerProfile
 
 Hook para obtener y actualizar el perfil de un jugador.
 
@@ -241,9 +241,9 @@ const { profile, isLoading, updateProfile } = usePlayerProfile(userId);
 
 ---
 
-***REMOVED******REMOVED*** 6. Flujos de Usuario
+## 6. Flujos de Usuario
 
-***REMOVED******REMOVED******REMOVED*** Cambiar Foto de Perfil (Local User)
+### Cambiar Foto de Perfil (Local User)
 
 ```
 [PlayerProfileScreen/ProfileScreenAdmin]
@@ -275,7 +275,7 @@ const { profile, isLoading, updateProfile } = usePlayerProfile(userId);
 [setUser({...user, profilePicture})]
 ```
 
-***REMOVED******REMOVED******REMOVED*** Usuario OAuth (Google/Apple)
+### Usuario OAuth (Google/Apple)
 
 Los usuarios OAuth **no pueden cambiar su foto de perfil** desde la app porque está vinculada a su cuenta externa.
 
@@ -297,9 +297,9 @@ Los usuarios OAuth **no pueden cambiar su foto de perfil** desde la app porque e
 
 ---
 
-***REMOVED******REMOVED*** 7. Integración con authStore
+## 7. Integración con authStore
 
-***REMOVED******REMOVED******REMOVED*** Actualización de foto en store
+### Actualización de foto en store
 
 Cuando se actualiza la foto de perfil, es necesario sincronizar el estado global:
 
@@ -318,7 +318,7 @@ const handlePhotoUpdated = useCallback(
 );
 ```
 
-***REMOVED******REMOVED******REMOVED*** Flujo completo
+### Flujo completo
 
 1. `ProfilePhoto` recibe `onUpdated` callback
 2. Al subir/eliminar foto exitosamente → `onUpdated(newUrl)`
@@ -327,9 +327,9 @@ const handlePhotoUpdated = useCallback(
 
 ---
 
-***REMOVED******REMOVED*** 8. Consideraciones Técnicas
+## 8. Consideraciones Técnicas
 
-***REMOVED******REMOVED******REMOVED*** Dependencias
+### Dependencias
 
 ```json
 {
@@ -339,7 +339,7 @@ const handlePhotoUpdated = useCallback(
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Procesamiento de imágenes
+### Procesamiento de imágenes
 
 El componente usa `expo-image-manipulator` para:
 
@@ -356,7 +356,7 @@ const processedImage = await ImageManipulator.manipulateAsync(
 );
 ```
 
-***REMOVED******REMOVED******REMOVED*** Storage en Supabase
+### Storage en Supabase
 
 ```
 Bucket: profile-pictures
@@ -364,7 +364,7 @@ Path: {userId}/avatar.jpg
 Policy: Authenticated users can upload to their own folder
 ```
 
-***REMOVED******REMOVED******REMOVED*** Restricciones
+### Restricciones
 
 | Provider | Editar foto | Razón                          |
 | -------- | ----------- | ------------------------------ |
@@ -374,16 +374,16 @@ Policy: Authenticated users can upload to their own folder
 
 ---
 
-***REMOVED******REMOVED*** 9. Pendientes
+## 9. Pendientes
 
-***REMOVED******REMOVED******REMOVED*** Tests
+### Tests
 
 - [ ] Tests unitarios para `useProfilePhotoUpload`
 - [ ] Tests unitarios para `imageProcessor`
 - [ ] Tests de integración para `ProfilePhoto`
 - [ ] Tests E2E para flujo completo de cambio de foto
 
-***REMOVED******REMOVED******REMOVED*** Mejoras Futuras
+### Mejoras Futuras
 
 - [ ] Crop/zoom de imagen antes de subir
 - [ ] Preview de imagen antes de confirmar
@@ -391,7 +391,7 @@ Policy: Authenticated users can upload to their own folder
 - [ ] Caché de imagen local
 - [ ] Soporte para múltiples fotos (galería de perfil)
 
-***REMOVED******REMOVED******REMOVED*** Documentación
+### Documentación
 
 - [x] Documentación del módulo Profile
 - [ ] Diagramas de flujo en Mermaid
@@ -399,9 +399,9 @@ Policy: Authenticated users can upload to their own folder
 
 ---
 
-***REMOVED******REMOVED*** Changelog
+## Changelog
 
-***REMOVED******REMOVED******REMOVED*** v1.1.0 (Enero 2025)
+### v1.1.0 (Enero 2025)
 
 - ✅ Creado componente `ProfilePhoto` unificado
 - ✅ Integrado en `PlayerProfileScreen` y `ProfileScreenAdmin`
@@ -410,7 +410,7 @@ Policy: Authenticated users can upload to their own folder
 - ✅ Soporte para `editable` prop (OAuth vs Local)
 - ✅ Deprecado `useUpdateProfilePicture` hook directo
 
-***REMOVED******REMOVED******REMOVED*** v1.0.0 (Diciembre 2024)
+### v1.0.0 (Diciembre 2024)
 
 - Implementación inicial del módulo de perfil
 - Screens separadas para Player y Admin

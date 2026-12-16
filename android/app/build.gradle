@@ -50,7 +50,7 @@ react {
     // entryFile = file("../js/MyApplication.android.js")
     //
     //   A list of extra flags to pass to the 'bundle' commands.
-    //   See https://github.com/react-native-community/cli/blob/main/docs/commands.md***REMOVED***bundle
+    //   See https://github.com/react-native-community/cli/blob/main/docs/commands.md#bundle
     // extraPackagerArgs = []
 
     /* Hermes Commands */
@@ -85,6 +85,19 @@ def enableMinifyInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+/**
+ * Lee un valor sensible sin dejarlo en el repositorio. Orden de búsqueda:
+ * variable de entorno, propiedad de Gradle (~/.gradle/gradle.properties) y archivo .env
+ */
+def dotEnv = new Properties()
+def dotEnvFile = new File(projectRoot, ".env")
+if (dotEnvFile.exists()) {
+    dotEnvFile.withInputStream { dotEnv.load(it) }
+}
+def readSecret = { String name ->
+    System.getenv(name) ?: findProperty(name) ?: dotEnv.getProperty(name)
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
 
@@ -99,6 +112,12 @@ android {
         versionCode 1
         versionName "1.0.0"
 
+        // Sin App ID propio se usa el de prueba de Google: uno inválido cierra la app al iniciar
+        manifestPlaceholders = [
+            googleMapsApiKey: readSecret('EXPO_PUBLIC_GOOGLE_MAPS_API_KEY') ?: '',
+            admobAppId: readSecret('EXPO_PUBLIC_ADMOB_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713'
+        ]
+
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
     signingConfigs {
@@ -110,21 +129,12 @@ android {
         }
         release {
             // CONFIGURACIÓN DE PRODUCCIÓN
-            // 1. Archivo keystore generado (debe estar en android/app/)
+            // El keystore (android/app/retico-release.keystore) y sus contraseñas nunca van en Git.
+            // Define RETICO_KEYSTORE_PASSWORD y RETICO_KEY_PASSWORD (ver readSecret)
             storeFile file('retico-release.keystore')
-            
-            // 2. COLOCA AQUÍ la contraseña del keystore que generaste
-            storePassword 'RetiCo2026'
-            
-            // 3. Alias usado al generar el keystore (retico-key-alias)
+            storePassword readSecret('RETICO_KEYSTORE_PASSWORD')
             keyAlias 'retico-key-alias'
-            
-            // 4. COLOCA AQUÍ la contraseña del alias (generalmente la misma que storePassword)
-            keyPassword 'RetiCo2026'
-            
-            // ALTERNATIVA SEGURA: Usar variables de entorno
-            // storePassword System.getenv("RETICO_KEYSTORE_PASSWORD")
-            // keyPassword System.getenv("RETICO_KEY_PASSWORD")
+            keyPassword readSecret('RETICO_KEY_PASSWORD')
         }
     }
     buildTypes {

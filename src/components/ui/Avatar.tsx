@@ -50,16 +50,16 @@ function getInitials(name: string): string {
 
 function getBackgroundColor(name: string): string {
   const colorPalette = [
-    "***REMOVED***FF6B6B",
-    "***REMOVED***4ECDC4",
-    "***REMOVED***45B7D1",
-    "***REMOVED***96CEB4",
-    "***REMOVED***FFEAA7",
-    "***REMOVED***DDA0DD",
-    "***REMOVED***98D8C8",
-    "***REMOVED***F7DC6F",
-    "***REMOVED***BB8FCE",
-    "***REMOVED***85C1E9",
+    "#FF6B6B",
+    "#4ECDC4",
+    "#45B7D1",
+    "#96CEB4",
+    "#FFEAA7",
+    "#DDA0DD",
+    "#98D8C8",
+    "#F7DC6F",
+    "#BB8FCE",
+    "#85C1E9",
   ];
   const index = name.charCodeAt(0) % colorPalette.length;
   return colorPalette[index];

@@ -494,7 +494,7 @@ export default function ReservationDetailScreen() {
                 disabled={actionLoading || !selectedStatus}
               >
                 {actionLoading ? (
-                  <ActivityIndicator color="***REMOVED***fff" size="small" />
+                  <ActivityIndicator color="#fff" size="small" />
                 ) : (
                   <Text style={styles.modalButtonText}>Confirmar</Text>
                 )}
@@ -542,7 +542,7 @@ export default function ReservationDetailScreen() {
                 disabled={actionLoading}
               >
                 {actionLoading ? (
-                  <ActivityIndicator color="***REMOVED***fff" size="small" />
+                  <ActivityIndicator color="#fff" size="small" />
                 ) : (
                   <Text style={styles.modalButtonText}>Guardar</Text>
                 )}

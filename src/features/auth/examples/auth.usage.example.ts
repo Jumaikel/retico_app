@@ -30,9 +30,8 @@ export async function handleRegister() {
   };
 
   try {
-    const result = await registerUser(data);
-    console.log("Usuario registrado:", result.user);
-    console.log("Auth User:", result.authUser);
+    const authUser = await registerUser(data);
+    console.log("Usuario registrado:", authUser.authUid);
 
     // Redirigir a home o dashboard
     // router.push("/home");

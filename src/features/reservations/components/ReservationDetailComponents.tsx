@@ -471,7 +471,7 @@ export function ActionButtons({
               <View style={styles.adminButton}>
                 <Button onPress={onAccept} disabled={loading}>
                   <View style={styles.buttonContent}>
-                    <CheckCircle size={18} color="***REMOVED***ffffff" />
+                    <CheckCircle size={18} color="#ffffff" />
                     <Text style={styles.buttonText}>Aceptar</Text>
                   </View>
                 </Button>
@@ -911,7 +911,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     ...typography.variants.labelSmall,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: typography.fontWeight.semibold,
   },
   buttonTextOutline: {

@@ -1,9 +1,9 @@
-***REMOVED*** OSX
-***REMOVED***
+# OSX
+#
 .DS_Store
 
-***REMOVED*** Android/IntelliJ
-***REMOVED***
+# Android/IntelliJ
+#
 build/
 .idea
 .gradle
@@ -12,5 +12,5 @@ local.properties
 *.hprof
 .cxx/
 
-***REMOVED*** Bundle artifacts
+# Bundle artifacts
 *.jsbundle

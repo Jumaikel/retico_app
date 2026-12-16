@@ -1,14 +1,14 @@
-***REMOVED*** Implementación de Google Sign-In con Supabase
+# Implementación de Google Sign-In con Supabase
 
-***REMOVED******REMOVED*** Descripción General
+## Descripción General
 
 Sistema completo de autenticación con Google usando Supabase OAuth, con almacenamiento en base de datos PostgreSQL usando las tablas `usuarios` y `oauth_cuentas`.
 
-***REMOVED******REMOVED*** Arquitectura
+## Arquitectura
 
-***REMOVED******REMOVED******REMOVED*** Estructura de Base de Datos
+### Estructura de Base de Datos
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Tabla: `usuarios`
+#### Tabla: `usuarios`
 Almacena información del usuario principal:
 - `usr_id`: ID único del usuario
 - `usr_auth_uid`: UUID de Supabase Auth
@@ -21,7 +21,7 @@ Almacena información del usuario principal:
 - `usr_activo`: Estado activo/inactivo
 - `usr_rol`: Rol del usuario (1: Jugador, 2: Admin)
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Tabla: `oauth_cuentas`
+#### Tabla: `oauth_cuentas`
 Almacena cuentas OAuth vinculadas:
 - `oac_id`: ID único de la cuenta OAuth
 - `oac_id_externo`: ID del usuario en el proveedor (Google UID)
@@ -33,14 +33,14 @@ Almacena cuentas OAuth vinculadas:
 - `oac_usuario`: FK a `usuarios.usr_id`
 - `oac_oauth_proveedor`: FK a `oauth_proveedores.oap_id`
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Tabla: `oauth_proveedores`
+#### Tabla: `oauth_proveedores`
 Catálogo de proveedores OAuth:
 - `oap_id`: ID del proveedor
 - `oap_nombre`: Nombre (ej: "GOOGLE")
 
-***REMOVED******REMOVED*** Flujo de Autenticación
+## Flujo de Autenticación
 
-***REMOVED******REMOVED******REMOVED*** 1. Usuario Hace Clic en "Continuar con Google"
+### 1. Usuario Hace Clic en "Continuar con Google"
 
 **Archivo:** [LoginScreen.tsx](../src/features/auth/screens/LoginScreen.tsx)
 
@@ -52,7 +52,7 @@ const handleGoogleSignIn = async () => {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. OAuth Flow en Supabase
+### 2. OAuth Flow en Supabase
 
 **Archivo:** [auth.ts](../src/lib/supabase/auth.ts)
 
@@ -68,7 +68,7 @@ export async function signInWithGoogleOAuth() {
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectUri);
 
   // 3. Procesar callback y establecer sesión
-  if (result.url.includes("***REMOVED***access_token=")) {
+  if (result.url.includes("#access_token=")) {
     // Extraer tokens del hash
     const { access_token, refresh_token } = parseHashParams(result.url);
     
@@ -78,7 +78,7 @@ export async function signInWithGoogleOAuth() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Procesamiento en el Servicio
+### 3. Procesamiento en el Servicio
 
 **Archivo:** [auth.service.ts](../src/features/auth/services/auth.service.ts)
 
@@ -107,9 +107,9 @@ export async function loginWithGoogle(): Promise<AuthResult> {
 }
 ```
 
-***REMOVED******REMOVED*** Escenarios de Autenticación
+## Escenarios de Autenticación
 
-***REMOVED******REMOVED******REMOVED*** Escenario A: Primer Login con Google (Usuario Nuevo)
+### Escenario A: Primer Login con Google (Usuario Nuevo)
 
 1. Usuario no existe en `usuarios`
 2. No existe registro en `oauth_cuentas`
@@ -127,7 +127,7 @@ export async function loginWithGoogle(): Promise<AuthResult> {
    - oac_oauth_proveedor = ID del proveedor GOOGLE
 ```
 
-***REMOVED******REMOVED******REMOVED*** Escenario B: Login con Google (Usuario ya Registrado Localmente)
+### Escenario B: Login con Google (Usuario ya Registrado Localmente)
 
 1. Usuario existe en `usuarios` con `usr_auth_provider = "LOCAL"`
 2. No existe registro en `oauth_cuentas` para este Google UID
@@ -144,7 +144,7 @@ export async function loginWithGoogle(): Promise<AuthResult> {
    - Guardar información de Google
 ```
 
-***REMOVED******REMOVED******REMOVED*** Escenario C: Login Recurrente con Google
+### Escenario C: Login Recurrente con Google
 
 1. Usuario existe en `usuarios`
 2. Cuenta OAuth existe en `oauth_cuentas` y está vinculada
@@ -157,11 +157,11 @@ export async function loginWithGoogle(): Promise<AuthResult> {
    - Nombre, apellido, foto de perfil en oauth_cuentas
 ```
 
-***REMOVED******REMOVED*** Implementación Técnica
+## Implementación Técnica
 
-***REMOVED******REMOVED******REMOVED*** Repositorios
+### Repositorios
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** OAuthAccountsRepository
+#### OAuthAccountsRepository
 **Archivo:** [oauth_accounts.repository.impl.ts](../src/datasources/repositories/oauth_accounts.repository.impl.ts)
 
 ```typescript
@@ -182,7 +182,7 @@ export class OAuthAccountsRepositoryImpl {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** OAuthProvidersRepository
+#### OAuthProvidersRepository
 **Archivo:** [oauth_providers.repository.impl.ts](../src/datasources/repositories/oauth_providers.repository.impl.ts)
 
 ```typescript
@@ -191,9 +191,9 @@ export class OAuthProvidersRepositoryImpl {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Datasources
+### Datasources
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** oauth_accounts.datasource.ts
+#### oauth_accounts.datasource.ts
 Mapea entre la entidad `OAuthAccount` y la tabla `oauth_cuentas`:
 
 ```typescript
@@ -210,9 +210,9 @@ type OAuthAccountsRow = {
 };
 ```
 
-***REMOVED******REMOVED*** Datos de Google OAuth
+## Datos de Google OAuth
 
-***REMOVED******REMOVED******REMOVED*** Metadata Recibida de Google
+### Metadata Recibida de Google
 
 ```typescript
 authUser.metadata = {
@@ -226,7 +226,7 @@ authUser.metadata = {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Extracción de Datos
+### Extracción de Datos
 
 ```typescript
 const firstName = 
@@ -245,23 +245,23 @@ const profilePicture =
   null;
 ```
 
-***REMOVED******REMOVED*** Configuración Necesaria
+## Configuración Necesaria
 
-***REMOVED******REMOVED******REMOVED*** 1. Supabase Dashboard
+### 1. Supabase Dashboard
 
 **Authentication → Providers → Google:**
 - Client ID: Configurar OAuth 2.0 Client de Google Cloud
 - Client Secret: Secret del OAuth Client
 - Authorized Redirect URIs: `https://<project-ref>.supabase.co/auth/v1/callback`
 
-***REMOVED******REMOVED******REMOVED*** 2. Google Cloud Console
+### 2. Google Cloud Console
 
 **APIs & Services → Credentials → OAuth 2.0 Client IDs:**
 - Application type: Web application
 - Authorized redirect URIs:
   - `https://<project-ref>.supabase.co/auth/v1/callback`
 
-***REMOVED******REMOVED******REMOVED*** 3. app.json (Expo Config)
+### 3. app.json (Expo Config)
 
 ```json
 {
@@ -279,7 +279,7 @@ const profilePicture =
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 4. Base de Datos
+### 4. Base de Datos
 
 Asegurar que exista el registro en `oauth_proveedores`:
 
@@ -289,23 +289,23 @@ VALUES ('GOOGLE')
 ON CONFLICT DO NOTHING;
 ```
 
-***REMOVED******REMOVED*** Manejo de Errores
+## Manejo de Errores
 
-***REMOVED******REMOVED******REMOVED*** Errores Comunes
+### Errores Comunes
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** PROVIDER_NOT_FOUND
+#### PROVIDER_NOT_FOUND
 - **Causa:** No existe registro "GOOGLE" en tabla `oauth_proveedores`
 - **Solución:** Ejecutar INSERT del proveedor
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** USER_NOT_FOUND
+#### USER_NOT_FOUND
 - **Causa:** Error al crear o encontrar usuario después del OAuth
 - **Solución:** Revisar permisos de BD y logs
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** GOOGLE_LOGIN_ERROR
+#### GOOGLE_LOGIN_ERROR
 - **Causa:** Error genérico en el flujo de OAuth
 - **Solución:** Revisar configuración de Google Cloud y Supabase
 
-***REMOVED******REMOVED******REMOVED*** Logging
+### Logging
 
 ```typescript
 try {
@@ -318,11 +318,11 @@ try {
 }
 ```
 
-***REMOVED******REMOVED*** Testing
+## Testing
 
-***REMOVED******REMOVED******REMOVED*** Checklist de Pruebas
+### Checklist de Pruebas
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Primera Vez con Google (Usuario Nuevo)
+#### Primera Vez con Google (Usuario Nuevo)
 - [ ] Click en "Continuar con Google"
 - [ ] Seleccionar cuenta de Google
 - [ ] Verificar creación en tabla `usuarios`
@@ -330,27 +330,27 @@ try {
 - [ ] Verificar vínculo `oac_usuario` correcto
 - [ ] Verificar redirección según rol
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Usuario Existente LOCAL → Google
+#### Usuario Existente LOCAL → Google
 - [ ] Crear usuario LOCAL manualmente
 - [ ] Login con Google usando mismo email
 - [ ] Verificar actualización de `usr_auth_provider`
 - [ ] Verificar creación de cuenta OAuth vinculada
 - [ ] Verificar preservación de datos existentes
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Login Recurrente con Google
+#### Login Recurrente con Google
 - [ ] Login con Google (ya registrado)
 - [ ] Verificar actualización de datos si cambiaron
 - [ ] Verificar acceso inmediato sin errores
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Múltiples Cuentas Google
+#### Múltiples Cuentas Google
 - [ ] Login con Google Account A
 - [ ] Logout
 - [ ] Login con Google Account B
 - [ ] Verificar cuentas separadas en BD
 
-***REMOVED******REMOVED*** Seguridad
+## Seguridad
 
-***REMOVED******REMOVED******REMOVED*** Validaciones Implementadas
+### Validaciones Implementadas
 
 ✅ Email único por usuario
 ✅ Verificación de proveedor en BD
@@ -358,7 +358,7 @@ try {
 ✅ Tokens en hash (no query params)
 ✅ Vinculación segura usuario-oauth_cuenta
 
-***REMOVED******REMOVED******REMOVED*** Mejores Prácticas
+### Mejores Prácticas
 
 - No almacenar access_token en BD
 - Usar refresh_token de Supabase
@@ -366,7 +366,7 @@ try {
 - Mantener sincronizados datos de perfil
 - Auditar cambios de authProvider
 
-***REMOVED******REMOVED*** Diagrama de Flujo
+## Diagrama de Flujo
 
 ```mermaid
 sequenceDiagram
@@ -402,16 +402,16 @@ sequenceDiagram
     App->>U: Redirigir a home
 ```
 
-***REMOVED******REMOVED*** Mantenimiento
+## Mantenimiento
 
-***REMOVED******REMOVED******REMOVED*** Actualización de Datos de Perfil
+### Actualización de Datos de Perfil
 
 Los datos se actualizan automáticamente en cada login:
 - Nombre y apellido de Google
 - Foto de perfil de Google
 - Email (si cambia en Google)
 
-***REMOVED******REMOVED******REMOVED*** Desvinculación de Cuenta
+### Desvinculación de Cuenta
 
 Para implementar desvinculación:
 ```typescript
@@ -422,7 +422,7 @@ await usersRepo.update(userId, {
 });
 ```
 
-***REMOVED******REMOVED*** Próximos Pasos
+## Próximos Pasos
 
 - [ ] Implementar Apple Sign-In
 - [ ] Implementar Facebook Login

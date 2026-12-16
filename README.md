@@ -8,17 +8,17 @@
   </p>
 
   <p>
-    <a href="***REMOVED***sobre-el-proyecto">Proyecto</a> •
-    <a href="***REMOVED***características-principales">Características</a> •
-    <a href="***REMOVED***stack-tecnológico">Stack</a> •
-    <a href="***REMOVED***instalación-y-configuración">Instalación</a> •
-    <a href="***REMOVED***documentación">Documentación</a>
+    <a href="#sobre-el-proyecto">Proyecto</a> •
+    <a href="#características-principales">Características</a> •
+    <a href="#stack-tecnológico">Stack</a> •
+    <a href="#instalación-y-configuración">Instalación</a> •
+    <a href="#documentación">Documentación</a>
   </p>
 </div>
 
 ---
 
-***REMOVED******REMOVED*** Sobre el Proyecto
+## Sobre el Proyecto
 
 ReTico App es una solución integral desarrollada en React Native con Expo, diseñada para conectar a jugadores con administradores de canchas deportivas. Facilita la búsqueda, reserva y gestión de espacios deportivos, además de integrar funcionalidades sociales para la creación de equipos y retos.
 
@@ -26,9 +26,9 @@ ReTico App es una solución integral desarrollada en React Native con Expo, dise
   <img src="./assets/icono_app.png" alt="Icono App" width="100" />
 </div>
 
-***REMOVED******REMOVED*** Características Principales
+## Características Principales
 
-***REMOVED******REMOVED******REMOVED*** Perfil de Jugador
+### Perfil de Jugador
 * **Búsqueda Inteligente:** Localización de canchas basada en ubicación geográfica.
 * **Gestión de Reservas:** Sistema de agendamiento por fecha y hora.
 * **Administración de Equipos:** Creación y gestión integral de equipos deportivos.
@@ -36,7 +36,7 @@ ReTico App es una solución integral desarrollada en React Native con Expo, dise
 * **Sistema de Reputación:** Calificación y reseñas cruzadas.
 * **Comunicación Directa:** Chat integrado para coordinación.
 
-***REMOVED******REMOVED******REMOVED*** Perfil de Administrador
+### Perfil de Administrador
 * **Control de Espacios:** Publicación detallada y administración de canchas.
 * **Gestión de Disponibilidad:** Configuración avanzada de horarios y fechas de operación.
 * **Configuración Comercial:** Establecimiento de tarifas y opciones de pago.
@@ -48,7 +48,7 @@ ReTico App es una solución integral desarrollada en React Native con Expo, dise
   <img src="./assets/icono_completo.png" alt="Icono Completo" width="300" />
 </div>
 
-***REMOVED******REMOVED*** Stack Tecnológico
+## Stack Tecnológico
 
 | Capa | Tecnología |
 |---|---|
@@ -60,32 +60,32 @@ ReTico App es una solución integral desarrollada en React Native con Expo, dise
 | **Backend & Datos** | Supabase (PostgreSQL, Storage, Auth) |
 | **Servicios Adicionales** | React Native Maps, Lucide React Native |
 
-***REMOVED******REMOVED*** Estructura del Proyecto
+## Estructura del Proyecto
 
 El proyecto sigue una arquitectura basada en características (feature-driven) para mantener un alto nivel de escalabilidad y separación de responsabilidades.
 
 ```text
 retico_app/
-├── app/                    ***REMOVED*** Rutas de la aplicación (Expo Router)
-├── src/                    ***REMOVED*** Código fuente principal
-│   ├── components/         ***REMOVED*** Componentes UI reutilizables
-│   ├── features/           ***REMOVED*** Módulos por dominio (auth, courts, etc.)
-│   ├── hooks/              ***REMOVED*** Hooks personalizados
-│   ├── lib/                ***REMOVED*** Configuraciones y clientes externos
-│   ├── services/           ***REMOVED*** Capa de acceso a datos y APIs
-│   ├── store/              ***REMOVED*** Estado global (Zustand)
-│   ├── styles/             ***REMOVED*** Sistema de diseño centralizado
-│   ├── types/              ***REMOVED*** Definiciones e interfaces de TypeScript
-│   └── utils/              ***REMOVED*** Funciones auxiliares y formateadores
-├── assets/                 ***REMOVED*** Recursos multimedia estáticos
-└── docs/                   ***REMOVED*** Documentación técnica
+├── app/                    # Rutas de la aplicación (Expo Router)
+├── src/                    # Código fuente principal
+│   ├── components/         # Componentes UI reutilizables
+│   ├── features/           # Módulos por dominio (auth, courts, etc.)
+│   ├── hooks/              # Hooks personalizados
+│   ├── lib/                # Configuraciones y clientes externos
+│   ├── services/           # Capa de acceso a datos y APIs
+│   ├── store/              # Estado global (Zustand)
+│   ├── styles/             # Sistema de diseño centralizado
+│   ├── types/              # Definiciones e interfaces de TypeScript
+│   └── utils/              # Funciones auxiliares y formateadores
+├── assets/                 # Recursos multimedia estáticos
+└── docs/                   # Documentación técnica
 ```
 
 <div align="center">
   <img src="./assets/icono_logo.png" alt="Logo" width="80" />
 </div>
 
-***REMOVED******REMOVED*** Instalación y Configuración
+## Instalación y Configuración
 
 1. **Clonar el repositorio:**
    ```bash
@@ -111,7 +111,7 @@ retico_app/
    ```
    * Utilice `a` para emulador Android, `i` para simulador iOS, o `w` para la versión Web.
 
-***REMOVED******REMOVED*** Despliegue
+## Despliegue
 
 La compilación y publicación se gestiona a través de Expo Application Services (EAS).
 
@@ -127,7 +127,7 @@ eas submit --platform android
 eas submit --platform ios
 ```
 
-***REMOVED******REMOVED*** Documentación
+## Documentación
 
 El directorio `/docs` contiene la información detallada sobre la arquitectura y directrices de desarrollo. Su revisión es obligatoria previo a cualquier modificación.
 
@@ -137,7 +137,7 @@ El directorio `/docs` contiene la información detallada sobre la arquitectura y
 * [Comandos Útiles](./docs/COMANDOS.md)
 * [Documentación Completa](./docs/README.md)
 
-***REMOVED******REMOVED*** Contribución
+## Contribución
 
 El flujo de trabajo requiere el uso de ramas específicas y Pull Requests para revisión de código.
 
@@ -149,7 +149,7 @@ El flujo de trabajo requiere el uso de ramas específicas y Pull Requests para r
 
 Se exige el cumplimiento estricto de las directrices documentadas en [ESTANDARES.md](./docs/01_ESTANDARES.md) (uso de alias `@/`, TypeScript estricto, exportaciones adecuadas, entre otros).
 
-***REMOVED******REMOVED*** Estado del Proyecto (Roadmap)
+## Estado del Proyecto (Roadmap)
 
 - [x] Configuración de arquitectura base
 - [x] Integración de sistema de autenticación

@@ -1,6 +1,6 @@
-***REMOVED*** ✅ Checklist de Implementación - Sistema de Anuncios
+# ✅ Checklist de Implementación - Sistema de Anuncios
 
-***REMOVED******REMOVED*** 📋 Pre-requisitos
+## 📋 Pre-requisitos
 
 - [ ] Cuenta de AdMob creada y app registrada
 - [ ] IDs de producción obtenidos (Banner + Interstitial para iOS/Android)
@@ -8,15 +8,15 @@
 
 ---
 
-***REMOVED******REMOVED*** 🔧 Instalación y Configuración
+## 🔧 Instalación y Configuración
 
-***REMOVED******REMOVED******REMOVED*** 1. Instalar dependencia
+### 1. Instalar dependencia
 
 ```bash
 npm install react-native-google-mobile-ads
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. Configurar AdMob App ID
+### 2. Configurar AdMob App ID
 
 **Android** - `android/app/src/main/AndroidManifest.xml`:
 ```xml
@@ -33,7 +33,7 @@ npm install react-native-google-mobile-ads
 <string>ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX</string>
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Variables de entorno
+### 3. Variables de entorno
 
 Agregar a `.env`:
 ```bash
@@ -45,9 +45,9 @@ EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_IOS=ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX
 
 ---
 
-***REMOVED******REMOVED*** 🗄️ Base de Datos
+## 🗄️ Base de Datos
 
-***REMOVED******REMOVED******REMOVED*** 1. Verificar tablas
+### 1. Verificar tablas
 
 Asegurar que existan:
 - `usuarios` (con `usr_auth_uid`, `usr_rol`)
@@ -56,7 +56,7 @@ Asegurar que existan:
 - `planes` (con `pln_id`)
 - `plan_limites` (con `pll_muestra_publicidad`, `pll_plan`)
 
-***REMOVED******REMOVED******REMOVED*** 2. Poblar plan_limites
+### 2. Poblar plan_limites
 
 ```sql
 -- Ejemplo: Plan gratuito (MUESTRA anuncios)
@@ -68,24 +68,24 @@ INSERT INTO plan_limites (pll_plan, pll_muestra_publicidad, pll_max_equipos, pll
 VALUES (2, 'NO', 10, 5);
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Configurar RLS (opcional)
+### 3. Configurar RLS (opcional)
 
 Ejecutar políticas desde `docs/ADS_RLS_POLICIES.sql` si es necesario.
 
 ---
 
-***REMOVED******REMOVED*** 🧪 Testing
+## 🧪 Testing
 
-***REMOVED******REMOVED******REMOVED*** 1. Verificar en desarrollo
+### 1. Verificar en desarrollo
 
 ```bash
 npm start
-npx expo run:android  ***REMOVED*** o run:ios
+npx expo run:android  # o run:ios
 ```
 
 **Debe usar Test IDs automáticamente en __DEV__**
 
-***REMOVED******REMOVED******REMOVED*** 2. Debug en consola
+### 2. Debug en consola
 
 Agregar temporalmente en una pantalla:
 
@@ -99,7 +99,7 @@ useEffect(() => {
 
 Revisar logs en consola.
 
-***REMOVED******REMOVED******REMOVED*** 3. Verificar casos:
+### 3. Verificar casos:
 
 - [ ] Usuario PLAYER sin suscripción → Ve anuncios
 - [ ] Usuario PLAYER con plan free (pll_muestra_publicidad='SI') → Ve anuncios
@@ -111,9 +111,9 @@ Revisar logs en consola.
 
 ---
 
-***REMOVED******REMOVED*** 🚀 Integración en Flujos
+## 🚀 Integración en Flujos
 
-***REMOVED******REMOVED******REMOVED*** Ejemplo: Reservas
+### Ejemplo: Reservas
 
 En `app/(app)/(player-tabs)/reservations.tsx` o similar:
 
@@ -136,7 +136,7 @@ function ConfirmReservationButton() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Otros flujos sugeridos:
+### Otros flujos sugeridos:
 
 - [ ] Confirmar reserva
 - [ ] Enviar mensaje
@@ -146,19 +146,19 @@ function ConfirmReservationButton() {
 
 ---
 
-***REMOVED******REMOVED*** 📦 Build y Deploy
+## 📦 Build y Deploy
 
-***REMOVED******REMOVED******REMOVED*** 1. Build con Expo
+### 1. Build con Expo
 
 ```bash
-***REMOVED*** Android
+# Android
 eas build --platform android --profile production
 
-***REMOVED*** iOS
+# iOS
 eas build --platform ios --profile production
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. Verificar en producción
+### 2. Verificar en producción
 
 - [ ] IDs reales de AdMob se usan (no Test IDs)
 - [ ] Anuncios se muestran correctamente
@@ -167,9 +167,9 @@ eas build --platform ios --profile production
 
 ---
 
-***REMOVED******REMOVED*** 🐛 Troubleshooting
+## 🐛 Troubleshooting
 
-***REMOVED******REMOVED******REMOVED*** No se muestran anuncios
+### No se muestran anuncios
 
 1. Verificar en consola:
    ```tsx
@@ -198,7 +198,7 @@ eas build --platform ios --profile production
    WHERE u.usr_auth_uid = '<TU_AUTH_UID>';
    ```
 
-***REMOVED******REMOVED******REMOVED*** Interstitial no se muestra
+### Interstitial no se muestra
 
 Ver logs:
 - `[AdsProvider] Cooldown active`
@@ -210,7 +210,7 @@ Solución:
 - Registrar más acciones
 - Verificar que se haya cargado el ad
 
-***REMOVED******REMOVED******REMOVED*** Error de RLS
+### Error de RLS
 
 Si aparece error de permisos en Supabase:
 - Aplicar políticas desde `docs/ADS_RLS_POLICIES.sql`
@@ -218,7 +218,7 @@ Si aparece error de permisos en Supabase:
 
 ---
 
-***REMOVED******REMOVED*** 📊 Métricas (opcional)
+## 📊 Métricas (opcional)
 
 Implementar tracking con analytics:
 
@@ -239,7 +239,7 @@ Eventos sugeridos:
 
 ---
 
-***REMOVED******REMOVED*** ✅ Checklist Final
+## ✅ Checklist Final
 
 - [ ] Librería instalada
 - [ ] AdMob App ID configurado en manifiestos

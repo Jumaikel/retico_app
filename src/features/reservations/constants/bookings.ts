@@ -13,19 +13,19 @@ export const statusConfig: Record<
   [ReservationStatus.PENDING]: { label: "Pendiente", color: colors.semantic.warning.main },
   [ReservationStatus.ACCEPTED]: { label: "Aceptada", color: colors.semantic.success.main },
   [ReservationStatus.REJECTED]: { label: "Rechazada", color: colors.semantic.error.main },
-  [ReservationStatus.CANCELLED]: { label: "Cancelada", color: "***REMOVED***a855f7" },
-  [ReservationStatus.NO_SHOW]: { label: "No Presente", color: "***REMOVED***dc2626" },
+  [ReservationStatus.CANCELLED]: { label: "Cancelada", color: "#a855f7" },
+  [ReservationStatus.NO_SHOW]: { label: "No Presente", color: "#dc2626" },
   [ReservationStatus.PAID]: { label: "Pagada", color: colors.semantic.info.main },
 };
 
 // Colores por defecto para deportes comunes
 // Puede extenderse según los deportes en la BD
 export const sportColors: Record<string, { bg: string; text: string }> = {
-  Fútbol: { bg: colors.sport.futbol, text: "***REMOVED***ffffff" },
-  Baloncesto: { bg: colors.sport.basketball, text: "***REMOVED***ffffff" },
-  Tenis: { bg: colors.sport.tennis, text: "***REMOVED***ffffff" },
+  Fútbol: { bg: colors.sport.futbol, text: "#ffffff" },
+  Baloncesto: { bg: colors.sport.basketball, text: "#ffffff" },
+  Tenis: { bg: colors.sport.tennis, text: "#ffffff" },
   // Color por defecto para deportes no especificados
-  default: { bg: colors.brand.primary, text: "***REMOVED***ffffff" },
+  default: { bg: colors.brand.primary, text: "#ffffff" },
 };
 
 /**

@@ -1,12 +1,12 @@
-***REMOVED*** Funcionalidad de Búsqueda de Canchas
+# Funcionalidad de Búsqueda de Canchas
 
-***REMOVED******REMOVED*** Descripción General
+## Descripción General
 
 Se ha implementado una barra de búsqueda completa en el explorador de canchas que permite a los usuarios buscar canchas por coincidencias en múltiples campos.
 
-***REMOVED******REMOVED*** Componentes Implementados
+## Componentes Implementados
 
-***REMOVED******REMOVED******REMOVED*** 1. SearchBar Component (`src/components/ui/SearchBar.tsx`)
+### 1. SearchBar Component (`src/components/ui/SearchBar.tsx`)
 
 Componente reutilizable de barra de búsqueda con las siguientes características:
 
@@ -15,7 +15,7 @@ Componente reutilizable de barra de búsqueda con las siguientes característica
 - **Botón de limpiar**: Botón "X" que aparece cuando hay texto, permite limpiar el campo
 - **Estilos consistentes**: Usa los estilos del tema de la aplicación
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Props
+#### Props
 ```typescript
 interface SearchBarProps {
   value: string;
@@ -27,18 +27,18 @@ interface SearchBarProps {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. Hook useMapExplorer (actualizado)
+### 2. Hook useMapExplorer (actualizado)
 
 Se agregó lógica de búsqueda al hook existente:
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Estado nuevo
+#### Estado nuevo
 - `searchQuery`: string - Almacena el texto de búsqueda actual
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Métodos nuevos
+#### Métodos nuevos
 - `updateSearchQuery(query: string)`: Actualiza la consulta de búsqueda
 - `clearFilters()`: Ahora también limpia la búsqueda
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Lógica de filtrado
+#### Lógica de filtrado
 
 La búsqueda busca coincidencias en los siguientes campos de la cancha:
 
@@ -67,7 +67,7 @@ if (searchQuery.trim()) {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. MapExplorerScreen (actualizado)
+### 3. MapExplorerScreen (actualizado)
 
 Se integró la barra de búsqueda en la pantalla principal:
 
@@ -81,7 +81,7 @@ Se integró la barra de búsqueda en la pantalla principal:
 </View>
 ```
 
-***REMOVED******REMOVED*** Flujo de Funcionamiento
+## Flujo de Funcionamiento
 
 1. **Usuario escribe**: El usuario escribe en la barra de búsqueda
 2. **Actualización de estado**: `updateSearchQuery` actualiza el estado `searchQuery`
@@ -92,31 +92,31 @@ Se integró la barra de búsqueda en la pantalla principal:
    - Ordenamiento por distancia/reputación
 5. **Actualización de UI**: Los resultados filtrados se muestran en el mapa y/o lista
 
-***REMOVED******REMOVED*** Características
+## Características
 
-***REMOVED******REMOVED******REMOVED*** ✅ Búsqueda en tiempo real
+### ✅ Búsqueda en tiempo real
 - Los resultados se actualizan mientras el usuario escribe
 - No requiere presionar "Enter" o botón de búsqueda
 
-***REMOVED******REMOVED******REMOVED*** ✅ Búsqueda combinada con filtros
+### ✅ Búsqueda combinada con filtros
 - La búsqueda se combina con los filtros de deporte y favoritos
 - Los filtros son acumulativos (AND logic)
 
-***REMOVED******REMOVED******REMOVED*** ✅ Búsqueda multi-campo
+### ✅ Búsqueda multi-campo
 - Busca en nombre, descripción, dirección y deporte
 - Una coincidencia en cualquier campo es suficiente (OR logic)
 
-***REMOVED******REMOVED******REMOVED*** ✅ Limpiar búsqueda
+### ✅ Limpiar búsqueda
 - Botón "X" para limpiar el campo rápidamente
 - El botón "Limpiar filtros" también limpia la búsqueda
 
-***REMOVED******REMOVED******REMOVED*** ✅ Ordenamiento preservado
+### ✅ Ordenamiento preservado
 - Los resultados de búsqueda mantienen el ordenamiento por:
   1. Distancia (si está disponible)
   2. Reputación
   3. Nombre alfabético
 
-***REMOVED******REMOVED*** Ejemplo de Uso
+## Ejemplo de Uso
 
 ```typescript
 // Usuario escribe "fútbol"
@@ -136,13 +136,13 @@ searchQuery = "san jose"
 // - Dirección: "San José Centro, Avenida 2" ✅
 ```
 
-***REMOVED******REMOVED*** Rendimiento
+## Rendimiento
 
 - **Optimización con useMemo**: El filtrado solo se recalcula cuando cambian las dependencias
 - **Eficiencia**: La búsqueda es O(n) donde n es el número de canchas
 - **Actualización instantánea**: React actualiza solo los componentes afectados
 
-***REMOVED******REMOVED*** Mejoras Futuras (Opcional)
+## Mejoras Futuras (Opcional)
 
 1. **Debounce**: Agregar debounce para reducir renders durante escritura rápida
 2. **Búsqueda por precio**: Permitir buscar rangos de precio
@@ -152,14 +152,14 @@ searchQuery = "san jose"
 6. **Búsqueda fonética**: Tolerancia a errores ortográficos
 7. **Destacar coincidencias**: Resaltar el texto que coincide en los resultados
 
-***REMOVED******REMOVED*** Archivos Modificados
+## Archivos Modificados
 
 1. ✅ `src/components/ui/SearchBar.tsx` - Componente nuevo
 2. ✅ `src/components/ui/index.ts` - Export del componente
 3. ✅ `src/features/map/hooks/useMapExplorer.ts` - Lógica de búsqueda
 4. ✅ `src/features/map/screens/MapExplorerScreen.tsx` - Integración UI
 
-***REMOVED******REMOVED*** Testing Manual
+## Testing Manual
 
 Para probar la funcionalidad:
 
@@ -175,6 +175,6 @@ Para probar la funcionalidad:
 6. Usar el botón "X" para limpiar
 7. Usar "Limpiar filtros" para resetear todo
 
-***REMOVED******REMOVED*** Conclusión
+## Conclusión
 
 La funcionalidad de búsqueda está completamente implementada y lista para usar. Proporciona una experiencia de usuario fluida e intuitiva para encontrar canchas rápidamente.

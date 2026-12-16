@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   },
   welcomeTitle: {
     ...typography.variants.h4,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     textAlign: "center",
   },
   welcomeDescription: {

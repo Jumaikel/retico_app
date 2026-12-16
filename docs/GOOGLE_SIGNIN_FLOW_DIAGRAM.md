@@ -1,6 +1,6 @@
-***REMOVED*** Google Sign-In: Diagrama de Flujo Visual
+# Google Sign-In: Diagrama de Flujo Visual
 
-***REMOVED******REMOVED*** Flujo Completo de Autenticación
+## Flujo Completo de Autenticación
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -128,9 +128,9 @@
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-***REMOVED******REMOVED*** Estados de Base de Datos
+## Estados de Base de Datos
 
-***REMOVED******REMOVED******REMOVED*** ESCENARIO A: Usuario Nuevo
+### ESCENARIO A: Usuario Nuevo
 
 **Antes:**
 ```
@@ -155,7 +155,7 @@ oauth_cuentas:
 └────┴─────────────┴───────────────┴────────┴─────────┴──────────────┘
 ```
 
-***REMOVED******REMOVED******REMOVED*** ESCENARIO B: Usuario LOCAL → Google
+### ESCENARIO B: Usuario LOCAL → Google
 
 **Antes:**
 ```
@@ -186,7 +186,7 @@ oauth_cuentas: (nuevo)
 └────┴─────────────┴───────────────┴────────┴─────────┴──────────────┘
 ```
 
-***REMOVED******REMOVED******REMOVED*** ESCENARIO C: Login Recurrente
+### ESCENARIO C: Login Recurrente
 
 **Antes y Después:** (sin cambios, solo actualización de datos si cambiaron)
 ```
@@ -194,7 +194,7 @@ usuarios: (igual)
 oauth_cuentas: (igual, posible actualización de nombre/foto)
 ```
 
-***REMOVED******REMOVED*** Puntos de Validación
+## Puntos de Validación
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -213,7 +213,7 @@ oauth_cuentas: (igual, posible actualización de nombre/foto)
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-***REMOVED******REMOVED*** Manejo de Errores
+## Manejo de Errores
 
 ```
 TRY

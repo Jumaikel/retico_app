@@ -1,19 +1,19 @@
-***REMOVED*** Módulo de Reservaciones (PLAYER) - Implementación
+# Módulo de Reservaciones (PLAYER) - Implementación
 
-***REMOVED******REMOVED*** Estado: ✅ COMPLETADO
+## Estado: ✅ COMPLETADO
 
 **Fecha:** Enero 2025  
 **Versión:** 1.0.0
 
 ---
 
-***REMOVED******REMOVED*** Resumen
+## Resumen
 
 Implementación completa del módulo de reservaciones para jugadores (PLAYER) con integración real a Supabase, siguiendo los estándares de arquitectura definidos en ESTANDARES.md.
 
-***REMOVED******REMOVED*** Checklist de Implementación
+## Checklist de Implementación
 
-***REMOVED******REMOVED******REMOVED*** 1. Schemas de Validación (Zod)
+### 1. Schemas de Validación (Zod)
 
 - [x] `src/features/reservations/schemas/reservation.schema.ts`
   - ReservationSchema - Validación de entidad
@@ -22,7 +22,7 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
   - PlayerReservationDetailViewModelSchema - ViewModel para detalle
   - Helper functions: `validateReservation()`, `validateReservationList()`
 
-***REMOVED******REMOVED******REMOVED*** 2. Capa de Servicios
+### 2. Capa de Servicios
 
 - [x] `src/features/reservations/services/reservations.service.ts`
   - `getMyReservations(bookerId)` - Lista reservaciones del usuario
@@ -34,14 +34,14 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
   - `getAvailableCourts(sportId, date)` - Canchas disponibles
   - Cache interno para courts y sports
 
-***REMOVED******REMOVED******REMOVED*** 3. Store de Estado UI (Zustand)
+### 3. Store de Estado UI (Zustand)
 
 - [x] `src/features/reservations/store/reservationFiltersStore.ts`
   - Estado: activeTab, selectedStatuses, dateFrom, dateTo, searchQuery
   - Acciones: setActiveTab, toggleStatus, setDateRange, resetFilters
   - Selectores: selectActiveTab, selectFilters, selectHasActiveFilters
 
-***REMOVED******REMOVED******REMOVED*** 4. Hooks de React Query
+### 4. Hooks de React Query
 
 - [x] `src/features/reservations/hooks/useReservations.ts`
   - `useMyReservations()` - Lista con filtrado client-side
@@ -53,7 +53,7 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
   - `useAvailableCourts(sportId, date)` - Disponibilidad
   - Query keys estructuradas para invalidación granular
 
-***REMOVED******REMOVED******REMOVED*** 5. Pantallas Actualizadas
+### 5. Pantallas Actualizadas
 
 - [x] `PlayerReservationsScreen.tsx`
   - Conectada a useMyReservations (React Query)
@@ -66,7 +66,7 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
   - Modal de confirmación con Alert
   - Optimistic update y rollback
 
-***REMOVED******REMOVED******REMOVED*** 6. Rutas de Expo Router
+### 6. Rutas de Expo Router
 
 - [x] `app/(app)/(player-tabs)/reservations.tsx` - Tab de reservaciones
 - [x] `app/(app)/reservations/[id].tsx` - Detalle de reservación
@@ -75,7 +75,7 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
   - `courts.tsx` - Paso 2: Selección de cancha
   - `confirm.tsx` - Paso 3: Confirmación
 
-***REMOVED******REMOVED******REMOVED*** 7. Calidad de Código
+### 7. Calidad de Código
 
 - [x] TypeScript: Sin errores en módulo de reservations
 - [x] ESLint: Solo 1 warning en archivo legacy (no del módulo)
@@ -83,44 +83,44 @@ Implementación completa del módulo de reservaciones para jugadores (PLAYER) co
 
 ---
 
-***REMOVED******REMOVED*** Arquitectura Implementada
+## Arquitectura Implementada
 
 ```
 src/features/reservations/
 ├── components/
-│   ├── PlayerReservationComponents.tsx  ***REMOVED*** Componentes de UI
-│   ├── BookingsComponents.tsx            ***REMOVED*** Admin (existente)
-│   └── ReservationDetailComponents.tsx   ***REMOVED*** Componentes detalle
+│   ├── PlayerReservationComponents.tsx  # Componentes de UI
+│   ├── BookingsComponents.tsx            # Admin (existente)
+│   └── ReservationDetailComponents.tsx   # Componentes detalle
 ├── hooks/
-│   ├── useReservations.ts               ***REMOVED*** ✨ NUEVO - React Query hooks
-│   ├── usePlayerReservations.ts         ***REMOVED*** Legacy (deprecated)
-│   ├── usePlayerReservationDetail.ts    ***REMOVED*** Legacy (deprecated)
+│   ├── useReservations.ts               # ✨ NUEVO - React Query hooks
+│   ├── usePlayerReservations.ts         # Legacy (deprecated)
+│   ├── usePlayerReservationDetail.ts    # Legacy (deprecated)
 │   └── useNewReservationFlow.ts
 ├── schemas/
-│   └── reservation.schema.ts            ***REMOVED*** ✨ NUEVO - Zod validation
+│   └── reservation.schema.ts            # ✨ NUEVO - Zod validation
 ├── screens/
-│   ├── PlayerReservationsScreen.tsx     ***REMOVED*** ✅ ACTUALIZADO
-│   ├── PlayerReservationDetailScreen.tsx ***REMOVED*** ✅ ACTUALIZADO
+│   ├── PlayerReservationsScreen.tsx     # ✅ ACTUALIZADO
+│   ├── PlayerReservationDetailScreen.tsx # ✅ ACTUALIZADO
 │   ├── NewReservationFiltersScreen.tsx
 │   ├── AvailableCourtsScreen.tsx
 │   └── BookingConfirmationScreen.tsx
 ├── services/
-│   └── reservations.service.ts          ***REMOVED*** ✨ NUEVO - Supabase integration
+│   └── reservations.service.ts          # ✨ NUEVO - Supabase integration
 ├── store/
-│   └── reservationFiltersStore.ts       ***REMOVED*** ✨ NUEVO - Zustand store
+│   └── reservationFiltersStore.ts       # ✨ NUEVO - Zustand store
 ├── types/
 │   ├── index.ts
 │   └── player-reservation.types.ts
 ├── constants/
 │   └── bookings.ts
 ├── data/
-│   └── playerReservations.mock.ts       ***REMOVED*** Legacy mock data
-└── index.ts                             ***REMOVED*** Public API
+│   └── playerReservations.mock.ts       # Legacy mock data
+└── index.ts                             # Public API
 ```
 
 ---
 
-***REMOVED******REMOVED*** Flujo de Datos
+## Flujo de Datos
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -165,7 +165,7 @@ src/features/reservations/
 
 ---
 
-***REMOVED******REMOVED*** Mapeo de Estados
+## Mapeo de Estados
 
 | Backend (DB)   | UI Display    | Color/Badge     |
 | -------------- | ------------- | --------------- |
@@ -178,7 +178,7 @@ src/features/reservations/
 
 ---
 
-***REMOVED******REMOVED*** Query Keys para React Query
+## Query Keys para React Query
 
 ```typescript
 reservationKeys = {
@@ -200,7 +200,7 @@ reservationKeys = {
 
 ---
 
-***REMOVED******REMOVED*** Zustand Store - Filter State
+## Zustand Store - Filter State
 
 ```typescript
 interface ReservationFiltersState {
@@ -215,9 +215,9 @@ interface ReservationFiltersState {
 
 ---
 
-***REMOVED******REMOVED*** API de Uso
+## API de Uso
 
-***REMOVED******REMOVED******REMOVED*** Listar mis reservaciones
+### Listar mis reservaciones
 
 ```tsx
 import {
@@ -235,7 +235,7 @@ function MyComponent() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Ver detalle de reservación
+### Ver detalle de reservación
 
 ```tsx
 import { useReservationDetail } from "@/features/reservations";
@@ -250,7 +250,7 @@ function DetailComponent({ id }) {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Cancelar reservación
+### Cancelar reservación
 
 ```tsx
 import { useCancelReservation } from "@/features/reservations";
@@ -275,7 +275,7 @@ function CancelButton({ id }) {
 
 ---
 
-***REMOVED******REMOVED*** Dependencias Agregadas
+## Dependencias Agregadas
 
 ```json
 {
@@ -287,7 +287,7 @@ function CancelButton({ id }) {
 
 ---
 
-***REMOVED******REMOVED*** Próximos Pasos Sugeridos
+## Próximos Pasos Sugeridos
 
 1. **Filtros Modal**: Implementar el modal de filtros avanzados
 2. **Crear Reservación**: Conectar el flujo de nueva reserva al servicio
@@ -297,7 +297,7 @@ function CancelButton({ id }) {
 
 ---
 
-***REMOVED******REMOVED*** Notas Técnicas
+## Notas Técnicas
 
 - **Cache Strategy**: React Query con staleTime de 5 minutos para listas, 2 minutos para detalles
 - **Optimistic Updates**: Implementado para cancelación con rollback automático

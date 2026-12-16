@@ -1,10 +1,10 @@
-***REMOVED*** Guía de Configuración de Firebase para ReTico App
+# Guía de Configuración de Firebase para ReTico App
 
-***REMOVED******REMOVED*** ⚠️ IMPORTANTE: Archivo Requerido
+## ⚠️ IMPORTANTE: Archivo Requerido
 
 Este proyecto **REQUIERE** el archivo `google-services.json` de Firebase para funcionar correctamente en Android.
 
-***REMOVED******REMOVED*** Error sin configurar Firebase
+## Error sin configurar Firebase
 
 Si ves este error:
 ```
@@ -16,9 +16,9 @@ Significa que **falta configurar Firebase**. Sigue esta guía.
 
 ---
 
-***REMOVED******REMOVED*** 📋 Pasos para Configurar Firebase
+## 📋 Pasos para Configurar Firebase
 
-***REMOVED******REMOVED******REMOVED*** 1. Crear Proyecto en Firebase Console
+### 1. Crear Proyecto en Firebase Console
 
 1. Ve a [Firebase Console](https://console.firebase.google.com/)
 2. Inicia sesión con tu cuenta de Google
@@ -27,7 +27,7 @@ Significa que **falta configurar Firebase**. Sigue esta guía.
 5. Habilita Google Analytics (opcional pero recomendado)
 6. Haz clic en **"Crear proyecto"**
 
-***REMOVED******REMOVED******REMOVED*** 2. Agregar App Android al Proyecto
+### 2. Agregar App Android al Proyecto
 
 1. En el dashboard del proyecto Firebase, haz clic en el **ícono de Android** (</>)
 2. Completa el formulario:
@@ -36,17 +36,17 @@ Significa que **falta configurar Firebase**. Sigue esta guía.
    - **Certificado de firma de depuración SHA-1:** (opcional, puedes agregarlo después)
 3. Haz clic en **"Registrar app"**
 
-***REMOVED******REMOVED******REMOVED*** 3. Descargar google-services.json
+### 3. Descargar google-services.json
 
 1. Firebase mostrará un botón **"Descargar google-services.json"**
 2. **Descarga el archivo** (se guardará en tu carpeta de Descargas)
 3. **¡IMPORTANTE!** Guarda este archivo, lo necesitarás en el siguiente paso
 
-***REMOVED******REMOVED******REMOVED*** 4. Colocar google-services.json en el Proyecto
+### 4. Colocar google-services.json en el Proyecto
 
 Debes copiar el archivo `google-services.json` descargado a **DOS ubicaciones**:
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Ubicación 1: Raíz del proyecto (para Expo)
+#### Ubicación 1: Raíz del proyecto (para Expo)
 ```
 retico_app/
   ├── google-services.json  ← AQUÍ
@@ -55,7 +55,7 @@ retico_app/
   └── ...
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Ubicación 2: Carpeta android/app (para Android nativo)
+#### Ubicación 2: Carpeta android/app (para Android nativo)
 ```
 retico_app/
   └── android/
@@ -67,12 +67,12 @@ retico_app/
 
 **Comando para copiar (PowerShell):**
 ```powershell
-***REMOVED*** Desde la raíz del proyecto
+# Desde la raíz del proyecto
 Copy-Item "C:\Users\TU_USUARIO\Downloads\google-services.json" ".\google-services.json"
 Copy-Item ".\google-services.json" ".\android\app\google-services.json"
 ```
 
-***REMOVED******REMOVED******REMOVED*** 5. Habilitar Firebase Cloud Messaging (FCM)
+### 5. Habilitar Firebase Cloud Messaging (FCM)
 
 1. En Firebase Console, ve a **"Project settings"** (⚙️ icono de configuración)
 2. En la pestaña **"Cloud Messaging"**, verás tu **Server Key** y **Sender ID**
@@ -80,7 +80,7 @@ Copy-Item ".\google-services.json" ".\android\app\google-services.json"
    - Si ves un mensaje sobre habilitar la API, haz clic en el botón para habilitarla
    - Esto puede requerir vincular un proyecto de Google Cloud
 
-***REMOVED******REMOVED******REMOVED*** 6. Verificar la Configuración en app.json
+### 6. Verificar la Configuración en app.json
 
 El archivo `app.json` ya debe tener esta configuración:
 
@@ -99,33 +99,33 @@ El archivo `app.json` ya debe tener esta configuración:
 
 ---
 
-***REMOVED******REMOVED*** 🧪 Probar la Configuración
+## 🧪 Probar la Configuración
 
-***REMOVED******REMOVED******REMOVED*** Paso 1: Limpiar el build anterior
+### Paso 1: Limpiar el build anterior
 
 ```powershell
-***REMOVED*** Eliminar builds anteriores
+# Eliminar builds anteriores
 Remove-Item -Recurse -Force android\app\build -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force android\build -ErrorAction SilentlyContinue
 
-***REMOVED*** Limpiar caché
+# Limpiar caché
 npx expo start --clear
 ```
 
-***REMOVED******REMOVED******REMOVED*** Paso 2: Desinstalar la app del dispositivo
+### Paso 2: Desinstalar la app del dispositivo
 
 ```powershell
 adb devices
 adb uninstall com.retico.retico_app
 ```
 
-***REMOVED******REMOVED******REMOVED*** Paso 3: Compilar y ejecutar
+### Paso 3: Compilar y ejecutar
 
 ```powershell
 npx expo run:android
 ```
 
-***REMOVED******REMOVED******REMOVED*** Paso 4: Verificar logs
+### Paso 4: Verificar logs
 
 Si todo está correcto, deberías ver:
 ```
@@ -140,11 +140,11 @@ Si aún ves el error de Firebase:
 
 ---
 
-***REMOVED******REMOVED*** 📱 Obtener SHA-1 para Producción (Opcional)
+## 📱 Obtener SHA-1 para Producción (Opcional)
 
 Para funcionalidades avanzadas como Google Sign-In, necesitas el SHA-1:
 
-***REMOVED******REMOVED******REMOVED*** Para Debug
+### Para Debug
 
 ```powershell
 cd android
@@ -160,7 +160,7 @@ Alias: androiddebugkey
 SHA1: XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX
 ```
 
-***REMOVED******REMOVED******REMOVED*** Para Release
+### Para Release
 
 Si tienes un keystore de producción:
 ```powershell
@@ -175,9 +175,9 @@ Agrega el SHA-1 en Firebase Console:
 
 ---
 
-***REMOVED******REMOVED*** 🔧 Solución de Problemas
+## 🔧 Solución de Problemas
 
-***REMOVED******REMOVED******REMOVED*** Error: "google-services.json not found"
+### Error: "google-services.json not found"
 
 **Causa:** El archivo no está en la ubicación correcta.
 
@@ -186,7 +186,7 @@ Agrega el SHA-1 en Firebase Console:
 2. Verifica que existe: `.\android\app\google-services.json`
 3. Si no existen, descárgalo de Firebase Console y cópialo
 
-***REMOVED******REMOVED******REMOVED*** Error: "Package name mismatch"
+### Error: "Package name mismatch"
 
 **Causa:** El `package_name` en `google-services.json` no coincide con `app.json`.
 
@@ -196,7 +196,7 @@ Agrega el SHA-1 en Firebase Console:
 3. Debe ser: `"com.retico.retico_app"`
 4. Si es diferente, vuelve a descargar el archivo desde Firebase con el package name correcto
 
-***REMOVED******REMOVED******REMOVED*** Error: "FirebaseApp is not initialized"
+### Error: "FirebaseApp is not initialized"
 
 **Causa:** Firebase no puede leer el archivo `google-services.json`.
 
@@ -205,7 +205,7 @@ Agrega el SHA-1 en Firebase Console:
 2. Desinstala la app: `adb uninstall com.retico.retico_app`
 3. Recompila: `npx expo run:android`
 
-***REMOVED******REMOVED******REMOVED*** Las notificaciones no llegan
+### Las notificaciones no llegan
 
 **Causa:** FCM API no está habilitada o el token no se registró.
 
@@ -219,7 +219,7 @@ Agrega el SHA-1 en Firebase Console:
 
 ---
 
-***REMOVED******REMOVED*** 📚 Referencias
+## 📚 Referencias
 
 - [Expo Push Notifications Guide](https://docs.expo.dev/push-notifications/overview/)
 - [Firebase Cloud Messaging Setup](https://docs.expo.dev/push-notifications/fcm-credentials/)
@@ -227,7 +227,7 @@ Agrega el SHA-1 en Firebase Console:
 
 ---
 
-***REMOVED******REMOVED*** ✅ Checklist Final
+## ✅ Checklist Final
 
 Antes de considerar la configuración completa, verifica:
 

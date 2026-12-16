@@ -1,23 +1,23 @@
-***REMOVED*** Sistema de Pagos PayPal - ReTico App
+# Sistema de Pagos PayPal - ReTico App
 
 Sistema completo de suscripciones con PayPal integrado con Supabase Edge Functions.
 
-***REMOVED******REMOVED*** 📋 Tabla de Contenidos
+## 📋 Tabla de Contenidos
 
-- [Arquitectura](***REMOVED***arquitectura)
-- [Flujo de Pago](***REMOVED***flujo-de-pago)
-- [Edge Functions](***REMOVED***edge-functions)
-- [Estructura de Archivos](***REMOVED***estructura-de-archivos)
-- [Componentes](***REMOVED***componentes)
-- [Manejo de Errores](***REMOVED***manejo-de-errores)
-- [Deep Linking](***REMOVED***deep-linking)
-- [Testing](***REMOVED***testing)
+- [Arquitectura](#arquitectura)
+- [Flujo de Pago](#flujo-de-pago)
+- [Edge Functions](#edge-functions)
+- [Estructura de Archivos](#estructura-de-archivos)
+- [Componentes](#componentes)
+- [Manejo de Errores](#manejo-de-errores)
+- [Deep Linking](#deep-linking)
+- [Testing](#testing)
 
 ---
 
-***REMOVED******REMOVED*** Arquitectura
+## Arquitectura
 
-***REMOVED******REMOVED******REMOVED*** Diagrama de Flujo
+### Diagrama de Flujo
 
 ```
 Usuario → Selecciona Plan → PayPal Auth → Processing → Success/Failure
@@ -27,7 +27,7 @@ Usuario → Selecciona Plan → PayPal Auth → Processing → Success/Failure
             Supabase DB     Return URL   Sync State   Clear State
 ```
 
-***REMOVED******REMOVED******REMOVED*** Componentes Principales
+### Componentes Principales
 
 1. **Services**: Comunicación con Edge Functions
 2. **Hooks**: Lógica de negocio y orquestación
@@ -36,9 +36,9 @@ Usuario → Selecciona Plan → PayPal Auth → Processing → Success/Failure
 
 ---
 
-***REMOVED******REMOVED*** Flujo de Pago
+## Flujo de Pago
 
-***REMOVED******REMOVED******REMOVED*** 1. Selección de Plan
+### 1. Selección de Plan
 
 **Pantalla**: `/plans/select` (PlanSelectionScreen)
 
@@ -51,7 +51,7 @@ Usuario → Selecciona Plan → PayPal Auth → Processing → Success/Failure
 await initiatePayPalSubscription(planId, planName, planPrice);
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. Creación de Suscripción
+### 2. Creación de Suscripción
 
 **Hook**: `usePayPalSubscription`
 
@@ -73,7 +73,7 @@ await initiatePayPalSubscription(planId, planName, planPrice);
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Autenticación PayPal
+### 3. Autenticación PayPal
 
 **Componente**: `expo-web-browser`
 
@@ -87,7 +87,7 @@ await initiatePayPalSubscription(planId, planName, planPrice);
 - `dismiss`: Usuario cerró el navegador
 - `locked`: Navegador bloqueado
 
-***REMOVED******REMOVED******REMOVED*** 4. Procesamiento
+### 4. Procesamiento
 
 **Pantalla**: `/paypal/processing`
 
@@ -116,7 +116,7 @@ await syncPayPalSubscription(subscription_id);
 - `EXPIRADA`
 - `RECHAZADA`
 
-***REMOVED******REMOVED******REMOVED*** 5. Resultado
+### 5. Resultado
 
 **Pantallas**:
 - `/paypal/success`: Pago exitoso
@@ -134,9 +134,9 @@ await syncPayPalSubscription(subscription_id);
 
 ---
 
-***REMOVED******REMOVED*** Edge Functions
+## Edge Functions
 
-***REMOVED******REMOVED******REMOVED*** 1. paypal-create-subscription
+### 1. paypal-create-subscription
 
 **Endpoint**: `POST /paypal-create-subscription`
 
@@ -164,7 +164,7 @@ await syncPayPalSubscription(subscription_id);
 3. Crea suscripción en PayPal
 4. Retorna URL de aprobación
 
-***REMOVED******REMOVED******REMOVED*** 2. paypal-sync-subscription
+### 2. paypal-sync-subscription
 
 **Endpoint**: `POST /paypal-sync-subscription`
 
@@ -193,7 +193,7 @@ await syncPayPalSubscription(subscription_id);
 3. Actualiza `pagos` con estado correspondiente
 4. Retorna estado actual
 
-***REMOVED******REMOVED******REMOVED*** 3. paypal-webhook
+### 3. paypal-webhook
 
 **Endpoint**: `POST /paypal-webhook`
 
@@ -209,38 +209,38 @@ Recibe notificaciones de PayPal y actualiza la BD automáticamente.
 
 ---
 
-***REMOVED******REMOVED*** Estructura de Archivos
+## Estructura de Archivos
 
 ```
 src/features/payments/
 ├── services/
-│   ├── paypal.service.ts          ***REMOVED*** Edge Functions client
+│   ├── paypal.service.ts          # Edge Functions client
 │   └── index.ts
 ├── hooks/
-│   ├── usePayPalSubscription.ts   ***REMOVED*** Orquestador del flujo
-│   ├── usePaymentResume.ts        ***REMOVED*** Resume pagos pendientes
+│   ├── usePayPalSubscription.ts   # Orquestador del flujo
+│   ├── usePaymentResume.ts        # Resume pagos pendientes
 │   └── index.ts
 ├── utils/
-│   ├── paymentStorage.ts          ***REMOVED*** AsyncStorage helpers
+│   ├── paymentStorage.ts          # AsyncStorage helpers
 │   └── index.ts
 └── README.md
 
 app/paypal/
-├── _layout.tsx                     ***REMOVED*** Layout del stack PayPal
-├── processing.tsx                  ***REMOVED*** Pantalla de procesamiento
-├── success.tsx                     ***REMOVED*** Pantalla de éxito
-└── failure.tsx                     ***REMOVED*** Pantalla de fallo
+├── _layout.tsx                     # Layout del stack PayPal
+├── processing.tsx                  # Pantalla de procesamiento
+├── success.tsx                     # Pantalla de éxito
+└── failure.tsx                     # Pantalla de fallo
 
 app/plans/
 ├── _layout.tsx
-└── select.tsx                      ***REMOVED*** Selección de planes (actualizado)
+└── select.tsx                      # Selección de planes (actualizado)
 ```
 
 ---
 
-***REMOVED******REMOVED*** Componentes
+## Componentes
 
-***REMOVED******REMOVED******REMOVED*** 1. PayPal Service
+### 1. PayPal Service
 
 **Archivo**: `src/features/payments/services/paypal.service.ts`
 
@@ -268,7 +268,7 @@ class PayPalError extends Error {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. PayPal Subscription Hook
+### 2. PayPal Subscription Hook
 
 **Archivo**: `src/features/payments/hooks/usePayPalSubscription.ts`
 
@@ -287,7 +287,7 @@ const {
 await initiateSubscription(planId, planName, planPrice);
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Payment Resume Hook
+### 3. Payment Resume Hook
 
 **Archivo**: `src/features/payments/hooks/usePaymentResume.ts`
 
@@ -308,7 +308,7 @@ function RootNavigator() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 4. Payment Storage
+### 4. Payment Storage
 
 **Archivo**: `src/features/payments/utils/paymentStorage.ts`
 
@@ -323,9 +323,9 @@ isPendingPaymentRecent(maxAgeHours: number): Promise<boolean>
 
 ---
 
-***REMOVED******REMOVED*** Manejo de Errores
+## Manejo de Errores
 
-***REMOVED******REMOVED******REMOVED*** Errores de Red
+### Errores de Red
 
 ```typescript
 try {
@@ -339,7 +339,7 @@ try {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Estados de Error PayPal
+### Estados de Error PayPal
 
 | PayPal Status | Mapped Estado | Acción |
 |--------------|---------------|--------|
@@ -349,7 +349,7 @@ try {
 | EXPIRED | EXPIRADA | Failure ❌ |
 | APPROVAL_PENDING | PENDIENTE_PAGO | Continue polling 🔄 |
 
-***REMOVED******REMOVED******REMOVED*** Timeout
+### Timeout
 
 Si después de 90 segundos no hay estado final:
 1. Mostrar mensaje: "El proceso está tomando más tiempo..."
@@ -358,7 +358,7 @@ Si después de 90 segundos no hay estado final:
    - **Reintentar**: Reiniciar polling
    - **Ir al inicio**: Navegar a home
 
-***REMOVED******REMOVED******REMOVED*** App Cerrada
+### App Cerrada
 
 Si la app se cierra durante el proceso:
 1. Estado pendiente se guarda en AsyncStorage
@@ -367,9 +367,9 @@ Si la app se cierra durante el proceso:
 
 ---
 
-***REMOVED******REMOVED*** Deep Linking
+## Deep Linking
 
-***REMOVED******REMOVED******REMOVED*** Configuración
+### Configuración
 
 **app.json**:
 ```json
@@ -380,7 +380,7 @@ Si la app se cierra durante el proceso:
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Return URL
+### Return URL
 
 ```typescript
 import * as Linking from "expo-linking";
@@ -389,7 +389,7 @@ const returnUrl = Linking.createURL("paypal-return");
 // Resultado: "retico://paypal-return"
 ```
 
-***REMOVED******REMOVED******REMOVED*** Abrir PayPal
+### Abrir PayPal
 
 ```typescript
 const result = await WebBrowser.openAuthSessionAsync(
@@ -398,7 +398,7 @@ const result = await WebBrowser.openAuthSessionAsync(
 );
 ```
 
-***REMOVED******REMOVED******REMOVED*** Manejo de Resultados
+### Manejo de Resultados
 
 ```typescript
 if (result.type === "success") {
@@ -409,9 +409,9 @@ if (result.type === "success") {
 
 ---
 
-***REMOVED******REMOVED*** Testing
+## Testing
 
-***REMOVED******REMOVED******REMOVED*** Test de Flujo Completo
+### Test de Flujo Completo
 
 1. **Seleccionar plan gratuito**:
    - ✅ Debe crear suscripción directamente
@@ -441,7 +441,7 @@ if (result.type === "success") {
    - ✅ Debe permitir verificar estado
    - ✅ Debe permitir olvidar pago
 
-***REMOVED******REMOVED******REMOVED*** Test de Edge Cases
+### Test de Edge Cases
 
 1. **Sin conexión**:
    - ✅ Debe mostrar error de red
@@ -461,7 +461,7 @@ if (result.type === "success") {
 
 ---
 
-***REMOVED******REMOVED*** Notas de Seguridad
+## Notas de Seguridad
 
 1. **No almacenar secrets**: Todo se maneja en Edge Functions
 2. **Auth automática**: Supabase client usa sesión del usuario
@@ -470,7 +470,7 @@ if (result.type === "success") {
 
 ---
 
-***REMOVED******REMOVED*** Próximos Pasos
+## Próximos Pasos
 
 - [ ] Agregar soporte para renovaciones
 - [ ] Implementar cancelación de suscripciones
@@ -480,6 +480,6 @@ if (result.type === "success") {
 
 ---
 
-***REMOVED******REMOVED*** Soporte
+## Soporte
 
 Para problemas o preguntas, contacta al equipo de desarrollo.

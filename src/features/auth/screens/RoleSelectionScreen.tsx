@@ -9,7 +9,7 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter } from "expo-router";
 import { colors, spacing } from "@/styles/theme";
 import { GradientButton } from "@/components/ui/GradientButton";
 import { AuthCard } from "../components/AuthCard";
@@ -18,13 +18,12 @@ import { useAuthStore } from "@/store/authStore";
 
 export default function RoleSelectionScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ userId?: string }>();
   const { user, setAuth } = useAuthStore();
   const [selectedRole, setSelectedRole] = useState<1 | 2>(1);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleContinue = async () => {
-    if (!params.userId) {
+    if (!user) {
       Alert.alert("Error", "No se pudo obtener el usuario");
       return;
     }
@@ -34,20 +33,15 @@ export default function RoleSelectionScreen() {
     try {
       // Actualizar el rol del usuario
       const { updateUserRole } = await import("@/features/auth/services");
-      const updatedUser = await updateUserRole(
-        parseInt(params.userId),
-        selectedRole,
-      );
+      const updatedUser = await updateUserRole(selectedRole);
 
       // Actualizar el store con el usuario actualizado
-      if (user) {
-        setAuth(updatedUser, {
-          authUid: user.authUid || "",
-          email: updatedUser.email,
-          provider: user.authProvider || "GOOGLE",
-          metadata: null,
-        });
-      }
+      setAuth(updatedUser, {
+        authUid: user.authUid || "",
+        email: updatedUser.email,
+        provider: user.authProvider || "GOOGLE",
+        metadata: null,
+      });
 
       // Redirigir a selección de planes
       router.replace("/plans/select");
@@ -179,7 +173,7 @@ const styles = StyleSheet.create({
   },
   userTypeButtonActive: {
     borderColor: colors.light.border.strong,
-    backgroundColor: "***REMOVED***e0f2fe",
+    backgroundColor: "#e0f2fe",
   },
   userTypeEmoji: {
     fontSize: 48,

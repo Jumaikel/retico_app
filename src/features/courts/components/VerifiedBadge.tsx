@@ -22,7 +22,7 @@ export function VerifiedBadge({
 
   return (
     <View style={[styles.container, styles[`container_${size}`]]}>
-      <CheckCircle size={iconSize} color="***REMOVED***ffffff" fill="***REMOVED***3b82f6" />
+      <CheckCircle size={iconSize} color="#ffffff" fill="#3b82f6" />
       {showText && (
         <Text style={[styles.text, { fontSize: textSize }]}>Verificada</Text>
       )}
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "***REMOVED***3b82f6",
+    backgroundColor: "#3b82f6",
     borderRadius: 12,
     paddingHorizontal: spacing[2],
     paddingVertical: spacing[1],
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   text: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: "700",
     letterSpacing: 0.2,
   },

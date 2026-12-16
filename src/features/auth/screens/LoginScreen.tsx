@@ -161,7 +161,9 @@ export default function LoginScreen() {
             ]);
             break;
           case "INVALID_CREDENTIALS":
-            setError("Correo o contraseña incorrectos");
+            setError(
+              "Correo o contraseña incorrectos. Si te registraste con Google, usa ese botón.",
+            );
             break;
           case "ACCOUNT_DISABLED":
             setError("Tu cuenta ha sido desactivada. Contacta a soporte.");
@@ -201,7 +203,7 @@ export default function LoginScreen() {
 
         if (!hasSub) {
           // Usuario nuevo de Google, redirigir a selección de rol
-          router.replace(`/auth/select-role?userId=${result.user.id}`);
+          router.replace("/auth/select-role");
           return;
         }
       }
@@ -420,14 +422,14 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
   },
   errorContainer: {
-    backgroundColor: "***REMOVED***fee",
+    backgroundColor: "#fee",
     borderRadius: 8,
     padding: spacing[3],
     borderWidth: 1,
-    borderColor: "***REMOVED***fcc",
+    borderColor: "#fcc",
   },
   errorText: {
-    color: "***REMOVED***c00",
+    color: "#c00",
     fontSize: 14,
     textAlign: "center",
   },

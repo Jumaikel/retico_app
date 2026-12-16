@@ -1,15 +1,15 @@
-***REMOVED*** Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
-***REMOVED*** dependencies
+# dependencies
 node_modules/
 
-***REMOVED*** Expo
+# Expo
 .expo/
 dist/
 web-build/
 expo-env.d.ts
 
-***REMOVED*** Native
+# Native
 .kotlin/
 *.orig.*
 *.jks
@@ -18,49 +18,49 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
-***REMOVED*** Metro
+# Metro
 .metro-health-check*
 
-***REMOVED*** debug
+# debug
 npm-debug.*
 yarn-debug.*
 yarn-error.*
 
-***REMOVED*** macOS
+# macOS
 .DS_Store
 *.pem
 
-***REMOVED*** ============================================================
-***REMOVED*** 🔐 SEGURIDAD — Archivos con credenciales
-***REMOVED*** ============================================================
+# ============================================================
+# 🔐 SEGURIDAD — Archivos con credenciales
+# ============================================================
 
-***REMOVED*** Variables de entorno — NUNCA en Git
+# Variables de entorno — NUNCA en Git
 .env
 .env.*
 !.env.example
 
-***REMOVED*** Firebase — contiene API Keys de Google
-***REMOVED*** ⚠️ Para EAS Build, usa: eas secret:create --type file --name GOOGLE_SERVICES_JSON
+# Firebase — contiene API Keys de Google
+# ⚠️ Para EAS Build, usa: eas secret:create --type file --name GOOGLE_SERVICES_JSON
 google-services.json
 GoogleService-Info.plist
 
-***REMOVED*** Duplicado en android/app también
+# Duplicado en android/app también
 android/app/google-services.json
 
 
-***REMOVED*** typescript
+# typescript
 *.tsbuildinfo
 
-***REMOVED*** generated native folders - COMENTADO para permitir configuraciones personalizadas
-***REMOVED*** /ios
-***REMOVED*** /android
+# generated native folders - COMENTADO para permitir configuraciones personalizadas
+# /ios
+# /android
 
-***REMOVED*** Excluir solo builds de Android, pero permitir configuración
+# Excluir solo builds de Android, pero permitir configuración
 /android/app/build/
 /android/build/
 /android/.gradle/
 /android/local.properties
 
-***REMOVED*** ⚠️ NUNCA incluir keystores en Git
+# ⚠️ NUNCA incluir keystores en Git
 *.keystore
 !android/app/debug.keystore

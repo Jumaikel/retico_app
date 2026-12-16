@@ -1,35 +1,38 @@
-***REMOVED***!/usr/bin/env pwsh
-***REMOVED*** ============================================================
-***REMOVED*** cleanup_secrets.ps1
-***REMOVED*** Script completo de limpieza de secretos para retico_app
-***REMOVED*** ============================================================
-***REMOVED*** PRERREQUISITOS:
-***REMOVED***   pip install git-filter-repo      (o: winget install git-filter-repo)
-***REMOVED***   git --version                     (Git 2.22+)
-***REMOVED***
-***REMOVED*** USO: Ejecutar desde la raíz del repositorio:
-***REMOVED***   .\cleanup_secrets.ps1
-***REMOVED***
-***REMOVED*** ⚠️  ADVERTENCIA: Este script reescribe el historial Git.
-***REMOVED***     Haz un BACKUP completo antes de ejecutar.
-***REMOVED***     Todos los colaboradores deben re-clonar el repo después.
-***REMOVED*** ============================================================
+#!/usr/bin/env pwsh
+# ============================================================
+# cleanup_secrets.ps1
+# Script completo de limpieza de secretos para retico_app
+# ============================================================
+# PRERREQUISITOS:
+#   pip install git-filter-repo      (o: winget install git-filter-repo)
+#   git --version                     (Git 2.22+)
+#
+# USO: Ejecutar desde la raíz del repositorio:
+#   .\cleanup_secrets.ps1
+#
+# ⚠️  ADVERTENCIA: Este script reescribe el historial Git.
+#     Haz un BACKUP completo antes de ejecutar.
+#     Todos los colaboradores deben re-clonar el repo después.
+#
+# ⚠️  replacements.txt NO admite comentarios ni líneas vacías: git-filter-repo
+#     toma cada línea como un texto a borrar en todo el repositorio.
+# ============================================================
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$RepoPath = "c:\Users\JUMAIKEL\Documents\Proyectos\Mobile\retico_app"
+$RepoPath = $PSScriptRoot
 $ReplacementsFile = Join-Path $RepoPath "replacements.txt"
 
-***REMOVED*** Colores para output
+# Colores para output
 function Write-Step($msg)   { Write-Host "`n✅ $msg" -ForegroundColor Green }
 function Write-Warning2($msg) { Write-Host "`n⚠️  $msg" -ForegroundColor Yellow }
 function Write-Error2($msg) { Write-Host "`n❌ $msg" -ForegroundColor Red }
 function Write-Info($msg)   { Write-Host "   $msg" -ForegroundColor Cyan }
 
-***REMOVED*** ============================================================
-***REMOVED*** PASO 0 — VERIFICACIONES PREVIAS
-***REMOVED*** ============================================================
+# ============================================================
+# PASO 0 — VERIFICACIONES PREVIAS
+# ============================================================
 Write-Host "`n============================================================" -ForegroundColor Magenta
 Write-Host "   🔐 LIMPIEZA DE SECRETOS — retico_app" -ForegroundColor Magenta
 Write-Host "============================================================`n" -ForegroundColor Magenta
@@ -42,10 +45,10 @@ if ($confirm -ne "SI") {
     exit 1
 }
 
-***REMOVED*** Verificar git
+# Verificar git
 try { git --version | Out-Null } catch { Write-Error2 "Git no está instalado."; exit 1 }
 
-***REMOVED*** Verificar git-filter-repo
+# Verificar git-filter-repo
 try { git filter-repo --version | Out-Null } catch {
     Write-Error2 "git-filter-repo no está instalado."
     Write-Info "Instala con: pip install git-filter-repo"
@@ -55,9 +58,9 @@ try { git filter-repo --version | Out-Null } catch {
 
 Write-Step "Verificaciones previas OK"
 
-***REMOVED*** ============================================================
-***REMOVED*** PASO 1 — HACER BACKUP LOCAL
-***REMOVED*** ============================================================
+# ============================================================
+# PASO 1 — HACER BACKUP LOCAL
+# ============================================================
 Write-Host "`n[1/7] Creando backup local..." -ForegroundColor Blue
 
 $BackupPath = "${RepoPath}_BACKUP_$(Get-Date -Format 'yyyyMMdd_HHmmss')"
@@ -66,9 +69,9 @@ Write-Step "Backup creado en: $BackupPath"
 
 Set-Location $RepoPath
 
-***REMOVED*** ============================================================
-***REMOVED*** PASO 2 — COMMIT CAMBIOS ACTUALES PRIMERO
-***REMOVED*** ============================================================
+# ============================================================
+# PASO 2 — COMMIT CAMBIOS ACTUALES PRIMERO
+# ============================================================
 Write-Host "`n[2/7] Commiteando cambios de seguridad actuales..." -ForegroundColor Blue
 
 git add .
@@ -91,9 +94,9 @@ Ver .env.example para la lista completa de variables requeridas"
     Write-Info "No hay cambios pendientes, continuando..."
 }
 
-***REMOVED*** ============================================================
-***REMOVED*** PASO 3 — EJECUTAR git filter-repo
-***REMOVED*** ============================================================
+# ============================================================
+# PASO 3 — EJECUTAR git filter-repo
+# ============================================================
 Write-Host "`n[3/7] Reescribiendo historial con git filter-repo..." -ForegroundColor Blue
 Write-Info "Archivo de reemplazos: $ReplacementsFile"
 Write-Info "Procesando 172 commits..."
@@ -120,7 +123,7 @@ $foundSecrets = $false
 foreach ($secret in $secrets) {
     Write-Host "   Buscando: $($secret.Substring(0,[Math]::Min(20,$secret.Length)))..." -NoNewline
     
-    ***REMOVED*** Buscar en el historial completo
+    # Buscar en el historial completo
     $result = git log -p --all | Select-String -Pattern $secret -Quiet 2>$null
     if ($result) {
         Write-Host " ❌ ENCONTRADO!" -ForegroundColor Red
@@ -129,7 +132,7 @@ foreach ($secret in $secrets) {
         Write-Host " ✅ No encontrado" -ForegroundColor Green
     }
     
-    ***REMOVED*** Buscar en archivos actuales (working tree)
+    # Buscar en archivos actuales (working tree)
     $filesResult = git grep -l $secret 2>$null
     if ($filesResult) {
         Write-Host "     ⚠️  Encontrado en archivo actual: $filesResult" -ForegroundColor Yellow
@@ -143,9 +146,9 @@ if ($foundSecrets) {
     Write-Step "Verificación local: ningún secreto encontrado en el historial"
 }
 
-***REMOVED*** ============================================================
-***REMOVED*** PASO 5 — RECONECTAR REMOTO (filter-repo lo desconecta)
-***REMOVED*** ============================================================
+# ============================================================
+# PASO 5 — RECONECTAR REMOTO (filter-repo lo desconecta)
+# ============================================================
 Write-Host "`n[5/7] Reconectando remoto origin..." -ForegroundColor Blue
 
 git remote add origin https://github.com/Jumaikel/retico_app.git 2>$null
@@ -155,9 +158,9 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Step "Remoto reconectado: https://github.com/Jumaikel/retico_app.git"
 
-***REMOVED*** ============================================================
-***REMOVED*** PASO 6 — PUSH FORZADO
-***REMOVED*** ============================================================
+# ============================================================
+# PASO 6 — PUSH FORZADO
+# ============================================================
 Write-Host "`n[6/7] Push forzado al repositorio remoto..." -ForegroundColor Blue
 Write-Warning2 "Esto sobreescribirá el historial en GitHub."
 $confirmPush = Read-Host "¿Confirmas el push forzado? (escribe 'SI' para continuar)"
@@ -172,9 +175,9 @@ if ($confirmPush -eq "SI") {
     Write-Info "  git push --force --tags origin"
 }
 
-***REMOVED*** ============================================================
-***REMOVED*** PASO 7 — REMOCIÓN DE google-services.json del tracking
-***REMOVED*** ============================================================
+# ============================================================
+# PASO 7 — REMOCIÓN DE google-services.json del tracking
+# ============================================================
 Write-Host "`n[7/7] Removiendo google-services.json del tracking de Git..." -ForegroundColor Blue
 
 git rm --cached google-services.json 2>$null
@@ -183,9 +186,9 @@ git commit -m "security: dejar de trackear google-services.json (movido a .gitig
 
 Write-Step "google-services.json removido del tracking"
 
-***REMOVED*** ============================================================
-***REMOVED*** RESUMEN FINAL
-***REMOVED*** ============================================================
+# ============================================================
+# RESUMEN FINAL
+# ============================================================
 Write-Host "`n============================================================" -ForegroundColor Magenta
 Write-Host "   ✅ LIMPIEZA COMPLETADA" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Magenta

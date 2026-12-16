@@ -3,6 +3,7 @@
  * Configuración de providers globales, fuentes, y navegación raíz
  */
 
+import "@/lib/silenceLogs";
 import { Stack } from "expo-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GestureHandlerRootView } from "react-native-gesture-handler";

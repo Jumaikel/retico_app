@@ -1,33 +1,33 @@
-***REMOVED*** Módulo de Planes y Suscripciones
+# Módulo de Planes y Suscripciones
 
-***REMOVED******REMOVED*** Descripción
+## Descripción
 
 Este módulo gestiona la selección de planes por parte de los usuarios y la creación de suscripciones. Se integra automáticamente en el flujo de autenticación para garantizar que todos los usuarios tengan un plan activo.
 
-***REMOVED******REMOVED*** Estructura
+## Estructura
 
 ```
 src/features/plans/
 ├── components/
-│   ├── PlanCard.tsx       ***REMOVED*** Tarjeta visual para mostrar planes
+│   ├── PlanCard.tsx       # Tarjeta visual para mostrar planes
 │   └── index.ts
 ├── screens/
-│   ├── PlanSelectionScreen.tsx  ***REMOVED*** Pantalla de selección de planes
+│   ├── PlanSelectionScreen.tsx  # Pantalla de selección de planes
 │   └── index.ts
 ├── services/
-│   ├── plans.service.ts   ***REMOVED*** Lógica de negocio para planes y suscripciones
+│   ├── plans.service.ts   # Lógica de negocio para planes y suscripciones
 │   └── index.ts
 ```
 
-***REMOVED******REMOVED*** Flujo de Usuario
+## Flujo de Usuario
 
-***REMOVED******REMOVED******REMOVED*** 1. Registro/Login
+### 1. Registro/Login
 Cuando un usuario inicia sesión (LOCAL o GOOGLE):
 1. Se verifica si tiene una suscripción activa
 2. Si NO tiene suscripción → redirige a `/plans/select`
 3. Si tiene suscripción → redirige a la pantalla principal según su rol
 
-***REMOVED******REMOVED******REMOVED*** 2. Selección de Plan
+### 2. Selección de Plan
 En la pantalla de selección (`/plans/select`):
 - Se cargan los planes disponibles según el tipo de usuario (roleId)
 - Se muestra cada plan con sus características y precio
@@ -36,9 +36,9 @@ En la pantalla de selección (`/plans/select`):
   - **Plan Gratuito**: Se crea la suscripción y redirige a la app
   - **Plan de Paga**: Se crea la suscripción y muestra mensaje (pantalla de pago pendiente de implementar)
 
-***REMOVED******REMOVED*** Componentes
+## Componentes
 
-***REMOVED******REMOVED******REMOVED*** PlanCard
+### PlanCard
 
 Componente visual que muestra un plan con diseño atractivo basado en gradientes. Usa los mismos estilos que `SubscriptionCard` para mantener consistencia visual.
 
@@ -68,28 +68,28 @@ Las descripciones de planes pueden incluir múltiples características separadas
 ```
 Se mostrará como tres características separadas.
 
-***REMOVED******REMOVED*** Servicios
+## Servicios
 
-***REMOVED******REMOVED******REMOVED*** plans.service.ts
+### plans.service.ts
 
 **Funciones principales:**
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `getPlansByUserType(userTypeId: number)`
+#### `getPlansByUserType(userTypeId: number)`
 Obtiene todos los planes disponibles para un tipo de usuario, incluyendo sus límites.
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `hasActiveSubscription(userId: number)`
+#### `hasActiveSubscription(userId: number)`
 Verifica si el usuario tiene una suscripción activa.
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `getActiveSubscription(userId: number)`
+#### `getActiveSubscription(userId: number)`
 Obtiene la suscripción activa del usuario.
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `createSubscription(userId: number, planId: number)`
-Crea una nueva suscripción con validez de 1 año.
+#### `createSubscription(userId: number, planId: number)`
+Activa un plan gratuito con validez de 1 año. Rechaza los planes de pago, que se activan solo desde PayPal.
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `isFreePlan(planName: string)`
-Verifica si un plan es gratuito basado en su nombre.
+#### `isFreePlan(plan)`
+Verifica si un plan es gratuito (precio 0).
 
-***REMOVED******REMOVED*** Integración con Auth
+## Integración con Auth
 
 El flujo de autenticación en `LoginScreen.tsx` ha sido modificado para:
 
@@ -108,13 +108,13 @@ if (!hasSub) {
 }
 ```
 
-***REMOVED******REMOVED*** Rutas
+## Rutas
 
 - `/plans/select` - Pantalla de selección de planes
 
-***REMOVED******REMOVED*** Pendientes de Implementación
+## Pendientes de Implementación
 
-***REMOVED******REMOVED******REMOVED*** Pantalla de Pagos
+### Pantalla de Pagos
 Cuando el usuario selecciona un plan de paga, actualmente se muestra un Alert indicando que la funcionalidad estará disponible próximamente. Se debe implementar:
 
 1. Integración con pasarela de pagos
@@ -122,13 +122,13 @@ Cuando el usuario selecciona un plan de paga, actualmente se muestra un Alert in
 3. Confirmación de pago
 4. Activación de suscripción tras pago exitoso
 
-***REMOVED******REMOVED******REMOVED*** Gestión de Suscripciones
+### Gestión de Suscripciones
 - Cambiar de plan
 - Cancelar suscripción
 - Renovación automática
 - Historial de pagos
 
-***REMOVED******REMOVED*** Consideraciones
+## Consideraciones
 
 - Los planes se filtran automáticamente por tipo de usuario (roleId)
 - Las suscripciones se crean con validez de 1 año
@@ -139,7 +139,7 @@ Cuando el usuario selecciona un plan de paga, actualmente se muestra un Alert in
 - Las descripciones de planes se parsean automáticamente si contienen ". " para mostrar características separadas
 - Los colores de las tarjetas se adaptan al tipo de usuario (admin: naranja, player: azul)
 
-***REMOVED******REMOVED*** Tipos y Enums Relacionados
+## Tipos y Enums Relacionados
 
 - `Plan` - Entidad del plan
 - `PlanLimit` - Límites asociados al plan

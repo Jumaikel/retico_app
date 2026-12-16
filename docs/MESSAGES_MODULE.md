@@ -1,15 +1,15 @@
-***REMOVED*** Módulo: Messages (PLAYER) — Auditoría técnica y plan de mejora ✅
+# Módulo: Messages (PLAYER) — Auditoría técnica y plan de mejora ✅
 
 Última revisión: 2026-01-23
 
-***REMOVED******REMOVED*** Resumen ejecutivo ✨
+## Resumen ejecutivo ✨
 
 - Estado actual: El módulo de mensajes fue migrado de mocks a datos reales. Tiene Realtime, validación de profanidad, envío y lectura de mensajes, y hooks/screen/components actualizados.
 - Objetivo: dejar el módulo 100% funcional y alineado con la lógica de negocio (participantes: postulante, reservador/organizador y cualquier usuario que haya enviado mensajes), robusto, sin dependencias frágiles con nombres de constraints y con buena calidad de código.
 
 ---
 
-***REMOVED******REMOVED*** Qué hace el módulo (visión general) 📚
+## Qué hace el módulo (visión general) 📚
 
 - _Unidad de conversación_: una `postulación` (`reto_postulaciones`) por reto = 1 chat.
 - Mensajes almacenados en `reto_postulacion_mensajes` con campos: `rpm_id`, `rpm_mensaje`, `rpm_fecha`, `rpm_leido`, `rpm_postulacion`, `rpm_usuario`.
@@ -24,7 +24,7 @@
 
 ---
 
-***REMOVED******REMOVED*** Hallazgos principales (qué está mal / pendiente) ⚠️
+## Hallazgos principales (qué está mal / pendiente) ⚠️
 
 1. **Dependencia a nombres de FK en selects anidados** (riesgo):
    - Código antiguo usaba `usuarios!reto_postulaciones_rtp_usuario_fkey(...)` y `retos!reto_postulaciones_rtp_reto_fkey(...)`. Es frágil porque el nombre de la constraint en la BD puede diferir. Ya se corrigió: ahora el servicio evita esos selects y hace consultas explícitas.
@@ -39,7 +39,7 @@
 6. **Código duplicado / helpers faltantes**:
    - Varias funciones replican lógica para obtener reservas/usuarios/lastMessage. Extraer helpers en `services/helpers.ts` o `datasources/*` mejorará mantenibilidad.
 7. **Hardcoded / magic strings**:
-   - Colores y algunos textos (ej. `ChatHeader` subtitle color `***REMOVED***16a34a`) están hardcodeados; usar `colors.semantic.success.main` y el sistema de i18n (si existe) sería mejor.
+   - Colores y algunos textos (ej. `ChatHeader` subtitle color `#16a34a`) están hardcodeados; usar `colors.semantic.success.main` y el sistema de i18n (si existe) sería mejor.
 8. **Profanity filter**:
    - Funciona localmente pero la lista `FORBIDDEN_WORDS` es básica y debe mantenerse en un lugar común con tests. El censor/reemplazo puede no detectar mensajes con sustituciones creativas (puede mejorarse con regex más robustas).
 9. **Paginación**:
@@ -53,7 +53,7 @@
 
 ---
 
-***REMOVED******REMOVED*** Lista de mejoras y refactorizaciones (priorizadas) 🛠️
+## Lista de mejoras y refactorizaciones (priorizadas) 🛠️
 
 Prioridad alta (hacer cuanto antes)
 
@@ -74,7 +74,7 @@ Prioridad baja 9. (C) Añadir analytics events para envío/recepción de mensaje
 
 ---
 
-***REMOVED******REMOVED*** Código exacto a cambiar / sugerencias concretas 🔧
+## Código exacto a cambiar / sugerencias concretas 🔧
 
 - Extraer funciones en `src/features/messages/services/helpers.ts`:
   - `fetchReservasForRetoIds(retoIds: number[])`
@@ -86,7 +86,7 @@ Prioridad baja 9. (C) Añadir analytics events para envío/recepción de mensaje
 
 ---
 
-***REMOVED******REMOVED*** Testing & QA ✅
+## Testing & QA ✅
 
 - Crear tests unitarios con Jest/React Testing Library para hooks y utils.
 - Crear integration tests (mock DB responses) o tests e2e (detox/playwright) para:
@@ -97,14 +97,14 @@ Prioridad baja 9. (C) Añadir analytics events para envío/recepción de mensaje
 
 ---
 
-***REMOVED******REMOVED*** Documentación usuario vs desarrollador 📄
+## Documentación usuario vs desarrollador 📄
 
 - Archivo de documentación descriptiva: `docs/MESSAGES_MODULE.md` (este mismo). Debe incluir: propósito, dependencias, endpoints/tables usadas, comportamiento esperado y casos de prueba manuales.
 - Añadir ejemplos de queries útiles para debug en `docs/REPRODUCE_MESSAGES.md` (opcional): cómo insertar mensajes de prueba, cómo verificar counts, etc.
 
 ---
 
-***REMOVED******REMOVED*** Checklist de aceptación (cuando se cierre la tarea) ✅
+## Checklist de aceptación (cuando se cierre la tarea) ✅
 
 - [ ] Tests unitarios para `MessagesService` cubiertos y pasados
 - [ ] Tests para `useChats` y `useChat` que simulan Realtime
@@ -117,7 +117,7 @@ Prioridad baja 9. (C) Añadir analytics events para envío/recepción de mensaje
 
 ---
 
-***REMOVED******REMOVED*** Plan de trabajo propuesto (estimación rápida)
+## Plan de trabajo propuesto (estimación rápida)
 
 - Fase 1 (1–2 días): añadir tests básicos (unit + integration), extraer helpers, mejorar error handling.
 - Fase 2 (1–2 días): implementar paginación cursor-based, ampliar tests e2e y validar Realtime.

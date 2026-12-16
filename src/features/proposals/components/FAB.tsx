@@ -20,7 +20,7 @@ export function FAB({ onPress, icon = "add" }: FABProps) {
       onPress={onPress}
       activeOpacity={0.8}
     >
-      <Ionicons name={icon} size={28} color="***REMOVED***ffffff" />
+      <Ionicons name={icon} size={28} color="#ffffff" />
     </TouchableOpacity>
   );
 }

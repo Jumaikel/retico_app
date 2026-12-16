@@ -1,10 +1,10 @@
-***REMOVED*** Guía Rápida: Instalación de Notificaciones Push
+# Guía Rápida: Instalación de Notificaciones Push
 
-***REMOVED******REMOVED*** 📦 Paso 1: Instalar Dependencias
+## 📦 Paso 1: Instalar Dependencias
 
 ```bash
 npm install
-***REMOVED*** o
+# o
 yarn install
 ```
 
@@ -12,7 +12,7 @@ Las siguientes dependencias fueron agregadas:
 - `expo-notifications@~1.0.10`
 - `expo-device@~8.0.9`
 
-***REMOVED******REMOVED*** 🔧 Paso 2: Rebuild del Proyecto
+## 🔧 Paso 2: Rebuild del Proyecto
 
 Es necesario hacer prebuild porque se agregaron módulos nativos:
 
@@ -20,21 +20,21 @@ Es necesario hacer prebuild porque se agregaron módulos nativos:
 npx expo prebuild --clean
 ```
 
-***REMOVED******REMOVED*** 📱 Paso 3: Ejecutar en Dispositivo Real
+## 📱 Paso 3: Ejecutar en Dispositivo Real
 
 ⚠️ **IMPORTANTE**: Las notificaciones push NO funcionan en simulador/emulador. Debes usar un dispositivo físico.
 
-***REMOVED******REMOVED******REMOVED*** iOS
+### iOS
 ```bash
 npx expo run:ios --device
 ```
 
-***REMOVED******REMOVED******REMOVED*** Android
+### Android
 ```bash
 npx expo run:android --device
 ```
 
-***REMOVED******REMOVED*** ✅ Verificación
+## ✅ Verificación
 
 1. Inicia la app y haz login
 2. Revisa los logs de Metro:
@@ -42,9 +42,9 @@ npx expo run:android --device
 3. Ve a Perfil → Notificaciones
 4. El centro de notificaciones debe estar vacío (hasta que insertes una)
 
-***REMOVED******REMOVED*** 🧪 Probar Notificaciones
+## 🧪 Probar Notificaciones
 
-***REMOVED******REMOVED******REMOVED*** Crear una notificación de prueba en Supabase:
+### Crear una notificación de prueba en Supabase:
 
 ```sql
 INSERT INTO public.notificaciones (
@@ -69,7 +69,7 @@ INSERT INTO public.notificaciones (
 - La notificación aparece en el centro de notificaciones
 - Al tocarla, intenta navegar a `/reservations/123`
 
-***REMOVED******REMOVED*** 🔐 Permisos
+## 🔐 Permisos
 
 La app solicitará permisos automáticamente al iniciar sesión:
 - **iOS**: Dialog nativo de permisos
@@ -79,19 +79,19 @@ Si deniega permisos:
 - El centro de notificaciones IN-APP seguirá funcionando
 - Las notificaciones PUSH no llegarán
 
-***REMOVED******REMOVED*** 📚 Documentación Completa
+## 📚 Documentación Completa
 
 Ver: `docs/PUSH_NOTIFICATIONS_IMPLEMENTATION.md`
 
-***REMOVED******REMOVED*** ❓ Problemas Comunes
+## ❓ Problemas Comunes
 
-***REMOVED******REMOVED******REMOVED*** "Module not found: expo-notifications"
+### "Module not found: expo-notifications"
 **Solución:** Ejecuta `npm install` y luego `npx expo prebuild --clean`
 
-***REMOVED******REMOVED******REMOVED*** "No se obtiene el token push"
+### "No se obtiene el token push"
 **Solución:** Verifica que estás en un dispositivo real, no en simulador
 
-***REMOVED******REMOVED******REMOVED*** "Canal de realtime no conecta"
+### "Canal de realtime no conecta"
 **Solución:** Verifica que Supabase Realtime esté habilitado en tu proyecto
 
 ---

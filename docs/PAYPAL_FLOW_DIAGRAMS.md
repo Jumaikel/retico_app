@@ -1,6 +1,6 @@
-***REMOVED*** Diagramas de Flujo - Sistema de Pagos PayPal
+# Diagramas de Flujo - Sistema de Pagos PayPal
 
-***REMOVED******REMOVED*** 🔄 Flujo Principal de Pago
+## 🔄 Flujo Principal de Pago
 
 ```mermaid
 sequenceDiagram
@@ -56,7 +56,7 @@ sequenceDiagram
     end
 ```
 
-***REMOVED******REMOVED*** 🔄 Flujo de Resume de Pago Pendiente
+## 🔄 Flujo de Resume de Pago Pendiente
 
 ```mermaid
 sequenceDiagram
@@ -96,7 +96,7 @@ sequenceDiagram
     end
 ```
 
-***REMOVED******REMOVED*** 🎯 Estados y Transiciones
+## 🎯 Estados y Transiciones
 
 ```
 ┌─────────────────┐
@@ -140,7 +140,7 @@ sequenceDiagram
          └────────────┘
 ```
 
-***REMOVED******REMOVED*** 🔄 Ciclo de Vida de Polling
+## 🔄 Ciclo de Vida de Polling
 
 ```
 Start Processing
@@ -192,7 +192,7 @@ Start Processing
      Success          Failure
 ```
 
-***REMOVED******REMOVED*** 🕐 Timeouts y Reintentos
+## 🕐 Timeouts y Reintentos
 
 ```
 ┌─────────────────────────┐
@@ -236,7 +236,7 @@ Start Processing
 └─────────────────────────┘
 ```
 
-***REMOVED******REMOVED*** 🗂️ Storage Structure
+## 🗂️ Storage Structure
 
 ```javascript
 AsyncStorage
@@ -254,9 +254,9 @@ AsyncStorage
         }
 ```
 
-***REMOVED******REMOVED*** 🔀 Decision Trees
+## 🔀 Decision Trees
 
-***REMOVED******REMOVED******REMOVED*** Usuario en PayPal
+### Usuario en PayPal
 
 ```
 Usuario ve pantalla PayPal
@@ -275,7 +275,7 @@ Navigate  Navigate
 Processing Failure
 ```
 
-***REMOVED******REMOVED******REMOVED*** Processing Poll Result
+### Processing Poll Result
 
 ```
 Sync Response
@@ -291,7 +291,7 @@ ACTIVA │  CANCELADA │   PENDIENTE_PAGO
 Success  Failure  Continue Polling
 ```
 
-***REMOVED******REMOVED******REMOVED*** Payment Resume Decision
+### Payment Resume Decision
 
 ```
 App Opens
@@ -321,7 +321,7 @@ Process Skip Clear
 
 ---
 
-***REMOVED******REMOVED*** 📊 Métricas Sugeridas
+## 📊 Métricas Sugeridas
 
 Para implementar analytics, trackear estos eventos:
 
@@ -336,7 +336,7 @@ Para implementar analytics, trackear estos eventos:
 9. **processing_timeout** - Timeout después de 90s
 10. **payment_resumed** - Usuario verifica pago pendiente
 
-***REMOVED******REMOVED*** 🔐 Security Flow
+## 🔐 Security Flow
 
 ```
 1. Usuario autenticado ✓

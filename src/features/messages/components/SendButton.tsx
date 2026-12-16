@@ -24,7 +24,7 @@ export function SendButton({ onPress, disabled = false }: SendButtonProps) {
         disabled && styles.disabled,
       ]}
     >
-      <Send size={18} color="***REMOVED***ffffff" />
+      <Send size={18} color="#ffffff" />
     </Pressable>
   );
 }

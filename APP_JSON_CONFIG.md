@@ -1,15 +1,15 @@
-***REMOVED*** Configuración de app.json para Producción
+# Configuración de app.json para Producción
 
-***REMOVED******REMOVED*** ✅ Cambios Realizados
+## ✅ Cambios Realizados
 
-***REMOVED******REMOVED******REMOVED*** 1. **Nombre de la App**
+### 1. **Nombre de la App**
 - Cambió de `retico_app` a `ReTico` (nombre que verán los usuarios)
 
-***REMOVED******REMOVED******REMOVED*** 2. **Información Adicional**
+### 2. **Información Adicional**
 - ✅ `description`: Descripción de la aplicación
 - ✅ `owner`: Owner del proyecto en Expo
 
-***REMOVED******REMOVED******REMOVED*** 3. **Android - Configuración de Producción**
+### 3. **Android - Configuración de Producción**
 - ✅ `versionCode: 1` - **IMPORTANTE**: Incrementa este número en cada build para Google Play
 - ✅ `permissions`: Permisos necesarios agregados:
   - `ACCESS_COARSE_LOCATION` / `ACCESS_FINE_LOCATION` - Para ubicación de canchas
@@ -17,14 +17,14 @@
   - `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE` - Para seleccionar imágenes
   - `NOTIFICATIONS` - Para notificaciones push
 
-***REMOVED******REMOVED******REMOVED*** 4. **iOS - Configuración de Producción**
+### 4. **iOS - Configuración de Producción**
 - ✅ `buildNumber: "1"` - **IMPORTANTE**: Incrementa este número en cada build para App Store
 
 ---
 
-***REMOVED******REMOVED*** ⚠️ PENDIENTE - DEBE CONFIGURARSE
+## ⚠️ PENDIENTE - DEBE CONFIGURARSE
 
-***REMOVED******REMOVED******REMOVED*** ✅ COMPLETADO - AdMob Android
+### ✅ COMPLETADO - AdMob Android
 
 **Todo configurado para Android:**
 - ✅ Android App ID: `ca-app-pub-XXXXXXXXXX~XXXXXXXXXX`
@@ -35,9 +35,9 @@
 
 ---
 
-***REMOVED******REMOVED*** 📝 Antes de Cada Build
+## 📝 Antes de Cada Build
 
-***REMOVED******REMOVED******REMOVED*** Para Incrementar Versión:
+### Para Incrementar Versión:
 
 **Nueva versión minor (1.0.0 → 1.1.0):**
 ```json
@@ -80,7 +80,7 @@
 
 ---
 
-***REMOVED******REMOVED*** ✅ Ya Está Configurado (No Cambiar)
+## ✅ Ya Está Configurado (No Cambiar)
 
 - ✅ `androidAppId`: Ya tiene tu ID real de AdMob Android
 - ✅ `package`: `com.retico.retico_app` (debe coincidir con Firebase)
@@ -91,21 +91,21 @@
 
 ---
 
-***REMOVED******REMOVED*** 🚀 Comandos para Build
+## 🚀 Comandos para Build
 
-***REMOVED******REMOVED******REMOVED*** Build de Producción con EAS:
+### Build de Producción con EAS:
 ```bash
-***REMOVED*** Android
+# Android
 eas build --platform android --profile production
 
-***REMOVED*** iOS
+# iOS
 eas build --platform ios --profile production
 
-***REMOVED*** Ambos
+# Ambos
 eas build --platform all --profile production
 ```
 
-***REMOVED******REMOVED******REMOVED*** Build Local (Android):
+### Build Local (Android):
 ```bash
 cd android
 .\gradlew assembleRelease
@@ -113,7 +113,7 @@ cd android
 
 ---
 
-***REMOVED******REMOVED*** 📋 Checklist Pre-Build
+## 📋 Checklist Pre-Build
 
 - [ ] ✅ `version` incrementada
 - [ ] ✅ `versionCode` incrementado (Android)

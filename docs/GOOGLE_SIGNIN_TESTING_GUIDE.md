@@ -1,19 +1,19 @@
-***REMOVED*** Guía de Testing: Google Sign-In
+# Guía de Testing: Google Sign-In
 
-***REMOVED******REMOVED*** Pre-requisitos
+## Pre-requisitos
 
-***REMOVED******REMOVED******REMOVED*** 1. Configuración de Supabase ✅
+### 1. Configuración de Supabase ✅
 - [ ] Google provider habilitado en Supabase
 - [ ] Client ID configurado
 - [ ] Client Secret configurado
 - [ ] Redirect URL agregada
 
-***REMOVED******REMOVED******REMOVED*** 2. Configuración de Google Cloud ✅
+### 2. Configuración de Google Cloud ✅
 - [ ] Proyecto de Google Cloud creado
 - [ ] OAuth 2.0 Client ID configurado
 - [ ] Redirect URIs configurados
 
-***REMOVED******REMOVED******REMOVED*** 3. Base de Datos ✅
+### 3. Base de Datos ✅
 ```sql
 -- Ejecutar en Supabase SQL Editor
 SELECT * FROM oauth_proveedores WHERE oap_nombre = 'GOOGLE';
@@ -21,20 +21,20 @@ SELECT * FROM oauth_proveedores WHERE oap_nombre = 'GOOGLE';
 INSERT INTO oauth_proveedores (oap_nombre) VALUES ('GOOGLE');
 ```
 
-***REMOVED******REMOVED******REMOVED*** 4. App Build ✅
+### 4. App Build ✅
 ```bash
 npx expo start
-***REMOVED*** Escanear QR con Expo Go
+# Escanear QR con Expo Go
 ```
 
 ---
 
-***REMOVED******REMOVED*** Test 1: Usuario Nuevo (Primera Vez)
+## Test 1: Usuario Nuevo (Primera Vez)
 
-***REMOVED******REMOVED******REMOVED*** Objetivo
+### Objetivo
 Verificar que un usuario nuevo puede registrarse con Google y que se crean los registros correctos en la BD.
 
-***REMOVED******REMOVED******REMOVED*** Pasos
+### Pasos
 1. **Abrir la app** en Expo Go
 2. **Ir a pantalla de Login**
 3. **Click en "Continuar con Google"**
@@ -42,13 +42,13 @@ Verificar que un usuario nuevo puede registrarse con Google y que se crean los r
 5. **Autorizar permisos** en Google
 6. **Esperar redirección**
 
-***REMOVED******REMOVED******REMOVED*** Resultados Esperados
+### Resultados Esperados
 ✅ Loading spinner durante el proceso
 ✅ Sin errores en pantalla
 ✅ Redirección a `/(app)/(player-tabs)/home` (rol default: jugador)
 ✅ Usuario logueado correctamente
 
-***REMOVED******REMOVED******REMOVED*** Verificación en Base de Datos
+### Verificación en Base de Datos
 
 **Verificar en `usuarios`:**
 ```sql
@@ -81,12 +81,12 @@ Verificar:
 
 ---
 
-***REMOVED******REMOVED*** Test 2: Usuario LOCAL → Google
+## Test 2: Usuario LOCAL → Google
 
-***REMOVED******REMOVED******REMOVED*** Objetivo
+### Objetivo
 Verificar que un usuario registrado con email/password puede migrar a Google.
 
-***REMOVED******REMOVED******REMOVED*** Pasos de Preparación
+### Pasos de Preparación
 1. **Crear usuario LOCAL:**
    - Ir a "Registrarse"
    - Ingresar datos manualmente
@@ -94,20 +94,20 @@ Verificar que un usuario registrado con email/password puede migrar a Google.
    - Crear cuenta
 2. **Logout**
 
-***REMOVED******REMOVED******REMOVED*** Pasos de Testing
+### Pasos de Testing
 1. **Ir a pantalla de Login**
 2. **Click en "Continuar con Google"**
 3. **Seleccionar la misma cuenta de Google** (con el mismo email)
 4. **Autorizar permisos**
 5. **Esperar redirección**
 
-***REMOVED******REMOVED******REMOVED*** Resultados Esperados
+### Resultados Esperados
 ✅ Sin errores
 ✅ Usuario mantiene su `usr_id` original
 ✅ Redirección correcta según rol
 ✅ Datos existentes preservados
 
-***REMOVED******REMOVED******REMOVED*** Verificación en Base de Datos
+### Verificación en Base de Datos
 
 **Verificar actualización en `usuarios`:**
 ```sql
@@ -135,25 +135,25 @@ Verificar:
 
 ---
 
-***REMOVED******REMOVED*** Test 3: Login Recurrente
+## Test 3: Login Recurrente
 
-***REMOVED******REMOVED******REMOVED*** Objetivo
+### Objetivo
 Verificar que un usuario ya registrado con Google puede hacer login rápidamente.
 
-***REMOVED******REMOVED******REMOVED*** Pasos
+### Pasos
 1. **Asegurar logout** (si estás logueado)
 2. **Ir a pantalla de Login**
 3. **Click en "Continuar con Google"**
 4. **Seleccionar cuenta de Google** (ya usada antes)
 5. **Esperar redirección** (debería ser rápida)
 
-***REMOVED******REMOVED******REMOVED*** Resultados Esperados
+### Resultados Esperados
 ✅ Login rápido (sin re-autorización si la sesión de Google está activa)
 ✅ Sin errores
 ✅ Redirección correcta
 ✅ Datos actualizados si cambiaron en Google
 
-***REMOVED******REMOVED******REMOVED*** Verificación en Base de Datos
+### Verificación en Base de Datos
 
 **Verificar que no se duplicaron registros:**
 ```sql
@@ -173,12 +173,12 @@ WHERE oac_email = 'tu-email@gmail.com';
 
 ---
 
-***REMOVED******REMOVED*** Test 4: Múltiples Cuentas Google
+## Test 4: Múltiples Cuentas Google
 
-***REMOVED******REMOVED******REMOVED*** Objetivo
+### Objetivo
 Verificar que se pueden usar diferentes cuentas de Google en la misma app.
 
-***REMOVED******REMOVED******REMOVED*** Pasos
+### Pasos
 1. **Login con Google Account A**
 2. **Verificar login exitoso**
 3. **Logout**
@@ -187,12 +187,12 @@ Verificar que se pueden usar diferentes cuentas de Google en la misma app.
 6. **Logout**
 7. **Login nuevamente con Account A**
 
-***REMOVED******REMOVED******REMOVED*** Resultados Esperados
+### Resultados Esperados
 ✅ Ambas cuentas funcionan independientemente
 ✅ Sin mezcla de datos entre cuentas
 ✅ Cada cuenta tiene sus propios registros en BD
 
-***REMOVED******REMOVED******REMOVED*** Verificación en Base de Datos
+### Verificación en Base de Datos
 
 ```sql
 -- Verificar que existen 2 usuarios diferentes
@@ -211,19 +211,19 @@ LIMIT 2;
 
 ---
 
-***REMOVED******REMOVED*** Test 5: Errores y Edge Cases
+## Test 5: Errores y Edge Cases
 
-***REMOVED******REMOVED******REMOVED*** Test 5.1: Cancelar OAuth
+### Test 5.1: Cancelar OAuth
 1. Click en "Continuar con Google"
 2. **Cancelar** en la pantalla de Google
 3. Verificar: Mensaje de error apropiado, app no crashea
 
-***REMOVED******REMOVED******REMOVED*** Test 5.2: Sin Conexión
+### Test 5.2: Sin Conexión
 1. Desactivar WiFi/datos
 2. Click en "Continuar con Google"
 3. Verificar: Mensaje de error de red
 
-***REMOVED******REMOVED******REMOVED*** Test 5.3: Proveedor No Configurado
+### Test 5.3: Proveedor No Configurado
 ```sql
 -- Temporalmente eliminar proveedor
 DELETE FROM oauth_proveedores WHERE oap_nombre = 'GOOGLE';
@@ -237,9 +237,9 @@ INSERT INTO oauth_proveedores (oap_nombre) VALUES ('GOOGLE');
 
 ---
 
-***REMOVED******REMOVED*** Checklist de Validación Completa
+## Checklist de Validación Completa
 
-***REMOVED******REMOVED******REMOVED*** Funcionalidad ✅
+### Funcionalidad ✅
 - [ ] Usuario nuevo puede registrarse con Google
 - [ ] Usuario LOCAL puede migrar a Google
 - [ ] Login recurrente funciona rápidamente
@@ -247,7 +247,7 @@ INSERT INTO oauth_proveedores (oap_nombre) VALUES ('GOOGLE');
 - [ ] Cancelar OAuth no crashea la app
 - [ ] Errores de red manejados correctamente
 
-***REMOVED******REMOVED******REMOVED*** Base de Datos ✅
+### Base de Datos ✅
 - [ ] No se duplican usuarios
 - [ ] No se duplican oauth_cuentas
 - [ ] Vinculación usuario ↔ oauth_cuenta correcta
@@ -255,14 +255,14 @@ INSERT INTO oauth_proveedores (oap_nombre) VALUES ('GOOGLE');
 - [ ] `usr_email_verificado` = 'SI'
 - [ ] Datos de Google extraídos correctamente
 
-***REMOVED******REMOVED******REMOVED*** UI/UX ✅
+### UI/UX ✅
 - [ ] Loading spinner durante proceso
 - [ ] Mensajes de error claros
 - [ ] Redirección según rol correcta
 - [ ] Sin flash de pantallas incorrectas
 - [ ] Botón deshabilitado durante loading
 
-***REMOVED******REMOVED******REMOVED*** Seguridad ✅
+### Seguridad ✅
 - [ ] Tokens no almacenados en BD local
 - [ ] Email verificado automáticamente
 - [ ] Sesión gestionada por Supabase
@@ -270,9 +270,9 @@ INSERT INTO oauth_proveedores (oap_nombre) VALUES ('GOOGLE');
 
 ---
 
-***REMOVED******REMOVED*** Debugging
+## Debugging
 
-***REMOVED******REMOVED******REMOVED*** Ver Logs en Consola
+### Ver Logs en Consola
 
 ```typescript
 // En LoginScreen.tsx - handleGoogleSignIn
@@ -281,7 +281,7 @@ console.log("User:", result.user);
 console.log("AuthUser:", result.authUser);
 ```
 
-***REMOVED******REMOVED******REMOVED*** Consultas Útiles de BD
+### Consultas Útiles de BD
 
 ```sql
 -- Ver últimos usuarios registrados
@@ -310,7 +310,7 @@ FROM usuarios
 GROUP BY usr_auth_provider;
 ```
 
-***REMOVED******REMOVED******REMOVED*** Limpiar Datos de Testing
+### Limpiar Datos de Testing
 
 ```sql
 -- ⚠️ CUIDADO: Solo en desarrollo
@@ -325,7 +325,7 @@ WHERE usr_email = 'tu-email-testing@gmail.com';
 
 ---
 
-***REMOVED******REMOVED*** Reportar Issues
+## Reportar Issues
 
 Si encuentras problemas:
 
@@ -335,7 +335,7 @@ Si encuentras problemas:
 4. **Verificar BD** con las queries de arriba
 5. **Revisar configuración** de Supabase y Google Cloud
 
-***REMOVED******REMOVED******REMOVED*** Información a Incluir
+### Información a Incluir
 - ✅ Versión de Expo
 - ✅ OS del dispositivo
 - ✅ Cuenta de Google usada (sin exponer datos sensibles)

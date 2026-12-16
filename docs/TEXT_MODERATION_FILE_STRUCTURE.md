@@ -1,45 +1,45 @@
-***REMOVED*** 📦 Sistema de Moderación de Texto - Estructura Completa
+# 📦 Sistema de Moderación de Texto - Estructura Completa
 
 ```
 retico_app/
 │
 ├── assets/
-│   └── badwords/                          ***REMOVED*** Diccionarios de palabras ofensivas
-│       ├── README.md                      ***REMOVED*** Guía de mantenimiento
-│       ├── badwords_es.txt                ***REMOVED*** ~150 palabras español
-│       └── badwords_en.txt                ***REMOVED*** ~120 palabras inglés
+│   └── badwords/                          # Diccionarios de palabras ofensivas
+│       ├── README.md                      # Guía de mantenimiento
+│       ├── badwords_es.txt                # ~150 palabras español
+│       └── badwords_en.txt                # ~120 palabras inglés
 │
 ├── src/
 │   ├── components/
-│   │   └── CensoredInputExample.tsx      ***REMOVED*** Componente demo completo
+│   │   └── CensoredInputExample.tsx      # Componente demo completo
 │   │
 │   ├── hooks/
-│   │   └── useCensorText.ts              ***REMOVED*** Hook React principal
+│   │   └── useCensorText.ts              # Hook React principal
 │   │
 │   ├── types/
-│   │   └── assets.d.ts                   ***REMOVED*** Tipos para .txt files
+│   │   └── assets.d.ts                   # Tipos para .txt files
 │   │
 │   └── utils/
-│       ├── textModeration.ts             ***REMOVED*** ⭐ Core del sistema
-│       ├── textModerationHelpers.ts      ***REMOVED*** Helpers auxiliares
-│       ├── textModerationExamples.ts     ***REMOVED*** Ejemplos de integración
-│       ├── textModerationTests.ts        ***REMOVED*** Suite de tests
-│       ├── textModerationQuickTest.ts    ***REMOVED*** Test rápido
-│       └── moderation.ts                 ***REMOVED*** Índice de exports
+│       ├── textModeration.ts             # ⭐ Core del sistema
+│       ├── textModerationHelpers.ts      # Helpers auxiliares
+│       ├── textModerationExamples.ts     # Ejemplos de integración
+│       ├── textModerationTests.ts        # Suite de tests
+│       ├── textModerationQuickTest.ts    # Test rápido
+│       └── moderation.ts                 # Índice de exports
 │
 ├── docs/
-│   ├── TEXT_MODERATION.md                ***REMOVED*** 📖 Documentación principal
-│   ├── TEXT_MODERATION_SETUP.md          ***REMOVED*** ⚙️ Guía de instalación
-│   ├── TEXT_MODERATION_SUMMARY.md        ***REMOVED*** 📝 Resumen ejecutivo
-│   └── TEXT_MODERATION_INTEGRATION_GUIDE.md ***REMOVED*** 🚀 Guía de integración rápida
+│   ├── TEXT_MODERATION.md                # 📖 Documentación principal
+│   ├── TEXT_MODERATION_SETUP.md          # ⚙️ Guía de instalación
+│   ├── TEXT_MODERATION_SUMMARY.md        # 📝 Resumen ejecutivo
+│   └── TEXT_MODERATION_INTEGRATION_GUIDE.md # 🚀 Guía de integración rápida
 │
-└── metro.config.js                       ***REMOVED*** Config para assets .txt
+└── metro.config.js                       # Config para assets .txt
 
 ```
 
-***REMOVED******REMOVED*** 📊 Estadísticas del Sistema
+## 📊 Estadísticas del Sistema
 
-***REMOVED******REMOVED******REMOVED*** Código
+### Código
 
 | Categoría | Archivos | Líneas | Descripción |
 |-----------|----------|--------|-------------|
@@ -52,7 +52,7 @@ retico_app/
 | Utils | 1 | ~120 | Quick test |
 | **TOTAL** | **7** | **~2,430** | **Total TypeScript** |
 
-***REMOVED******REMOVED******REMOVED*** Documentación
+### Documentación
 
 | Documento | Páginas | Palabras | Enfoque |
 |-----------|---------|----------|---------|
@@ -63,7 +63,7 @@ retico_app/
 | assets/badwords/README.md | ~8 | ~2,000 | Mantenimiento diccionarios |
 | **TOTAL** | **~53** | **~13,000** | **Total Docs** |
 
-***REMOVED******REMOVED******REMOVED*** Diccionarios
+### Diccionarios
 
 | Idioma | Palabras Base | Variaciones Detectadas | Cobertura |
 |--------|---------------|------------------------|-----------|
@@ -71,9 +71,9 @@ retico_app/
 | Inglés | ~120 | ~1,200+ | US, UK, AU |
 | **TOTAL** | **~270** | **~2,700+** | **Multi-región** |
 
-***REMOVED******REMOVED*** 🎯 Características Implementadas
+## 🎯 Características Implementadas
 
-***REMOVED******REMOVED******REMOVED*** ✅ Funcionalidad Core
+### ✅ Funcionalidad Core
 
 - [x] Censura con asteriscos del mismo largo
 - [x] Detección de tildes/diacríticos
@@ -90,7 +90,7 @@ retico_app/
 - [x] Versioning de diccionarios
 - [x] Performance < 5ms por censura
 
-***REMOVED******REMOVED******REMOVED*** ✅ Integración React
+### ✅ Integración React
 
 - [x] Hook `useCensorText` con auto-load
 - [x] Hook `useSimpleCensor` minimalista
@@ -98,7 +98,7 @@ retico_app/
 - [x] Debounce para inputs en tiempo real
 - [x] Recarga forzada de diccionarios
 
-***REMOVED******REMOVED******REMOVED*** ✅ Helpers Avanzados
+### ✅ Helpers Avanzados
 
 - [x] `censorFields()` - Censura campos de objetos
 - [x] `validateFields()` - Valida múltiples campos
@@ -111,7 +111,7 @@ retico_app/
 - [x] `createCensorTransform()` - Para React Hook Form
 - [x] `createOffensiveValidator()` - Validator custom
 
-***REMOVED******REMOVED******REMOVED*** ✅ Testing
+### ✅ Testing
 
 - [x] Suite completa de tests unitarios
 - [x] Test de censura básica
@@ -122,7 +122,7 @@ retico_app/
 - [x] Test de palabras específicas
 - [x] Quick test para debugging
 
-***REMOVED******REMOVED******REMOVED*** ✅ Documentación
+### ✅ Documentación
 
 - [x] README principal completo
 - [x] Guía de instalación paso a paso
@@ -133,9 +133,9 @@ retico_app/
 - [x] Guía de mantenimiento de diccionarios
 - [x] Consideraciones éticas y legales
 
-***REMOVED******REMOVED*** 🔥 Highlights del Sistema
+## 🔥 Highlights del Sistema
 
-***REMOVED******REMOVED******REMOVED*** Performance Excepcional
+### Performance Excepcional
 
 ```
 ✅ Carga inicial: ~50-200ms
@@ -144,7 +144,7 @@ retico_app/
 ✅ Cache hits: ~99% después de primera carga
 ```
 
-***REMOVED******REMOVED******REMOVED*** Detección Inteligente
+### Detección Inteligente
 
 ```typescript
 // Detecta automáticamente:
@@ -156,7 +156,7 @@ retico_app/
 'idiotaaaa'   → *********
 ```
 
-***REMOVED******REMOVED******REMOVED*** Fácil Integración
+### Fácil Integración
 
 ```typescript
 // Solo 3 líneas de código:
@@ -165,7 +165,7 @@ const { censored } = censor(text);
 await supabase.from('table').insert({ text: censored });
 ```
 
-***REMOVED******REMOVED*** 📈 Casos de Uso Cubiertos
+## 📈 Casos de Uso Cubiertos
 
 | Feature | Implementado | Ejemplo Incluido | Documentado |
 |---------|--------------|------------------|-------------|
@@ -180,9 +180,9 @@ await supabase.from('table').insert({ text: censored });
 | Forms Genéricos | ✅ | ✅ | ✅ |
 | Batch Import | ✅ | ✅ | ✅ |
 
-***REMOVED******REMOVED*** 🎨 Componentes UI
+## 🎨 Componentes UI
 
-***REMOVED******REMOVED******REMOVED*** CensoredInputExample
+### CensoredInputExample
 
 Componente demo completo con:
 - ✅ Input con validación en tiempo real
@@ -194,16 +194,16 @@ Componente demo completo con:
 - ✅ Ejemplos visuales de censura
 - ✅ Documentación inline
 
-***REMOVED******REMOVED*** 🔧 Configuración
+## 🔧 Configuración
 
-***REMOVED******REMOVED******REMOVED*** Metro Bundler
+### Metro Bundler
 
 ```javascript
 // metro.config.js
 config.resolver.assetExts.push('txt');
 ```
 
-***REMOVED******REMOVED******REMOVED*** TypeScript
+### TypeScript
 
 ```typescript
 // src/types/assets.d.ts
@@ -213,9 +213,9 @@ declare module '*.txt' {
 }
 ```
 
-***REMOVED******REMOVED*** 🌐 Idiomas
+## 🌐 Idiomas
 
-***REMOVED******REMOVED******REMOVED*** Actualmente Soportados
+### Actualmente Soportados
 
 - **Español** 🇪🇸 🇲🇽 🇦🇷 🇨🇴 🇨🇱
   - ~150 palabras base
@@ -227,7 +227,7 @@ declare module '*.txt' {
   - ~1,200+ variaciones detectadas
   - Cobertura: US, UK, Australia
 
-***REMOVED******REMOVED******REMOVED*** Fácilmente Extensible
+### Fácilmente Extensible
 
 ```typescript
 // Agregar más idiomas:
@@ -239,27 +239,27 @@ await loadBadWords({
 // assets/badwords/badwords_pt.txt
 ```
 
-***REMOVED******REMOVED*** 🚀 Quick Start
+## 🚀 Quick Start
 
-***REMOVED******REMOVED******REMOVED*** Para Desarrolladores
+### Para Desarrolladores
 
 ```bash
-***REMOVED*** 1. Reiniciar Metro
+# 1. Reiniciar Metro
 npm start -- --reset-cache
 
-***REMOVED*** 2. Inicializar en app/_layout.tsx
+# 2. Inicializar en app/_layout.tsx
 import { loadBadWords } from '@/utils/textModeration';
 useEffect(() => {
   loadBadWords({ languages: ['es', 'en'] });
 }, []);
 
-***REMOVED*** 3. Usar en componentes
+# 3. Usar en componentes
 import { useCensorText } from '@/hooks/useCensorText';
 const { censor } = useCensorText();
 const { censored } = censor(text);
 ```
 
-***REMOVED******REMOVED******REMOVED*** Para Testing
+### Para Testing
 
 ```typescript
 // Test rápido
@@ -271,7 +271,7 @@ import { runAllTests } from '@/utils/textModerationTests';
 await runAllTests();
 ```
 
-***REMOVED******REMOVED*** 📱 Compatibilidad
+## 📱 Compatibilidad
 
 - ✅ React Native 0.81+
 - ✅ Expo 54+
@@ -280,23 +280,23 @@ await runAllTests();
 - ✅ Android
 - ✅ Web (experimental)
 
-***REMOVED******REMOVED*** 🎓 Recursos de Aprendizaje
+## 🎓 Recursos de Aprendizaje
 
-***REMOVED******REMOVED******REMOVED*** Para Principiantes
+### Para Principiantes
 
 1. Leer [TEXT_MODERATION_INTEGRATION_GUIDE.md](./TEXT_MODERATION_INTEGRATION_GUIDE.md)
 2. Ver `CensoredInputExample.tsx`
 3. Copiar uno de los ejemplos de `textModerationExamples.ts`
 4. Ejecutar `quickTest()`
 
-***REMOVED******REMOVED******REMOVED*** Para Avanzados
+### Para Avanzados
 
 1. Explorar `textModeration.ts` core
 2. Estudiar algoritmos de normalización
 3. Implementar helpers personalizados
 4. Contribuir mejoras a diccionarios
 
-***REMOVED******REMOVED*** ⚠️ Limitaciones Conocidas
+## ⚠️ Limitaciones Conocidas
 
 1. **Client-side**: No es seguridad absoluta
 2. **Context-free**: No analiza contexto semántico
@@ -304,27 +304,27 @@ await runAllTests();
 4. **Evasion**: Usuario avanzado puede evadir
 5. **Languages**: Solo ES/EN out-of-the-box
 
-***REMOVED******REMOVED*** 🎯 Próximos Pasos Recomendados
+## 🎯 Próximos Pasos Recomendados
 
-***REMOVED******REMOVED******REMOVED*** Inmediato (Hoy)
+### Inmediato (Hoy)
 - [ ] Reiniciar Metro con cache limpio
 - [ ] Ejecutar quickTest()
 - [ ] Probar CensoredInputExample
 - [ ] Leer TEXT_MODERATION_INTEGRATION_GUIDE.md
 
-***REMOVED******REMOVED******REMOVED*** Esta Semana
+### Esta Semana
 - [ ] Integrar en comentarios de canchas
 - [ ] Integrar en mensajería
 - [ ] Configurar analytics
 - [ ] Training del equipo
 
-***REMOVED******REMOVED******REMOVED*** Este Mes
+### Este Mes
 - [ ] Integrar en todos los formularios
 - [ ] Revisar diccionarios
 - [ ] Monitorear efectividad
 - [ ] Ajustar según feedback
 
-***REMOVED******REMOVED*** 🏆 Resultado
+## 🏆 Resultado
 
 Un sistema de moderación:
 

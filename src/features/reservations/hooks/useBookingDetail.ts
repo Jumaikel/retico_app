@@ -41,7 +41,7 @@ const mockBookings: Booking[] = [
   },
   {
     id: "3",
-    courtName: "Cancha de Tenis ***REMOVED***1",
+    courtName: "Cancha de Tenis #1",
     sport: "Tenis",
     status: "completed",
     date: "2026-01-20T00:00:00Z",

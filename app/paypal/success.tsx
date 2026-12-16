@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statusBadge: {
-    backgroundColor: "***REMOVED***10b981",
+    backgroundColor: "#10b981",
     paddingHorizontal: spacing[3],
     paddingVertical: spacing[1],
     borderRadius: 12,
@@ -230,18 +230,18 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "***REMOVED***FFFFFF",
+    color: "#FFFFFF",
   },
   infoBox: {
     width: "100%",
     flexDirection: "row",
-    backgroundColor: "***REMOVED***eff6ff",
+    backgroundColor: "#eff6ff",
     borderRadius: 12,
     padding: spacing[4],
     marginBottom: spacing[8],
     gap: spacing[3],
     borderWidth: 1,
-    borderColor: "***REMOVED***bfdbfe",
+    borderColor: "#bfdbfe",
   },
   infoIcon: {
     fontSize: 20,
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
   infoText: {
     flex: 1,
     fontSize: 14,
-    color: "***REMOVED***1e40af",
+    color: "#1e40af",
     lineHeight: 20,
   },
   buttonGroup: {
@@ -273,6 +273,6 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "***REMOVED***FFFFFF",
+    color: "#FFFFFF",
   },
 });

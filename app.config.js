@@ -14,7 +14,11 @@
  */
 
 // @ts-check
+/** @type {any} */
 const baseConfig = require("./app.json");
+
+// App ID público de prueba de Google: un ID inválido cierra la app al iniciar
+const ADMOB_TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713";
 
 /** @type {import('expo/config').ExpoConfig} */
 const config = {
@@ -40,7 +44,7 @@ const config = {
       "expo-notifications",
       {
         icon: "./assets/icono_app.png",
-        color: "***REMOVED***14B8A6",
+        color: "#14B8A6",
       },
     ],
     [
@@ -48,7 +52,7 @@ const config = {
       {
         // ✅ AdMob App ID desde variable de entorno
         androidAppId:
-          process.env.EXPO_PUBLIC_ADMOB_APP_ID || "ca-app-pub-XXXXXXXXXX~XXXXXXXXXX",
+          process.env.EXPO_PUBLIC_ADMOB_APP_ID || ADMOB_TEST_APP_ID,
       },
     ],
   ],

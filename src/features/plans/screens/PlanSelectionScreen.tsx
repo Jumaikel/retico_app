@@ -79,7 +79,7 @@ export default function PlanSelectionScreen() {
     }
 
     // Verificar si es plan gratuito
-    const isFree = isFreePlan(selectedPlan.name) || selectedPlan.price === 0;
+    const isFree = isFreePlan(selectedPlan);
 
     if (isFree) {
       // Plan gratuito: crear suscripción directamente sin PayPal

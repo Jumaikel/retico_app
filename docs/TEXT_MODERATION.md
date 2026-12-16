@@ -1,8 +1,8 @@
-***REMOVED*** Sistema de Moderación de Texto - ReTico
+# Sistema de Moderación de Texto - ReTico
 
 Sistema de censura de lenguaje ofensivo implementado en el frontend (React Native + Expo + TypeScript).
 
-***REMOVED******REMOVED*** ⚠️ Importante - Limitaciones de Seguridad
+## ⚠️ Importante - Limitaciones de Seguridad
 
 **Este es un sistema CLIENT-SIDE ONLY**. Debe entenderse que:
 - ✅ Censura automática visual para mejorar la experiencia del usuario
@@ -11,13 +11,13 @@ Sistema de censura de lenguaje ofensivo implementado en el frontend (React Nativ
 - ❌ NO es seguridad absoluta (puede evadirse modificando el código del cliente)
 - ⚠️ Para seguridad real, considere implementar validación adicional en el backend
 
-***REMOVED******REMOVED*** 📦 Instalación
+## 📦 Instalación
 
 El sistema ya está configurado y listo para usar. AsyncStorage ya está instalado en el proyecto.
 
-***REMOVED******REMOVED*** 🚀 Uso Básico
+## 🚀 Uso Básico
 
-***REMOVED******REMOVED******REMOVED*** 1. Con el Hook `useCensorText`
+### 1. Con el Hook `useCensorText`
 
 ```tsx
 import { useCensorText } from '@/hooks/useCensorText';
@@ -54,7 +54,7 @@ function MyCommentForm() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. Con el Hook Simplificado
+### 2. Con el Hook Simplificado
 
 ```tsx
 import { useSimpleCensor } from '@/hooks/useCensorText';
@@ -72,7 +72,7 @@ function QuickForm() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Uso Directo (sin hook)
+### 3. Uso Directo (sin hook)
 
 ```tsx
 import { loadBadWords, censorText } from '@/utils/textModeration';
@@ -87,9 +87,9 @@ await supabase.from('messages').insert({
 });
 ```
 
-***REMOVED******REMOVED*** 🔧 Configuración Avanzada
+## 🔧 Configuración Avanzada
 
-***REMOVED******REMOVED******REMOVED*** Carga con Diccionario Remoto
+### Carga con Diccionario Remoto
 
 ```tsx
 const { ready } = useCensorText({
@@ -100,7 +100,7 @@ const { ready } = useCensorText({
 });
 ```
 
-***REMOVED******REMOVED******REMOVED*** Con Preview en Tiempo Real
+### Con Preview en Tiempo Real
 
 ```tsx
 const { censorDebounced } = useCensorText({ debounceMs: 300 });
@@ -113,9 +113,9 @@ useEffect(() => {
 }, [text]);
 ```
 
-***REMOVED******REMOVED*** 📝 Ejemplos de Integración
+## 📝 Ejemplos de Integración
 
-***REMOVED******REMOVED******REMOVED*** Comentarios en Canchas
+### Comentarios en Canchas
 
 ```tsx
 // src/features/courts/components/CourtCommentForm.tsx
@@ -165,7 +165,7 @@ export function CourtCommentForm({ courtId }: { courtId: number }) {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Comentarios en Reservas
+### Comentarios en Reservas
 
 ```tsx
 // src/features/reservations/components/ReservationReviewForm.tsx
@@ -202,7 +202,7 @@ export function ReservationReviewForm({ reservationId }: Props) {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Sistema de Mensajería
+### Sistema de Mensajería
 
 ```tsx
 // src/features/messages/components/MessageInput.tsx
@@ -246,7 +246,7 @@ export function MessageInput({ chatId }: { chatId: string }) {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Comentarios en Retos
+### Comentarios en Retos
 
 ```tsx
 // src/features/challenges/components/ChallengeCommentForm.tsx
@@ -273,35 +273,35 @@ export function ChallengeCommentForm({ challengeId }: Props) {
 }
 ```
 
-***REMOVED******REMOVED*** 🎯 Detección de Variaciones
+## 🎯 Detección de Variaciones
 
 El sistema detecta automáticamente:
 
-***REMOVED******REMOVED******REMOVED*** 1. Tildes y Diacríticos
+### 1. Tildes y Diacríticos
 - `idióta` → detecta como `idiota`
 - `imbécil` → detecta como `imbecil`
 
-***REMOVED******REMOVED******REMOVED*** 2. Leetspeak
+### 2. Leetspeak
 - `1d10t4` → detecta como `idiota`
 - `put0` → detecta como `puto`
 - `h3ll0` → detecta como `hello`
 
-***REMOVED******REMOVED******REMOVED*** 3. Separadores entre Letras
+### 3. Separadores entre Letras
 - `p.u.t.a` → detecta como `puta`
 - `i d i o t a` → detecta como `idiota`
 - `pu-ta` → detecta como `puta`
 
-***REMOVED******REMOVED******REMOVED*** 4. Repetición de Letras
+### 4. Repetición de Letras
 - `idiotaaaa` → detecta como `idiota`
 - `stupidddd` → detecta como `stupid`
 
-***REMOVED******REMOVED******REMOVED*** 5. Mayúsculas/Minúsculas
+### 5. Mayúsculas/Minúsculas
 - `IDIOTA` → detecta como `idiota`
 - `IdIoTa` → detecta como `idiota`
 
-***REMOVED******REMOVED*** 📚 API Reference
+## 📚 API Reference
 
-***REMOVED******REMOVED******REMOVED*** `loadBadWords(options?: LoadOptions): Promise<void>`
+### `loadBadWords(options?: LoadOptions): Promise<void>`
 
 Carga los diccionarios de palabras ofensivas.
 
@@ -319,7 +319,7 @@ await loadBadWords({
 });
 ```
 
-***REMOVED******REMOVED******REMOVED*** `censorText(input: string): CensorResult`
+### `censorText(input: string): CensorResult`
 
 Censura texto reemplazando palabras ofensivas.
 
@@ -336,11 +336,11 @@ Censura texto reemplazando palabras ofensivas.
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** `containsOffensive(input: string): boolean`
+### `containsOffensive(input: string): boolean`
 
 Verifica si el texto contiene lenguaje ofensivo.
 
-***REMOVED******REMOVED******REMOVED*** Hook `useCensorText(options?: UseCensorTextOptions)`
+### Hook `useCensorText(options?: UseCensorTextOptions)`
 
 **Returns:**
 ```typescript
@@ -355,26 +355,26 @@ Verifica si el texto contiene lenguaje ofensivo.
 }
 ```
 
-***REMOVED******REMOVED*** 📁 Estructura de Archivos
+## 📁 Estructura de Archivos
 
 ```
 src/
   utils/
-    textModeration.ts          ***REMOVED*** Módulo principal
+    textModeration.ts          # Módulo principal
   hooks/
-    useCensorText.ts           ***REMOVED*** Hook React
+    useCensorText.ts           # Hook React
   components/
-    CensoredInputExample.tsx   ***REMOVED*** Componente de ejemplo
+    CensoredInputExample.tsx   # Componente de ejemplo
 
 assets/
   badwords/
-    badwords_es.txt            ***REMOVED*** Diccionario español
-    badwords_en.txt            ***REMOVED*** Diccionario inglés
+    badwords_es.txt            # Diccionario español
+    badwords_en.txt            # Diccionario inglés
 ```
 
-***REMOVED******REMOVED*** 🔄 Actualizar Diccionarios
+## 🔄 Actualizar Diccionarios
 
-***REMOVED******REMOVED******REMOVED*** Localmente
+### Localmente
 
 Edita los archivos en `assets/badwords/`:
 - `badwords_es.txt`
@@ -382,12 +382,12 @@ Edita los archivos en `assets/badwords/`:
 
 Formato:
 ```
-***REMOVED*** Comentario
+# Comentario
 palabra_normal
-!palabra_agresiva  ***REMOVED*** Se censura en substrings
+!palabra_agresiva  # Se censura en substrings
 ```
 
-***REMOVED******REMOVED******REMOVED*** Remotamente
+### Remotamente
 
 1. Hospeda los archivos en un servidor (GitHub raw, CDN, etc.)
 2. Usa la opción `remoteUrl`:
@@ -401,7 +401,7 @@ useCensorText({
 
 El sistema descargará automáticamente actualizaciones y las guardará en cache.
 
-***REMOVED******REMOVED*** 🧪 Testing
+## 🧪 Testing
 
 ```tsx
 // Prueba básica
@@ -418,7 +418,7 @@ const result3 = censorText("Eres un 1d10t4");
 console.log(result3.censored); // "Eres un ******"
 ```
 
-***REMOVED******REMOVED*** 🌐 Idiomas Soportados
+## 🌐 Idiomas Soportados
 
 Actualmente:
 - ✅ Español (ES)
@@ -429,7 +429,7 @@ Fácil de extender:
 - Agregar archivo `badwords_fr.txt` para Francés
 - etc.
 
-***REMOVED******REMOVED*** ⚡ Performance
+## ⚡ Performance
 
 - Carga inicial: ~50-200ms
 - Censura por mensaje: <5ms
@@ -437,7 +437,7 @@ Fácil de extender:
 - Estructuras optimizadas (Set + Regex compilado)
 - Debounce integrado para inputs en tiempo real
 
-***REMOVED******REMOVED*** 🔐 Recomendaciones de Seguridad
+## 🔐 Recomendaciones de Seguridad
 
 1. **No confíes solo en cliente**: Implementa validación en backend
 2. **Monitorea contenido reportado**: Permite a usuarios reportar contenido
@@ -445,6 +445,6 @@ Fácil de extender:
 4. **Actualiza diccionarios**: Mantén las listas actualizadas
 5. **Considera moderación humana**: Para casos críticos
 
-***REMOVED******REMOVED*** 📄 Licencia
+## 📄 Licencia
 
 Parte del proyecto ReTico. Uso interno.

@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: BANNER_HEIGHT,
-    backgroundColor: "***REMOVED***f3f4f6",
+    backgroundColor: "#f3f4f6",
     alignItems: "center",
     justifyContent: "center",
   },

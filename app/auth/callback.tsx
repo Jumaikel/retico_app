@@ -8,14 +8,15 @@ import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 import { supabase } from "@/lib/supabase/client";
-import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
+import {
+  assertActiveAccount,
+  getOrCreateProfile,
+} from "@/features/auth/services";
 import { useAuthStore } from "@/store/authStore";
 import { colors, spacing, typography } from "@/styles/theme";
 import { AlertCircle } from "lucide-react-native";
 import { GradientButton } from "@/components/ui/GradientButton";
 import { parseHashParams } from "@/utils/urlHelpers";
-
-const usersRepo = new UsersRepositoryImpl();
 
 export default function OAuthCallbackScreen() {
   const router = useRouter();
@@ -27,7 +28,6 @@ export default function OAuthCallbackScreen() {
       try {
         // Obtener el URL actual
         const url = await Linking.getInitialURL();
-        console.log("Callback URL:", url);
 
         // Intentar obtener la sesión actual
         // (puede estar ya establecida por signInWithGoogleOAuth)
@@ -38,7 +38,6 @@ export default function OAuthCallbackScreen() {
         if (!sessionData?.session) {
           if (url) {
             const params = parseHashParams(url);
-            console.log("Params parseados:", params);
 
             // Si hay tokens en el hash, establecer la sesión
             if (params.access_token && params.refresh_token) {
@@ -87,8 +86,6 @@ export default function OAuthCallbackScreen() {
           );
         }
 
-        console.log("Sesión obtenida:", sessionData.session.user.email);
-
         // Obtener datos del usuario autenticado
         const { data: authData, error: authError } =
           await supabase.auth.getUser();
@@ -96,49 +93,6 @@ export default function OAuthCallbackScreen() {
         if (authError || !authData.user) {
           throw new Error("No se pudo obtener el usuario autenticado");
         }
-
-        console.log("Usuario autenticado:", authData.user.email);
-
-        // Buscar usuario en nuestra base de datos
-        let user = await usersRepo.getByEmail(authData.user.email || "");
-
-        // Si el usuario no existe, es porque es nuevo - necesitamos crearlo
-        // Esto pasa cuando se hace login desde el callback directo
-        if (!user) {
-          console.log("Usuario nuevo, creando en BD...");
-
-          const firstName =
-            (authData.user.user_metadata?.name as string) ||
-            (authData.user.user_metadata?.given_name as string) ||
-            authData.user.email?.split("@")[0] ||
-            "Usuario";
-          const lastName =
-            (authData.user.user_metadata?.last_name as string) ||
-            (authData.user.user_metadata?.family_name as string) ||
-            null;
-          const profilePicture =
-            (authData.user.user_metadata?.avatar_url as string) ||
-            (authData.user.user_metadata?.picture as string) ||
-            null;
-
-          // Crear usuario con roleId = 1 por defecto (jugador)
-          user = await usersRepo.create({
-            authUid: authData.user.id,
-            firstName,
-            lastName,
-            email: authData.user.email || "",
-            authProvider: "GOOGLE" as any,
-            emailVerified: "SI" as any,
-            profilePicture,
-            active: "SI" as any,
-            roleId: 1, // Por defecto jugador
-            registeredAt: new Date().toISOString(),
-          });
-
-          console.log("Usuario creado en BD:", user.id);
-        }
-
-        console.log("Usuario encontrado en BD:", user.id);
 
         // Crear objeto AuthUser para el store
         const authUser = {
@@ -151,6 +105,11 @@ export default function OAuthCallbackScreen() {
               : ("LOCAL" as const),
           metadata: authData.user.user_metadata || null,
         };
+
+        // Buscar el usuario en nuestra base de datos o crearlo si es nuevo
+        const user = await getOrCreateProfile(authUser);
+        if (user.active === "NO") await supabase.auth.signOut();
+        assertActiveAccount(user);
 
         // Guardar en el store
         await setAuth(user, authUser);
@@ -171,7 +130,7 @@ export default function OAuthCallbackScreen() {
             console.log(
               "Usuario nuevo de Google, redirigiendo a selección de rol",
             );
-            router.replace(`/auth/select-role?userId=${user.id}`);
+            router.replace("/auth/select-role");
             return;
           }
         }

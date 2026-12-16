@@ -154,7 +154,7 @@ export function AdminIdentityCard({
               onPress={onChangePhoto}
               activeOpacity={0.7}
             >
-              <Camera size={18} color="***REMOVED***ffffff" />
+              <Camera size={18} color="#ffffff" />
             </TouchableOpacity>
           )}
         </View>
@@ -192,7 +192,7 @@ export function AdminPlanCard({
   return (
     <Card style={[styles.planCard, style]}>
       <LinearGradient
-        colors={["***REMOVED***f97316", "***REMOVED***ea580c"]}
+        colors={["#f97316", "#ea580c"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.planGradient}
@@ -202,7 +202,7 @@ export function AdminPlanCard({
             <Text style={styles.planLabel}>Plan actual</Text>
             <Text style={styles.planName}>{planName}</Text>
           </View>
-          <Crown size={26} color="***REMOVED***fff" />
+          <Crown size={26} color="#fff" />
         </View>
 
         {statusLabel && (
@@ -214,7 +214,7 @@ export function AdminPlanCard({
         <View style={styles.featuresContainer}>
           {features.map((feature, idx) => (
             <View key={idx} style={styles.featureItem}>
-              <CheckCircle size={18} color="***REMOVED***fff" />
+              <CheckCircle size={18} color="#fff" />
               <Text style={styles.featureText}>{feature}</Text>
             </View>
           ))}
@@ -254,7 +254,7 @@ interface StatMiniCardProps {
 const statToneColors: Record<StatTone, string> = {
   blue: colors.semantic.info.main,
   green: colors.semantic.success.main,
-  purple: "***REMOVED***a855f7",
+  purple: "#a855f7",
   neutral: colors.light.text.secondary,
 };
 
@@ -355,14 +355,14 @@ type PlanTier = "premium" | "pro" | "basic";
 // Colores para admin (naranja) y player (azul)
 const VARIANT_COLORS = {
   ADMIN: {
-    premium: { gradient: ["***REMOVED***f97316", "***REMOVED***ea580c"], badge: "***REMOVED***f97316" },
-    pro: { gradient: ["***REMOVED***94a3b8", "***REMOVED***64748b"], badge: "***REMOVED***64748b" },
-    basic: { gradient: ["***REMOVED***64748b", "***REMOVED***475569"], badge: "***REMOVED***475569" },
+    premium: { gradient: ["#f97316", "#ea580c"], badge: "#f97316" },
+    pro: { gradient: ["#94a3b8", "#64748b"], badge: "#64748b" },
+    basic: { gradient: ["#64748b", "#475569"], badge: "#475569" },
   },
   PLAYER: {
-    premium: { gradient: ["***REMOVED***59a5d8", "***REMOVED***386fa4"], badge: "***REMOVED***386fa4" },
-    pro: { gradient: ["***REMOVED***84d2f6", "***REMOVED***59a5d8"], badge: "***REMOVED***59a5d8" },
-    basic: { gradient: ["***REMOVED***64748b", "***REMOVED***475569"], badge: "***REMOVED***475569" },
+    premium: { gradient: ["#59a5d8", "#386fa4"], badge: "#386fa4" },
+    pro: { gradient: ["#84d2f6", "#59a5d8"], badge: "#59a5d8" },
+    basic: { gradient: ["#64748b", "#475569"], badge: "#475569" },
   },
 } as const;
 
@@ -443,7 +443,7 @@ export function SubscriptionCard({
             </View>
             <Crown
               size={48}
-              color="***REMOVED***ffffff"
+              color="#ffffff"
               strokeWidth={2}
               style={{ opacity: 0.8 }}
             />
@@ -453,7 +453,7 @@ export function SubscriptionCard({
           <View style={styles.subscriptionFeaturesContainer}>
             {features.map((feature, idx) => (
               <View key={idx} style={styles.subscriptionFeatureItem}>
-                <CheckCircle size={16} color="***REMOVED***ffffff" strokeWidth={2.5} />
+                <CheckCircle size={16} color="#ffffff" strokeWidth={2.5} />
                 <Text style={styles.subscriptionFeatureText}>{feature}</Text>
               </View>
             ))}
@@ -461,7 +461,7 @@ export function SubscriptionCard({
 
           {/* Validity Date */}
           <View style={styles.subscriptionValidityContainer}>
-            <Calendar size={20} color="***REMOVED***ffffff" />
+            <Calendar size={20} color="#ffffff" />
             <View style={{ flex: 1 }}>
               <Text style={styles.subscriptionValidityLabel}>Válido hasta</Text>
               <Text style={styles.subscriptionValidityDate}>
@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.background.secondary,
   },
   avatarText: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize["3xl"],
     fontWeight: typography.fontWeight.extrabold,
   },
@@ -595,12 +595,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   planLabel: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semibold,
   },
   planName: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize["2xl"],
     fontWeight: typography.fontWeight.extrabold,
     marginTop: spacing[1],
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[1],
   },
   statusText: {
-    color: "***REMOVED***ea580c",
+    color: "#ea580c",
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.bold,
   },
@@ -628,7 +628,7 @@ const styles = StyleSheet.create({
     gap: spacing[2],
   },
   featureText: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize.sm,
   },
   validityContainer: {
@@ -639,12 +639,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[3],
   },
   validityLabel: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.semibold,
   },
   validityDate: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.bold,
     marginTop: spacing[1],
@@ -661,7 +661,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   manageButtonText: {
-    color: "***REMOVED***ea580c",
+    color: "#ea580c",
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.bold,
   },
@@ -739,13 +739,13 @@ const styles = StyleSheet.create({
     gap: spacing[2],
   },
   subscriptionLabel: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.semibold,
     opacity: 0.9,
   },
   subscriptionPlanName: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize["2xl"],
     fontWeight: typography.fontWeight.extrabold,
   },
@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
     gap: spacing[2],
   },
   subscriptionFeatureText: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize.sm,
     fontWeight: typography.fontWeight.medium,
   },
@@ -784,19 +784,19 @@ const styles = StyleSheet.create({
     marginBottom: spacing[4],
   },
   subscriptionValidityLabel: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize.xs,
     fontWeight: typography.fontWeight.semibold,
     opacity: 0.8,
   },
   subscriptionValidityDate: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontSize: typography.fontSize.base,
     fontWeight: typography.fontWeight.bold,
     marginTop: spacing[1],
   },
   subscriptionManageButton: {
-    backgroundColor: "***REMOVED***ffffff",
+    backgroundColor: "#ffffff",
     borderRadius: spacing.radius.lg,
     alignItems: "center",
     justifyContent: "center",

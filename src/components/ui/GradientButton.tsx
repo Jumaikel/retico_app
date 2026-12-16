@@ -42,7 +42,7 @@ export function GradientButton({
     >
       <Pressable disabled={isDisabled} style={styles.pressable} {...props}>
         {loading ? (
-          <ActivityIndicator color="***REMOVED***ffffff" />
+          <ActivityIndicator color="#ffffff" />
         ) : (
           <Text style={[styles.text, size === "lg" && styles.textLg]}>
             {children}
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   },
   text: {
     ...typography.variants.button,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: "600",
   },
   textLg: {

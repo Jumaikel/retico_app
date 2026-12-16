@@ -188,7 +188,7 @@ export function BookingConfirmationScreen() {
         <View style={styles.buttonContainer}>
           <Button onPress={handleConfirm} disabled={isCreatingReservation}>
             {isCreatingReservation ? (
-              <ActivityIndicator color="***REMOVED***ffffff" />
+              <ActivityIndicator color="#ffffff" />
             ) : (
               "Confirmar y Pagar"
             )}

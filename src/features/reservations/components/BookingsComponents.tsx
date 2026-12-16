@@ -485,7 +485,7 @@ export function BookingCard({
                 }}
                 style={styles.acceptButton}
               >
-                <CheckCircle size={16} color="***REMOVED***ffffff" />
+                <CheckCircle size={16} color="#ffffff" />
                 <Text style={styles.acceptButtonText}>Aceptar</Text>
               </Pressable>
 
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.fontWeight.medium,
   },
   filterOptionTextActive: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
   },
   filterOptionTextInactive: {
     color: colors.light.text.primary,
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
   },
   acceptButtonText: {
     ...typography.variants.labelSmall,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: typography.fontWeight.semibold,
   },
   rejectButton: {

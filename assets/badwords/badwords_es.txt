@@ -1,15 +1,15 @@
-***REMOVED*** Diccionario de palabras ofensivas - Español
-***REMOVED*** 
-***REMOVED*** Formato:
-***REMOVED*** - Una palabra por línea
-***REMOVED*** - Líneas que empiezan con ***REMOVED*** son comentarios
-***REMOVED*** - Palabras que empiezan con ! son "agresivas" (se censuran incluso en substrings)
-***REMOVED*** - El sistema detecta automáticamente variaciones: tildes, leetspeak, separadores, etc.
-***REMOVED***
-***REMOVED*** NOTA: Este es un diccionario básico y debe mantenerse actualizado según sea necesario.
-***REMOVED*** Las palabras incluidas son comunes en contextos ofensivos de habla hispana.
+# Diccionario de palabras ofensivas - Español
+# 
+# Formato:
+# - Una palabra por línea
+# - Líneas que empiezan con # son comentarios
+# - Palabras que empiezan con ! son "agresivas" (se censuran incluso en substrings)
+# - El sistema detecta automáticamente variaciones: tildes, leetspeak, separadores, etc.
+#
+# NOTA: Este es un diccionario básico y debe mantenerse actualizado según sea necesario.
+# Las palabras incluidas son comunes en contextos ofensivos de habla hispana.
 
-***REMOVED*** Insultos generales
+# Insultos generales
 idiota
 imbecil
 estupido
@@ -24,7 +24,7 @@ gilipollas
 subnormal
 retrasado
 
-***REMOVED*** Palabras ofensivas sexuales (agresivas)
+# Palabras ofensivas sexuales (agresivas)
 !puta
 !puto
 !zorra
@@ -50,12 +50,12 @@ mear
 !coño
 !carajo
 
-***REMOVED*** Términos raciales/étnicos ofensivos
+# Términos raciales/étnicos ofensivos
 !negro (cuando es usado como insulto)
 sudaca
 !chino (contexto ofensivo)
 
-***REMOVED*** Vulgaridades y expresiones groseras
+# Vulgaridades y expresiones groseras
 maldito
 maldita
 !hijo de puta
@@ -96,7 +96,7 @@ pendejos
 !culo
 !chingon
 
-***REMOVED*** Expresiones de odio
+# Expresiones de odio
 odio
 matar
 asesino
@@ -106,14 +106,14 @@ asesino
 suicida
 !suicidate
 
-***REMOVED*** Drogas (contexto ofensivo)
+# Drogas (contexto ofensivo)
 drogadicto
 drogado
 marihuano
 cocainomano
 adicto
 
-***REMOVED*** Términos sexuales explícitos
+# Términos sexuales explícitos
 sexo
 !sexual (cuando es inapropiado)
 !porn
@@ -134,7 +134,7 @@ prostituto
 escort
 putero
 
-***REMOVED*** Descalificaciones y humillaciones
+# Descalificaciones y humillaciones
 fracasado
 perdedor
 loser
@@ -151,7 +151,7 @@ analfabeto
 enano
 deforme
 
-***REMOVED*** Expresiones violentas
+# Expresiones violentas
 violar
 violador
 golpear
@@ -161,14 +161,14 @@ tortura
 torturar
 !sangre (contexto violento)
 
-***REMOVED*** Palabras ofensivas a grupos
+# Palabras ofensivas a grupos
 feminazi
 machista
 racista
 homofóbico
 xenofobo
 
-***REMOVED*** Abreviaciones y modismos
+# Abreviaciones y modismos
 !hp
 !ctm
 !ptm
@@ -180,7 +180,7 @@ xenofobo
 !csm
 !vrg
 
-***REMOVED*** Costarriqueñismos ofensivos
+# Costarriqueñismos ofensivos
 !picha
 !pichama
 !pichaseca
@@ -221,8 +221,8 @@ polo
 tierroso
 limpio
 
-***REMOVED*** Variaciones comunes que el sistema debe detectar automáticamente:
-***REMOVED*** - Con tildes: idióta, imbécil, cabrón, etc.
-***REMOVED*** - Con separadores: i.d.i.o.t.a, p u t o, etc.
-***REMOVED*** - Con leetspeak: 1d10t4, put0, etc.
-***REMOVED*** - Con repeticiones: idiotaaaaa, putoooo, etc.
+# Variaciones comunes que el sistema debe detectar automáticamente:
+# - Con tildes: idióta, imbécil, cabrón, etc.
+# - Con separadores: i.d.i.o.t.a, p u t o, etc.
+# - Con leetspeak: 1d10t4, put0, etc.
+# - Con repeticiones: idiotaaaaa, putoooo, etc.

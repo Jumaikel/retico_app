@@ -4,6 +4,7 @@
  */
 
 import { supabase } from "@/lib/supabase/client";
+import { isFreePlan } from "@/features/plans/services";
 
 /**
  * Interfaces
@@ -162,11 +163,28 @@ export async function cancelSubscription(
 }
 
 /**
- * Reactivar suscripción
+ * Reactivar suscripción de un plan gratuito
+ * Los planes de pago se reactivan con un nuevo pago en PayPal
  */
 export async function reactivateSubscription(
   subscriptionId: number,
 ): Promise<void> {
+  const { data: current, error: currentError } = await supabase
+    .from("suscripciones")
+    .select("planes:scp_plan (pln_precio)")
+    .eq("scp_id", subscriptionId)
+    .single();
+
+  if (currentError) throw currentError;
+
+  const plan: any = Array.isArray(current.planes)
+    ? current.planes[0]
+    : current.planes;
+
+  if (!plan || !isFreePlan({ price: plan.pln_precio })) {
+    throw new Error("Este plan requiere un nuevo pago para reactivarse");
+  }
+
   // Calcular nueva fecha fin (1 mes desde hoy)
   const fechaFin = new Date();
   fechaFin.setMonth(fechaFin.getMonth() + 1);

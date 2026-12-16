@@ -100,6 +100,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   chipTextSelected: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
   },
 });

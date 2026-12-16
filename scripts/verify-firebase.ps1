@@ -1,5 +1,5 @@
-***REMOVED*** Script de Verificación de Firebase
-***REMOVED*** Verifica que google-services.json esté configurado correctamente
+# Script de Verificación de Firebase
+# Verifica que google-services.json esté configurado correctamente
 
 Write-Host "`n========================================" -ForegroundColor Cyan
 Write-Host "🔥 Verificación de Firebase Config" -ForegroundColor Cyan
@@ -11,12 +11,12 @@ $packageName = "com.retico.retico_app"
 
 $allGood = $true
 
-***REMOVED*** Verificar archivo en raíz
+# Verificar archivo en raíz
 Write-Host "📄 Verificando google-services.json en raíz..." -NoNewline
 if (Test-Path $rootPath) {
     Write-Host " ✅ ENCONTRADO" -ForegroundColor Green
     
-    ***REMOVED*** Verificar contenido
+    # Verificar contenido
     $content = Get-Content $rootPath -Raw | ConvertFrom-Json
     $packageInFile = $content.client[0].client_info.android_client_info.package_name
     
@@ -35,12 +35,12 @@ if (Test-Path $rootPath) {
     $allGood = $false
 }
 
-***REMOVED*** Verificar archivo en android/app
+# Verificar archivo en android/app
 Write-Host "`n📱 Verificando google-services.json en android/app..." -NoNewline
 if (Test-Path $androidPath) {
     Write-Host " ✅ ENCONTRADO" -ForegroundColor Green
     
-    ***REMOVED*** Verificar contenido
+    # Verificar contenido
     $content = Get-Content $androidPath -Raw | ConvertFrom-Json
     $packageInFile = $content.client[0].client_info.android_client_info.package_name
     
@@ -59,7 +59,7 @@ if (Test-Path $androidPath) {
     $allGood = $false
 }
 
-***REMOVED*** Verificar app.json
+# Verificar app.json
 Write-Host "`n⚙️  Verificando app.json..." -NoNewline
 $appJson = Get-Content ".\app.json" -Raw | ConvertFrom-Json
 if ($appJson.expo.android.googleServicesFile -eq "./google-services.json") {
@@ -69,7 +69,7 @@ if ($appJson.expo.android.googleServicesFile -eq "./google-services.json") {
     $allGood = $false
 }
 
-***REMOVED*** Resultado final
+# Resultado final
 Write-Host "`n========================================" -ForegroundColor Cyan
 if ($allGood) {
     Write-Host "✅ CONFIGURACIÓN CORRECTA" -ForegroundColor Green

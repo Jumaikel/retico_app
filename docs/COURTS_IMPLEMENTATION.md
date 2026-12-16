@@ -1,6 +1,6 @@
-***REMOVED*** Implementación de Creación y Edición de Canchas
+# Implementación de Creación y Edición de Canchas
 
-***REMOVED******REMOVED*** Resumen
+## Resumen
 
 Se ha implementado la funcionalidad completa para crear y editar canchas, incluyendo:
 
@@ -12,11 +12,11 @@ Se ha implementado la funcionalidad completa para crear y editar canchas, incluy
 - ✅ Selección de deporte desde base de datos
 - ✅ Validación completa de formularios
 
-***REMOVED******REMOVED*** Estructura de Archivos
+## Estructura de Archivos
 
-***REMOVED******REMOVED******REMOVED*** Servicios
+### Servicios
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `CourtService.ts`
+#### `CourtService.ts`
 Servicio principal que coordina la creación/edición de canchas:
 - `createCourt()`: Crea una cancha nueva con sus imágenes y horarios
 - `updateCourt()`: Actualiza una cancha existente
@@ -27,7 +27,7 @@ Servicio principal que coordina la creación/edición de canchas:
 - Gestión inteligente de imágenes (agregar, eliminar, mantener)
 - Gestión inteligente de horarios (agregar, editar, eliminar)
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `ImagePickerService.ts`
+#### `ImagePickerService.ts`
 Servicio para gestión de imágenes:
 - `pickFromGallery()`: Seleccionar imagen de la galería
 - `takePhoto()`: Tomar foto con la cámara
@@ -41,15 +41,15 @@ Servicio para gestión de imágenes:
 - Validación de tamaño máximo (5MB)
 - Nombres únicos para evitar colisiones
 
-***REMOVED******REMOVED******REMOVED*** Hooks
+### Hooks
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `useSports.ts`
+#### `useSports.ts`
 Hook para cargar deportes desde la base de datos:
 ```tsx
 const { sports, loading, error, refetch } = useSports();
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `useCourtUpsertForm.ts`
+#### `useCourtUpsertForm.ts`
 Hook principal para el formulario de canchas:
 ```tsx
 const {
@@ -68,25 +68,25 @@ const {
 } = useCourtUpsertForm({ court, images, schedules });
 ```
 
-***REMOVED******REMOVED******REMOVED*** Pantallas
+### Pantallas
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `app/courts/create.tsx`
+#### `app/courts/create.tsx`
 Pantalla de creación de canchas:
 - Valida que el usuario esté autenticado
 - Asigna el `adminId` del usuario actual
 - Muestra loader durante la creación
 - Muestra confirmación de éxito
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `app/courts/[courtId]/edit.tsx`
+#### `app/courts/[courtId]/edit.tsx`
 Pantalla de edición de canchas:
 - Carga los datos existentes de la cancha
 - Permite editar todos los campos
 - Gestiona imágenes (agregar, eliminar, mantener)
 - Gestiona horarios (agregar, editar, eliminar)
 
-***REMOVED******REMOVED*** Flujo de Datos
+## Flujo de Datos
 
-***REMOVED******REMOVED******REMOVED*** Creación de Cancha
+### Creación de Cancha
 
 ```
 1. Usuario completa formulario
@@ -105,7 +105,7 @@ Pantalla de edición de canchas:
 6. Muestra confirmación y regresa
 ```
 
-***REMOVED******REMOVED******REMOVED*** Edición de Cancha
+### Edición de Cancha
 
 ```
 1. Carga datos existentes con CourtService.getCourtWithDetails()
@@ -128,21 +128,21 @@ Pantalla de edición de canchas:
 5. Muestra confirmación y regresa
 ```
 
-***REMOVED******REMOVED*** Gestión de Imágenes
+## Gestión de Imágenes
 
-***REMOVED******REMOVED******REMOVED*** Límites y Validaciones
+### Límites y Validaciones
 - **Máximo:** 6 imágenes por cancha
 - **Tamaño máximo:** 5MB por imagen
 - **Aspecto:** 16:9
 - **Calidad:** 0.8 (compresión automática)
 - **Formatos:** JPEG, PNG
 
-***REMOVED******REMOVED******REMOVED*** Almacenamiento
+### Almacenamiento
 - **Bucket:** `court-images`
 - **Path:** `courts/{nombre_único}.{ext}`
 - **URLs:** Públicas
 
-***REMOVED******REMOVED******REMOVED*** Flujo de Subida
+### Flujo de Subida
 ```
 1. Usuario selecciona imagen
    ↓
@@ -159,57 +159,57 @@ Pantalla de edición de canchas:
 7. Se agrega URL al formulario
 ```
 
-***REMOVED******REMOVED*** Gestión de Horarios
+## Gestión de Horarios
 
-***REMOVED******REMOVED******REMOVED*** Estructura
+### Estructura
 - **Día de la semana:** 1-7 (Lun-Dom)
 - **Hora inicio:** Formato HH:mm:ss
 - **Hora fin:** Formato HH:mm:ss
 - **Activo:** SI/NO
 
-***REMOVED******REMOVED******REMOVED*** Validaciones
+### Validaciones
 - Hora inicio debe ser menor a hora fin
 - Se pueden tener múltiples horarios por cancha
 - Cada horario puede ser para un día diferente
 
-***REMOVED******REMOVED******REMOVED*** UI
+### UI
 - Selector visual de días de la semana
 - Inputs de tiempo
 - Botón para agregar múltiples horarios
 - Botón para eliminar horarios individuales
 
-***REMOVED******REMOVED*** Validaciones del Formulario
+## Validaciones del Formulario
 
-***REMOVED******REMOVED******REMOVED*** Campos Requeridos
+### Campos Requeridos
 - ✅ Nombre de la cancha
 - ✅ Dirección
 - ✅ Teléfono
 - ✅ Precio por hora
 - ✅ Deporte
 
-***REMOVED******REMOVED******REMOVED*** Validaciones Numéricas
+### Validaciones Numéricas
 - ✅ Latitud: Número válido
 - ✅ Longitud: Número válido
 - ✅ Precio: Número válido mayor a 0
 
-***REMOVED******REMOVED******REMOVED*** Validaciones de Horarios
+### Validaciones de Horarios
 - ✅ Hora inicio < Hora fin
 
-***REMOVED******REMOVED*** Uso
+## Uso
 
-***REMOVED******REMOVED******REMOVED*** Crear Cancha
+### Crear Cancha
 ```tsx
 // El usuario navega a /courts/create
 // La pantalla se encarga de todo automáticamente
 ```
 
-***REMOVED******REMOVED******REMOVED*** Editar Cancha
+### Editar Cancha
 ```tsx
 // El usuario navega a /courts/[courtId]/edit
 // La pantalla carga los datos y permite editar
 ```
 
-***REMOVED******REMOVED******REMOVED*** En otro componente
+### En otro componente
 ```tsx
 import { courtService } from '@/features/courts/services';
 
@@ -223,42 +223,42 @@ const result = await courtService.updateCourt(courtId, payload);
 const details = await courtService.getCourtWithDetails(courtId);
 ```
 
-***REMOVED******REMOVED*** Dependencias
+## Dependencias
 
-***REMOVED******REMOVED******REMOVED*** Instaladas
+### Instaladas
 - `expo-image-picker`: Selección de imágenes
 - `@supabase/supabase-js`: Cliente de Supabase
 
-***REMOVED******REMOVED******REMOVED*** Repositorios Utilizados
+### Repositorios Utilizados
 - `CourtsRepository`: CRUD de canchas
 - `CourtImagesRepository`: CRUD de imágenes
 - `CourtSchedulesRepository`: CRUD de horarios
 - `SportsRepository`: Obtener deportes
 
-***REMOVED******REMOVED*** Notas Técnicas
+## Notas Técnicas
 
-***REMOVED******REMOVED******REMOVED*** Manejo de Errores
+### Manejo de Errores
 Todos los servicios manejan errores y los propagan con mensajes amigables al usuario.
 
-***REMOVED******REMOVED******REMOVED*** Estados de Carga
+### Estados de Carga
 Se muestran loaders durante:
 - Carga de datos de cancha
 - Subida de imágenes
 - Creación/actualización de cancha
 
-***REMOVED******REMOVED******REMOVED*** Optimizaciones
+### Optimizaciones
 - Operaciones paralelas con `Promise.all()` cuando es posible
 - Compresión automática de imágenes
 - Nombres únicos para evitar colisiones
 - Bulk operations para imágenes y horarios
 
-***REMOVED******REMOVED******REMOVED*** Seguridad
+### Seguridad
 - Validación de permisos de cámara/galería
 - Validación de tamaño de archivos
 - Validación de tipos MIME
 - Usuario debe estar autenticado para crear canchas
 
-***REMOVED******REMOVED*** Próximas Mejoras Sugeridas
+## Próximas Mejoras Sugeridas
 
 1. **Mapa interactivo** para seleccionar ubicación
 2. **Vista previa** de cancha antes de crear

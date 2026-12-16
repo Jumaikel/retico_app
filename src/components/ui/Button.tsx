@@ -47,7 +47,7 @@ export function Button({
         <ActivityIndicator
           color={
             variant === "primary" || variant === "secondary"
-              ? "***REMOVED***ffffff"
+              ? "#ffffff"
               : colors.brand.primary
           }
         />
@@ -98,10 +98,10 @@ const styles = StyleSheet.create({
     ...typography.variants.button,
   },
   primaryLabel: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
   },
   secondaryLabel: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
   },
   outlineLabel: {
     color: colors.brand.primary,

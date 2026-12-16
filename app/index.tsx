@@ -35,7 +35,7 @@ export default function Index() {
 
           if (!hasSub) {
             // Usuario nuevo, redirigir a selección de rol
-            router.replace(`/auth/select-role?userId=${user.id}`);
+            router.replace("/auth/select-role");
             return;
           }
         }

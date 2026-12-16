@@ -68,8 +68,8 @@ const variantStyles: Record<
     color: colors.semantic.info.dark,
   },
   cancelled: {
-    backgroundColor: "***REMOVED***f3e8ff",
-    color: "***REMOVED***6b21a8",
+    backgroundColor: "#f3e8ff",
+    color: "#6b21a8",
   },
 };
 

@@ -1,31 +1,31 @@
-***REMOVED*** Políticas de Storage para Supabase
+# Políticas de Storage para Supabase
 
-***REMOVED******REMOVED*** Problema
+## Problema
 
 Error: `new row violates row-level security policy` al subir avatares
 
-***REMOVED******REMOVED*** Solución
+## Solución
 
 Debes configurar las políticas RLS en tu dashboard de Supabase para el bucket `avatars`.
 
-***REMOVED******REMOVED******REMOVED*** Paso 1: Ir a Storage en Supabase Dashboard
+### Paso 1: Ir a Storage en Supabase Dashboard
 
 1. Abre tu proyecto en https://supabase.com/dashboard
 2. Ve a **Storage** en el menú lateral
 3. Selecciona el bucket `avatars` (o créalo si no existe)
 
-***REMOVED******REMOVED******REMOVED*** Paso 2: Crear el Bucket (si no existe)
+### Paso 2: Crear el Bucket (si no existe)
 
 ```
 Nombre: avatars
 Public: true (para que las URLs públicas funcionen)
 ```
 
-***REMOVED******REMOVED******REMOVED*** Paso 3: Configurar Políticas RLS
+### Paso 3: Configurar Políticas RLS
 
 Ve a la pestaña **Policies** del bucket `avatars` y crea las siguientes políticas:
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Política 1: Permitir INSERT (Subir Avatar Propio)
+#### Política 1: Permitir INSERT (Subir Avatar Propio)
 
 ```sql
 -- Nombre: Users can upload their own avatar
@@ -37,11 +37,11 @@ FOR INSERT
 TO authenticated
 WITH CHECK (
   bucket_id = 'avatars'
-  AND (storage.foldername(name))[1] = auth.uid()::text
+  AND (storage.foldername(name))[2] = auth.uid()::text
 );
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Política 2: Permitir UPDATE (Actualizar Avatar Propio)
+#### Política 2: Permitir UPDATE (Actualizar Avatar Propio)
 
 ```sql
 -- Nombre: Users can update their own avatar
@@ -53,15 +53,15 @@ FOR UPDATE
 TO authenticated
 USING (
   bucket_id = 'avatars'
-  AND (storage.foldername(name))[1] = auth.uid()::text
+  AND (storage.foldername(name))[2] = auth.uid()::text
 )
 WITH CHECK (
   bucket_id = 'avatars'
-  AND (storage.foldername(name))[1] = auth.uid()::text
+  AND (storage.foldername(name))[2] = auth.uid()::text
 );
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Política 3: Permitir SELECT (Ver Avatares Públicos)
+#### Política 3: Permitir SELECT (Ver Avatares Públicos)
 
 ```sql
 -- Nombre: Anyone can view avatars
@@ -74,7 +74,7 @@ TO public
 USING (bucket_id = 'avatars');
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Política 4: Permitir DELETE (Eliminar Avatar Propio)
+#### Política 4: Permitir DELETE (Eliminar Avatar Propio)
 
 ```sql
 -- Nombre: Users can delete their own avatar
@@ -86,11 +86,11 @@ FOR DELETE
 TO authenticated
 USING (
   bucket_id = 'avatars'
-  AND (storage.foldername(name))[1] = auth.uid()::text
+  AND (storage.foldername(name))[2] = auth.uid()::text
 );
 ```
 
-***REMOVED******REMOVED******REMOVED*** Paso 4: Verificar la Estructura del Path
+### Paso 4: Verificar la Estructura del Path
 
 El código actual usa esta estructura:
 
@@ -101,9 +101,9 @@ avatars/{authUid}/avatar.jpg
 Esto es CORRECTO porque:
 
 - `authUid` es el UUID del usuario en `auth.users`
-- La política verifica que `(storage.foldername(name))[1]` (primera carpeta) coincida con `auth.uid()`
+- La política verifica que `(storage.foldername(name))[2]` coincida con `auth.uid()`; la primera carpeta siempre es `avatars`
 
-***REMOVED******REMOVED******REMOVED*** Paso 5: Verificación Rápida con SQL Editor
+### Paso 5: Verificación Rápida con SQL Editor
 
 Ejecuta esto en el SQL Editor para verificar las políticas:
 
@@ -123,21 +123,7 @@ WHERE tablename = 'objects'
 AND policyname LIKE '%avatar%';
 ```
 
-***REMOVED******REMOVED******REMOVED*** Alternativa: Políticas Más Simples (Solo para Development)
-
-Si estás en desarrollo y quieres permitir TODO temporalmente:
-
-```sql
--- ⚠️ NO USAR EN PRODUCCIÓN
-CREATE POLICY "Allow all for authenticated users"
-ON storage.objects
-FOR ALL
-TO authenticated
-USING (bucket_id = 'avatars')
-WITH CHECK (bucket_id = 'avatars');
-```
-
-***REMOVED******REMOVED******REMOVED*** Troubleshooting
+### Troubleshooting
 
 Si sigue sin funcionar:
 
@@ -165,7 +151,7 @@ Si sigue sin funcionar:
    - Dashboard > Logs > Edge Functions
    - Busca errores relacionados con storage
 
-***REMOVED******REMOVED*** Resultado Esperado
+## Resultado Esperado
 
 Después de configurar las políticas correctamente:
 

@@ -83,7 +83,6 @@ export const useAuthStore = create<AuthState>()(
           const authResult = await getCurrentUser();
 
           if (authResult) {
-            console.log("[AuthStore] Usuario encontrado:", authResult.user.email);
             set({
               user: authResult.user,
               authUser: authResult.authUser,

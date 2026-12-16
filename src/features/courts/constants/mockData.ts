@@ -15,7 +15,7 @@ const STATUS_SUSPENDED = "SUSPENDIDA_POR_PLAN" as CourtStatus;
 export const mockCourts: Court[] = [
   {
     id: 1,
-    name: "Cancha La Sabana ***REMOVED***1",
+    name: "Cancha La Sabana #1",
     description: "Césped sintético, iluminación LED, parqueo y vestidores.",
     address: "La Sabana, San José, Costa Rica",
     latitude: 9.9369,

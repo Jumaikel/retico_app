@@ -18,6 +18,7 @@ const DEFAULT_ADS_VALUE: AdsContextValue = {
   },
   registerAction: () => {},
   tryShowInterstitial: async () => false,
+  refresh: async () => {},
 };
 
 export function useAds(): AdsContextValue {

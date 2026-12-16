@@ -1,42 +1,42 @@
-***REMOVED*** Módulo de Autenticación
+# Módulo de Autenticación
 
 Módulo completo de autenticación adaptado a los estándares de ReTico.
 
-***REMOVED******REMOVED*** 📁 Estructura
+## 📁 Estructura
 
 ```
 src/features/auth/
-├── components/           ***REMOVED*** Componentes específicos de auth
+├── components/           # Componentes específicos de auth
 │   ├── AuthCard.tsx
 │   ├── AuthHeader.tsx
 │   ├── AuthFooter.tsx
 │   ├── TextLink.tsx
 │   └── index.ts
 │
-├── services/            ***REMOVED*** Servicios de autenticación
-│   ├── auth.service.ts  ***REMOVED*** Funciones de registro, login, etc.
+├── services/            # Servicios de autenticación
+│   ├── auth.service.ts  # Funciones de registro, login, etc.
 │   └── index.ts
 │
-├── examples/            ***REMOVED*** Ejemplos de uso
+├── examples/            # Ejemplos de uso
 │   └── auth.usage.example.ts
 │
-└── screens/             ***REMOVED*** Pantallas de autenticación
+└── screens/             # Pantallas de autenticación
     ├── LoginScreen.tsx
     ├── ForgotPasswordScreen.tsx
     └── index.ts
 ```
 
-***REMOVED******REMOVED*** 🔐 Servicios de Autenticación
+## 🔐 Servicios de Autenticación
 
-***REMOVED******REMOVED******REMOVED*** Características
+### Características
 
 - ✅ **Registro solo LOCAL**: El registro está limitado a usuarios con `authProvider: LOCAL`
-- 🔐 **Encriptación de contraseñas**: Utiliza bcrypt con 10 rounds de sal
+- 🔐 **Contraseñas**: Las gestiona únicamente Supabase Auth; la app nunca lee ni guarda hashes
 - 🔒 **Validación de provider**: Al intentar login, valida que el usuario sea LOCAL
 - 🚫 **Protección contra login incorrecto**: Si el usuario usa otro proveedor (GOOGLE, etc.), muestra un mensaje indicando el método correcto
 - 🔑 **Login con Google**: Soporte completo para OAuth con Google
 
-***REMOVED******REMOVED******REMOVED*** Funciones Disponibles
+### Funciones Disponibles
 
 ```typescript
 import {
@@ -50,12 +50,12 @@ import {
 } from "@/features/auth/services";
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `registerUser(data: RegisterData)`
+#### `registerUser(data: RegisterData)`
 
-Registra un nuevo usuario LOCAL con contraseña encriptada.
+Registra un nuevo usuario LOCAL en Supabase Auth. El perfil en `usuarios` se crea en el primer inicio de sesión.
 
 ```typescript
-const result = await registerUser({
+await registerUser({
   firstName: "Juan",
   lastName: "Pérez",
   email: "juan@example.com",
@@ -64,7 +64,7 @@ const result = await registerUser({
 });
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `loginUser(data: LoginData)`
+#### `loginUser(data: LoginData)`
 
 Inicia sesión validando que el usuario sea LOCAL.
 
@@ -84,7 +84,7 @@ try {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Errores Comunes
+#### Errores Comunes
 
 - `EMAIL_ALREADY_EXISTS`: El correo ya está registrado
 - `INVALID_PASSWORD`: La contraseña debe tener al menos 6 caracteres
@@ -94,7 +94,7 @@ try {
 
 Ver [ejemplos de uso](./examples/auth.usage.example.ts) para más detalles.
 
-***REMOVED******REMOVED*** 🎨 Componentes UI Reutilizables
+## 🎨 Componentes UI Reutilizables
 
 Los siguientes componentes están en `src/components/ui/` y son reutilizables:
 
@@ -103,22 +103,22 @@ Los siguientes componentes están en `src/components/ui/` y son reutilizables:
 - **GradientButton**: Botón con gradiente del sistema de diseño
 - **SegmentedTabs**: Tabs segmentados para alternancia
 
-***REMOVED******REMOVED*** 🚀 Pantallas
+## 🚀 Pantallas
 
-***REMOVED******REMOVED******REMOVED*** LoginScreen
+### LoginScreen
 
 - Login y registro en una sola pantalla
 - Tabs segmentados para alternar
 - Validación de campos
 - Botones temporales para desarrollo (player/admin)
 
-***REMOVED******REMOVED******REMOVED*** ForgotPasswordScreen
+### ForgotPasswordScreen
 
 - Recuperación de contraseña
 - Estado de éxito con confirmación visual
 - Opción de reenvío
 
-***REMOVED******REMOVED*** 📋 Rutas
+## 📋 Rutas
 
 Las rutas están en `app/(auth)/`:
 
@@ -126,7 +126,7 @@ Las rutas están en `app/(auth)/`:
 - `/recover` - Recuperar contraseña
 - `/register` - (redirige a login con tab activo)
 
-***REMOVED******REMOVED*** ✅ Estándares Aplicados
+## ✅ Estándares Aplicados
 
 - ✅ Arquitectura feature-first
 - ✅ TypeScript estricto
@@ -136,7 +136,7 @@ Las rutas están en `app/(auth)/`:
 - ✅ Expo Router
 - ✅ 0 errores de compilación
 
-***REMOVED******REMOVED*** 🎯 TODO
+## 🎯 TODO
 
 - [ ] Conectar con Supabase Auth
 - [ ] Implementar validación de formularios
@@ -145,7 +145,7 @@ Las rutas están en `app/(auth)/`:
 - [ ] Implementar refresh token
 - [ ] Agregar biometría (opcional)
 
-***REMOVED******REMOVED*** 💡 Uso
+## 💡 Uso
 
 ```typescript
 // Navegar al login

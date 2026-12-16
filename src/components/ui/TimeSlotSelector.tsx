@@ -47,7 +47,7 @@ export function TimeSlotSelector({
             >
               <Clock
                 size={16}
-                color={selected ? "***REMOVED***ffffff" : colors.brand.primary}
+                color={selected ? "#ffffff" : colors.brand.primary}
               />
               <Text
                 style={[styles.slotText, selected && styles.slotTextSelected]}
@@ -102,6 +102,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   slotTextSelected: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
   },
 });

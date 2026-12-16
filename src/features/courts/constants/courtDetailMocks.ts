@@ -11,7 +11,7 @@ import type { CourtImage, CourtRating, TimeSlot } from "../types/courtDetail";
 export const mockCourtById: Record<number, Court> = {
   1: {
     id: 1,
-    name: "Cancha La Sabana ***REMOVED***1",
+    name: "Cancha La Sabana #1",
     description: "Césped sintético, iluminación LED, parqueo y vestidores.",
     address: "La Sabana, San José, Costa Rica",
     latitude: 9.9369,

@@ -162,7 +162,7 @@ export function ProfilePhoto({
         {/* Progress overlay */}
         {isLoading && (
           <View style={styles.progressOverlay}>
-            <ActivityIndicator size="large" color="***REMOVED***ffffff" />
+            <ActivityIndicator size="large" color="#ffffff" />
             <Text style={styles.progressText}>{progress}%</Text>
           </View>
         )}
@@ -172,7 +172,7 @@ export function ProfilePhoto({
           <View
             style={[styles.cameraButton, isAdmin && styles.cameraButtonAdmin]}
           >
-            <Camera size={20} color="***REMOVED***ffffff" />
+            <Camera size={20} color="#ffffff" />
           </View>
         )}
       </Pressable>

@@ -17,6 +17,7 @@ import { ArrowLeft, RefreshCw } from "lucide-react-native";
 import { colors, spacing, typography } from "@/styles/theme";
 import { useAuthStore } from "@/store/authStore";
 import { useActiveSubscription } from "@/features/profile/hooks";
+import { isFreePlan } from "@/features/plans/services";
 import { usePaymentHistory, useSubscriptionManagement } from "../hooks";
 import {
   CurrentSubscriptionCard,
@@ -72,6 +73,14 @@ export default function SubscriptionManagementScreen() {
 
   const handleReactivateSubscription = () => {
     if (!subscription) return;
+
+    if (!isFreePlan(subscription.plan)) {
+      const { id, name, price } = subscription.plan;
+      router.push(
+        `/payment-method?planId=${id}&planName=${encodeURIComponent(name)}&price=${price}&from=subscription`,
+      );
+      return;
+    }
 
     Alert.alert(
       "Reactivar suscripción",

@@ -1,5 +1,3 @@
-import * as bcrypt from "bcryptjs";
-import sha256 from "crypto-js/sha256";
 import { AuthRepositoryImpl } from "@/datasources/repositories/auth.repository.impl";
 import { UsersRepositoryImpl } from "@/datasources/repositories/users.repository.impl";
 import { OAuthAccountsRepositoryImpl } from "@/datasources/repositories/oauth_accounts.repository.impl";
@@ -13,39 +11,48 @@ const usersRepo = new UsersRepositoryImpl();
 const oauthAccountsRepo = new OAuthAccountsRepositoryImpl();
 const oauthProvidersRepo = new OAuthProvidersRepositoryImpl();
 
+const SELECTABLE_ROLES = [1, 2];
+
 /**
- * Hash a password using bcryptjs (más confiable en producción que expo-crypto)
- * @param password - Contraseña en texto plano
- * @returns Hash bcrypt
+ * Obtiene el perfil en la tabla usuarios y, si es el primer inicio de sesión,
+ * lo crea con los datos guardados al registrarse o los del proveedor OAuth.
  */
-async function hashPassword(password: string): Promise<string> {
-  const saltRounds = 10;
-  const hash = await bcrypt.hash(password, saltRounds);
-  return hash;
+export async function getOrCreateProfile(authUser: AuthUser): Promise<User> {
+  const existing = await usersRepo.getByEmail(authUser.email);
+  if (existing) return existing;
+
+  const metadata = (authUser.metadata ?? {}) as Record<
+    string,
+    string | undefined
+  >;
+  const requestedRole = Number(metadata.role_id);
+
+  return usersRepo.create({
+    authUid: authUser.authUid,
+    firstName:
+      metadata.first_name ||
+      metadata.name ||
+      metadata.given_name ||
+      authUser.email.split("@")[0],
+    lastName: metadata.last_name || metadata.family_name || null,
+    email: authUser.email,
+    authProvider: AuthProvider[authUser.provider],
+    emailVerified: "SI" as any,
+    phone: metadata.phone || null,
+    countryCode: metadata.country_code || null,
+    profilePicture: metadata.avatar_url || metadata.picture || null,
+    active: "SI" as any,
+    roleId: SELECTABLE_ROLES.includes(requestedRole) ? requestedRole : 1,
+    registeredAt: new Date().toISOString(),
+  });
 }
 
 /**
- * Verifica una contraseña contra su hash
- * @param password - Contraseña en texto plano
- * @param hash - Hash almacenado (puede ser SHA256 antiguo o bcrypt)
- * @returns true si coincide
+ * Impide el acceso a cuentas desactivadas o eliminadas
  */
-async function verifyPassword(
-  password: string,
-  hash: string,
-): Promise<boolean> {
-  try {
-    // Si el hash comienza con $2a$ o $2b$, es bcrypt
-    if (hash.startsWith("$2a$") || hash.startsWith("$2b$")) {
-      return await bcrypt.compare(password, hash);
-    }
-    
-    // Si no es bcrypt, asumir que es SHA256 antiguo (compatibilidad retroactiva)
-    const sha256Hash = sha256(password).toString();
-    return sha256Hash === hash;
-  } catch (error) {
-    console.error("Error verificando contraseña:", error);
-    return false;
+export function assertActiveAccount(user: User): void {
+  if (user.active === "NO") {
+    throw new AuthError("Esta cuenta está desactivada", "ACCOUNT_DISABLED");
   }
 }
 
@@ -79,15 +86,7 @@ export class AuthError extends Error {
   }
 }
 
-export async function registerUser(data: RegisterData): Promise<AuthResult> {
-  const existingUser = await usersRepo.getByEmail(data.email);
-  if (existingUser) {
-    throw new AuthError(
-      "El correo electrónico ya está registrado",
-      "EMAIL_ALREADY_EXISTS",
-    );
-  }
-
+export async function registerUser(data: RegisterData): Promise<AuthUser> {
   if (!data.password || data.password.length < 6) {
     throw new AuthError(
       "La contraseña debe tener al menos 6 caracteres",
@@ -96,33 +95,20 @@ export async function registerUser(data: RegisterData): Promise<AuthResult> {
   }
 
   try {
-    const authUser = await authRepo.signUpWithEmail(data.email, data.password);
-
-    const hashedPassword = await hashPassword(data.password);
-
-    const user = await usersRepo.create({
-      authUid: authUser.authUid,
-      firstName: data.firstName,
-      lastName: data.lastName ?? null,
-      email: data.email,
-      password: hashedPassword,
-      authProvider: AuthProvider.LOCAL,
-      emailVerified: "NO" as any,
+    return await authRepo.signUpWithEmail(data.email, data.password, {
+      first_name: data.firstName,
+      last_name: data.lastName ?? null,
       phone: data.phone ?? null,
-      countryCode: data.countryCode ?? null,
-      active: "SI" as any,
-      roleId: data.roleId,
-      registeredAt: new Date().toISOString(),
+      country_code: data.countryCode ?? null,
+      role_id: data.roleId,
     });
-
-    return {
-      authUser: {
-        ...authUser,
-        provider: "LOCAL",
-      },
-      user,
-    };
   } catch (error: any) {
+    if (error?.code === "user_already_exists") {
+      throw new AuthError(
+        "El correo electrónico ya está registrado",
+        "EMAIL_ALREADY_EXISTS",
+      );
+    }
     throw new AuthError(
       error.message || "Error al registrar usuario",
       "REGISTRATION_ERROR",
@@ -131,12 +117,28 @@ export async function registerUser(data: RegisterData): Promise<AuthResult> {
 }
 
 export async function loginUser(data: LoginData): Promise<AuthResult> {
+  let authUser: AuthUser;
   try {
-    const user = await usersRepo.getByEmail(data.email);
-
-    if (!user) {
+    authUser = await authRepo.signInWithEmail(data.email, data.password);
+  } catch (error: any) {
+    if (error?.code === "invalid_credentials") {
       throw new AuthError("Credenciales inválidas", "INVALID_CREDENTIALS");
     }
+    if (error?.code === "email_not_confirmed") {
+      throw new AuthError(
+        "Verifica tu correo electrónico antes de iniciar sesión",
+        "EMAIL_NOT_CONFIRMED",
+      );
+    }
+    throw new AuthError(
+      error.message || "Error al iniciar sesión",
+      "LOGIN_ERROR",
+    );
+  }
+
+  try {
+    const user = await getOrCreateProfile(authUser);
+    assertActiveAccount(user);
 
     if (user.authProvider !== AuthProvider.LOCAL) {
       const providerName = user.authProvider || "el proveedor correspondiente";
@@ -146,32 +148,10 @@ export async function loginUser(data: LoginData): Promise<AuthResult> {
       );
     }
 
-    if (!user.password) {
-      throw new AuthError(
-        "Esta cuenta no tiene contraseña configurada",
-        "NO_PASSWORD_SET",
-      );
-    }
-
-    const passwordMatch = await verifyPassword(data.password, user.password);
-    if (!passwordMatch) {
-      throw new AuthError("Credenciales inválidas", "INVALID_CREDENTIALS");
-    }
-
-    if (user.active === "NO") {
-      throw new AuthError("Esta cuenta está desactivada", "ACCOUNT_DISABLED");
-    }
-
-    const authUser = await authRepo.signInWithEmail(data.email, data.password);
-
-    return {
-      authUser,
-      user,
-    };
+    return { authUser, user };
   } catch (error: any) {
-    if (error instanceof AuthError) {
-      throw error;
-    }
+    await authRepo.signOut().catch(() => {});
+    if (error instanceof AuthError) throw error;
     throw new AuthError(
       error.message || "Error al iniciar sesión",
       "LOGIN_ERROR",
@@ -282,40 +262,15 @@ export async function loginWithGoogle(): Promise<AuthResult> {
         }
       } else {
         // Usuario nuevo, crear usuario y cuenta OAuth
-        const firstName =
-          (authUser.metadata?.name as string) ||
-          (authUser.metadata?.given_name as string) ||
-          authUser.email.split("@")[0];
-        const lastName =
-          (authUser.metadata?.last_name as string) ||
-          (authUser.metadata?.family_name as string) ||
-          null;
-        const profilePicture =
-          (authUser.metadata?.avatar_url as string) ||
-          (authUser.metadata?.picture as string) ||
-          null;
-
-        // Crear usuario
-        user = await usersRepo.create({
-          authUid: authUser.authUid,
-          firstName,
-          lastName,
-          email: authUser.email,
-          authProvider: AuthProvider.GOOGLE,
-          emailVerified: "SI" as any,
-          profilePicture,
-          active: "SI" as any,
-          roleId: 1, // Por defecto jugador
-          registeredAt: new Date().toISOString(),
-        });
+        user = await getOrCreateProfile({ ...authUser, provider: "GOOGLE" });
 
         // Crear cuenta OAuth vinculada
         oauthAccount = await oauthAccountsRepo.create({
           externalId: authUser.authUid,
           email: authUser.email,
-          firstName,
-          lastName,
-          profilePicture,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          profilePicture: user.profilePicture,
           userId: user.id,
           providerId: googleProvider.id,
         });
@@ -328,6 +283,9 @@ export async function loginWithGoogle(): Promise<AuthResult> {
         "USER_NOT_FOUND",
       );
     }
+
+    if (user.active === "NO") await authRepo.signOut();
+    assertActiveAccount(user);
 
     return {
       authUser,
@@ -346,12 +304,6 @@ export async function loginWithGoogle(): Promise<AuthResult> {
 
 export async function sendPasswordResetEmail(email: string): Promise<void> {
   try {
-    const user = await usersRepo.getByEmail(email);
-    if (!user) {
-      // No revelar si el usuario existe o no por seguridad
-      console.log(`Intento de reseteo para email no registrado: ${email}`);
-      return;
-    }
     await authRepo.sendPasswordResetEmail(email);
   } catch (error: any) {
     throw new AuthError(
@@ -372,12 +324,6 @@ export async function resetPassword(password: string): Promise<void> {
     }
 
     await authRepo.updatePassword(password);
-
-    const user = await usersRepo.getByEmail(authUser.email);
-    if (user) {
-      const hashedPassword = await hashPassword(password);
-      await usersRepo.update(user.id, { password: hashedPassword });
-    }
   } catch (error: any) {
     if (error instanceof AuthError) throw error;
     throw new AuthError(
@@ -400,21 +346,17 @@ export async function logout(): Promise<void> {
 
 export async function getCurrentUser(): Promise<AuthResult | null> {
   try {
-    console.log("[Auth] Obteniendo usuario actual...");
     const authUser = await authRepo.getCurrentAuthUser();
-    if (!authUser) {
-      console.log("[Auth] No hay usuario autenticado");
-      return null;
-    }
+    if (!authUser) return null;
 
-    console.log("[Auth] Usuario autenticado encontrado:", authUser.email);
     const user = await usersRepo.getByEmail(authUser.email);
-    if (!user) {
-      console.log("[Auth] Usuario no encontrado en BD:", authUser.email);
+    if (!user) return null;
+
+    if (user.active === "NO") {
+      await authRepo.signOut();
       return null;
     }
 
-    console.log("[Auth] Usuario completo cargado:", user.email);
     return {
       authUser,
       user,
@@ -435,17 +377,23 @@ export async function hasActiveSession(): Promise<boolean> {
 }
 
 /**
- * Actualizar el rol de un usuario
+ * Actualizar el rol del usuario con sesión activa
  * Utilizado principalmente cuando un usuario de Google selecciona su rol
  */
-export async function updateUserRole(
-  userId: number,
-  roleId: number,
-): Promise<User> {
+export async function updateUserRole(roleId: number): Promise<User> {
   try {
-    const user = await usersRepo.update(userId, { roleId });
-    return user;
+    if (!SELECTABLE_ROLES.includes(roleId)) {
+      throw new AuthError("Tipo de cuenta no permitido", "INVALID_ROLE");
+    }
+
+    const current = await getCurrentUser();
+    if (!current) {
+      throw new AuthError("No hay usuario autenticado", "NOT_AUTHENTICATED");
+    }
+
+    return await usersRepo.update(current.user.id, { roleId });
   } catch (error: any) {
+    if (error instanceof AuthError) throw error;
     throw new AuthError(
       error.message || "Error al actualizar el rol del usuario",
       "UPDATE_ROLE_ERROR",
@@ -481,22 +429,6 @@ export async function changePassword(
       );
     }
 
-    // Verificar contraseña actual
-    if (!user.password) {
-      throw new AuthError(
-        "Esta cuenta no tiene contraseña configurada",
-        "NO_PASSWORD_SET",
-      );
-    }
-
-    const passwordMatch = await verifyPassword(currentPassword, user.password);
-    if (!passwordMatch) {
-      throw new AuthError(
-        "La contraseña actual es incorrecta",
-        "INVALID_PASSWORD",
-      );
-    }
-
     // Validar nueva contraseña
     if (newPassword.length < 6) {
       throw new AuthError(
@@ -505,12 +437,19 @@ export async function changePassword(
       );
     }
 
+    // Verificar contraseña actual
+    try {
+      await authRepo.signInWithEmail(authUser.email, currentPassword);
+    } catch (error: any) {
+      if (error?.code !== "invalid_credentials") throw error;
+      throw new AuthError(
+        "La contraseña actual es incorrecta",
+        "INVALID_PASSWORD",
+      );
+    }
+
     // Actualizar contraseña en Supabase Auth
     await authRepo.updatePassword(newPassword);
-
-    // Actualizar contraseña encriptada en BD
-    const hashedPassword = await hashPassword(newPassword);
-    await usersRepo.update(user.id, { password: hashedPassword });
   } catch (error: any) {
     if (error instanceof AuthError) throw error;
     throw new AuthError(

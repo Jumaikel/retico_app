@@ -7,11 +7,11 @@
  * Extrae los parámetros del hash de una URL
  * Útil para manejar tokens de autenticación en deep links
  *
- * @param url - URL completa con hash (ej: retico://auth/reset-password***REMOVED***access_token=xxx)
+ * @param url - URL completa con hash (ej: retico://auth/reset-password#access_token=xxx)
  * @returns Objeto con los parámetros encontrados
  */
 export function parseHashParams(url: string): Record<string, string> {
-  const hash = url.split("***REMOVED***")[1] ?? "";
+  const hash = url.split("#")[1] ?? "";
   const params = new URLSearchParams(hash);
 
   const result: Record<string, string> = {};

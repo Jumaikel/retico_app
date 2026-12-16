@@ -679,7 +679,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brand.primary,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "***REMOVED***000",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 4,

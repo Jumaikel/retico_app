@@ -65,7 +65,7 @@ export function useLogin() {
 // ============================================
 
 export function useRegister() {
-  const { setAuth, setLoading } = useAuthStore();
+  const { setLoading } = useAuthStore();
 
   const register = async (data: {
     firstName: string;
@@ -75,13 +75,10 @@ export function useRegister() {
   }) => {
     try {
       setLoading(true);
-      const result = await registerUser(data);
-
-      // Guardar en el store
-      setAuth(result.user, result.authUser);
+      const authUser = await registerUser(data);
 
       setLoading(false);
-      return result;
+      return authUser;
     } catch (error) {
       setLoading(false);
       throw error;

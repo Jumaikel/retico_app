@@ -273,7 +273,7 @@ const ctaStyles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: "***REMOVED***ffffff",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -595,7 +595,7 @@ export function OpponentCheckbox({ checked, onToggle }: OpponentCheckboxProps) {
           },
         ]}
       >
-        {checked && <Check size={16} color="***REMOVED***ffffff" strokeWidth={3} />}
+        {checked && <Check size={16} color="#ffffff" strokeWidth={3} />}
       </View>
       <View style={checkboxStyles.textContainer}>
         <Text style={checkboxStyles.title}>Necesito contrincante</Text>

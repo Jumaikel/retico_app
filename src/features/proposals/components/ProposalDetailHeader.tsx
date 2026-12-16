@@ -68,7 +68,7 @@ export function ProposalDetailHeader({ proposal }: ProposalDetailHeaderProps) {
       {/* Top Row */}
       <View style={styles.topRow}>
         <View style={styles.sportBadge}>
-          <Ionicons name="tennisball" size={18} color="***REMOVED***ffffff" />
+          <Ionicons name="tennisball" size={18} color="#ffffff" />
           <Text style={styles.sportText}>{proposal.sport.name}</Text>
         </View>
         <Badge variant={statusVariants[proposal.status]} size="md">
@@ -99,7 +99,7 @@ export function ProposalDetailHeader({ proposal }: ProposalDetailHeaderProps) {
       {/* Players Info */}
       <View style={styles.playersContainer}>
         <View style={styles.playersInfo}>
-          <Ionicons name="people" size={24} color="***REMOVED***ffffff" />
+          <Ionicons name="people" size={24} color="#ffffff" />
           <View style={styles.playersTextContainer}>
             <Text style={styles.playersCount}>
               {proposal.playersConfirmed} de {proposal.maxPlayers} jugadores
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   },
   sportText: {
     ...typography.variants.label,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: "600",
   },
   courtNameContainer: {
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   },
   courtName: {
     ...typography.variants.h3,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: "700",
     flex: 1,
   },
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   },
   playersCount: {
     ...typography.variants.bodyLarge,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: "600",
     marginBottom: spacing[0.5],
   },
@@ -234,12 +234,12 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: "100%",
-    backgroundColor: "***REMOVED***ffffff",
+    backgroundColor: "#ffffff",
     borderRadius: spacing.radius.full,
   },
   progressPercentage: {
     ...typography.variants.labelSmall,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: "600",
     minWidth: 40,
     textAlign: "right",

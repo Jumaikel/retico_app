@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     ...typography.variants.bodyLarge,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: "600",
   },
   info: {

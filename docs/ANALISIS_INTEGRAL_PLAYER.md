@@ -1,4 +1,4 @@
-***REMOVED*** Análisis Integral de la Aplicación - Vista Jugador (PLAYER)
+# Análisis Integral de la Aplicación - Vista Jugador (PLAYER)
 
 **Fecha de Creación:** 28 de enero de 2026  
 **Autor:** GitHub Copilot  
@@ -6,58 +6,58 @@
 
 ---
 
-***REMOVED******REMOVED*** 📌 Resumen Ejecutivo
+## 📌 Resumen Ejecutivo
 
 Esta aplicación es una plataforma de reservas deportivas que permite a jugadores (PLAYER) reservar canchas, crear retos para encontrar rivales, y gestionar sus partidos. El admin tiene una vista separada para administrar canchas y reservas.
 
-***REMOVED******REMOVED******REMOVED*** Arquitectura General
+### Arquitectura General
 
 ```
 retico_app/
-├── app/                     ***REMOVED*** Expo Router - Navegación y rutas
-│   ├── (app)/              ***REMOVED*** Rutas protegidas (requieren auth)
-│   │   ├── (admin-tabs)/   ***REMOVED*** Tabs para administradores
-│   │   ├── (player-tabs)/  ***REMOVED*** Tabs para jugadores
-│   │   ├── courts/         ***REMOVED*** Gestión de canchas
-│   │   ├── reservations/   ***REMOVED*** Flujo de reservación
-│   │   ├── profile/        ***REMOVED*** Perfil del usuario
-│   │   ├── settings/       ***REMOVED*** Configuraciones
-│   │   └── support/        ***REMOVED*** Soporte
-│   ├── (auth)/             ***REMOVED*** Flujo de autenticación
-│   ├── (onboarding)/       ***REMOVED*** Onboarding inicial
-│   └── new-reservation/    ***REMOVED*** Flujo de nueva reserva
+├── app/                     # Expo Router - Navegación y rutas
+│   ├── (app)/              # Rutas protegidas (requieren auth)
+│   │   ├── (admin-tabs)/   # Tabs para administradores
+│   │   ├── (player-tabs)/  # Tabs para jugadores
+│   │   ├── courts/         # Gestión de canchas
+│   │   ├── reservations/   # Flujo de reservación
+│   │   ├── profile/        # Perfil del usuario
+│   │   ├── settings/       # Configuraciones
+│   │   └── support/        # Soporte
+│   ├── (auth)/             # Flujo de autenticación
+│   ├── (onboarding)/       # Onboarding inicial
+│   └── new-reservation/    # Flujo de nueva reserva
 ├── src/
-│   ├── components/         ***REMOVED*** Componentes UI reutilizables
-│   │   ├── layout/        ***REMOVED*** Header, layouts
-│   │   └── ui/            ***REMOVED*** Button, Card, Input, etc.
-│   ├── datasources/       ***REMOVED*** Capa de datos
-│   │   ├── repositories/  ***REMOVED*** Implementación de repositorios
-│   │   └── supabase/      ***REMOVED*** Datasources de Supabase
-│   ├── features/          ***REMOVED*** Módulos de funcionalidad
-│   │   ├── auth/          ***REMOVED*** Autenticación
-│   │   ├── courts/        ***REMOVED*** Canchas
-│   │   ├── messages/      ***REMOVED*** Chat
-│   │   ├── payments/      ***REMOVED*** Pagos (Paywall)
-│   │   ├── profile/       ***REMOVED*** Perfil de usuario
-│   │   ├── proposals/     ***REMOVED*** Retos y postulaciones
-│   │   ├── reservations/  ***REMOVED*** Reservaciones
+│   ├── components/         # Componentes UI reutilizables
+│   │   ├── layout/        # Header, layouts
+│   │   └── ui/            # Button, Card, Input, etc.
+│   ├── datasources/       # Capa de datos
+│   │   ├── repositories/  # Implementación de repositorios
+│   │   └── supabase/      # Datasources de Supabase
+│   ├── features/          # Módulos de funcionalidad
+│   │   ├── auth/          # Autenticación
+│   │   ├── courts/        # Canchas
+│   │   ├── messages/      # Chat
+│   │   ├── payments/      # Pagos (Paywall)
+│   │   ├── profile/       # Perfil de usuario
+│   │   ├── proposals/     # Retos y postulaciones
+│   │   ├── reservations/  # Reservaciones
 │   │   └── ...
-│   ├── hooks/             ***REMOVED*** Hooks globales
-│   ├── lib/               ***REMOVED*** Configuración de librerías
-│   │   ├── react-query/   ***REMOVED*** Configuración React Query
-│   │   └── supabase/      ***REMOVED*** Cliente Supabase
-│   ├── store/             ***REMOVED*** Zustand stores
-│   ├── styles/            ***REMOVED*** Tema y estilos globales
-│   ├── types/             ***REMOVED*** TypeScript types y entities
-│   └── utils/             ***REMOVED*** Utilidades
-└── docs/                   ***REMOVED*** Documentación del proyecto
+│   ├── hooks/             # Hooks globales
+│   ├── lib/               # Configuración de librerías
+│   │   ├── react-query/   # Configuración React Query
+│   │   └── supabase/      # Cliente Supabase
+│   ├── store/             # Zustand stores
+│   ├── styles/            # Tema y estilos globales
+│   ├── types/             # TypeScript types y entities
+│   └── utils/             # Utilidades
+└── docs/                   # Documentación del proyecto
 ```
 
 ---
 
-***REMOVED******REMOVED*** 🗺️ Flujo de Navegación del Jugador
+## 🗺️ Flujo de Navegación del Jugador
 
-***REMOVED******REMOVED******REMOVED*** Tabs Principales (Player)
+### Tabs Principales (Player)
 
 ```
 (player-tabs)/
@@ -67,7 +67,7 @@ retico_app/
 └── reservations  → Mis Reservaciones
 ```
 
-***REMOVED******REMOVED******REMOVED*** Flujo 1: Explorar y Reservar Cancha
+### Flujo 1: Explorar y Reservar Cancha
 
 ```
 [home] → Ver mapa/lista de canchas
@@ -87,7 +87,7 @@ retico_app/
 [reservations] → Ver en lista de reservaciones
 ```
 
-***REMOVED******REMOVED******REMOVED*** Flujo 2: Crear Reto (Buscar Rival)
+### Flujo 2: Crear Reto (Buscar Rival)
 
 ```
 [reservations/confirm] → Al crear reserva, marcar "Necesito rival"
@@ -99,7 +99,7 @@ Se crea RETO automáticamente en tabla `retos`
 Otros jugadores ven el reto en tab "Retos"
 ```
 
-***REMOVED******REMOVED******REMOVED*** Flujo 3: Postularse a un Reto
+### Flujo 3: Postularse a un Reto
 
 ```
 [proposals] → Feed de retos disponibles
@@ -115,9 +115,9 @@ Si acepta → Chat habilitado entre participantes
 
 ---
 
-***REMOVED******REMOVED*** 📱 Módulos Principales
+## 📱 Módulos Principales
 
-***REMOVED******REMOVED******REMOVED*** 1. Autenticación (`features/auth/`)
+### 1. Autenticación (`features/auth/`)
 
 **Pantallas:**
 - `login.tsx` - Login con email/contraseña o Google
@@ -138,7 +138,7 @@ Si acepta → Chat habilitado entre participantes
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 2. Canchas (`features/courts/`)
+### 2. Canchas (`features/courts/`)
 
 **Pantallas:**
 - `[courtId].tsx` - Detalle de cancha
@@ -161,7 +161,7 @@ Si acepta → Chat habilitado entre participantes
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 3. Reservaciones (`features/reservations/`)
+### 3. Reservaciones (`features/reservations/`)
 
 **Pantallas:**
 - `reservations.tsx` - Lista de mis reservaciones
@@ -187,7 +187,7 @@ Si acepta → Chat habilitado entre participantes
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 4. Retos y Postulaciones (`features/proposals/`)
+### 4. Retos y Postulaciones (`features/proposals/`)
 
 **Pantallas:**
 - `RetosScreen.tsx` - Feed principal con tabs:
@@ -226,7 +226,7 @@ Si acepta → Chat habilitado entre participantes
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 5. Mensajes (`features/messages/`)
+### 5. Mensajes (`features/messages/`)
 
 **Pantallas:**
 - `index.tsx` - Lista de conversaciones
@@ -239,7 +239,7 @@ Si acepta → Chat habilitado entre participantes
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 6. Perfil (`features/profile/`)
+### 6. Perfil (`features/profile/`)
 
 **Pantallas:**
 - `index.tsx` - Hub de perfil
@@ -254,9 +254,9 @@ Si acepta → Chat habilitado entre participantes
 
 ---
 
-***REMOVED******REMOVED*** 🔄 Integración entre Módulos
+## 🔄 Integración entre Módulos
 
-***REMOVED******REMOVED******REMOVED*** Reservaciones → Retos
+### Reservaciones → Retos
 
 ```typescript
 // Al crear reservación con needsOpponent = true:
@@ -265,7 +265,7 @@ Si acepta → Chat habilitado entre participantes
 3. El reto aparece en feed de RetosScreen
 ```
 
-***REMOVED******REMOVED******REMOVED*** Retos → Mensajes
+### Retos → Mensajes
 
 ```typescript
 // Cuando el organizador acepta postulación:
@@ -274,7 +274,7 @@ Si acepta → Chat habilitado entre participantes
 3. Ruta: /(app)/(player-tabs)/messages/${applicationId}
 ```
 
-***REMOVED******REMOVED******REMOVED*** Canchas Favoritas → Filtro de Retos
+### Canchas Favoritas → Filtro de Retos
 
 ```typescript
 // ChallengesService.getChallengeFeed() filtra por favoritas:
@@ -286,9 +286,9 @@ if (filters.favoriteCourtsOnly && currentUserId) {
 
 ---
 
-***REMOVED******REMOVED*** 📊 Tecnologías y Patrones
+## 📊 Tecnologías y Patrones
 
-***REMOVED******REMOVED******REMOVED*** Stack Técnico
+### Stack Técnico
 
 | Capa | Tecnología |
 |------|------------|
@@ -301,7 +301,7 @@ if (filters.favoriteCourtsOnly && currentUserId) {
 | UI Components | Custom components + Lucide Icons |
 | Animaciones | React Native Animated (built-in) |
 
-***REMOVED******REMOVED******REMOVED*** Patrones de Arquitectura
+### Patrones de Arquitectura
 
 1. **Feature-based Structure**
    - Cada módulo en `features/` es autónomo
@@ -323,9 +323,9 @@ if (filters.favoriteCourtsOnly && currentUserId) {
 
 ---
 
-***REMOVED******REMOVED*** ⚠️ Áreas de Mejora Identificadas
+## ⚠️ Áreas de Mejora Identificadas
 
-***REMOVED******REMOVED******REMOVED*** Alta Prioridad
+### Alta Prioridad
 
 1. **Perfil → Canchas Favoritas**
    - Necesita flujo claro para agregar favoritas desde feed de retos
@@ -339,7 +339,7 @@ if (filters.favoriteCourtsOnly && currentUserId) {
    - Filtro de distancia funciona pero requiere permisos
    - UX podría mejorar cuando usuario niega permisos
 
-***REMOVED******REMOVED******REMOVED*** Media Prioridad
+### Media Prioridad
 
 4. **Optimización de Queries**
    - `getChallengeFeed()` hace múltiples Promise.all
@@ -353,7 +353,7 @@ if (filters.favoriteCourtsOnly && currentUserId) {
    - Módulo `payments/` existe pero no integrado
    - Paywall básico implementado
 
-***REMOVED******REMOVED******REMOVED*** Baja Prioridad
+### Baja Prioridad
 
 7. **Testing**
    - Sin cobertura de tests automatizados
@@ -365,7 +365,7 @@ if (filters.favoriteCourtsOnly && currentUserId) {
 
 ---
 
-***REMOVED******REMOVED*** 📈 Estado Actual por Módulo
+## 📈 Estado Actual por Módulo
 
 | Módulo | Estado | Completitud |
 |--------|--------|-------------|
@@ -380,7 +380,7 @@ if (filters.favoriteCourtsOnly && currentUserId) {
 
 ---
 
-***REMOVED******REMOVED*** 🎯 Próximos Pasos Recomendados
+## 🎯 Próximos Pasos Recomendados
 
 1. **Corregir errores de Profile** - Resolver imports rotos
 2. **Integrar Favoritas en flujo de Retos** - Link desde empty state
@@ -391,7 +391,7 @@ if (filters.favoriteCourtsOnly && currentUserId) {
 
 ---
 
-***REMOVED******REMOVED*** 📚 Documentación Relacionada
+## 📚 Documentación Relacionada
 
 - [ESTANDARES.md](./ESTANDARES.md) - Estándares de código
 - [RESERVATIONS_MODULE.md](./RESERVATIONS_MODULE.md) - Detalle del módulo de reservas

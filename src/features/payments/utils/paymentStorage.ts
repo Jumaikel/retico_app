@@ -25,7 +25,6 @@ export async function savePendingPayment(
   try {
     const data = JSON.stringify(payment);
     await AsyncStorage.setItem(PENDING_PAYMENT_KEY, data);
-    console.log("[PaymentStorage] Pago pendiente guardado:", payment);
   } catch (error) {
     console.error("[PaymentStorage] Error guardando pago pendiente:", error);
     throw error;
@@ -42,9 +41,7 @@ export async function getPendingPayment(): Promise<PendingPayment | null> {
       return null;
     }
 
-    const payment = JSON.parse(data) as PendingPayment;
-    console.log("[PaymentStorage] Pago pendiente recuperado:", payment);
-    return payment;
+    return JSON.parse(data) as PendingPayment;
   } catch (error) {
     console.error("[PaymentStorage] Error obteniendo pago pendiente:", error);
     return null;
@@ -57,7 +54,6 @@ export async function getPendingPayment(): Promise<PendingPayment | null> {
 export async function clearPendingPayment(): Promise<void> {
   try {
     await AsyncStorage.removeItem(PENDING_PAYMENT_KEY);
-    console.log("[PaymentStorage] Pago pendiente limpiado");
   } catch (error) {
     console.error("[PaymentStorage] Error limpiando pago pendiente:", error);
     throw error;

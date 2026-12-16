@@ -38,13 +38,13 @@ export const gradients = {
 
   // Subtle gradients para fondos
   subtleLight: {
-    colors: ["***REMOVED***f8fafc", "***REMOVED***f1f5f9"] as const,
+    colors: ["#f8fafc", "#f1f5f9"] as const,
     angle: 180,
     locations: [0, 1] as const,
   },
 
   subtleDark: {
-    colors: ["***REMOVED***1e293b", "***REMOVED***334155"] as const,
+    colors: ["#1e293b", "#334155"] as const,
     angle: 180,
     locations: [0, 1] as const,
   },

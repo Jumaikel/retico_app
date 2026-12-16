@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: typography.fontSize.xs,
-    color: "***REMOVED***16a34a",
+    color: "#16a34a",
     fontWeight: "600",
   },
 });

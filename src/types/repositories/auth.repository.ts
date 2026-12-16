@@ -8,7 +8,11 @@ export interface AuthUser {
 }
 
 export interface AuthRepository {
-  signUpWithEmail(email: string, password: string): Promise<AuthUser>;
+  signUpWithEmail(
+    email: string,
+    password: string,
+    metadata?: Record<string, unknown>,
+  ): Promise<AuthUser>;
   signInWithEmail(email: string, password: string): Promise<AuthUser>;
   signInWithGoogle(): Promise<AuthUser>;
   signOut(): Promise<void>;

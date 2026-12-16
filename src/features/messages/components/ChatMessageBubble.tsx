@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[3],
     borderRadius: spacing.radius.lg,
-    shadowColor: "***REMOVED***000",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing[1],
   },
   textMine: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
   },
   textOther: {
     color: colors.light.text.primary,
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     marginTop: spacing[1],
   },
   timestampMine: {
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     opacity: 0.7,
     textAlign: "right",
   },

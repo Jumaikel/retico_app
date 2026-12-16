@@ -1,15 +1,15 @@
-***REMOVED*** Bad Words Dictionary - English
-***REMOVED***
-***REMOVED*** Format:
-***REMOVED*** - One word per line
-***REMOVED*** - Lines starting with ***REMOVED*** are comments
-***REMOVED*** - Words starting with ! are "aggressive" (censored even in substrings)
-***REMOVED*** - System automatically detects variations: leetspeak, separators, etc.
-***REMOVED***
-***REMOVED*** NOTE: This is a basic dictionary and should be maintained as needed.
-***REMOVED*** Words included are common in English offensive contexts.
+# Bad Words Dictionary - English
+#
+# Format:
+# - One word per line
+# - Lines starting with # are comments
+# - Words starting with ! are "aggressive" (censored even in substrings)
+# - System automatically detects variations: leetspeak, separators, etc.
+#
+# NOTE: This is a basic dictionary and should be maintained as needed.
+# Words included are common in English offensive contexts.
 
-***REMOVED*** General insults
+# General insults
 idiot
 stupid
 dumb
@@ -40,7 +40,7 @@ fucker
 !motherfucker
 !bullshit
 
-***REMOVED*** Sexual offensive words (aggressive)
+# Sexual offensive words (aggressive)
 !whore
 !slut
 !cunt
@@ -68,7 +68,7 @@ hooker
 !rape
 rapist
 
-***REMOVED*** Racial/ethnic slurs (aggressive)
+# Racial/ethnic slurs (aggressive)
 !nigger
 !nigga
 !spic
@@ -81,7 +81,7 @@ rapist
 !towelhead
 cracker
 
-***REMOVED*** Homophobic slurs
+# Homophobic slurs
 !fag
 !faggot
 !dyke
@@ -89,7 +89,7 @@ cracker
 homo
 !tranny
 
-***REMOVED*** Vulgar expressions
+# Vulgar expressions
 !piss
 pissed
 pisser
@@ -108,7 +108,7 @@ dipshit
 horseshit
 !hell
 
-***REMOVED*** Hate speech
+# Hate speech
 hate
 nazi
 !kill
@@ -122,7 +122,7 @@ dead
 suicide
 !kys (kill yourself)
 
-***REMOVED*** Drugs (offensive context)
+# Drugs (offensive context)
 druggie
 junkie
 crackhead
@@ -130,7 +130,7 @@ pothead
 stoner
 addict
 
-***REMOVED*** Derogatory terms
+# Derogatory terms
 ugly
 fat
 fatass
@@ -144,7 +144,7 @@ handicap
 cripple
 gimp
 
-***REMOVED*** Sexual explicit
+# Sexual explicit
 horny
 !nude
 naked
@@ -160,7 +160,7 @@ fetish
 kinky
 !orgy
 
-***REMOVED*** Violent expressions
+# Violent expressions
 !torture
 !blood (violent context)
 violent
@@ -172,14 +172,14 @@ mutilate
 stab
 shoot
 
-***REMOVED*** Body shaming
+# Body shaming
 obese
 anorexic
 bulimic
 ugly
 hideous
 
-***REMOVED*** Offensive to groups
+# Offensive to groups
 sexist
 misogynist
 homophobe
@@ -187,7 +187,7 @@ transphobe
 xenophobe
 bigot
 
-***REMOVED*** Abbreviations and slang
+# Abbreviations and slang
 !wtf
 !stfu
 !gtfo
@@ -199,7 +199,7 @@ bigot
 !milf
 !dilf
 
-***REMOVED*** Common variations that the system will detect automatically:
-***REMOVED*** - With leetspeak: 1d10t, fvck, sh1t, etc.
-***REMOVED*** - With separators: f.u.c.k, s h i t, etc.
-***REMOVED*** - With repetitions: stupidddd, asssss, etc.
+# Common variations that the system will detect automatically:
+# - With leetspeak: 1d10t, fvck, sh1t, etc.
+# - With separators: f.u.c.k, s h i t, etc.
+# - With repetitions: stupidddd, asssss, etc.

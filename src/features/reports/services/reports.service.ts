@@ -339,7 +339,7 @@ export function calculateTopCourts(
 
       return {
         courtId,
-        courtName: court?.name || `Cancha ***REMOVED***${courtId}`,
+        courtName: court?.name || `Cancha #${courtId}`,
         sport: sport?.name || "Sin clasificar",
         count: stats.count,
         revenue: stats.revenue,

@@ -1,46 +1,46 @@
-***REMOVED*** Subscription Management Module
+# Subscription Management Module
 
 Sistema completo de gestión de suscripciones y pagos para ReTico.
 
-***REMOVED******REMOVED*** 📁 Estructura
+## 📁 Estructura
 
 ```
 src/features/subscriptions/
 ├── components/
-│   ├── CurrentSubscriptionCard.tsx  ***REMOVED*** Card de suscripción activa
-│   ├── PaymentHistoryList.tsx       ***REMOVED*** Lista de historial de pagos
-│   └── ChangePlanModal.tsx          ***REMOVED*** Modal para cambiar de plan
+│   ├── CurrentSubscriptionCard.tsx  # Card de suscripción activa
+│   ├── PaymentHistoryList.tsx       # Lista de historial de pagos
+│   └── ChangePlanModal.tsx          # Modal para cambiar de plan
 ├── hooks/
-│   ├── usePaymentHistory.ts         ***REMOVED*** Hook para historial de pagos
-│   └── useSubscriptionManagement.ts ***REMOVED*** Hook para gestión de suscripciones
+│   ├── usePaymentHistory.ts         # Hook para historial de pagos
+│   └── useSubscriptionManagement.ts # Hook para gestión de suscripciones
 ├── screens/
-│   └── SubscriptionManagementScreen.tsx ***REMOVED*** Pantalla principal
+│   └── SubscriptionManagementScreen.tsx # Pantalla principal
 └── services/
-    └── subscription.service.ts      ***REMOVED*** Servicios de suscripciones
+    └── subscription.service.ts      # Servicios de suscripciones
 ```
 
-***REMOVED******REMOVED*** 🎯 Funcionalidades
+## 🎯 Funcionalidades
 
-***REMOVED******REMOVED******REMOVED*** Vista de Suscripción Activa
+### Vista de Suscripción Activa
 - Muestra detalles del plan actual
 - Indica estado (Activa, Pendiente, Cancelada, etc.)
 - Muestra fechas de inicio y vencimiento
 - Contador de días restantes
 
-***REMOVED******REMOVED******REMOVED*** Gestión de Planes
+### Gestión de Planes
 - **Cambiar plan**: Permite upgrade o downgrade
 - **Cancelar suscripción**: Cancela pero mantiene acceso hasta vencimiento
 - **Reactivar suscripción**: Reactiva una suscripción cancelada
 
-***REMOVED******REMOVED******REMOVED*** Historial de Pagos
+### Historial de Pagos
 - Lista de todos los pagos realizados
 - Muestra método de pago (PayPal, Tarjeta, Transferencia)
 - Estado del pago (Completado, Pendiente, Rechazado)
 - Fecha y referencia del pago
 
-***REMOVED******REMOVED*** 🔌 Integración
+## 🔌 Integración
 
-***REMOVED******REMOVED******REMOVED*** 1. Agregar al Perfil
+### 1. Agregar al Perfil
 
 ```typescript
 import { CreditCard } from "lucide-react-native";
@@ -55,36 +55,36 @@ const settingsItems = [
 ];
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. Rutas Configuradas
+### 2. Rutas Configuradas
 
 ```
 /(app)/subscription/
-  ├── _layout.tsx   ***REMOVED*** Layout del módulo
-  └── index.tsx     ***REMOVED*** Pantalla principal
+  ├── _layout.tsx   # Layout del módulo
+  └── index.tsx     # Pantalla principal
 ```
 
-***REMOVED******REMOVED*** 📊 Servicios
+## 📊 Servicios
 
-***REMOVED******REMOVED******REMOVED*** subscription.service.ts
+### subscription.service.ts
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `getActiveSubscription(userId)`
+#### `getActiveSubscription(userId)`
 Obtiene la suscripción activa del usuario con detalles del plan.
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `getPaymentHistory(userId, limit)`
+#### `getPaymentHistory(userId, limit)`
 Obtiene el historial de pagos del usuario.
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `cancelSubscription(subscriptionId)`
+#### `cancelSubscription(subscriptionId)`
 Cancela una suscripción existente.
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `reactivateSubscription(subscriptionId)`
-Reactiva una suscripción cancelada.
+#### `reactivateSubscription(subscriptionId)`
+Reactiva una suscripción cancelada de un plan gratuito. Los planes de pago requieren un nuevo pago.
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `changePlan(currentSubId, newPlanId)`
+#### `changePlan(currentSubId, newPlanId)`
 Cambia el plan actual por uno nuevo (crea nueva suscripción).
 
-***REMOVED******REMOVED*** 🎨 Componentes
+## 🎨 Componentes
 
-***REMOVED******REMOVED******REMOVED*** CurrentSubscriptionCard
+### CurrentSubscriptionCard
 
 Muestra la suscripción activa con:
 - Badge de estado con colores semánticos
@@ -104,7 +104,7 @@ Muestra la suscripción activa con:
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** PaymentHistoryList
+### PaymentHistoryList
 
 Lista el historial de pagos con:
 - Icono según método de pago
@@ -121,7 +121,7 @@ Lista el historial de pagos con:
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** ChangePlanModal
+### ChangePlanModal
 
 Modal para seleccionar nuevo plan:
 - Lista planes disponibles según tipo de usuario
@@ -141,7 +141,7 @@ Modal para seleccionar nuevo plan:
 }
 ```
 
-***REMOVED******REMOVED*** 🔄 Flujo de Cambio de Plan
+## 🔄 Flujo de Cambio de Plan
 
 1. Usuario presiona "Cambiar plan"
 2. Se muestra modal con planes disponibles
@@ -151,9 +151,9 @@ Modal para seleccionar nuevo plan:
 6. Se crea nueva suscripción en estado PENDIENTE_PAGO
 7. Se redirige al flujo de PayPal para completar pago
 
-***REMOVED******REMOVED*** 🗄️ Modelos de Datos
+## 🗄️ Modelos de Datos
 
-***REMOVED******REMOVED******REMOVED*** Subscription
+### Subscription
 ```typescript
 {
   id: number;
@@ -175,7 +175,7 @@ Modal para seleccionar nuevo plan:
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Payment
+### Payment
 ```typescript
 {
   id: number;
@@ -188,7 +188,7 @@ Modal para seleccionar nuevo plan:
 }
 ```
 
-***REMOVED******REMOVED*** 🎯 Estados de Suscripción
+## 🎯 Estados de Suscripción
 
 | Estado | Descripción | Acciones Disponibles |
 |--------|-------------|---------------------|
@@ -199,13 +199,13 @@ Modal para seleccionar nuevo plan:
 | EN_GRACIA | Período de gracia después de vencimiento | - |
 | SUSPENDIDA | Suspendida por administrador | - |
 
-***REMOVED******REMOVED*** 🔐 Permisos
+## 🔐 Permisos
 
 - Los servicios utilizan el `userId` actual del `useAuthStore`
 - Los planes mostrados dependen del `roleId` del usuario (Admin vs Player)
 - Todas las operaciones requieren autenticación
 
-***REMOVED******REMOVED*** 🚀 Próximas Mejoras
+## 🚀 Próximas Mejoras
 
 - [ ] Agregar método de pago con tarjeta
 - [ ] Implementar cupones de descuento
@@ -214,7 +214,7 @@ Modal para seleccionar nuevo plan:
 - [ ] Mostrar facturas PDF descargables
 - [ ] Agregar métricas de uso del plan
 
-***REMOVED******REMOVED*** 📝 Notas de Implementación
+## 📝 Notas de Implementación
 
 1. La pantalla se adapta automáticamente a `ActiveSubscriptionData` del hook existente
 2. Integración con sistema PayPal existente para cambios de plan

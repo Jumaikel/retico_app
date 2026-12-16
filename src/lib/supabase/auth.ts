@@ -5,7 +5,7 @@ import { supabase } from "./client";
 WebBrowser.maybeCompleteAuthSession();
 
 function parseHashParams(url: string) {
-  const hash = url.split("***REMOVED***")[1] ?? "";
+  const hash = url.split("#")[1] ?? "";
   const params = new URLSearchParams(hash);
   return {
     access_token: params.get("access_token") ?? "",
@@ -37,7 +37,7 @@ export async function signInWithGoogleOAuth() {
 
   const callbackUrl = result.url;
 
-  if (callbackUrl.includes("***REMOVED***access_token=")) {
+  if (callbackUrl.includes("#access_token=")) {
     const { access_token, refresh_token } = parseHashParams(callbackUrl);
 
     if (!access_token || !refresh_token) {

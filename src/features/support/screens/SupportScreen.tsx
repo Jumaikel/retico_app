@@ -190,7 +190,7 @@ function ContactSection({ onTicketCreated }: ContactSectionProps) {
           />
           <Text style={styles.successTitle}>¡Mensaje enviado!</Text>
           <Text style={styles.successTicketId}>
-            Ticket ***REMOVED***{lastTicketId.toString().padStart(6, "0")}
+            Ticket #{lastTicketId.toString().padStart(6, "0")}
           </Text>
           <Text style={styles.successDescription}>
             Te responderemos por email lo antes posible.

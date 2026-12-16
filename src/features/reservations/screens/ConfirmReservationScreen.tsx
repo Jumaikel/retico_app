@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     borderRadius: spacing[3],
     padding: spacing[4],
     marginBottom: spacing[4],
-    shadowColor: "***REMOVED***000",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,

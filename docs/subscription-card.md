@@ -1,12 +1,12 @@
-***REMOVED*** Tarjeta de Suscripción - Documentación
+# Tarjeta de Suscripción - Documentación
 
-***REMOVED******REMOVED*** Descripción General
+## Descripción General
 
 Se ha implementado una nueva tarjeta de suscripción en el perfil del administrador que muestra de manera visual y atractiva la información del plan activo del usuario, incluyendo características, límites y vigencia.
 
-***REMOVED******REMOVED*** Componentes Creados
+## Componentes Creados
 
-***REMOVED******REMOVED******REMOVED*** 1. `SubscriptionCard` Component
+### 1. `SubscriptionCard` Component
 
 **Ubicación:** `src/features/profile/components/AdminProfileComponents.tsx`
 
@@ -30,7 +30,7 @@ Componente visual que muestra la información de la suscripción del usuario con
 - Sección de validez con icono de calendario
 - Botón para administrar plan
 
-***REMOVED******REMOVED******REMOVED*** 2. `useActiveSubscription` Hook
+### 2. `useActiveSubscription` Hook
 
 **Ubicación:** `src/features/profile/hooks/useActiveSubscription.ts`
 
@@ -59,9 +59,9 @@ Hook personalizado que obtiene y gestiona la suscripción activa del usuario.
 }
 ```
 
-***REMOVED******REMOVED*** Integración en ProfileScreenAdmin
+## Integración en ProfileScreenAdmin
 
-***REMOVED******REMOVED******REMOVED*** Importaciones añadidas:
+### Importaciones añadidas:
 
 ```typescript
 import { SubscriptionCard } from "../components/AdminProfileComponents";
@@ -70,7 +70,7 @@ import { YesNo } from "@/types/enums/UserRole";
 import { LoadingState } from "@/components/ui/LoadingState";
 ```
 
-***REMOVED******REMOVED******REMOVED*** Uso del hook:
+### Uso del hook:
 
 ```typescript
 const {
@@ -80,7 +80,7 @@ const {
 } = useActiveSubscription(user?.id);
 ```
 
-***REMOVED******REMOVED******REMOVED*** Función helper `getPlanFeatures()`:
+### Función helper `getPlanFeatures()`:
 
 Genera dinámicamente las características del plan basándose en:
 
@@ -89,9 +89,9 @@ Genera dinámicamente las características del plan basándose en:
 - Límite de equipos (ilimitados o cantidad específica)
 - Características premium (soporte prioritario, reportes avanzados)
 
-***REMOVED******REMOVED*** Planes Definidos
+## Planes Definidos
 
-***REMOVED******REMOVED******REMOVED*** Para PLAYER (userTypeId: 1)
+### Para PLAYER (userTypeId: 1)
 
 1. **Plan Gratis**
    - Precio: $0
@@ -103,7 +103,7 @@ Genera dinámicamente las características del plan basándose en:
    - Sin anuncios
    - Características mejoradas
 
-***REMOVED******REMOVED******REMOVED*** Para ADMIN (userTypeId: 2)
+### Para ADMIN (userTypeId: 2)
 
 1. **Plan Inicial**
    - Precio: $10
@@ -119,7 +119,7 @@ Genera dinámicamente las características del plan basándose en:
    - Soporte prioritario
    - Reportes avanzados
 
-***REMOVED******REMOVED*** Flujo de Datos
+## Flujo de Datos
 
 1. El hook `useActiveSubscription` se ejecuta cuando se monta el componente
 2. Obtiene la suscripción activa del usuario desde la BD
@@ -129,24 +129,24 @@ Genera dinámicamente las características del plan basándose en:
 6. La función `getPlanFeatures()` genera la lista de características
 7. El componente renderiza la tarjeta con toda la información
 
-***REMOVED******REMOVED*** Manejo de Estados
+## Manejo de Estados
 
-***REMOVED******REMOVED******REMOVED*** Estado de Carga
+### Estado de Carga
 
 - Muestra un `LoadingState` mientras se obtienen los datos
 - Indicador visual: "Cargando suscripción..."
 
-***REMOVED******REMOVED******REMOVED*** Sin Suscripción Activa
+### Sin Suscripción Activa
 
 - La tarjeta no se muestra si no hay datos
 - No se genera error, simplemente se oculta
 
-***REMOVED******REMOVED******REMOVED*** Con Suscripción Activa
+### Con Suscripción Activa
 
 - Se muestra la tarjeta completa con todos los datos
 - Fecha de finalización formateada o "Indefinido"
 
-***REMOVED******REMOVED*** Formato de Fecha
+## Formato de Fecha
 
 La fecha de finalización se formatea usando:
 
@@ -162,7 +162,7 @@ Ejemplo: "06 Febrero 2026"
 
 Si `endDate` es `null`, se muestra: "Indefinido"
 
-***REMOVED******REMOVED*** Estilos
+## Estilos
 
 Los estilos siguen el design system de la aplicación:
 
@@ -171,7 +171,7 @@ Los estilos siguen el design system de la aplicación:
 - Tipografía del tema `typography`
 - Gradientes personalizados
 
-***REMOVED******REMOVED*** Próximas Mejoras
+## Próximas Mejoras
 
 1. Implementar funcionalidad real de "Administrar plan"
 2. Añadir opción de actualizar/cambiar plan
@@ -180,7 +180,7 @@ Los estilos siguen el design system de la aplicación:
 5. Añadir opción de renovación automática
 6. Integrar con pasarela de pagos
 
-***REMOVED******REMOVED*** Notas Técnicas
+## Notas Técnicas
 
 - La tarjeta usa `LinearGradient` de `expo-linear-gradient`
 - Los iconos son de `lucide-react-native`

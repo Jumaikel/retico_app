@@ -56,12 +56,18 @@ export async function getActiveSubscription(
 }
 
 /**
- * Crea una nueva suscripción para el usuario
+ * Activa un plan gratuito para el usuario
+ * Los planes de pago solo se activan desde el flujo de PayPal
  */
 export async function createSubscription(
   userId: number,
   planId: number,
 ): Promise<Subscription> {
+  const plan = await plansRepo.getById(planId);
+  if (!isFreePlan(plan)) {
+    throw new Error("Este plan requiere pago");
+  }
+
   const now = new Date();
   const oneYearLater = new Date();
   oneYearLater.setFullYear(now.getFullYear() + 1);
@@ -80,12 +86,8 @@ export async function createSubscription(
 /**
  * Verifica si un plan es gratuito
  */
-export function isFreePlan(planName: string): boolean {
-  return (
-    planName.toLowerCase().includes("gratis") ||
-    planName.toLowerCase().includes("free") ||
-    planName.toLowerCase().includes("básico")
-  );
+export function isFreePlan(plan: Pick<Plan, "price">): boolean {
+  return Number(plan.price) === 0;
 }
 
 /**
@@ -149,9 +151,7 @@ export async function canActivateCourt(
  * @param userId ID del usuario
  * @returns true si el plan permite canchas verificadas, false en caso contrario
  */
-export async function canCreateVerifiedCourt(
-  userId: number,
-): Promise<boolean> {
+export async function canCreateVerifiedCourt(userId: number): Promise<boolean> {
   const limits = await getUserPlanLimits(userId);
 
   // Si no hay límites, no puede crear canchas verificadas

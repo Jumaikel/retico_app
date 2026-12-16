@@ -1,12 +1,12 @@
-***REMOVED*** Implementación de Pantalla de Reservas para Jugadores
+# Implementación de Pantalla de Reservas para Jugadores
 
-***REMOVED******REMOVED*** Resumen de Cambios
+## Resumen de Cambios
 
 Se ha recreado completamente la pantalla de reservas del jugador (`player-tabs/reservations.tsx`) siguiendo la misma estructura y diseño de la pantalla de administrador, pero con las acciones específicas para jugadores.
 
-***REMOVED******REMOVED*** Archivos Creados
+## Archivos Creados
 
-***REMOVED******REMOVED******REMOVED*** 1. `usePlayerBookings.ts`
+### 1. `usePlayerBookings.ts`
 Hook personalizado para gestionar las reservas del jugador:
 - **Ubicación**: `src/features/reservations/hooks/usePlayerBookings.ts`
 - **Funcionalidad**:
@@ -16,7 +16,7 @@ Hook personalizado para gestionar las reservas del jugador:
   - Maneja estados de carga y errores
   - Refresco de datos
 
-***REMOVED******REMOVED******REMOVED*** 2. `PlayerBookingsScreen.tsx`
+### 2. `PlayerBookingsScreen.tsx`
 Pantalla principal de reservas para jugadores:
 - **Ubicación**: `src/features/reservations/screens/PlayerBookingsScreen.tsx`
 - **Características**:
@@ -27,9 +27,9 @@ Pantalla principal de reservas para jugadores:
   - Pull-to-refresh
   - Estado vacío
 
-***REMOVED******REMOVED*** Archivos Modificados
+## Archivos Modificados
 
-***REMOVED******REMOVED******REMOVED*** 1. `BookingsComponents.tsx`
+### 1. `BookingsComponents.tsx`
 Componentes reutilizables para admin y player:
 - **Cambios**:
   - Agregado prop `userType` ("admin" | "player") a `BookingCard` y `BookingsList`
@@ -40,7 +40,7 @@ Componentes reutilizables para admin y player:
   - Agregados estilos para botón de cancelar
   - Los filtros se ocultan automáticamente al seleccionar uno
 
-***REMOVED******REMOVED******REMOVED*** 2. `reservations.tsx` (player-tabs)
+### 2. `reservations.tsx` (player-tabs)
 Ruta del jugador completamente rediseñada:
 - **Ubicación**: `app/(app)/(player-tabs)/reservations.tsx`
 - **Cambios**:
@@ -50,16 +50,16 @@ Ruta del jugador completamente rediseñada:
   - Manejo de estados de carga, error y refresco
   - Soporte para parámetros de navegación iniciales (courtId, date, time)
 
-***REMOVED******REMOVED******REMOVED*** 3. `AdminBookingsScreen.tsx`
+### 3. `AdminBookingsScreen.tsx`
 Actualizada para especificar tipo de usuario:
 - Agregado prop `userType="admin"` a `BookingsList`
 
-***REMOVED******REMOVED******REMOVED*** 4. `index.ts` (reservations feature)
+### 4. `index.ts` (reservations feature)
 Actualizado exports:
 - Exportado `PlayerBookingsScreen` como default export
 - Exportado hook `usePlayerBookings`
 
-***REMOVED******REMOVED*** Componentes Reutilizados
+## Componentes Reutilizados
 
 Los siguientes componentes se reutilizan entre admin y player:
 
@@ -70,9 +70,9 @@ Los siguientes componentes se reutilizan entre admin y player:
 5. **`EmptyBookingsState`**: Estado vacío cuando no hay reservas
 6. **`useBookingsFilters`**: Hook para filtrar reservas
 
-***REMOVED******REMOVED*** Funcionalidades Implementadas
+## Funcionalidades Implementadas
 
-***REMOVED******REMOVED******REMOVED*** Para Jugadores:
+### Para Jugadores:
 - ✅ Ver todas sus reservas
 - ✅ Filtrar por estado, deporte, fecha, cancha, necesita rival
 - ✅ Ver estadísticas de reservas
@@ -81,12 +81,12 @@ Los siguientes componentes se reutilizan entre admin y player:
 - ✅ Abrir detalle de reserva
 - ✅ Auto-ocultar filtros al seleccionar
 
-***REMOVED******REMOVED******REMOVED*** Diferencias con Admin:
+### Diferencias con Admin:
 - **Admin**: Puede Aceptar/Rechazar reservas pendientes
 - **Player**: Puede Cancelar reservas pendientes o aceptadas
 - Ambos ven las mismas estadísticas y tienen los mismos filtros
 
-***REMOVED******REMOVED*** Estructura de Datos
+## Estructura de Datos
 
 Ambas pantallas usan el mismo tipo `Booking`:
 ```typescript
@@ -108,7 +108,7 @@ type Booking = {
 };
 ```
 
-***REMOVED******REMOVED*** Estados de Reserva Soportados
+## Estados de Reserva Soportados
 
 - `PENDIENTE` (PENDING)
 - `ACEPTADA` (ACCEPTED)
@@ -117,7 +117,7 @@ type Booking = {
 - `NO_PRESENTE` (NO_SHOW)
 - `PAGADA` (PAID)
 
-***REMOVED******REMOVED*** Acciones por Estado y Usuario
+## Acciones por Estado y Usuario
 
 | Estado | Admin puede | Player puede |
 |--------|-------------|--------------|
@@ -128,7 +128,7 @@ type Booking = {
 | No Presente | - | - |
 | Pagada | - | - |
 
-***REMOVED******REMOVED*** Mejoras Implementadas
+## Mejoras Implementadas
 
 1. **Componentes Reutilizables**: Los componentes ahora son flexibles y funcionan tanto para admin como player
 2. **Código DRY**: Se eliminó duplicación de código entre pantallas

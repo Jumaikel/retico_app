@@ -233,7 +233,7 @@ export function EditPlayersModal({
                     disabled={!hasChanged || isLoading}
                   >
                     {isLoading ? (
-                      <ActivityIndicator size="small" color="***REMOVED***ffffff" />
+                      <ActivityIndicator size="small" color="#ffffff" />
                     ) : (
                       "Guardar"
                     )}

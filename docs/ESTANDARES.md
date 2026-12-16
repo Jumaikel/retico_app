@@ -1,55 +1,55 @@
-***REMOVED*** Guía de Estándares y Arquitectura - ReTico App
+# Guía de Estándares y Arquitectura - ReTico App
 
 **Aplicación de reserva de canchas deportivas**  
 React Native + Expo Router + TypeScript + Supabase + Zustand
 
 ---
 
-***REMOVED******REMOVED*** 📋 Tabla de Contenidos
+## 📋 Tabla de Contenidos
 
-1. [Arquitectura General](***REMOVED***arquitectura-general)
-2. [Sistema de Navegación](***REMOVED***sistema-de-navegación)
-3. [Sistema de Diseño](***REMOVED***sistema-de-diseño)
-4. [Gestión de Estado](***REMOVED***gestión-de-estado)
-5. [Autenticación y Autorización](***REMOVED***autenticación-y-autorización)
-6. [Servicios y APIs](***REMOVED***servicios-y-apis)
-7. [Componentes UI](***REMOVED***componentes-ui)
-8. [Estándares de Código](***REMOVED***estándares-de-código)
-9. [Base de Datos](***REMOVED***base-de-datos)
-10. [Testing](***REMOVED***testing)
+1. [Arquitectura General](#arquitectura-general)
+2. [Sistema de Navegación](#sistema-de-navegación)
+3. [Sistema de Diseño](#sistema-de-diseño)
+4. [Gestión de Estado](#gestión-de-estado)
+5. [Autenticación y Autorización](#autenticación-y-autorización)
+6. [Servicios y APIs](#servicios-y-apis)
+7. [Componentes UI](#componentes-ui)
+8. [Estándares de Código](#estándares-de-código)
+9. [Base de Datos](#base-de-datos)
+10. [Testing](#testing)
 
 ---
 
-***REMOVED******REMOVED*** 1. Arquitectura General
+## 1. Arquitectura General
 
-***REMOVED******REMOVED******REMOVED*** Estructura de Carpetas
+### Estructura de Carpetas
 
 ```
 retico_app/
-├── app/                           ***REMOVED*** Expo Router (file-based routing)
-│   ├── _layout.tsx               ***REMOVED*** Root layout con providers
-│   ├── index.tsx                 ***REMOVED*** Entry point
-│   ├── (onboarding)/             ***REMOVED*** Primera vez
-│   ├── (auth)/                   ***REMOVED*** Autenticación
-│   ├── (app)/                    ***REMOVED*** App principal
-│   │   ├── (player-tabs)/        ***REMOVED*** 5 tabs jugador
-│   │   ├── (admin-tabs)/         ***REMOVED*** 5 tabs admin
+├── app/                           # Expo Router (file-based routing)
+│   ├── _layout.tsx               # Root layout con providers
+│   ├── index.tsx                 # Entry point
+│   ├── (onboarding)/             # Primera vez
+│   ├── (auth)/                   # Autenticación
+│   ├── (app)/                    # App principal
+│   │   ├── (player-tabs)/        # 5 tabs jugador
+│   │   ├── (admin-tabs)/         # 5 tabs admin
 │   │   ├── profile/
 │   │   ├── settings/
 │   │   ├── support/
 │   │   ├── paywall/
 │   │   └── logout/
-│   ├── courts/                   ***REMOVED*** Stack canchas
-│   ├── proposals/                ***REMOVED*** Stack propuestas
-│   ├── reservations/             ***REMOVED*** Stack reservas
-│   ├── messages/                 ***REMOVED*** Stack mensajes
-│   └── teams/                    ***REMOVED*** Stack equipos
+│   ├── courts/                   # Stack canchas
+│   ├── proposals/                # Stack propuestas
+│   ├── reservations/             # Stack reservas
+│   ├── messages/                 # Stack mensajes
+│   └── teams/                    # Stack equipos
 │
 ├── src/
-│   ├── components/               ***REMOVED*** Componentes compartidos
-│   │   └── ui/                   ***REMOVED*** Componentes de interfaz
+│   ├── components/               # Componentes compartidos
+│   │   └── ui/                   # Componentes de interfaz
 │   │
-│   ├── features/                 ***REMOVED*** Features por módulo
+│   ├── features/                 # Features por módulo
 │   │   ├── auth/
 │   │   │   ├── components/
 │   │   │   ├── hooks/
@@ -62,24 +62,24 @@ retico_app/
 │   │   ├── payments/
 │   │   └── reports/
 │   │
-│   ├── store/                    ***REMOVED*** Zustand stores
+│   ├── store/                    # Zustand stores
 │   │   ├── authStore.ts
 │   │   ├── themeStore.ts
 │   │   ├── locationStore.ts
 │   │   └── subscriptionStore.ts
 │   │
-│   ├── lib/                      ***REMOVED*** Librerías y configuraciones
+│   ├── lib/                      # Librerías y configuraciones
 │   │   ├── supabase/
 │   │   │   └── client.ts
 │   │   └── react-query/
 │   │       └── queryClient.ts
 │   │
-│   ├── types/                    ***REMOVED*** TypeScript types
+│   ├── types/                    # TypeScript types
 │   │   ├── entities/
 │   │   ├── enums/
 │   │   └── repositories/
 │   │
-│   ├── styles/                   ***REMOVED*** Sistema de diseño
+│   ├── styles/                   # Sistema de diseño
 │   │   └── theme/
 │   │       ├── colors.ts
 │   │       ├── typography.ts
@@ -88,17 +88,17 @@ retico_app/
 │   │       ├── gradients.ts
 │   │       └── index.ts
 │   │
-│   └── utils/                    ***REMOVED*** Utilidades
+│   └── utils/                    # Utilidades
 │       ├── dateHelpers.ts
 │       ├── priceHelpers.ts
 │       ├── validationHelpers.ts
 │       └── shadowHelper.ts
 │
-├── assets/                       ***REMOVED*** Recursos estáticos
-└── docs/                         ***REMOVED*** Documentación
+├── assets/                       # Recursos estáticos
+└── docs/                         # Documentación
 ```
 
-***REMOVED******REMOVED******REMOVED*** Principios Arquitectónicos
+### Principios Arquitectónicos
 
 1. **Feature-First**: Organizar por features/módulos, no por tipo de archivo
 2. **Colocación**: Mantener archivos relacionados cerca
@@ -108,11 +108,11 @@ retico_app/
 
 ---
 
-***REMOVED******REMOVED*** 2. Sistema de Navegación
+## 2. Sistema de Navegación
 
-***REMOVED******REMOVED******REMOVED*** Estructura de Rutas
+### Estructura de Rutas
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Entry Point Flow
+#### Entry Point Flow
 
 ```typescript
 app/index.tsx decide:
@@ -130,7 +130,7 @@ app/index.tsx decide:
     → /(app)/(player-tabs)/home
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Grupos de Rutas
+#### Grupos de Rutas
 
 **Onboarding** - Solo primera vez
 
@@ -170,15 +170,15 @@ app/index.tsx decide:
 - `teams/create.tsx`
 - `teams/[teamId].tsx`
 
-***REMOVED******REMOVED******REMOVED*** Convenciones de Navegación
+### Convenciones de Navegación
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Naming
+#### Naming
 
 - **Tabs**: Nombres descriptivos en singular (`home.tsx`, `proposals.tsx`)
 - **Dynamic Routes**: Parámetros con corchetes (`[courtId].tsx`)
 - **Actions**: Sufijo con guión (`[courtId]-reserve.tsx`)
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Layouts
+#### Layouts
 
 Cada grupo debe tener su `_layout.tsx`:
 
@@ -202,7 +202,7 @@ export default function PlayerTabsLayout() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Navegación Programática
+#### Navegación Programática
 
 ```typescript
 import { useRouter } from "expo-router";
@@ -219,7 +219,7 @@ router.replace("/(app)/(player-tabs)/home");
 router.back();
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Parámetros
+#### Parámetros
 
 ```typescript
 import { useLocalSearchParams } from "expo-router";
@@ -230,7 +230,7 @@ export default function CourtDetailScreen() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Guards de Autenticación
+### Guards de Autenticación
 
 Implementar en `_layout.tsx` de grupos protegidos:
 
@@ -247,40 +247,40 @@ useEffect(() => {
 
 ---
 
-***REMOVED******REMOVED*** 3. Sistema de Diseño
+## 3. Sistema de Diseño
 
-***REMOVED******REMOVED******REMOVED*** Paleta de Colores
+### Paleta de Colores
 
 ```typescript
 // src/styles/theme/colors.ts
 
 export const colors = {
   brand: {
-    primary: "***REMOVED***59a5d8", // Azul océano principal
-    secondary: "***REMOVED***447ba1",
-    light: "***REMOVED***7fc3ec",
-    dark: "***REMOVED***2c5f7c",
+    primary: "#59a5d8", // Azul océano principal
+    secondary: "#447ba1",
+    light: "#7fc3ec",
+    dark: "#2c5f7c",
   },
 
   light: {
     background: {
-      primary: "***REMOVED***ffffff",
-      secondary: "***REMOVED***f8fafc",
+      primary: "#ffffff",
+      secondary: "#f8fafc",
     },
     surface: {
-      primary: "***REMOVED***ffffff",
-      secondary: "***REMOVED***f1f5f9",
+      primary: "#ffffff",
+      secondary: "#f1f5f9",
     },
     text: {
-      primary: "***REMOVED***0f172a",
-      secondary: "***REMOVED***475569",
-      tertiary: "***REMOVED***94a3b8",
-      disabled: "***REMOVED***cbd5e1",
+      primary: "#0f172a",
+      secondary: "#475569",
+      tertiary: "#94a3b8",
+      disabled: "#cbd5e1",
     },
     border: {
-      light: "***REMOVED***e2e8f0",
-      medium: "***REMOVED***cbd5e1",
-      dark: "***REMOVED***94a3b8",
+      light: "#e2e8f0",
+      medium: "#cbd5e1",
+      dark: "#94a3b8",
     },
   },
 
@@ -289,23 +289,23 @@ export const colors = {
   },
 
   semantic: {
-    success: "***REMOVED***10b981",
-    error: "***REMOVED***ef4444",
-    warning: "***REMOVED***f59e0b",
-    info: "***REMOVED***3b82f6",
+    success: "#10b981",
+    error: "#ef4444",
+    warning: "#f59e0b",
+    info: "#3b82f6",
   },
 
   sport: {
-    football: "***REMOVED***10b981",
-    basketball: "***REMOVED***f97316",
-    tennis: "***REMOVED***eab308",
-    volleyball: "***REMOVED***8b5cf6",
-    paddle: "***REMOVED***ec4899",
+    football: "#10b981",
+    basketball: "#f97316",
+    tennis: "#eab308",
+    volleyball: "#8b5cf6",
+    paddle: "#ec4899",
   },
 };
 ```
 
-***REMOVED******REMOVED******REMOVED*** Tipografía
+### Tipografía
 
 ```typescript
 // src/styles/theme/typography.ts
@@ -365,7 +365,7 @@ export const typography = {
 };
 ```
 
-***REMOVED******REMOVED******REMOVED*** Espaciado
+### Espaciado
 
 ```typescript
 // src/styles/theme/spacing.ts
@@ -412,35 +412,35 @@ export const spacing = {
 };
 ```
 
-***REMOVED******REMOVED******REMOVED*** Sombras
+### Sombras
 
 ```typescript
 // src/styles/theme/shadows.ts
 
 export const shadows = {
   none: {
-    shadowColor: "***REMOVED***000",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0,
     shadowRadius: 0,
     elevation: 0,
   },
   xs: {
-    shadowColor: "***REMOVED***000",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
     elevation: 1,
   },
   sm: {
-    shadowColor: "***REMOVED***000",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 2,
   },
   md: {
-    shadowColor: "***REMOVED***000",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
     shadowRadius: 6,
@@ -450,7 +450,7 @@ export const shadows = {
 };
 ```
 
-***REMOVED******REMOVED******REMOVED*** Uso del Sistema de Diseño
+### Uso del Sistema de Diseño
 
 ```typescript
 import { StyleSheet } from "react-native";
@@ -477,9 +477,9 @@ const styles = StyleSheet.create({
 
 ---
 
-***REMOVED******REMOVED*** 4. Gestión de Estado
+## 4. Gestión de Estado
 
-***REMOVED******REMOVED******REMOVED*** Zustand Stores
+### Zustand Stores
 
 Crear stores con esta estructura:
 
@@ -514,7 +514,7 @@ export const useExampleStore = create<ExampleState>((set) => ({
 }));
 ```
 
-***REMOVED******REMOVED******REMOVED*** Uso en Componentes
+### Uso en Componentes
 
 ```typescript
 import { useExampleStore } from "@/store/exampleStore";
@@ -526,7 +526,7 @@ export default function Component() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** React Query para Server State
+### React Query para Server State
 
 ```typescript
 // src/features/courts/hooks/useCourts.ts
@@ -553,9 +553,9 @@ export function useCourtMutation() {
 
 ---
 
-***REMOVED******REMOVED*** 5. Autenticación y Autorización
+## 5. Autenticación y Autorización
 
-***REMOVED******REMOVED******REMOVED*** Flujo de Autenticación
+### Flujo de Autenticación
 
 ```typescript
 // src/features/auth/services/auth.service.ts
@@ -593,7 +593,7 @@ export const authService = {
 };
 ```
 
-***REMOVED******REMOVED******REMOVED*** Hook de Autenticación
+### Hook de Autenticación
 
 ```typescript
 // src/features/auth/hooks/useAuth.ts
@@ -617,7 +617,7 @@ export function useAuth() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Roles y Permisos
+### Roles y Permisos
 
 ```typescript
 // src/utils/permissions.ts
@@ -643,9 +643,9 @@ export function hasPermission(userRole: UserRole, permission: string) {
 
 ---
 
-***REMOVED******REMOVED*** 6. Servicios y APIs
+## 6. Servicios y APIs
 
-***REMOVED******REMOVED******REMOVED*** Estructura de Servicios
+### Estructura de Servicios
 
 ```typescript
 // src/features/courts/services/courts.service.ts
@@ -705,7 +705,7 @@ export const courtsService = {
 };
 ```
 
-***REMOVED******REMOVED******REMOVED*** Configuración de Supabase
+### Configuración de Supabase
 
 ```typescript
 // src/lib/supabase/client.ts
@@ -725,7 +725,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 });
 ```
 
-***REMOVED******REMOVED******REMOVED*** React Query Client
+### React Query Client
 
 ```typescript
 // src/lib/react-query/queryClient.ts
@@ -747,9 +747,9 @@ export const queryClient = new QueryClient({
 
 ---
 
-***REMOVED******REMOVED*** 7. Componentes UI
+## 7. Componentes UI
 
-***REMOVED******REMOVED******REMOVED*** Estructura de Componentes
+### Estructura de Componentes
 
 ```typescript
 // src/components/ui/Button.tsx
@@ -816,7 +816,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-***REMOVED******REMOVED******REMOVED*** Componentes Básicos Requeridos
+### Componentes Básicos Requeridos
 
 - **Button**: Botón con variantes (primary, outline, ghost)
 - **Input**: Campo de texto con validación
@@ -830,9 +830,9 @@ const styles = StyleSheet.create({
 
 ---
 
-***REMOVED******REMOVED*** 8. Estándares de Código
+## 8. Estándares de Código
 
-***REMOVED******REMOVED******REMOVED*** TypeScript
+### TypeScript
 
 ```typescript
 // Siempre usar tipos explícitos en interfaces públicas
@@ -857,7 +857,7 @@ function parseEntity<T>(data: unknown): T {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Naming Conventions
+### Naming Conventions
 
 **Archivos**
 
@@ -878,7 +878,7 @@ function parseEntity<T>(data: unknown): T {
 
 - Prefijo `is`, `has`, `should` → `isLoading`, `hasPermission`, `shouldRedirect`
 
-***REMOVED******REMOVED******REMOVED*** Imports
+### Imports
 
 ```typescript
 // 1. React y React Native primero
@@ -897,7 +897,7 @@ import { Button } from "@/components/ui/Button";
 import type { User } from "@/types/entities/user.entity";
 ```
 
-***REMOVED******REMOVED******REMOVED*** Componentes
+### Componentes
 
 ```typescript
 /**
@@ -940,7 +940,7 @@ const styles = StyleSheet.create({
 });
 ```
 
-***REMOVED******REMOVED******REMOVED*** Hooks Personalizados
+### Hooks Personalizados
 
 ```typescript
 // src/features/courts/hooks/useCourt.ts
@@ -957,7 +957,7 @@ export function useCourt(courtId: string) {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Error Handling
+### Error Handling
 
 ```typescript
 // Servicios: throw errors
@@ -988,9 +988,9 @@ async function handleSubmit() {
 
 ---
 
-***REMOVED******REMOVED*** 9. Base de Datos
+## 9. Base de Datos
 
-***REMOVED******REMOVED******REMOVED*** Estructura de Entidades
+### Estructura de Entidades
 
 ```typescript
 // src/types/entities/court.entity.ts
@@ -1012,7 +1012,7 @@ export interface Court {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Convenciones de BD
+### Convenciones de BD
 
 **Nombres de Tablas**: `snake_case` plural
 
@@ -1031,7 +1031,7 @@ export interface Court {
 - `created_at TIMESTAMP DEFAULT NOW()`
 - `updated_at TIMESTAMP DEFAULT NOW()`
 
-***REMOVED******REMOVED******REMOVED*** Row Level Security (RLS)
+### Row Level Security (RLS)
 
 ```sql
 -- Habilitar RLS
@@ -1050,9 +1050,9 @@ USING (auth.uid() = owner_id);
 
 ---
 
-***REMOVED******REMOVED*** 10. Testing
+## 10. Testing
 
-***REMOVED******REMOVED******REMOVED*** Unit Tests
+### Unit Tests
 
 ```typescript
 // src/features/courts/services/__tests__/courts.service.test.ts
@@ -1083,7 +1083,7 @@ describe("CourtsService", () => {
 });
 ```
 
-***REMOVED******REMOVED******REMOVED*** Component Tests
+### Component Tests
 
 ```typescript
 // src/components/ui/__tests__/Button.test.tsx
@@ -1113,40 +1113,40 @@ describe('Button', () => {
 
 ---
 
-***REMOVED******REMOVED*** Comandos Esenciales
+## Comandos Esenciales
 
 ```bash
-***REMOVED*** Desarrollo
-npm start                 ***REMOVED*** Iniciar Expo
-npm run android          ***REMOVED*** Android
-npm run ios              ***REMOVED*** iOS
-npm run web              ***REMOVED*** Web
+# Desarrollo
+npm start                 # Iniciar Expo
+npm run android          # Android
+npm run ios              # iOS
+npm run web              # Web
 
-***REMOVED*** Limpieza
-npx expo start -c        ***REMOVED*** Limpiar caché
+# Limpieza
+npx expo start -c        # Limpiar caché
 
-***REMOVED*** TypeScript
-npx tsc --noEmit         ***REMOVED*** Verificar tipos
+# TypeScript
+npx tsc --noEmit         # Verificar tipos
 
-***REMOVED*** Testing
-npm test                 ***REMOVED*** Run tests
-npm test -- --coverage   ***REMOVED*** Con cobertura
+# Testing
+npm test                 # Run tests
+npm test -- --coverage   # Con cobertura
 
-***REMOVED*** Build
+# Build
 eas build --platform android
 eas build --platform ios
 
-***REMOVED*** Dependencias
-npm install {package}    ***REMOVED*** Instalar
-npm update               ***REMOVED*** Actualizar
+# Dependencias
+npm install {package}    # Instalar
+npm update               # Actualizar
 ```
 
 ---
 
-***REMOVED******REMOVED*** Variables de Entorno
+## Variables de Entorno
 
 ```bash
-***REMOVED*** .env
+# .env
 EXPO_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
 EXPO_PUBLIC_SUPABASE_ANON_KEY=xxx
 EXPO_PUBLIC_API_URL=https://api.example.com
@@ -1161,7 +1161,7 @@ const supabaseUrl = Constants.expoConfig?.extra?.supabaseUrl;
 
 ---
 
-***REMOVED******REMOVED*** Mejores Prácticas Generales
+## Mejores Prácticas Generales
 
 1. **Un componente, una responsabilidad**: Mantener componentes pequeños y enfocados
 2. **Composition over inheritance**: Preferir composición de componentes

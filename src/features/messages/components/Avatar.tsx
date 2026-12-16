@@ -43,9 +43,9 @@ export function Avatar({
 const styles = StyleSheet.create({
   container: {
     borderRadius: 9999,
-    backgroundColor: "***REMOVED***eff6ff",
+    backgroundColor: "#eff6ff",
     borderWidth: 1,
-    borderColor: "***REMOVED***dbeafe",
+    borderColor: "#dbeafe",
     alignItems: "center",
     justifyContent: "center",
   },

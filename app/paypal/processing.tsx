@@ -73,16 +73,9 @@ export default function PayPalProcessingScreen() {
   const syncSubscription = useCallback(
     async (subId: string) => {
       try {
-        console.log("[PayPalProcessing] Sincronizando, intento:", attempts + 1);
-
         const response = await syncPayPalSubscription(subId);
 
         if (!isMountedRef.current) return;
-
-        console.log("[PayPalProcessing] Respuesta sync:", {
-          paypal_status: response.paypal_status,
-          mapped_estado: response.mapped_estado,
-        });
 
         // Actualizar mensaje de estado
         const message = getSubscriptionStatusMessage(response.mapped_estado);
@@ -148,8 +141,6 @@ export default function PayPalProcessingScreen() {
   // Inicializar datos
   useEffect(() => {
     const initData = async () => {
-      console.log("[PayPalProcessing] Inicializando con params:", params);
-
       let subId = params.subscription_id;
       let pName = params.plan_name;
       let pPrice = params.plan_price;
@@ -189,8 +180,6 @@ export default function PayPalProcessingScreen() {
   // Configurar polling y timeout
   useEffect(() => {
     if (state !== "polling" || !subscriptionId) return;
-
-    console.log("[PayPalProcessing] Iniciando polling para:", subscriptionId);
 
     // Primera sincronización inmediata
     syncSubscription(subscriptionId);
@@ -487,7 +476,7 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "***REMOVED***FFFFFF",
+    color: "#FFFFFF",
   },
   buttonTextSecondary: {
     fontSize: 16,

@@ -1,8 +1,8 @@
-***REMOVED*** ✅ CHECKLIST RÁPIDO - Pasar a Producción
+# ✅ CHECKLIST RÁPIDO - Pasar a Producción
 
-***REMOVED******REMOVED*** 🔧 CONFIGURACIÓN PENDIENTE
+## 🔧 CONFIGURACIÓN PENDIENTE
 
-***REMOVED******REMOVED******REMOVED*** 1. ✅ AdMob IDs - CONFIGURADO PARA ANDROID
+### 1. ✅ AdMob IDs - CONFIGURADO PARA ANDROID
 
 **✅ IDs Oficiales de Producción (Android):**
 - Banner: `ca-app-pub-XXXXXXXXXX/XXXXXXXXXX`
@@ -13,21 +13,21 @@
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 2. Keystore Passwords
+### 2. Keystore Passwords
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** En `android/app/build.gradle` (líneas 106-112):
-```groovy
-storePassword 'TU_STORE_PASSWORD_AQUI'
-keyPassword 'TU_KEY_PASSWORD_AQUI'
+#### En `.env` (nunca en `build.gradle` ni en Git):
+```
+RETICO_KEYSTORE_PASSWORD=TU_STORE_PASSWORD_AQUI
+RETICO_KEY_PASSWORD=TU_KEY_PASSWORD_AQUI
 ```
 
 Usa las contraseñas que ingresaste al generar el keystore.
 
 ---
 
-***REMOVED******REMOVED******REMOVED*** 3. PayPal Producción
+### 3. PayPal Producción
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** En Supabase Edge Functions:
+#### En Supabase Edge Functions:
 ```bash
 PAYPAL_CLIENT_ID=[Cambiar a producción]
 PAYPAL_CLIENT_SECRET=[Cambiar a producción]
@@ -35,26 +35,26 @@ PAYPAL_MODE=live
 PAYPAL_API_URL=https://api-m.paypal.com
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Desplegar funciones:
+#### Desplegar funciones:
 ```powershell
 supabase functions deploy paypal-create-subscription
 supabase functions deploy paypal-sync-subscription
 supabase functions deploy paypal-webhook
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** Configurar webhook en PayPal:
+#### Configurar webhook en PayPal:
 URL: `https://YOUR_PROJECT_REF.supabase.co/functions/v1/paypal-webhook`
 
 ---
 
-***REMOVED******REMOVED*** 🚀 GENERAR APK
+## 🚀 GENERAR APK
 
-***REMOVED******REMOVED******REMOVED*** Opción 1: EAS Build (Recomendado)
+### Opción 1: EAS Build (Recomendado)
 ```powershell
 eas build --platform android --profile production
 ```
 
-***REMOVED******REMOVED******REMOVED*** Opción 2: Local
+### Opción 2: Local
 ```powershell
 cd android
 .\gradlew assembleRelease
@@ -64,7 +64,7 @@ APK en: `android\app\build\outputs\apk\release\app-release.apk`
 
 ---
 
-***REMOVED******REMOVED*** 📋 ANTES DE COMPILAR
+## 📋 ANTES DE COMPILAR
 
 - [ ] Incrementar `version` en `app.json`
 - [ ] Incrementar `versionCode` en `app.json`
@@ -74,7 +74,7 @@ APK en: `android\app\build\outputs\apk\release\app-release.apk`
 
 ---
 
-***REMOVED******REMOVED*** 🧪 DESPUÉS DE COMPILAR
+## 🧪 DESPUÉS DE COMPILAR
 
 - [ ] Instalar APK en dispositivo real
 - [ ] Probar login (local y Google)
@@ -86,7 +86,7 @@ APK en: `android\app\build\outputs\apk\release\app-release.apk`
 
 ---
 
-***REMOVED******REMOVED*** 📱 PUBLICAR
+## 📱 PUBLICAR
 
 1. Subir APK a Google Play Console
 2. Completar información de la tienda
@@ -95,6 +95,6 @@ APK en: `android\app\build\outputs\apk\release\app-release.apk`
 
 ---
 
-***REMOVED******REMOVED*** 📚 DOCUMENTACIÓN DETALLADA
+## 📚 DOCUMENTACIÓN DETALLADA
 
 Ver: `PRODUCCION_COMPLETA.md` y `APP_JSON_CONFIG.md`

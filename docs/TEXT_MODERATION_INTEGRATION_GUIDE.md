@@ -1,16 +1,16 @@
-***REMOVED*** Guía de Integración Rápida - Moderación de Texto
+# Guía de Integración Rápida - Moderación de Texto
 
 Esta guía te ayudará a integrar el sistema de moderación en los formularios existentes de ReTico en menos de 5 minutos.
 
-***REMOVED******REMOVED*** 🎯 Para Desarrolladores: Implementación en 3 Pasos
+## 🎯 Para Desarrolladores: Implementación en 3 Pasos
 
-***REMOVED******REMOVED******REMOVED*** Paso 1: Importar el Hook
+### Paso 1: Importar el Hook
 
 ```typescript
 import { useCensorText } from '@/hooks/useCensorText';
 ```
 
-***REMOVED******REMOVED******REMOVED*** Paso 2: Usar en tu Componente
+### Paso 2: Usar en tu Componente
 
 ```typescript
 function MyFormComponent() {
@@ -21,7 +21,7 @@ function MyFormComponent() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Paso 3: Censurar Antes de Guardar
+### Paso 3: Censurar Antes de Guardar
 
 ```typescript
 const handleSubmit = async () => {
@@ -37,9 +37,9 @@ const handleSubmit = async () => {
 
 **¡Listo!** El texto ya se censura automáticamente.
 
-***REMOVED******REMOVED*** 📋 Implementación por Feature
+## 📋 Implementación por Feature
 
-***REMOVED******REMOVED******REMOVED*** 1. Comentarios en Canchas
+### 1. Comentarios en Canchas
 
 **Archivo**: `src/features/courts/components/CourtCommentForm.tsx`
 
@@ -98,7 +98,7 @@ export function CourtCommentForm({ courtId }: Props) {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. Reseñas de Reservas
+### 2. Reseñas de Reservas
 
 **Archivo**: `src/features/reservations/components/ReservationReview.tsx`
 
@@ -136,7 +136,7 @@ export function ReservationReviewForm({ reservationId }: Props) {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Mensajería/Chat
+### 3. Mensajería/Chat
 
 **Archivo**: `src/features/messages/components/MessageInput.tsx`
 
@@ -178,7 +178,7 @@ export function MessageInput({ chatId }: Props) {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 4. Comentarios en Retos
+### 4. Comentarios en Retos
 
 **Archivo**: `src/features/challenges/components/ChallengeComment.tsx`
 
@@ -210,7 +210,7 @@ export function ChallengeCommentForm({ challengeId }: Props) {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** 5. Perfil de Usuario (Bio)
+### 5. Perfil de Usuario (Bio)
 
 **Archivo**: `src/features/profile/components/EditProfileForm.tsx`
 
@@ -245,9 +245,9 @@ export function EditProfileForm() {
 }
 ```
 
-***REMOVED******REMOVED*** 🎨 Mejoras Opcionales (UI/UX)
+## 🎨 Mejoras Opcionales (UI/UX)
 
-***REMOVED******REMOVED******REMOVED*** Preview en Tiempo Real
+### Preview en Tiempo Real
 
 ```typescript
 const { censorDebounced } = useCensorText({ debounceMs: 300 });
@@ -269,7 +269,7 @@ return (
 );
 ```
 
-***REMOVED******REMOVED******REMOVED*** Contador de Palabras Ofensivas
+### Contador de Palabras Ofensivas
 
 ```typescript
 const { censor } = useCensorText();
@@ -292,7 +292,7 @@ return (
 );
 ```
 
-***REMOVED******REMOVED******REMOVED*** Confirmación Antes de Enviar
+### Confirmación Antes de Enviar
 
 ```typescript
 const handleSubmit = async () => {
@@ -316,9 +316,9 @@ const handleSubmit = async () => {
 };
 ```
 
-***REMOVED******REMOVED*** 🔧 Helpers Avanzados
+## 🔧 Helpers Avanzados
 
-***REMOVED******REMOVED******REMOVED*** Para Múltiples Campos
+### Para Múltiples Campos
 
 ```typescript
 import { censorFields } from '@/utils/textModerationHelpers';
@@ -335,7 +335,7 @@ const cleanData = censorFields(formData, ['title', 'description']);
 await supabase.from('posts').insert(cleanData);
 ```
 
-***REMOVED******REMOVED******REMOVED*** Validación con React Hook Form
+### Validación con React Hook Form
 
 ```typescript
 import { useForm, Controller } from 'react-hook-form';
@@ -356,7 +356,7 @@ const { control, handleSubmit } = useForm();
 />
 ```
 
-***REMOVED******REMOVED******REMOVED*** Batch Processing (Importaciones)
+### Batch Processing (Importaciones)
 
 ```typescript
 import { batchCensor } from '@/utils/textModerationHelpers';
@@ -374,9 +374,9 @@ await supabase.from('comments').insert(
 );
 ```
 
-***REMOVED******REMOVED*** ⚡ Tips de Performance
+## ⚡ Tips de Performance
 
-***REMOVED******REMOVED******REMOVED*** 1. Cargar Diccionarios al Inicio
+### 1. Cargar Diccionarios al Inicio
 
 En `app/_layout.tsx`:
 
@@ -388,13 +388,13 @@ useEffect(() => {
 }, []);
 ```
 
-***REMOVED******REMOVED******REMOVED*** 2. Usar Debounce en Inputs Largos
+### 2. Usar Debounce en Inputs Largos
 
 ```typescript
 const { censorDebounced } = useCensorText({ debounceMs: 500 });
 ```
 
-***REMOVED******REMOVED******REMOVED*** 3. Deshabilitar Preview en Inputs Cortos
+### 3. Deshabilitar Preview en Inputs Cortos
 
 ```typescript
 // Solo mostrar preview si hay más de 10 caracteres
@@ -403,9 +403,9 @@ const { censorDebounced } = useCensorText({ debounceMs: 500 });
 )}
 ```
 
-***REMOVED******REMOVED*** 🐛 Debugging
+## 🐛 Debugging
 
-***REMOVED******REMOVED******REMOVED*** Ver Qué Se Está Censurando
+### Ver Qué Se Está Censurando
 
 ```typescript
 const result = censor(text);
@@ -413,14 +413,14 @@ console.log('Matches:', result.matches);
 // [{ word: 'idiota', index: 10, length: 6 }]
 ```
 
-***REMOVED******REMOVED******REMOVED*** Probar Palabra Específica
+### Probar Palabra Específica
 
 ```typescript
 import { testSpecificWord } from '@/utils/textModerationTests';
 await testSpecificWord('palabradetest');
 ```
 
-***REMOVED******REMOVED******REMOVED*** Verificar Estado del Sistema
+### Verificar Estado del Sistema
 
 ```typescript
 const { ready, loading, error } = useCensorText();
@@ -429,7 +429,7 @@ console.log('Loading:', loading);
 console.log('Error:', error);
 ```
 
-***REMOVED******REMOVED*** ✅ Checklist de Implementación
+## ✅ Checklist de Implementación
 
 Para cada formulario:
 
@@ -442,14 +442,14 @@ Para cada formulario:
 - [ ] Verificar que funciona sin internet
 - [ ] Documentar en código
 
-***REMOVED******REMOVED*** 🎓 Recursos
+## 🎓 Recursos
 
 - [Documentación Completa](../docs/TEXT_MODERATION.md)
 - [Guía de Setup](../docs/TEXT_MODERATION_SETUP.md)
 - [Ejemplos Completos](../src/utils/textModerationExamples.ts)
 - [Tests](../src/utils/textModerationTests.ts)
 
-***REMOVED******REMOVED*** 🆘 ¿Problemas?
+## 🆘 ¿Problemas?
 
 1. **Diccionarios no cargan**: Reinicia Metro con `npm start -- --reset-cache`
 2. **No censura**: Verifica que `ready === true`

@@ -1,8 +1,8 @@
-***REMOVED*** Sistema de Anuncios ReTico
+# Sistema de Anuncios ReTico
 
 Sistema completo de publicidad para jugadores (PLAYER) con AdMob.
 
-***REMOVED******REMOVED*** 🎯 Características
+## 🎯 Características
 
 - ✅ **Banner sticky bottom** en player-tabs
 - ✅ **Interstitial** con cooldown (180s) y contador de acciones (3 acciones)
@@ -13,13 +13,13 @@ Sistema completo de publicidad para jugadores (PLAYER) con AdMob.
 
 ---
 
-***REMOVED******REMOVED*** 📦 Instalación
+## 📦 Instalación
 
 ```bash
 npm install react-native-google-mobile-ads
 ```
 
-***REMOVED******REMOVED******REMOVED*** Configurar AdMob App ID
+### Configurar AdMob App ID
 
 **android/app/src/main/AndroidManifest.xml:**
 ```xml
@@ -36,7 +36,7 @@ npm install react-native-google-mobile-ads
 <string>ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX</string>
 ```
 
-***REMOVED******REMOVED******REMOVED*** Variables de Entorno
+### Variables de Entorno
 
 Copiar `.env.ads.example` a `.env` y configurar IDs de producción:
 
@@ -49,31 +49,31 @@ EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_IOS=ca-app-pub-...
 
 ---
 
-***REMOVED******REMOVED*** 🏗️ Arquitectura
+## 🏗️ Arquitectura
 
 ```
 src/features/ads/
-├── adIds.ts              ***REMOVED*** IDs de anuncios (test/prod)
-├── ads.types.ts          ***REMOVED*** Tipos TypeScript
-├── ads.supabase.ts       ***REMOVED*** Lógica DB: canShowAds
-├── AdsProvider.tsx       ***REMOVED*** Contexto global + Interstitial
-├── useAds.ts             ***REMOVED*** Hook
-├── StickyBanner.tsx      ***REMOVED*** Banner sticky
-└── index.ts              ***REMOVED*** Barrel export
+├── adIds.ts              # IDs de anuncios (test/prod)
+├── ads.types.ts          # Tipos TypeScript
+├── ads.supabase.ts       # Lógica DB: canShowAds
+├── AdsProvider.tsx       # Contexto global + Interstitial
+├── useAds.ts             # Hook
+├── StickyBanner.tsx      # Banner sticky
+└── index.ts              # Barrel export
 ```
 
 ---
 
-***REMOVED******REMOVED*** 🔧 Integración
+## 🔧 Integración
 
-***REMOVED******REMOVED******REMOVED*** 1. Ya integrado en player-tabs
+### 1. Ya integrado en player-tabs
 
 `app/(app)/(player-tabs)/_layout.tsx` ya incluye:
 - `<AdsProvider>` envolviendo todo
 - `<StickyBanner />` fijo abajo
 - `paddingBottom` para evitar tapar contenido
 
-***REMOVED******REMOVED******REMOVED*** 2. Uso en pantallas
+### 2. Uso en pantallas
 
 ```tsx
 import { useAds } from '@/features/ads';
@@ -99,7 +99,7 @@ Ver más ejemplos en `USAGE_EXAMPLES.tsx`.
 
 ---
 
-***REMOVED******REMOVED*** 🎮 Configuración
+## 🎮 Configuración
 
 ```tsx
 <AdsProvider
@@ -115,9 +115,9 @@ Ver más ejemplos en `USAGE_EXAMPLES.tsx`.
 
 ---
 
-***REMOVED******REMOVED*** 🔐 Lógica de Negocio
+## 🔐 Lógica de Negocio
 
-***REMOVED******REMOVED******REMOVED*** Condición para mostrar anuncios:
+### Condición para mostrar anuncios:
 
 ```typescript
 canShowAds = true SI:
@@ -128,7 +128,7 @@ canShowAds = true SI:
      Y plan_limites.pll_muestra_publicidad = 'SI'
 ```
 
-***REMOVED******REMOVED******REMOVED*** Flujo en DB:
+### Flujo en DB:
 
 ```
 auth.uid()
@@ -140,7 +140,7 @@ auth.uid()
 
 ---
 
-***REMOVED******REMOVED*** 🚦 Interstitial - Reglas
+## 🚦 Interstitial - Reglas
 
 Se muestra **solo si**:
 
@@ -154,9 +154,9 @@ Si alguna falla, **no se muestra** y retorna `false`.
 
 ---
 
-***REMOVED******REMOVED*** 📱 API
+## 📱 API
 
-***REMOVED******REMOVED******REMOVED*** `useAds()`
+### `useAds()`
 
 ```typescript
 const {
@@ -170,16 +170,16 @@ const {
 } = useAds();
 ```
 
-***REMOVED******REMOVED******REMOVED*** Métodos
+### Métodos
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `registerAction(actionName: string)`
+#### `registerAction(actionName: string)`
 Incrementa contador de acciones.
 
 ```typescript
 ads.registerAction('message_sent');
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `tryShowInterstitial(reason?: string)`
+#### `tryShowInterstitial(reason?: string)`
 Intenta mostrar interstitial si se cumplen condiciones.
 
 ```typescript
@@ -187,7 +187,7 @@ const shown = await ads.tryShowInterstitial('reservation_confirmed');
 console.log('Interstitial shown:', shown);
 ```
 
-***REMOVED******REMOVED******REMOVED******REMOVED*** `refresh()`
+#### `refresh()`
 Refrescar permisos desde DB.
 
 ```typescript
@@ -196,18 +196,18 @@ await ads.refresh();
 
 ---
 
-***REMOVED******REMOVED*** 🧪 Testing
+## 🧪 Testing
 
-***REMOVED******REMOVED******REMOVED*** En desarrollo (__DEV__)
+### En desarrollo (__DEV__)
 Se usan automáticamente **Test IDs** de Google AdMob.
 No es necesario configurar nada.
 
-***REMOVED******REMOVED******REMOVED*** En producción
+### En producción
 Asegurar que las variables de entorno estén configuradas correctamente.
 
 ---
 
-***REMOVED******REMOVED*** ⚠️ Importante
+## ⚠️ Importante
 
 1. **ADMIN nunca ve anuncios** - La lógica lo verifica por rol
 2. **Paywall blacklist** - Nunca mostrar interstitial en `/paywall`
@@ -217,9 +217,9 @@ Asegurar que las variables de entorno estén configuradas correctamente.
 
 ---
 
-***REMOVED******REMOVED*** 🐛 Troubleshooting
+## 🐛 Troubleshooting
 
-***REMOVED******REMOVED******REMOVED*** No se muestran anuncios
+### No se muestran anuncios
 
 1. Verificar `canShowAds`:
    ```typescript
@@ -242,7 +242,7 @@ Asegurar que las variables de entorno estén configuradas correctamente.
 
 3. Verificar IDs en `.env`
 
-***REMOVED******REMOVED******REMOVED*** Interstitial no se muestra
+### Interstitial no se muestra
 
 Ver logs en consola:
 - `[AdsProvider] Cooldown active`
@@ -251,7 +251,7 @@ Ver logs en consola:
 
 ---
 
-***REMOVED******REMOVED*** 📊 Métricas Sugeridas
+## 📊 Métricas Sugeridas
 
 Trackear con analytics:
 
@@ -263,16 +263,16 @@ Trackear con analytics:
 
 ---
 
-***REMOVED******REMOVED*** 🎨 Personalización
+## 🎨 Personalización
 
-***REMOVED******REMOVED******REMOVED*** Cambiar altura del banner
+### Cambiar altura del banner
 
 ```typescript
 // src/features/ads/StickyBanner.tsx
 export const BANNER_HEIGHT = 60; // Cambiar altura
 ```
 
-***REMOVED******REMOVED******REMOVED*** Agregar más rutas a blacklist
+### Agregar más rutas a blacklist
 
 ```tsx
 <AdsProvider
@@ -284,7 +284,7 @@ export const BANNER_HEIGHT = 60; // Cambiar altura
 
 ---
 
-***REMOVED******REMOVED*** ✅ Checklist de Integración
+## ✅ Checklist de Integración
 
 - [x] Instalar `react-native-google-mobile-ads`
 - [x] Configurar AdMob App ID en manifiestos

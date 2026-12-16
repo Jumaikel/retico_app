@@ -1,27 +1,27 @@
-***REMOVED*** Módulo de Reportes
+# Módulo de Reportes
 
 Este módulo proporciona funcionalidad completa de reportes para administradores de canchas deportivas.
 
-***REMOVED******REMOVED*** Estructura
+## Estructura
 
 ```
 src/features/reports/
 ├── components/
-│   └── ReportsComponents.tsx    ***REMOVED*** Componentes UI para reportes
+│   └── ReportsComponents.tsx    # Componentes UI para reportes
 ├── hooks/
-│   └── useReports.ts            ***REMOVED*** Hook principal para obtener datos
+│   └── useReports.ts            # Hook principal para obtener datos
 ├── screens/
-│   └── AdminReportsScreen.tsx   ***REMOVED*** Pantalla de reportes
+│   └── AdminReportsScreen.tsx   # Pantalla de reportes
 ├── services/
-│   └── reports.service.ts       ***REMOVED*** Lógica de cálculo de métricas
+│   └── reports.service.ts       # Lógica de cálculo de métricas
 ├── types/
-│   └── index.ts                 ***REMOVED*** Tipos TypeScript
-└── index.ts                     ***REMOVED*** Exportaciones públicas
+│   └── index.ts                 # Tipos TypeScript
+└── index.ts                     # Exportaciones públicas
 ```
 
-***REMOVED******REMOVED*** Características
+## Características
 
-***REMOVED******REMOVED******REMOVED*** KPIs Principales
+### KPIs Principales
 
 1. **Ingresos**: Muestra los ingresos totales del período seleccionado
    - Compara con el período anterior
@@ -36,15 +36,15 @@ src/features/reports/
    - Asume 12 horas operativas por día
    - Compara con el período anterior
 
-***REMOVED******REMOVED******REMOVED*** Métricas Adicionales
+### Métricas Adicionales
 
 - **Ocupación Semanal**: Gráfico de barras mostrando la ocupación por día de la semana
 - **Horarios Top**: Los 5 horarios más populares con cantidad de reservas e ingresos
 - **Canchas Top**: Las 3 canchas más populares con su deporte, reservas e ingresos
 
-***REMOVED******REMOVED*** Uso
+## Uso
 
-***REMOVED******REMOVED******REMOVED*** En una pantalla
+### En una pantalla
 
 ```tsx
 import { useReports } from '@/features/reports';
@@ -65,15 +65,15 @@ function MyReportsScreen() {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Rangos disponibles
+### Rangos disponibles
 
 - `week`: Últimos 7 días
 - `month`: Últimos 30 días
 - `year`: Últimos 365 días
 
-***REMOVED******REMOVED*** Arquitectura de Datos
+## Arquitectura de Datos
 
-***REMOVED******REMOVED******REMOVED*** Repositorio (`ReportsRepository`)
+### Repositorio (`ReportsRepository`)
 
 Define la interfaz para obtener datos agregados:
 
@@ -87,7 +87,7 @@ interface ReportsRepository {
 }
 ```
 
-***REMOVED******REMOVED******REMOVED*** Datasource (`ReportsDatasource`)
+### Datasource (`ReportsDatasource`)
 
 Maneja las consultas a Supabase:
 
@@ -95,7 +95,7 @@ Maneja las consultas a Supabase:
 2. Obtiene reservas de esas canchas en el rango de fechas
 3. Obtiene información de los deportes asociados
 
-***REMOVED******REMOVED******REMOVED*** Servicio (`reports.service.ts`)
+### Servicio (`reports.service.ts`)
 
 Contiene toda la lógica de cálculo:
 
@@ -107,7 +107,7 @@ Contiene toda la lógica de cálculo:
 - `calculateTopCourts()`: Identifica las canchas más populares
 - `generateReport()`: Combina todas las métricas en un reporte completo
 
-***REMOVED******REMOVED*** Filtros de Estado
+## Filtros de Estado
 
 Solo se consideran reservas con los siguientes estados:
 - `ACCEPTED` (Aceptada)
@@ -115,27 +115,27 @@ Solo se consideran reservas con los siguientes estados:
 
 Las reservas pendientes, rechazadas o canceladas no se incluyen en los cálculos.
 
-***REMOVED******REMOVED*** Cálculos
+## Cálculos
 
-***REMOVED******REMOVED******REMOVED*** Ingresos
+### Ingresos
 ```
 Ingreso por reserva = pricePerHour * horas_duración
 Ingreso total = Σ(ingresos de todas las reservas válidas)
 ```
 
-***REMOVED******REMOVED******REMOVED*** Ocupación
+### Ocupación
 ```
 Horas disponibles = días_en_período * 12 horas/día * número_de_canchas
 Horas reservadas = Σ(duración de todas las reservas válidas)
 Ocupación = (horas_reservadas / horas_disponibles) * 100
 ```
 
-***REMOVED******REMOVED******REMOVED*** Delta Porcentual
+### Delta Porcentual
 ```
 Delta = ((valor_actual - valor_anterior) / valor_anterior) * 100
 ```
 
-***REMOVED******REMOVED*** Consideraciones
+## Consideraciones
 
 1. **Zona Horaria**: Las fechas se manejan como strings en formato YYYY-MM-DD
 2. **Horas**: Los tiempos se almacenan en formato HH:mm:ss
@@ -146,7 +146,7 @@ Delta = ((valor_actual - valor_anterior) / valor_anterior) * 100
    - Top canchas: máximo 3
    - Ocupación: limitada al 100% (no puede exceder)
 
-***REMOVED******REMOVED*** Pendientes y Mejoras Futuras
+## Pendientes y Mejoras Futuras
 
 - [ ] Exportar reportes como PDF/Excel
 - [ ] Filtros adicionales por cancha o deporte

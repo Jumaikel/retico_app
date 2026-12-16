@@ -110,7 +110,7 @@ export function AvailableCourtsScreen() {
                         <Text style={styles.courtName}>{court.name}</Text>
                         {court.rating && (
                           <View style={styles.ratingContainer}>
-                            <Star size={14} color="***REMOVED***fbbf24" fill="***REMOVED***fbbf24" />
+                            <Star size={14} color="#fbbf24" fill="#fbbf24" />
                             <Text style={styles.ratingText}>
                               {court.rating.toFixed(1)}
                             </Text>

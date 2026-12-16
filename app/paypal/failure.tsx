@@ -285,17 +285,17 @@ const styles = StyleSheet.create({
   },
   suggestionsBox: {
     width: "100%",
-    backgroundColor: "***REMOVED***fef3c7",
+    backgroundColor: "#fef3c7",
     borderRadius: 12,
     padding: spacing[4],
     marginBottom: spacing[8],
     borderWidth: 1,
-    borderColor: "***REMOVED***fde68a",
+    borderColor: "#fde68a",
   },
   suggestionsTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "***REMOVED***92400e",
+    color: "#92400e",
     marginBottom: spacing[3],
   },
   suggestionItem: {
@@ -305,13 +305,13 @@ const styles = StyleSheet.create({
   },
   suggestionBullet: {
     fontSize: 14,
-    color: "***REMOVED***92400e",
+    color: "#92400e",
     fontWeight: "700",
   },
   suggestionText: {
     flex: 1,
     fontSize: 14,
-    color: "***REMOVED***92400e",
+    color: "#92400e",
     lineHeight: 20,
   },
   buttonGroup: {
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "***REMOVED***FFFFFF",
+    color: "#FFFFFF",
   },
   buttonTextSecondary: {
     fontSize: 16,

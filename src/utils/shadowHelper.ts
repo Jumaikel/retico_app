@@ -28,7 +28,7 @@ export const getShadowLegacy = (elevation: number = 4) => {
     const radius = elevation;
 
     return {
-      shadowColor: "***REMOVED***000",
+      shadowColor: "#000",
       shadowOffset: {
         width: 0,
         height,
@@ -59,7 +59,7 @@ export const createShadow = (
   },
 ): ViewStyle => {
   const {
-    color = "***REMOVED***000",
+    color = "#000",
     opacity = 0.12,
     radius = elevation * 2,
     offset = { width: 0, height: elevation / 2 },

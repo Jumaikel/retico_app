@@ -149,7 +149,7 @@ async function loadLocalDictionary(language: Language): Promise<string[]> {
     const words = content
       .split("\n")
       .map((line) => line.trim())
-      .filter((line) => line.length > 0 && !line.startsWith("***REMOVED***"));
+      .filter((line) => line.length > 0 && !line.startsWith("#"));
 
     console.log(
       `[textModeration] Diccionario ${language} parseado: ${words.length} palabras`,

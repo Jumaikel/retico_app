@@ -6,7 +6,6 @@ export interface User {
   firstName: string;
   lastName?: string | null;
   email: string;
-  password?: string | null;
   authProvider?: AuthProvider | null;
   emailVerified?: YesNo | null;
   phone?: string | null;

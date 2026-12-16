@@ -172,13 +172,13 @@ export function ParticipantRow({
                 style={[styles.actionButton, styles.acceptButton]}
                 onPress={onAccept}
               >
-                <Ionicons name="checkmark" size={18} color="***REMOVED***ffffff" />
+                <Ionicons name="checkmark" size={18} color="#ffffff" />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.actionButton, styles.rejectButton]}
                 onPress={onReject}
               >
-                <Ionicons name="close" size={18} color="***REMOVED***ffffff" />
+                <Ionicons name="close" size={18} color="#ffffff" />
               </TouchableOpacity>
             </>
           )}
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     ...typography.variants.body,
-    color: "***REMOVED***ffffff",
+    color: "#ffffff",
     fontWeight: "600",
   },
   info: {
